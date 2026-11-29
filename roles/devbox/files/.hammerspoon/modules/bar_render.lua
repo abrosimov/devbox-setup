@@ -108,7 +108,7 @@ end
 
 -- `s` holds the readings; any of them may be nil when not yet known.
 --   cpu, ram: percent; battery: { percent, charging } or nil without one;
---   clock, input, app: strings.
+--   clock, input: strings.
 function M.status_args(s)
 	s = s or {}
 	-- The colour is judged on the rounded value the label shows.
@@ -133,9 +133,6 @@ function M.status_args(s)
 		"--set",
 		"input",
 		"label=" .. (s.input or ""),
-		"--set",
-		"front_app",
-		"label=" .. (s.app or ""),
 	}
 	local b = s.battery
 	if b == nil or b.percent == nil then

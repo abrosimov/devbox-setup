@@ -1,0 +1,114 @@
+#!/usr/bin/env lua
+-- Managed by devbox (roles/devbox/templates/darwin/.config/bottom_bar/sketchybarrc.j2).
+-- Edits here are overwritten on the next run.
+--
+-- The bottom bar: a second SketchyBar instance, named by the `bottom_bar`
+-- symlink to the sketchybar binary, so it reads this directory and answers
+-- only to `bottom_bar` commands. Run by the LaunchAgent local.bottom-bar.
+--
+-- Declares the items only. Hammerspoon (~/.hammerspoon/modules/bar.lua) pushes
+-- every value: the windows of the workspace each display shows, and the pub
+-- lease when one exists. The only script is the windows' hover outline, a
+-- property Hammerspoon never sets.
+
+local HEIGHT = {{ devbox_bottom_bar_height }}
+local FONT = "{{ devbox_sketchybar_font }}"
+
+-- Kanagawa; the same values as modules/bar_render.lua.
+local BG = "0xff1f1f28" -- sumiInk1
+local FG = "0xffdcd7ba" -- fujiWhite
+local ACCENT = "0xff7e9cd8" -- crystalBlue
+local NONE = "0x00000000"
+
+-- As many window slots as modules/bar_bottom.lua fills.
+local WINDOW_SLOTS = 12
+local TITLE_CHARS = 32
+
+local args = {}
+local function add(...)
+	for _, v in ipairs({ ... }) do
+		args[#args + 1] = v
+	end
+end
+
+add(
+	"--bar",
+	"position=bottom",
+	"height=" .. HEIGHT,
+	"color=" .. BG,
+	"display=all",
+	"sticky=on",
+	"padding_left=6",
+	"padding_right=6"
+)
+
+add(
+	"--default",
+	"icon.drawing=off",
+	"label.font=" .. FONT,
+	"label.color=" .. FG,
+	"padding_left=2",
+	"padding_right=2"
+)
+
+local HOVER_SCRIPT = table.concat({
+	'case "$SENDER" in',
+	"mouse.entered) c=" .. ACCENT .. " ;;",
+	"mouse.exited) c=" .. NONE .. " ;;",
+	"*) exit 0 ;;",
+	"esac;",
+	'"$BAR_NAME" --animate tanh 8 --set "$NAME" background.border_color=$c',
+}, " ")
+
+-- Hammerspoon sets each slot's display, label, colours and click action (focus
+-- that window), and hides the slots it does not need.
+for n = 1, WINDOW_SLOTS do
+	local item = "win." .. n
+	add(
+		"--add",
+		"item",
+		item,
+		"left",
+		"--set",
+		item,
+		"label.max_chars=" .. TITLE_CHARS,
+		"label.padding_left=8",
+		"label.padding_right=8",
+		"background.drawing=on",
+		"background.corner_radius=5",
+		"background.height=" .. (HEIGHT - 6),
+		"background.border_width=1",
+		"background.border_color=" .. NONE,
+		"script=" .. HOVER_SCRIPT,
+		"drawing=off",
+		"--subscribe",
+		item,
+		"mouse.entered",
+		"mouse.exited"
+	)
+end
+
+-- The pub lease; hidden while there is none.
+add(
+	"--add",
+	"item",
+	"pub",
+	"right",
+	"--set",
+	"pub",
+	"icon.drawing=on",
+	"icon.font=" .. FONT,
+	"icon.padding_right=4",
+	"drawing=off"
+)
+
+local function quote(s)
+	return "'" .. s:gsub("'", "'\\''") .. "'"
+end
+
+local words = { "bottom_bar" }
+for _, v in ipairs(args) do
+	words[#words + 1] = quote(v)
+end
+local ok = os.execute(table.concat(words, " "))
+os.exit(ok and 0 or 1)

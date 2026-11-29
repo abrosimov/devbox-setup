@@ -750,7 +750,6 @@ class TestStatusArgs:
         "ram": 42,
         "clock": "Fri 27 Nov 15:28",
         "input": "EN",
-        "app": "Kitty",
         "battery": {"percent": 87, "charging": True},
     }
 
@@ -775,9 +774,6 @@ class TestStatusArgs:
             "input",
             "label=EN",
             "--set",
-            "front_app",
-            "label=Kitty",
-            "--set",
             "battery",
             "drawing=on",
             "label=BAT 87%+",
@@ -795,20 +791,28 @@ class TestStatusArgs:
             "ram": {"icon": RAM_ICON, "icon.color": DIM, "label": "--", "label.color": DIM},
             "clock": {"label": ""},
             "input": {"label": ""},
-            "front_app": {"label": ""},
             "battery": {"drawing": "off"},
         }
 
-    def test_the_same_six_items_are_always_set_once_each(self, run_lua: RunLua) -> None:
+    def test_the_same_five_items_are_always_set_once_each(self, run_lua: RunLua) -> None:
         for readings in ({}, self.FULL, {**self.FULL, "battery": None}):
             assert set(_settings(_status_args(run_lua, readings))) == {
                 "cpu",
                 "ram",
                 "clock",
                 "input",
-                "front_app",
                 "battery",
             }
+
+    @pytest.mark.parametrize("app", ["Kitty", "", None], ids=["named", "empty", "nil"])
+    def test_a_front_app_reading_sets_no_item_because_the_top_bar_no_longer_shows_it(
+        self, run_lua: RunLua, app: str | None
+    ) -> None:
+        args = _status_args(run_lua, {**self.FULL, "app": app})
+
+        assert args == _status_args(run_lua, self.FULL)
+        assert "front_app" not in args
+        assert "Kitty" not in " ".join(args)
 
     @pytest.mark.parametrize("item", ["cpu", "ram"])
     @pytest.mark.parametrize(("percent", "colour"), LOAD_COLOURS)
@@ -923,11 +927,10 @@ class TestStatusArgs:
     def test_text_readings_are_passed_through_untouched_as_one_argument(
         self, run_lua: RunLua, text: str
     ) -> None:
-        args = _status_args(run_lua, {"app": text, "clock": text, "input": text})
+        args = _status_args(run_lua, {"clock": text, "input": text})
         settings = _settings(args)
 
-        assert f"label={text}" in args
-        assert settings["front_app"]["label"] == text
+        assert args.count(f"label={text}") == 2
         assert settings["clock"]["label"] == text
         assert settings["input"]["label"] == text
 

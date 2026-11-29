@@ -1,10 +1,13 @@
--- Sole source of what SketchyBar shows; the bar runs no scripts. The whole bar
--- is re-pushed and Rift re-queried every TICK, so a restarted SketchyBar or a
--- missed Rift event heals within one tick.
+-- Sole source of what both SketchyBar bars show: the top bar (sketchybar) and
+-- the bottom bar (bottom_bar, a second instance), whose scripts only draw
+-- hover outlines and send clicks and scrolls to Rift. Both bars are re-pushed
+-- and Rift re-queried every TICK, so a restarted bar or a missed Rift event
+-- heals within one tick.
 
 local model = require("modules.bar_model")
 local render = require("modules.bar_render")
 local edge_model = require("modules.bar_edge")
+local bottom = require("modules.bar_bottom")
 
 local M = {}
 
@@ -21,6 +24,10 @@ local EDGE_ITEM = "edge"
 local EDGE_POLL = 15
 local EDGE_METRICS_URL = "http://127.0.0.1:8888/metrics"
 local EDGE_WATCH_STATE = HOME .. "/.local/state/otelbox/watch.json"
+
+-- The symlink that names the second SketchyBar instance (configure_sketchybar.yml).
+local BOTTOM_BAR = HOME .. "/.local/bin/bottom_bar"
+local PUB_LEASE = HOME .. "/.local/state/pub-lease/lease.json"
 
 -- Messengers never raise an activity mark: they signal on their own. Apps that
 -- declare the social-networking category are caught by category; this list
@@ -46,9 +53,11 @@ local function find_sketchybar()
 	return nil
 end
 
-local sketchybar
+local sketchybar, bottom_bar
 local state = model.new()
 local view = {}
+local snapshot = {}
+local pub
 local display_index = {}
 local status = {}
 -- nil until SketchyBar has answered. The rc declares the item only where the
@@ -74,33 +83,60 @@ local function is_quiet(bundle_id)
 	return quiet
 end
 
-local push_task, push_again
-local function push()
-	if sketchybar == nil then
-		return
+-- One push at a time per bar; a push asked for meanwhile runs once after it,
+-- with the state of that moment.
+local function pusher(binary, build)
+	local task, again
+	local function run()
+		if task ~= nil and task:isRunning() then
+			again = true
+			return
+		end
+		again = false
+		task = hs.task.new(binary(), function()
+			task = nil
+			if again then
+				run()
+			end
+		end, build())
+		if not task:start() then
+			task = nil
+		end
 	end
-	if push_task ~= nil and push_task:isRunning() then
-		push_again = true
-		return
-	end
-	push_again = false
-	local args = render.workspace_args(view, display_index)
-	for _, v in ipairs(render.status_args(status)) do
+	return run
+end
+
+local function append(args, more)
+	for _, v in ipairs(more) do
 		args[#args + 1] = v
 	end
+	return args
+end
+
+local push_top = pusher(function()
+	return sketchybar
+end, function()
+	local args = render.workspace_args(view, display_index)
+	append(args, render.status_args(status))
 	if edge_declared then
-		for _, v in ipairs(render.edge_args(edge)) do
-			args[#args + 1] = v
-		end
+		append(args, render.edge_args(edge))
 	end
-	push_task = hs.task.new(sketchybar, function()
-		push_task = nil
-		if push_again then
-			push()
-		end
-	end, args)
-	if not push_task:start() then
-		push_task = nil
+	return args
+end)
+
+local push_bottom = pusher(function()
+	return bottom_bar
+end, function()
+	local args = bottom.window_args(bottom.window_slots(snapshot, display_index))
+	return append(args, bottom.pub_args(pub))
+end)
+
+local function push()
+	if sketchybar ~= nil then
+		push_top()
+	end
+	if bottom_bar ~= nil then
+		push_bottom()
 	end
 end
 
@@ -138,6 +174,7 @@ local function refresh_workspaces()
 			local ok, decoded = pcall(hs.json.decode, out)
 			if ok and type(decoded) == "table" then
 				view = model.update(state, decoded, is_quiet)
+				snapshot = decoded
 				push()
 			end
 		end
@@ -227,9 +264,16 @@ local function read_input()
 	status.input = render.input_label(hs.keycodes.currentSourceID())
 end
 
-local function read_app()
-	local app = hs.application.frontmostApplication()
-	status.app = app and app:name() or ""
+-- nil without a lease file, false when it cannot be decoded (bar_bottom.pub_state).
+local function read_pub_lease()
+	local file = io.open(PUB_LEASE, "r")
+	if file == nil then
+		return nil
+	end
+	local content = file:read("a")
+	file:close()
+	local ok, decoded = pcall(hs.json.decode, content or "")
+	return ok and type(decoded) == "table" and decoded or false
 end
 
 local function read_watch_alerts()
@@ -295,6 +339,10 @@ local function tick()
 	status.ram = render.memory_percent(hs.host.vmStat())
 	status.battery = read_battery()
 	status.clock = os.date("%a %d %b %H:%M")
+	pub = bottom.pub_state(read_pub_lease(), os.time())
+	-- The symlink exists only while Rift is the window manager. A push to a
+	-- bar that is not running yet fails and is retried on the next tick.
+	bottom_bar = hs.fs.attributes(BOTTOM_BAR, "mode") == "file" and BOTTOM_BAR or nil
 	if cpu_sampler == nil or cpu_sampler:finished() then
 		cpu_sampler = hs.host.cpuUsage(CPU_SAMPLE, function(result)
 			local overall = result and result.overall
@@ -311,30 +359,20 @@ local function tick()
 	push()
 end
 
-local tick_timer, edge_timer, screen_watcher, app_watcher, input_watcher
+local tick_timer, edge_timer, screen_watcher, input_watcher
 
 function M.start()
 	sketchybar = find_sketchybar()
 	if sketchybar == nil then
 		return
 	end
-
 	read_input()
-	read_app()
 
 	input_watcher = hs.distributednotifications.new(function()
 		read_input()
 		push()
 	end, "com.apple.Carbon.TISNotifySelectedKeyboardInputSourceChanged")
 	input_watcher:start()
-
-	app_watcher = hs.application.watcher.new(function(name, event)
-		if event == hs.application.watcher.activated then
-			status.app = name or ""
-			push()
-		end
-	end)
-	app_watcher:start()
 
 	screen_watcher = hs.screen.watcher.new(function()
 		refresh_displays()
@@ -355,7 +393,7 @@ end
 -- the Lua state that reads it.
 function M.stop()
 	refresh_timer:stop()
-	for _, obj in pairs({ tick_timer, edge_timer, restart_timer, screen_watcher, app_watcher, input_watcher, cpu_sampler }) do
+	for _, obj in pairs({ tick_timer, edge_timer, restart_timer, screen_watcher, input_watcher, cpu_sampler }) do
 		obj:stop()
 	end
 	if subscriber ~= nil then

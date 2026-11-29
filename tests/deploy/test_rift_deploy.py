@@ -651,14 +651,36 @@ class TestSketchybarGap:
     def test_the_gap_follows_the_height_variable(self, height: int) -> None:
         assert self._outer(_config(devbox_sketchybar_height=height))["top"] == height + 1
 
-    def test_the_other_outer_gaps_stay_one_pixel(self) -> None:
-        outer = self._outer(_config(devbox_sketchybar_height=60))
+    @pytest.mark.parametrize("profile", PROFILE_NAMES)
+    def test_the_outer_bottom_gap_is_the_bottom_bar_height_plus_one(self, profile: str) -> None:
+        height = cast("int", _profile_vars(profile)["devbox_bottom_bar_height"])
 
-        assert {side: outer[side] for side in ("left", "bottom", "right")} == {
-            "left": 1,
-            "bottom": 1,
-            "right": 1,
-        }
+        bottom = self._outer(_config(profile))["bottom"]
+
+        assert bottom == height + 1
+        assert isinstance(bottom, int)
+        assert not isinstance(bottom, bool)
+
+    @pytest.mark.parametrize("height", [0, 16, 24, 40, 100])
+    def test_the_bottom_gap_follows_the_bottom_bar_height_variable(self, height: int) -> None:
+        assert self._outer(_config(devbox_bottom_bar_height=height))["bottom"] == height + 1
+
+    def test_the_bottom_gap_does_not_follow_the_top_bar_height_nor_the_reverse(self) -> None:
+        outer = self._outer(_config(devbox_sketchybar_height=60, devbox_bottom_bar_height=10))
+
+        assert (outer["top"], outer["bottom"]) == (61, 11)
+
+    def test_the_default_bottom_bar_height_is_a_positive_integer(self) -> None:
+        height = _profile_vars("personal")["devbox_bottom_bar_height"]
+
+        assert isinstance(height, int)
+        assert not isinstance(height, bool)
+        assert height > 0
+
+    def test_the_left_and_right_outer_gaps_stay_one_pixel(self) -> None:
+        outer = self._outer(_config(devbox_sketchybar_height=60, devbox_bottom_bar_height=50))
+
+        assert {side: outer[side] for side in ("left", "right")} == {"left": 1, "right": 1}
 
 
 @dataclass(frozen=True)

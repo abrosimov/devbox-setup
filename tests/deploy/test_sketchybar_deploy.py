@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import copy
 import itertools
+import json
 import os
 import plistlib
 import re
@@ -27,7 +28,6 @@ from typing import TYPE_CHECKING, Final, cast
 import pytest
 import yaml
 from jinja2 import Environment, StrictUndefined, Undefined, select_autoescape
-from jinja2.nativetypes import NativeEnvironment
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -820,51 +820,41 @@ class TestConfigureTasks:
         assert _args_of(SERVICE)["name"] == "sketchybar"
         assert environment["PATH"].startswith("/opt/homebrew/bin:")
 
-    @pytest.mark.parametrize(
-        ("wm", "state"),
-        [("rift", "present"), ("aerospace", "absent")],
-    )
-    def test_the_service_runs_under_rift_and_is_stopped_under_aerospace(
-        self, wm: str, state: str
-    ) -> None:
-        expression = str(_args_of(SERVICE)["state"])
+    def test_the_service_is_always_present_never_removed(self) -> None:
+        assert _args_of(SERVICE)["state"] == "present"
 
-        rendered = _logic_env().from_string(expression).render(devbox_wm=wm)
+    def test_the_service_task_runs_outside_dev_mode_with_no_other_condition(self) -> None:
+        assert _holds(_by_module(SERVICE), dev_mode=False)
+        assert _conditions(_by_module(SERVICE)) == ["not (dev_mode | default(false) | bool)"]
 
-        assert rendered == state
-
-    @pytest.mark.parametrize("wm", ["rift", "aerospace"])
-    def test_the_service_task_runs_under_either_window_manager_outside_dev_mode(
-        self, wm: str
-    ) -> None:
-        assert _holds(_by_module(SERVICE), dev_mode=False, devbox_wm=wm)
+    def test_no_task_in_the_file_depends_on_a_window_manager_choice(self) -> None:
+        for task in _all_tasks():
+            assert "devbox_wm" not in json.dumps(task), task["name"]
 
     def test_the_reload_command_is_sketchybar_reload_by_absolute_path(self) -> None:
         assert _args_of(COMMAND)["argv"] == ["/opt/homebrew/bin/sketchybar", "--reload"]
         assert _by_module(COMMAND)["changed_when"] is True
 
     @pytest.mark.parametrize(
-        ("dev_mode", "wm", "config_changed", "service_changed"),
-        list(itertools.product([False, True], ["rift", "aerospace"], [False, True], [False, True])),
+        ("dev_mode", "config_changed", "service_changed"),
+        list(itertools.product([False, True], [False, True], [False, True])),
     )
-    def test_the_reload_runs_only_under_rift_when_the_config_changed_and_the_service_did_not(
-        self, *, dev_mode: bool, wm: str, config_changed: bool, service_changed: bool
+    def test_the_reload_runs_only_when_the_config_changed_and_the_service_did_not(
+        self, *, dev_mode: bool, config_changed: bool, service_changed: bool
     ) -> None:
         context = {
             "dev_mode": dev_mode,
-            "devbox_wm": wm,
             str(_by_module(TEMPLATE)["register"]): {"changed": config_changed},
             str(_by_module(SERVICE)["register"]): {"changed": service_changed},
         }
 
-        expected = not dev_mode and wm == "rift" and config_changed and not service_changed
+        expected = not dev_mode and config_changed and not service_changed
 
         assert _holds(_by_module(COMMAND), **context) is expected
 
     def test_a_skipped_service_task_does_not_block_the_reload_outside_dev_mode(self) -> None:
         context = {
             "dev_mode": False,
-            "devbox_wm": "rift",
             str(_by_module(TEMPLATE)["register"]): {"changed": True},
             str(_by_module(SERVICE)["register"]): {"changed": False, "skipped": True},
         }
@@ -936,88 +926,51 @@ class TestPackages:
 
 
 class TestMenuBarDefaults:
-    def _entries(self, key: str) -> list[Doc]:
-        defaults = cast("list[Doc]", _role_defaults()["devbox_macos_defaults"])
+    @staticmethod
+    def _entries(key: str, profile: str | None = None) -> list[Doc]:
+        variables = _role_defaults() if profile is None else _profile_vars(profile)
+        defaults = cast("list[Doc]", variables["devbox_macos_defaults"])
         return [entry for entry in defaults if entry["key"] == key]
 
-    @staticmethod
-    def _rendered_value(entry: Doc, wm: str) -> object:
-        env = NativeEnvironment(
-            undefined=StrictUndefined, autoescape=select_autoescape(default_for_string=False)
-        )
-        raw = entry["value"]
-        if not isinstance(raw, str):
-            return raw
-        return env.from_string(raw).render(devbox_wm=wm)
-
     @pytest.mark.parametrize(
-        ("key", "wm", "value"),
-        [
-            ("_HIHideMenuBar", "rift", True),
-            ("_HIHideMenuBar", "aerospace", False),
-            ("AppleMenuBarVisibleInFullscreen", "rift", False),
-            ("AppleMenuBarVisibleInFullscreen", "aerospace", False),
-        ],
+        ("key", "value"),
+        [("_HIHideMenuBar", True), ("AppleMenuBarVisibleInFullscreen", False)],
     )
-    def test_the_key_is_a_global_boolean_with_the_value_the_window_manager_calls_for(
-        self, key: str, wm: str, *, value: bool
+    def test_the_key_is_a_global_boolean_literal_with_the_value_rift_calls_for(
+        self, key: str, *, value: bool
     ) -> None:
         (entry,) = self._entries(key)
 
         assert entry["domain"] == "NSGlobalDomain"
         assert entry["type"] == "bool"
-        assert self._rendered_value(entry, wm) is value
+        assert entry["value"] is value
 
     @pytest.mark.parametrize("profile", PROFILE_NAMES)
     def test_every_profile_hides_the_menu_bar_because_it_runs_rift(self, profile: str) -> None:
-        wm = str(_profile_vars(profile)["devbox_wm"])
-        hide, fullscreen = (
-            self._rendered_value(self._entries(key)[0], wm)
-            for key in ("_HIHideMenuBar", "AppleMenuBarVisibleInFullscreen")
-        )
+        (hide,) = self._entries("_HIHideMenuBar", profile)
+        (fullscreen,) = self._entries("AppleMenuBarVisibleInFullscreen", profile)
 
-        assert (hide, fullscreen) == (True, False)
+        assert (hide["value"], fullscreen["value"]) == (True, False)
 
     @pytest.mark.parametrize(
-        ("wm", "pair"),
-        [
-            pytest.param("rift", (True, False), id="rift-always-hide"),
-            pytest.param("aerospace", (False, False), id="aerospace-macos-default"),
-        ],
+        ("key", "value"),
+        [("_HIHideMenuBar", True), ("AppleMenuBarVisibleInFullscreen", False)],
     )
-    def test_the_pair_of_keys_is_always_for_rift_and_in_full_screen_only_for_aerospace(
-        self, wm: str, pair: tuple[bool, bool]
-    ) -> None:
-        rendered = (
-            self._rendered_value(self._entries("_HIHideMenuBar")[0], wm),
-            self._rendered_value(self._entries("AppleMenuBarVisibleInFullscreen")[0], wm),
-        )
-
-        assert rendered == pair
-        assert all(isinstance(value, bool) for value in rendered)
-
-    def test_the_fullscreen_key_is_a_plain_boolean_not_a_template(self) -> None:
-        (entry,) = self._entries("AppleMenuBarVisibleInFullscreen")
-
-        assert entry["value"] is False
-
-    @pytest.mark.parametrize("wm", ["rift", "aerospace"])
-    @pytest.mark.parametrize("key", ["_HIHideMenuBar", "AppleMenuBarVisibleInFullscreen"])
-    def test_the_verify_task_accepts_what_defaults_read_prints_for_the_rendered_value(
-        self, key: str, wm: str
+    def test_the_verify_task_accepts_what_defaults_read_prints_for_the_value(
+        self, key: str, *, value: bool
     ) -> None:
         entry = self._entries(key)[0]
-        value = cast("bool", self._rendered_value(entry, wm))
 
         assert not self._verify_fails(entry, value, stdout="1\n" if value else "0\n")
 
-    @pytest.mark.parametrize("wm", ["rift", "aerospace"])
-    @pytest.mark.parametrize("key", ["_HIHideMenuBar", "AppleMenuBarVisibleInFullscreen"])
+    @pytest.mark.parametrize(
+        ("key", "value"),
+        [("_HIHideMenuBar", True), ("AppleMenuBarVisibleInFullscreen", False)],
+    )
     def test_the_verify_task_rejects_the_opposite_value_and_a_failed_read(
-        self, key: str, wm: str
+        self, key: str, *, value: bool
     ) -> None:
         entry = self._entries(key)[0]
-        value = cast("bool", self._rendered_value(entry, wm))
 
         assert self._verify_fails(entry, value, stdout="0\n" if value else "1\n")
         assert self._verify_fails(entry, value, stdout="", rc=1)
@@ -1964,11 +1917,7 @@ class TestBottomBarLaunchAgent:
 
     def test_the_label_is_the_service_every_launchctl_task_addresses(self) -> None:
         target = f"gui/{{{{ ansible_facts['user_uid'] }}}}/{AGENT_LABEL}"
-        for fragment in (
-            "check the LaunchAgent",
-            "unload the old definition",
-            "unload the LaunchAgent",
-        ):
+        for fragment in ("check the LaunchAgent", "unload the old definition"):
             assert cast("list[str]", _bottom_args(fragment)["argv"])[-1] == target, fragment
         plist_path = str(_bottom_args("install the LaunchAgent")["dest"])
 
@@ -2024,7 +1973,6 @@ class TestBottomBarLaunchAgent:
 def _bottom_context(**overrides: object) -> dict[str, object]:
     return {
         "dev_mode": False,
-        "devbox_wm": "rift",
         "ansible_check_mode": False,
         "devbox_bottom_bar_config": {"changed": False},
         "devbox_bottom_bar_plist": {"changed": False},
@@ -2086,30 +2034,32 @@ class TestBottomBarTasks:
         assert args["path"] == "{{ devbox_paths.dotfiles_root_dir }}/.local/bin/bottom_bar"
         assert args["force"] is True
 
-    def test_the_instance_name_is_removed_outside_rift_from_the_same_path(self) -> None:
-        link = _bottom_args("link the instance name")
-        removal = _bottom_args("remove the instance name")
-
-        assert removal["state"] == "absent"
-        assert removal["path"] == link["path"]
-
     @pytest.mark.parametrize("dev_mode", [False, True])
-    @pytest.mark.parametrize(
-        ("wm", "linked", "removed"), [("rift", True, False), ("aerospace", False, True)]
-    )
-    def test_the_symlink_follows_the_window_manager_in_dev_mode_too(
-        self, *, dev_mode: bool, wm: str, linked: bool, removed: bool
+    def test_the_symlink_is_created_unconditionally_in_dev_mode_too(
+        self, *, dev_mode: bool
     ) -> None:
-        assert _fragment_ran("link the instance name", dev_mode=dev_mode, devbox_wm=wm) is linked
-        assert _fragment_ran("remove the instance name", dev_mode=dev_mode, devbox_wm=wm) is removed
+        assert _conditions(_bottom("link the instance name")) == []
+        assert _fragment_ran("link the instance name", dev_mode=dev_mode)
 
-    @pytest.mark.parametrize("wm", ["rift", "aerospace"])
+    def test_no_bottom_bar_task_removes_anything(self) -> None:
+        states = {
+            str(task["name"]): cast("dict[str, object]", task[_module_of(task)]).get("state")
+            for task in _bottom_tasks()
+        }
+
+        assert "absent" not in states.values()
+        assert not [name for name in states if "remove" in name]
+
+    def test_no_bottom_bar_task_depends_on_a_window_manager_choice(self) -> None:
+        for task in _bottom_tasks():
+            assert "devbox_wm" not in json.dumps(task), task["name"]
+
     @pytest.mark.parametrize("dev_mode", [False, True])
-    def test_the_directories_and_the_config_are_written_under_either_window_manager(
-        self, *, wm: str, dev_mode: bool
+    def test_the_directories_and_the_config_are_written_in_either_mode(
+        self, *, dev_mode: bool
     ) -> None:
         for fragment in ("ensure the config and symlink directories", "write the config"):
-            assert _fragment_ran(fragment, devbox_wm=wm, dev_mode=dev_mode), fragment
+            assert _fragment_ran(fragment, dev_mode=dev_mode), fragment
 
     @pytest.mark.parametrize(
         ("dev_mode", "runs"),
@@ -2123,11 +2073,10 @@ class TestBottomBarTasks:
             ("yes", False),
         ],
     )
-    def test_the_agent_status_is_read_outside_dev_mode_only_under_either_window_manager(
+    def test_the_agent_status_is_read_outside_dev_mode_only(
         self, *, dev_mode: object, runs: bool
     ) -> None:
-        for wm in ("rift", "aerospace"):
-            assert _fragment_ran("check the LaunchAgent", dev_mode=dev_mode, devbox_wm=wm) is runs
+        assert _fragment_ran("check the LaunchAgent", dev_mode=dev_mode) is runs
 
     def test_the_agent_status_check_is_a_read_that_never_changes_or_fails_and_runs_in_check_mode(
         self,
@@ -2142,14 +2091,10 @@ class TestBottomBarTasks:
         assert argv[:2] == ["/bin/launchctl", "print"]
         assert argv[2] == f"gui/{{{{ ansible_facts['user_uid'] }}}}/{AGENT_LABEL}"
 
-    @pytest.mark.parametrize(
-        ("wm", "link_step"),
-        [("rift", "link the instance name"), ("aerospace", "remove the instance name")],
-    )
     def test_in_dev_mode_only_the_files_under_the_dotfiles_root_are_touched_and_no_result_is_read(
-        self, wm: str, link_step: str
+        self,
     ) -> None:
-        context = {"dev_mode": True, "devbox_wm": wm, "ansible_check_mode": False}
+        context = {"dev_mode": True, "ansible_check_mode": False}
 
         ran = [str(task["name"]) for task in _bottom_tasks() if _holds(task, **context)]
 
@@ -2157,20 +2102,24 @@ class TestBottomBarTasks:
         for fragment in (
             "ensure the config and symlink directories",
             "write the config",
-            link_step,
+            "link the instance name",
         ):
             assert [name for name in ran if fragment in name], fragment
 
-    @pytest.mark.parametrize(
-        ("dev_mode", "wm", "installed"),
-        [(False, "rift", True), (False, "aerospace", False), (True, "rift", False)],
-    )
-    def test_the_plist_is_installed_under_rift_outside_dev_mode_only(
-        self, *, dev_mode: bool, wm: str, installed: bool
+    @pytest.mark.parametrize(("dev_mode", "installed"), [(False, True), (True, False)])
+    def test_the_plist_is_installed_outside_dev_mode_only(
+        self, *, dev_mode: bool, installed: bool
     ) -> None:
-        ran = _fragment_ran("install the LaunchAgent", dev_mode=dev_mode, devbox_wm=wm)
+        ran = _fragment_ran("install the LaunchAgent", dev_mode=dev_mode)
 
         assert ran is installed
+
+    @pytest.mark.parametrize(
+        "fragment",
+        ["ensure the LaunchAgent and log directories", "install the LaunchAgent"],
+    )
+    def test_the_agent_block_is_gated_on_dev_mode_alone(self, fragment: str) -> None:
+        assert _conditions(_bottom(fragment)) == ["not (dev_mode | default(false) | bool)"]
 
     def test_the_plist_is_written_to_the_launch_agents_directory_readable_but_not_group_writable(
         self,
@@ -2184,71 +2133,49 @@ class TestBottomBarTasks:
         assert _bottom("install the LaunchAgent")["register"] == "devbox_bottom_bar_plist"
 
     @pytest.mark.parametrize(
-        ("dev_mode", "wm", "check_mode", "plist_changed", "rc"),
-        list(
-            itertools.product(
-                [False, True], ["rift", "aerospace"], [False, True], [False, True], [0, 113]
-            )
-        ),
+        ("dev_mode", "check_mode", "plist_changed", "rc"),
+        list(itertools.product([False, True], [False, True], [False, True], [0, 113])),
     )
     def test_a_changed_plist_unloads_the_loaded_agent_before_it_is_bootstrapped_again(
-        self, *, dev_mode: bool, wm: str, check_mode: bool, plist_changed: bool, rc: int
+        self, *, dev_mode: bool, check_mode: bool, plist_changed: bool, rc: int
     ) -> None:
         ran = _fragment_ran(
             "unload the old definition",
             dev_mode=dev_mode,
-            devbox_wm=wm,
             ansible_check_mode=check_mode,
             devbox_bottom_bar_plist={"changed": plist_changed},
             devbox_bottom_bar_status={"rc": rc},
         )
 
-        assert ran is (
-            not dev_mode and wm == "rift" and not check_mode and plist_changed and rc == 0
-        )
+        assert ran is (not dev_mode and not check_mode and plist_changed and rc == 0)
 
     @pytest.mark.parametrize(
-        ("dev_mode", "wm", "check_mode", "plist_changed", "rc"),
-        list(
-            itertools.product(
-                [False, True], ["rift", "aerospace"], [False, True], [False, True], [0, 113]
-            )
-        ),
+        ("dev_mode", "check_mode", "plist_changed", "rc"),
+        list(itertools.product([False, True], [False, True], [False, True], [0, 113])),
     )
     def test_the_agent_is_bootstrapped_when_its_plist_changed_or_it_is_not_loaded(
-        self, *, dev_mode: bool, wm: str, check_mode: bool, plist_changed: bool, rc: int
+        self, *, dev_mode: bool, check_mode: bool, plist_changed: bool, rc: int
     ) -> None:
         ran = _fragment_ran(
             "bootstrap the LaunchAgent",
             dev_mode=dev_mode,
-            devbox_wm=wm,
             ansible_check_mode=check_mode,
             devbox_bottom_bar_plist={"changed": plist_changed},
             devbox_bottom_bar_status={"rc": rc},
         )
 
-        assert ran is (
-            not dev_mode and wm == "rift" and not check_mode and (plist_changed or rc != 0)
-        )
+        assert ran is (not dev_mode and not check_mode and (plist_changed or rc != 0))
 
     @pytest.mark.parametrize(
-        ("dev_mode", "wm", "check_mode", "config_changed", "plist_changed", "rc"),
+        ("dev_mode", "check_mode", "config_changed", "plist_changed", "rc"),
         list(
-            itertools.product(
-                [False, True],
-                ["rift", "aerospace"],
-                [False, True],
-                [False, True],
-                [False, True],
-                [0, 113],
-            )
+            itertools.product([False, True], [False, True], [False, True], [False, True], [0, 113])
         ),
     )
     def test_the_bar_is_reloaded_only_for_a_changed_config_on_an_already_running_unchanged_agent(
         self,
         *,
         dev_mode: bool,
-        wm: str,
         check_mode: bool,
         config_changed: bool,
         plist_changed: bool,
@@ -2257,7 +2184,6 @@ class TestBottomBarTasks:
         ran = _fragment_ran(
             "reload the changed config",
             dev_mode=dev_mode,
-            devbox_wm=wm,
             ansible_check_mode=check_mode,
             devbox_bottom_bar_config={"changed": config_changed},
             devbox_bottom_bar_plist={"changed": plist_changed},
@@ -2265,12 +2191,7 @@ class TestBottomBarTasks:
         )
 
         assert ran is (
-            not dev_mode
-            and wm == "rift"
-            and not check_mode
-            and config_changed
-            and not plist_changed
-            and rc == 0
+            not dev_mode and not check_mode and config_changed and not plist_changed and rc == 0
         )
 
     def test_the_reload_command_is_bottom_bar_reload_not_the_top_bars(self) -> None:
@@ -2292,39 +2213,24 @@ class TestBottomBarTasks:
             "{{ ansible_facts['env']['HOME'] }}/Library/LaunchAgents/local.bottom-bar.plist",
         ]
 
-    def test_both_unload_commands_boot_out_the_agents_service_target(self) -> None:
-        for nth_fragment in ("unload the old definition", "unload the LaunchAgent"):
-            assert _bottom_args(nth_fragment)["argv"] == [
-                "/bin/launchctl",
-                "bootout",
-                f"gui/{{{{ ansible_facts['user_uid'] }}}}/{AGENT_LABEL}",
-            ]
+    def test_the_unload_after_a_plist_change_boots_out_the_agents_service_target(self) -> None:
+        assert _bottom_args("unload the old definition")["argv"] == [
+            "/bin/launchctl",
+            "bootout",
+            f"gui/{{{{ ansible_facts['user_uid'] }}}}/{AGENT_LABEL}",
+        ]
 
-    @pytest.mark.parametrize(
-        ("dev_mode", "wm", "check_mode", "rc"),
-        list(itertools.product([False, True], ["rift", "aerospace"], [False, True], [0, 113])),
-    )
-    def test_outside_rift_a_loaded_agent_is_booted_out_and_its_plist_removed(
-        self, *, dev_mode: bool, wm: str, check_mode: bool, rc: int
+    def test_that_unload_is_the_only_bootout_so_a_running_agent_is_never_stopped_otherwise(
+        self,
     ) -> None:
-        context = {
-            "dev_mode": dev_mode,
-            "devbox_wm": wm,
-            "ansible_check_mode": check_mode,
-            "devbox_bottom_bar_status": {"rc": rc},
-        }
+        bootouts = [
+            str(task["name"])
+            for task in _bottom_tasks()
+            if "bootout" in cast("dict[str, list[str]]", task.get(COMMAND, {})).get("argv", [])
+        ]
 
-        assert _fragment_ran("unload the LaunchAgent", **context) is (
-            not dev_mode and wm != "rift" and not check_mode and rc == 0
-        )
-        assert _fragment_ran("remove the LaunchAgent", **context) is (not dev_mode and wm != "rift")
-
-    def test_the_removed_plist_is_the_one_the_install_task_writes(self) -> None:
-        install = _bottom_args("install the LaunchAgent")
-        removal = _bottom_args("remove the LaunchAgent")
-
-        assert removal["state"] == "absent"
-        assert removal["path"] == install["dest"]
+        assert len(bootouts) == 1
+        assert "unload the old definition" in bootouts[0]
 
     @pytest.mark.parametrize(
         ("context", "expected"),
@@ -2363,7 +2269,7 @@ class TestBottomBarTasks:
             ),
         ],
     )
-    def test_the_agent_steps_that_run_under_rift_are_these_in_order(
+    def test_the_agent_steps_that_run_are_these_in_order(
         self, context: dict[str, object], expected: list[str]
     ) -> None:
         agent_steps = (
@@ -2379,7 +2285,7 @@ class TestBottomBarTasks:
             fragment for name in ran for fragment in agent_steps if fragment in name
         ] == expected
 
-    def test_the_launch_agents_and_log_directories_are_ensured_under_rift_only(self) -> None:
+    def test_the_launch_agents_and_log_directories_are_ensured_outside_dev_mode_only(self) -> None:
         task = _bottom("ensure the LaunchAgent and log directories")
         args = _bottom_args("ensure the LaunchAgent and log directories")
 
@@ -2387,16 +2293,9 @@ class TestBottomBarTasks:
         assert args["mode"] == "0755"
         assert args["path"] == "{{ ansible_facts['env']['HOME'] }}/Library/{{ item }}"
         assert task["loop"] == ["LaunchAgents", "Logs"]
-        for dev_mode, wm, runs in [
-            (False, "rift", True),
-            (False, "aerospace", False),
-            (True, "rift", False),
-            (True, "aerospace", False),
-        ]:
-            ran = _fragment_ran(
-                "ensure the LaunchAgent and log directories", dev_mode=dev_mode, devbox_wm=wm
-            )
-            assert ran is runs, (dev_mode, wm)
+        for dev_mode, runs in [(False, True), (True, False)]:
+            ran = _fragment_ran("ensure the LaunchAgent and log directories", dev_mode=dev_mode)
+            assert ran is runs, dev_mode
 
     def test_the_ensured_directories_are_where_the_plist_and_its_log_go(self) -> None:
         ensured = cast("list[str]", _bottom("ensure the LaunchAgent and log directories")["loop"])
@@ -2421,9 +2320,6 @@ class TestBottomBarTasks:
         assert at("install the LaunchAgent") < at("unload the old definition")
         assert at("unload the old definition") < at("bootstrap the LaunchAgent")
         assert at("bootstrap the LaunchAgent") < at("reload the changed config")
-        assert at("check the LaunchAgent") < at("unload the LaunchAgent")
-        assert at("unload the LaunchAgent") < at("remove the LaunchAgent")
-        assert at("remove the instance name") < at("check the LaunchAgent")
 
     def test_the_bottom_bar_tasks_use_the_registered_names_the_conditions_read(self) -> None:
         registers = {str(task["register"]) for task in _bottom_tasks() if "register" in task}

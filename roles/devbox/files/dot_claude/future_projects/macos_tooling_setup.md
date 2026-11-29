@@ -92,8 +92,10 @@ fixed-proportion frames (the Ion/i3 model above) to awesome-wm-style **dynamic,
 app-agnostic layout algorithms** (`tile`/`max`/`columns`, cycled by a key). A
 working uv project (`aerospace-layouts`, at
 `roles/devbox/files/.config/aerospace/layouts/`) now exists and `tile` is
-live-verified. See `aerospace_tier2_progress.md` for full status and the resume
-point (keybinding wiring + Ansible deploy still pending).
+live-verified.
+
+**Update 2026-11-29:** AeroSpace and `aerospace-layouts` were removed from the
+repository; Rift (master-stack, global workspaces) replaced them.
 
 **Original minimal example (superseded by the shipped file above):**
 

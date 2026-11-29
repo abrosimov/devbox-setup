@@ -17,5 +17,5 @@
 - name: Report that the Spaces change needs a new login
   ansible.builtin.debug:
     msg: >-
-      "Displays have separate Spaces" changed for devbox_wm={{ devbox_wm }}.
+      "Displays have separate Spaces" changed (Rift needs it on).
       Log out and back in for it to take effect.

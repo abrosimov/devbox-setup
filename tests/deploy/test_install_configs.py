@@ -318,7 +318,6 @@ def test_otelbox_client_material_tasks_are_darwin_only(task_name: str) -> None:
     [
         "Bootstrap Claude hooks venv via uv sync",
         "Bootstrap Antigravity hooks venv via uv sync",
-        "Bootstrap AeroSpace layouts venv via uv sync",
     ],
 )
 def test_uv_sync_bootstrap_skips_under_check_mode(task_name: str) -> None:
@@ -328,20 +327,24 @@ def test_uv_sync_bootstrap_skips_under_check_mode(task_name: str) -> None:
     # file/synchronize task never actually created aborts for real instead
     # of skipping. `creates:` cannot fix this, since it is evaluated after
     # the chdir has already failed. `not ansible_check_mode` is the
-    # guard that keeps these three `--check` runs honest.
+    # guard that keeps these two `--check` runs honest.
     conditions = _conditions(_task(task_name))
 
     assert "not ansible_check_mode" in conditions
-    for wm in ("aerospace", "rift"):
-        assert not _holds(conditions, devbox_wm=wm, ansible_check_mode=True)
+    assert not _holds(conditions, ansible_check_mode=True)
+    assert _holds(conditions, ansible_check_mode=False)
 
 
-def test_aerospace_layouts_venv_bootstrap_runs_only_for_aerospace_outside_check_mode() -> None:
-    conditions = _conditions(_task("Bootstrap AeroSpace layouts venv via uv sync"))
+def test_no_task_deploys_or_bootstraps_aerospace() -> None:
+    mentioning = [
+        task["name"]
+        for task in _tasks
+        if "aerospace" in json.dumps({k: v for k, v in task.items() if k != "name"}).lower()
+    ]
 
-    assert conditions == ["devbox_wm == 'aerospace'", "not ansible_check_mode"]
-    assert _holds(conditions, devbox_wm="aerospace", ansible_check_mode=False)
-    assert not _holds(conditions, devbox_wm="rift", ansible_check_mode=False)
+    assert mentioning == []
+    for source in ("aerospace.toml", "layouts/pyproject.toml"):
+        assert not (REPO_ROOT / "roles/devbox/files/.config/aerospace" / source).exists()
 
 
 def _conditions(task: dict[str, object]) -> list[str]:

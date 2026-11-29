@@ -126,7 +126,13 @@ super = "{{ devbox_rift_super }}"
 "super + Shift + Semicolon" = { binding_mode = "service" }
 
 # Launchers.
-"super + Shift + B" = { exec = ["/usr/bin/open", "-a", "Zen"] }
+# Super holds Option, and a Firefox-based browser started while Option is down
+# opens in troubleshoot mode; the variable turns that key check off.
+"super + Shift + B" = { exec = ["/usr/bin/open", "--env", "MOZ_DISABLE_SAFE_MODE_KEY=1", "-a", "Zen"] }
+# A new kitty OS window in the running instance: kitty's own
+# macos-launch-services-cmdline puts the Dock-started instance in the same
+# single-instance group. Rift runs with / as its directory, hence --directory.
+"Meta + Enter" = { exec = ["/Applications/kitty.app/Contents/MacOS/kitty", "--single-instance", "--directory", "{{ ansible_facts['env']['HOME'] }}"] }
 
 # Binding modes come after every [keys] entry: a table header scopes the keys
 # that follow it.

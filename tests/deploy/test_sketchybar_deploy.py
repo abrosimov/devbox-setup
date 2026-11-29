@@ -127,7 +127,8 @@ def _edge_packages(profile: str, **edge: object) -> Doc:
 
 
 def _rift_workspace_names(profile: str) -> list[str]:
-    config = tomllib.loads(_render(RIFT_TEMPLATE, profile))
+    facts = {"env": {"HOME": "/Users/tester"}}
+    config = tomllib.loads(_render(RIFT_TEMPLATE, profile, ansible_facts=facts))
     names = config["virtual_workspaces"]["workspace_names"]
     assert isinstance(names, list)
     return [str(name) for name in names]

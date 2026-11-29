@@ -6,6 +6,7 @@ import ast
 import itertools
 import plistlib
 import re
+import shlex
 from pathlib import Path
 from typing import TYPE_CHECKING, Final, cast
 
@@ -27,6 +28,7 @@ INSTALL_CONFIGS = ROLE / "tasks/install_configs.yml"
 KITTY_DIR = ROLE / "files/.config/kitty"
 KITTY_SESSION = KITTY_DIR / "kitty_session.py"
 KITTY_CONF = KITTY_DIR / "kitty.conf"
+CMDLINE = KITTY_DIR / "macos-launch-services-cmdline"
 
 HOME = "/Users/ci"
 USER_UID = 501
@@ -183,6 +185,20 @@ class TestSocketDirectory:
         )
 
         assert Path(listen_on.replace("${HOME}", HOME)).parent == Path(path)
+
+
+class TestMacosLaunchServicesCmdline:
+    def test_the_file_sits_in_the_kitty_directory_the_playbook_deploys(self) -> None:
+        deploy = _task(_tasks(INSTALL_CONFIGS), "Deploy dotfile directories")
+
+        assert CMDLINE.is_file()
+        assert CMDLINE.parent == KITTY_DIR
+        assert ".config/kitty" in cast("list[str]", deploy["loop"])
+
+    def test_it_puts_dock_launches_in_the_single_instance_group(self) -> None:
+        arguments = shlex.split(CMDLINE.read_text(encoding="utf-8"))
+
+        assert "--single-instance" in arguments
 
 
 class TestLaunchAgentTasks:

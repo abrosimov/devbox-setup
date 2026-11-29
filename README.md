@@ -148,7 +148,12 @@ stopped and out of the login items.
   workspaces 1–9, `master_stack` everywhere, workspaces 1–5 on the main display
   and 6–9 on the side one (`devbox_rift_display_main` / `_side`), every binding
   on one Super modifier (`devbox_rift_super`, default Ctrl+Opt, which
-  Caps Lock sends through the Karabiner rule "Caps Lock → Control+Option"). A running Rift
+  Caps Lock sends through the Karabiner rule "Caps Lock → Control+Option"),
+  except Cmd+Enter, which opens a new kitty window in the running instance
+  (`--single-instance`, also set for Dock launches by kitty's
+  `macos-launch-services-cmdline`). Super+Shift+B starts Zen with
+  `MOZ_DISABLE_SAFE_MODE_KEY=1`, because the Option that Super holds would
+  otherwise put it in troubleshoot mode. A running Rift
   is reloaded after a change; if it rejects the file, the previous one
   (`config.toml.prev`) is put back and the run fails.
 - **Switching to Rift** takes two runs and one manual step, because Rift needs

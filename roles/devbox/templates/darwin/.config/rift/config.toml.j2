@@ -31,10 +31,11 @@ master_side = "left"
 new_window_placement = "master"
 
 [settings.layout.gaps.outer]
-# Room for SketchyBar, which replaces the hidden macOS menu bar.
+# Room for SketchyBar, which replaces the hidden macOS menu bar, and for the
+# bottom bar.
 top = {{ devbox_sketchybar_height + 1 }}
 left = 1
-bottom = 1
+bottom = {{ devbox_bottom_bar_height + 1 }}
 right = 1
 
 [settings.layout.gaps.inner]

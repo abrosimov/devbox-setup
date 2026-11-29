@@ -4,7 +4,10 @@
 --
 -- Declares the bar and its items only. No item runs an update script: every
 -- value is pushed by Hammerspoon (~/.hammerspoon/modules/bar.lua), which owns
--- the item names used here. The only scripts are the workspaces' click actions.
+-- the item names used here. The only scripts are mouse actions: clicks, and
+-- the workspaces' hover outline and scroll-to-switch. The outline is a property
+-- Hammerspoon never sets, so neither overwrites the other. The window list
+-- lives in the bottom bar (~/.config/bottom_bar/sketchybarrc).
 -- SketchyBar runs this file through `sh -c`, so the shebang picks Homebrew's
 -- lua from the service's PATH.
 
@@ -12,8 +15,14 @@ local HEIGHT = {{ devbox_sketchybar_height }}
 local FONT = "{{ devbox_sketchybar_font }}"
 
 -- Kanagawa; the same values as modules/bar_render.lua.
-local BG = "0xff1f1f28"
-local FG = "0xffdcd7ba"
+local BG = "0xff1f1f28" -- sumiInk1
+local FG = "0xffdcd7ba" -- fujiWhite
+local GROUP_BG = "0xff2a2a37" -- sumiInk2
+local GROUP_BORDER = "0xff363646" -- sumiInk3
+local ACCENT = "0xff7e9cd8" -- crystalBlue
+local NONE = "0x00000000"
+
+local RIFT_CLI = '"$HOME/.local/bin/rift-cli"'
 
 local args = {}
 local function add(...)
@@ -42,9 +51,51 @@ add(
 	"padding_right=3"
 )
 
+-- A rounded pill behind a group of items.
+local function group(name, members)
+	add("--add", "bracket", name, table.unpack(members))
+	add(
+		"--set",
+		name,
+		"background.drawing=on",
+		"background.color=" .. GROUP_BG,
+		"background.border_color=" .. GROUP_BORDER,
+		"background.border_width=1",
+		"background.corner_radius=7",
+		"background.height=" .. (HEIGHT - 6)
+	)
+end
+
+-- Hover outlines the workspace; scrolling switches at most once a second,
+-- because one swipe sends a burst of events, each to its own shell (the lock
+-- makes the check atomic). $BAR_NAME is the bar the script runs for.
+local WORKSPACE_SCRIPT = table.concat({
+	'case "$SENDER" in',
+	"mouse.entered) c=" .. ACCENT .. " ;;",
+	"mouse.exited) c=" .. NONE .. " ;;",
+	"mouse.scrolled)",
+	-- A delta without a non-zero digit is zero in any spelling: no switch.
+	'case "$SCROLL_DELTA" in *[1-9]*) ;; *) exit 0 ;; esac;',
+	'case "$SCROLL_DELTA" in -*) d=next ;; *) d=prev ;; esac;',
+	[[f="${TMPDIR:-/tmp}/sketchybar-workspace-scroll";]],
+	[[now=$(/usr/bin/perl -MTime::HiRes=time -e 'printf "%d", time * 1000') || exit 0;]],
+	[[if ! mkdir "$f.lock" 2>/dev/null; then]],
+	[[age=$(( $(date +%s) - $(stat -f %m "$f.lock" 2>/dev/null || date +%s) ));]],
+	[=[[ "$age" -gt 5 ] && rmdir "$f.lock" 2>/dev/null; exit 0; fi;]=],
+	[[last=$(cat "$f" 2>/dev/null); case "$last" in ''|*[!0-9]*) last=0 ;; esac;]],
+	-- A stamp from the future (the clock was set back) counts as no record.
+	[=[[ "$last" -gt "$now" ] && last=0;]=],
+	[=[if [ $((now - last)) -lt 1000 ]; then rmdir "$f.lock"; exit 0; fi;]=],
+	[[echo "$now" >"$f"; rmdir "$f.lock";]],
+	"exec " .. RIFT_CLI .. ' execute workspace "$d" ;;',
+	"*) exit 0 ;;",
+	"esac;",
+	'"$BAR_NAME" --animate tanh 8 --set "$NAME" background.border_color=$c',
+}, " ")
+
 -- Workspaces 1-9; Hammerspoon sets each one's display, label and colours.
--- A click switches to the workspace; Rift numbers them from 0. The click
--- script runs through `sh -c`, which expands $HOME.
+-- A click switches to the workspace; Rift numbers them from 0. The scripts
+-- run through `sh -c`, which expands $HOME.
 for n = 1, 9 do
 	local item = "ws." .. n
 	add(
@@ -57,24 +108,53 @@ for n = 1, 9 do
 		"label=" .. n,
 		"label.padding_left=7",
 		"label.padding_right=7",
+		"background.drawing=on",
 		"background.corner_radius=5",
-		"background.height=" .. (HEIGHT - 8),
-		'click_script="$HOME/.local/bin/rift-cli" execute workspace switch ' .. (n - 1),
-		"drawing=off"
+		"background.height=" .. (HEIGHT - 12),
+		"background.border_width=1",
+		"background.border_color=" .. NONE,
+		"click_script=" .. RIFT_CLI .. " execute workspace switch " .. (n - 1),
+		"script=" .. WORKSPACE_SCRIPT,
+		"drawing=off",
+		"--subscribe",
+		item,
+		"mouse.entered",
+		"mouse.exited",
+		"mouse.scrolled"
 	)
 end
+group("workspaces", { "/ws\\..*/" })
 
-add("--add", "item", "front_app", "left", "--set", "front_app", "padding_left=12")
-
--- Right side, rightmost first. The otelbox edge item exists only where the
+-- Right side, rightmost first, in two groups: the session (input source,
+-- battery, clock) and the load. The otelbox edge item exists only where the
 -- edge runs; Hammerspoon reads the declared items and sets it only then.
-local RIGHT = { "clock", "battery", "ram", "cpu", {% if devbox_packages.otelbox_edge.enabled | default(true) %}"edge", {% endif %}"input" }
+local SESSION = { "clock", "battery", "input" }
+local LOAD = { "ram", "cpu", {% if devbox_packages.otelbox_edge.enabled | default(true) %}"edge"{% endif %} }
 -- These items have an icon: a Nerd Font glyph that Hammerspoon sets.
 local ICON_PROPS = { "icon.drawing=on", "icon.font=" .. FONT, "icon.padding_right=4" }
 local ICON = { cpu = ICON_PROPS, ram = ICON_PROPS, edge = ICON_PROPS }
-for _, item in ipairs(RIGHT) do
-	add("--add", "item", item, "right", "--set", item, "padding_left=10", table.unpack(ICON[item] or {}))
+-- A reading opens the app that explains it.
+local CLICK = {
+	cpu = 'click_script=open -a "Activity Monitor"',
+	ram = 'click_script=open -a "Activity Monitor"',
+	clock = "click_script=open -a Calendar",
+}
+local function right(items)
+	for _, item in ipairs(items) do
+		local props = { "padding_left=6", "padding_right=6" }
+		for _, p in ipairs(ICON[item] or {}) do
+			props[#props + 1] = p
+		end
+		props[#props + 1] = CLICK[item]
+		add("--add", "item", item, "right", "--set", item, table.unpack(props))
+	end
 end
+right(SESSION)
+-- A transparent gap between the two groups.
+add("--add", "item", "gap.right", "right", "--set", "gap.right", "width=8", "label.drawing=off")
+right(LOAD)
+group("session", SESSION)
+group("load", LOAD)
 
 local function quote(s)
 	return "'" .. s:gsub("'", "'\\''") .. "'"

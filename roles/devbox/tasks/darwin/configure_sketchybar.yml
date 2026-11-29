@@ -1,5 +1,6 @@
 ---
-# SketchyBar: the status bar drawn in place of the hidden macOS menu bar.
+# SketchyBar: the status bar drawn in place of the hidden macOS menu bar, and
+# the bottom bar below the windows (end of this file).
 #
 # The config only declares the items; Hammerspoon (.hammerspoon/modules/bar.lua,
 # deployed by install_configs.yml) pushes everything the bar shows. The bar
@@ -47,3 +48,130 @@
     - devbox_sketchybar_config is changed
     - devbox_sketchybar_service is not changed
   tags: [configs, macos, sketchybar]
+
+# --- Bottom bar ---------------------------------------------------------------
+# A second SketchyBar instance with the windows of each display's workspace.
+# SketchyBar names an instance after the binary it was started as, so the
+# `bottom_bar` symlink makes one that reads ~/.config/bottom_bar/sketchybarrc
+# and answers only to `bottom_bar` commands. Homebrew's service runs only
+# `sketchybar`, so the LaunchAgent local.bottom-bar runs this one. Rift's outer
+# bottom gap leaves room for it; under AeroSpace neither the agent nor the
+# symlink exists, and Hammerspoon pushes to the bottom bar only while the
+# symlink does.
+
+- name: "Bottom bar — ensure the config and symlink directories"
+  ansible.builtin.file:
+    path: "{{ devbox_paths.dotfiles_root_dir }}/{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - .config/bottom_bar
+    - .local/bin
+  tags: [configs, macos, sketchybar]
+
+- name: "Bottom bar — write the config"
+  ansible.builtin.template:
+    src: darwin/.config/bottom_bar/sketchybarrc.j2
+    dest: "{{ devbox_paths.dotfiles_root_dir }}/.config/bottom_bar/sketchybarrc"
+    mode: "0755"
+  register: devbox_bottom_bar_config
+  tags: [configs, macos, sketchybar]
+
+- name: "Bottom bar — link the instance name to SketchyBar under Rift"
+  ansible.builtin.file:
+    path: "{{ devbox_paths.dotfiles_root_dir }}/.local/bin/bottom_bar"
+    src: /opt/homebrew/bin/sketchybar
+    state: link
+    force: true
+  when: devbox_wm == 'rift'
+  tags: [configs, macos, sketchybar]
+
+- name: "Bottom bar — remove the instance name outside Rift"
+  ansible.builtin.file:
+    path: "{{ devbox_paths.dotfiles_root_dir }}/.local/bin/bottom_bar"
+    state: absent
+  when: devbox_wm != 'rift'
+  tags: [configs, macos, sketchybar]
+
+- name: "Bottom bar — check the LaunchAgent"
+  ansible.builtin.command:
+    argv: [/bin/launchctl, print, "gui/{{ ansible_facts['user_uid'] }}/local.bottom-bar"]
+  register: devbox_bottom_bar_status
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  when: not (dev_mode | default(false) | bool)
+  tags: [configs, macos, sketchybar]
+
+- name: "Bottom bar — run the LaunchAgent under Rift"
+  when:
+    - not (dev_mode | default(false) | bool)
+    - devbox_wm == 'rift'
+  tags: [configs, macos, sketchybar]
+  block:
+    - name: "Bottom bar — ensure the LaunchAgent and log directories"
+      ansible.builtin.file:
+        path: "{{ ansible_facts['env']['HOME'] }}/Library/{{ item }}"
+        state: directory
+        mode: "0755"
+      loop: [LaunchAgents, Logs]
+
+    - name: "Bottom bar — install the LaunchAgent"
+      ansible.builtin.template:
+        src: darwin/Library/LaunchAgents/local.bottom-bar.plist.j2
+        dest: "{{ ansible_facts['env']['HOME'] }}/Library/LaunchAgents/local.bottom-bar.plist"
+        mode: "0644"
+      register: devbox_bottom_bar_plist
+
+    # bootstrap fails on an already-loaded service, so a changed plist is
+    # unloaded first.
+    - name: "Bottom bar — unload the old definition after a plist change"
+      ansible.builtin.command:
+        argv: [/bin/launchctl, bootout, "gui/{{ ansible_facts['user_uid'] }}/local.bottom-bar"]
+      changed_when: true
+      when:
+        - not ansible_check_mode
+        - devbox_bottom_bar_plist is changed
+        - devbox_bottom_bar_status.rc == 0
+
+    - name: "Bottom bar — bootstrap the LaunchAgent"
+      ansible.builtin.command:
+        argv:
+          - /bin/launchctl
+          - bootstrap
+          - "gui/{{ ansible_facts['user_uid'] }}"
+          - "{{ ansible_facts['env']['HOME'] }}/Library/LaunchAgents/local.bottom-bar.plist"
+      changed_when: true
+      when:
+        - not ansible_check_mode
+        - devbox_bottom_bar_plist is changed or devbox_bottom_bar_status.rc != 0
+
+    # A bar that has just been bootstrapped has already read the new file.
+    - name: "Bottom bar — reload the changed config"
+      ansible.builtin.command:
+        argv: ["{{ ansible_facts['env']['HOME'] }}/.local/bin/bottom_bar", --reload]
+      changed_when: true
+      when:
+        - not ansible_check_mode
+        - devbox_bottom_bar_config is changed
+        - devbox_bottom_bar_plist is not changed
+        - devbox_bottom_bar_status.rc == 0
+
+- name: "Bottom bar — stop and remove the LaunchAgent outside Rift"
+  when:
+    - not (dev_mode | default(false) | bool)
+    - devbox_wm != 'rift'
+  tags: [configs, macos, sketchybar]
+  block:
+    - name: "Bottom bar — unload the LaunchAgent"
+      ansible.builtin.command:
+        argv: [/bin/launchctl, bootout, "gui/{{ ansible_facts['user_uid'] }}/local.bottom-bar"]
+      changed_when: true
+      when:
+        - not ansible_check_mode
+        - devbox_bottom_bar_status.rc == 0
+
+    - name: "Bottom bar — remove the LaunchAgent"
+      ansible.builtin.file:
+        path: "{{ ansible_facts['env']['HOME'] }}/Library/LaunchAgents/local.bottom-bar.plist"
+        state: absent

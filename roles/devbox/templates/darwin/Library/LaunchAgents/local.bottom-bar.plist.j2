@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Managed by devbox (roles/devbox/templates/darwin/Library/LaunchAgents/local.bottom-bar.plist.j2).
+  Runs the bottom bar: SketchyBar started through the `bottom_bar` symlink, which
+  makes it a second instance that reads ~/.config/bottom_bar/sketchybarrc.
+  Homebrew's service can run only the `sketchybar` instance. Installed by
+  darwin/configure_sketchybar.yml only while Rift is the window manager.
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>local.bottom-bar</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>{{ ansible_facts['env']['HOME'] }}/.local/bin/bottom_bar</string>
+    </array>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <!-- The rc and the item scripts call `bottom_bar` and `lua` by name. -->
+        <key>PATH</key>
+        <string>{{ ansible_facts['env']['HOME'] }}/.local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+        <key>LANG</key>
+        <string>en_US.UTF-8</string>
+    </dict>
+
+    <key>RunAtLoad</key>
+    <true/>
+
+    <key>KeepAlive</key>
+    <true/>
+
+    <key>ThrottleInterval</key>
+    <integer>10</integer>
+
+    <key>ProcessType</key>
+    <string>Interactive</string>
+
+    <key>LimitLoadToSessionType</key>
+    <string>Aqua</string>
+
+    <key>StandardErrorPath</key>
+    <string>{{ ansible_facts['env']['HOME'] }}/Library/Logs/bottom-bar.log</string>
+</dict>
+</plist>

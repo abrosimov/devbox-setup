@@ -105,6 +105,10 @@ devbox_rift_display_side: ["PA169CDV", "builtin"]
 # keeps windows below it: its outer top gap is this height plus one.
 devbox_sketchybar_height: 32
 devbox_sketchybar_font: "MesloLGS Nerd Font Mono:Bold:13.0"
+# The bottom bar (templates/darwin/.config/bottom_bar/sketchybarrc.j2), a second
+# SketchyBar instance with the windows of each display's workspace. Rift's
+# outer bottom gap is this height plus one.
+devbox_bottom_bar_height: 24
 
 # Profile extension points — overridden in profiles/*.yml.
 # Lists are concatenated with base lists in task files via `+`.

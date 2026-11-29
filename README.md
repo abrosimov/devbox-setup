@@ -204,8 +204,25 @@ and the menu bar goes back to the macOS default (hidden in full screen only).
 - **Bar.** `~/.config/sketchybar/sketchybarrc` is a Lua script rendered from
   `roles/devbox/templates/darwin/.config/sketchybar/sketchybarrc.j2`
   (`devbox_sketchybar_height`, `devbox_sketchybar_font`). It declares the
-  items and runs no scripts. `tasks/darwin/configure_sketchybar.yml` runs it as
-  a `brew services` service and reloads it after a change.
+  items and runs no update scripts. `tasks/darwin/configure_sketchybar.yml`
+  runs it as a `brew services` service and reloads it after a change.
+- **Look and mouse.** The workspaces, the load (edge, CPU, RAM) and the session
+  (input source, battery, clock) each sit in a rounded pill. A workspace is
+  outlined while the pointer is over it; a click switches to it, and scrolling
+  over it switches to the next or previous one, at most once a second. A click
+  on CPU or RAM opens Activity Monitor, one on the clock opens Calendar.
+- **Bottom bar.** A second SketchyBar instance
+  (`~/.config/bottom_bar/sketchybarrc`, from
+  `templates/darwin/.config/bottom_bar/sketchybarrc.j2`, height
+  `devbox_bottom_bar_height`) shows the windows of the workspace each display
+  shows, the focused one highlighted; a click focuses a window. On the right it
+  shows the pub lease while `~/.local/state/pub-lease/lease.json` exists: the
+  time left, `…` activating, `↺` restoring, `expired`, or `?` when the file
+  cannot be read. SketchyBar names an instance after the binary it is started
+  as, so the symlink `~/.local/bin/bottom_bar` → `sketchybar` makes the second
+  one, run by the LaunchAgent `local.bottom-bar` (Homebrew's service runs only
+  `sketchybar`). Rift's outer bottom gap is its height plus one; with
+  `devbox_wm: aerospace` the agent and the symlink are removed.
 - **Content.** Hammerspoon pushes everything the bar shows
   (`.hammerspoon/modules/bar.lua`):
   - workspaces 1–9, each on its own display, with its layout as one letter
@@ -214,8 +231,8 @@ and the menu bar goes back to the macOS default (hidden in full screen only).
   - an activity mark (yellow) on a hidden workspace where a window opened or a
     title's unread counter `(N)` / `[N]` grew; messengers never mark it, and
     the mark clears when the workspace is shown;
-  - the front app on the left; input source, the otelbox edge, CPU, RAM,
-    battery and the clock on the right;
+  - input source, the otelbox edge, CPU, RAM, battery and the clock on the
+    right;
   - the otelbox edge item (`edge`, only where
     `devbox_packages.otelbox_edge.enabled` is true, since the rc declares it
     only there): the fill of the fullest exporter queue, read every 15 seconds
@@ -233,8 +250,8 @@ and the menu bar goes back to the macOS default (hidden in full screen only).
   event triggers `rift-cli query workspaces`, and the model
   (`modules/bar_model.lua`) compares whole snapshots, because Rift's events
   name the active workspace rather than the window's. Every two seconds the
-  workspaces are queried and the whole bar is pushed again, so a restarted
-  SketchyBar refills itself. The subscriber does not notice a Rift restart (it
+  workspaces are queried and both bars are pushed again, so a restarted
+  bar refills itself. The subscriber does not notice a Rift restart (it
   blocks on Rift's Mach port), so a new Rift process gets a new subscriber.
 
 ## Pub Mode

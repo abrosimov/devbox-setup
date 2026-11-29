@@ -159,6 +159,7 @@ devbox_brew_secondary_casks:
   - freelens
   - zen
   - yubico-authenticator  # YubiKey OATH (TOTP/HOTP) codes, alongside ykman
+  - keepassxc             # KeePass password manager; can unlock a database with a YubiKey
   - goreleaser/tap/goreleaser-pro  # Go release automation (Pro edition, cask); replaces goreleaser formula
   # Window management / awesome-wm-on-mac stack (configured separately).
   - nikitabobko/tap/aerospace  # i3-like tiling window manager (no SIP off)

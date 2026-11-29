@@ -96,6 +96,7 @@ devbox_brew_secondary:
   - cloc           # Count lines of code by language
   - yq             # YAML/JSON/XML processor (like jq for YAML)
   - age            # Simple, modern file encryption (FiloSottile/age)
+  - age-plugin-yubikey # age identities and recipients on YubiKey PIV slots
   - hadolint       # Dockerfile linter — used by post_edit_lint.py
   - swi-prolog     # Prolog runtime — includes built-in LSP support
   - swiftly        # Official Swift toolchain installer and version manager

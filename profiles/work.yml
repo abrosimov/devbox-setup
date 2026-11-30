@@ -10,3 +10,14 @@ devbox_extra_brew_casks:
 devbox_extra_mcp_http_servers:
   - name: atlassian
     url: "https://mcp.atlassian.com/v2/mcp"
+
+# Lean AI mode for Claude Code: the agent pipeline (engineers, planners, ownership
+# routing, fuzzing, formal models) is not deployed and Superpowers supplies the
+# working method. The repository keeps all of it; set this to false and run
+# `make work EXTRA_VARS='--tags ai,claude'` to get the full set back. What is
+# excluded is devbox_ai_lean_exclude in defaults/main/core.yml.
+devbox_ai_lean: true
+devbox_superpowers_enabled: true
+devbox_extra_claude_plugins:
+  - name: superpowers
+    marketplace: claude-plugins-official

@@ -45,7 +45,7 @@ from ai_config.decisions import DecisionSet, DecisionSource, FieldDecision
 from ai_config.document import snapshot_mapping
 from ai_config.resolution import OperationMode, ResolutionError, resolve_documents
 from ai_config.service import inspect_engine, operate_engine
-from ai_config.templating import OMIT_MARKER
+from ai_config.templating import OMIT_ITEM_MARKER, OMIT_MARKER
 
 NO_DECISIONS = DecisionSet(decisions=())
 VARIABLES = {
@@ -534,6 +534,40 @@ class TestOmittedFields:
         rendered = document(json.dumps({"value": OMIT_MARKER, "nested": [{"k": OMIT_MARKER}]}))
 
         assert snapshot_mapping(rendered.rendered) == {"nested": [{}]}
+
+    def test_an_item_marker_drops_the_whole_array_item(self) -> None:
+        rendered = document(
+            json.dumps(
+                {
+                    "hooks": [
+                        {"command": "kept"},
+                        {"_when": OMIT_ITEM_MARKER, "command": "dropped"},
+                    ]
+                }
+            )
+        )
+
+        assert snapshot_mapping(rendered.rendered) == {"hooks": [{"command": "kept"}]}
+
+    def test_an_item_that_renders_the_member_marker_keeps_its_content(self) -> None:
+        source = json.dumps(
+            {
+                "hooks": [
+                    {
+                        "_when": "{{ '@omit-item@' if devbox_drop else '@omit@' }}",
+                        "command": "pipeline",
+                    }
+                ]
+            }
+        )
+
+        def render(*, drop: bool) -> object:
+            variables = {**VARIABLES, "devbox_drop": drop}
+            built = build_repository_document(source.encode(), ConfigurationFormat.JSON, variables)
+            return snapshot_mapping(built.rendered)
+
+        assert render(drop=False) == {"hooks": [{"command": "pipeline"}]}
+        assert render(drop=True) == {"hooks": []}
 
 
 class TestLocalVariables:

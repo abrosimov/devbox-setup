@@ -16,7 +16,8 @@ Companion of `tla-plus`: the decision whether to model at all (§1), the link fr
 prose (§2), counterexample triage (§9) and the report (§10) stay there and apply unchanged.
 
 Every fact below was run on Quint 0.35.0 with Apalache 0.62.4 (JDK 25.0.5+8, linux/amd64, network
-blocked, 2026-11-28); nothing else was measured. Another version may differ: re-run before relying
+blocked, 2026-11-28 and 2026-11-30); nothing else was measured. The help of 0.35.0 also lists a
+third backend, `veil`; nothing about it was measured, so do not use it. Another version may differ: re-run before relying
 on a row.
 
 ## 1. Quint or TLA+
@@ -26,7 +27,7 @@ on a row.
 | Invariants, deadlock, a bounded response as an invariant over a step counter | Quint | Every check Quint has is sound for safety, and the simulator gives feedback in seconds |
 | Liveness under fairness as the main property | TLA+ | Only TLC checks it soundly; Quint reaches TLC only through generated TLA+ (§4) |
 | Refinement of an abstract model | TLA+ | A refinement over generated TLA+ breaks on any rename (§6) |
-| An inductive invariant headed for TLAPS | TLA+ | TLAPS reads TLA+; a generated module has no `Spec` and unreadable names |
+| An inductive invariant headed for TLAPS | TLA+ | TLAPS reads TLA+; a generated module has no `Spec` and unreadable names. An inductive invariant that stops at the checker is Quint's (§2) |
 
 A mixed set is TLA+. Say in the report which language was chosen and why.
 
@@ -37,7 +38,9 @@ A mixed set is TLA+. Say in the report which language was chosen and why.
 | Type check | `quint typecheck m.qnt` | Types and syntax | Any behaviour | 0.8 s |
 | Tests | `quint test --main inst m.qnt` | `run` definitions named `...Test` pass, 10 000 samples each; `--match` selects | Coverage of the state space | 2.5 s |
 | Simulator | `quint run --main inst --invariant Inv --max-steps 30 --max-samples 10000 m.qnt` | Random runs; finds violations | A proof; temporal properties are ignored | 4.1 s (Rust evaluator), 23.1 s with `--backend typescript` |
-| Verify | `quint verify --main inst --invariant Inv --max-steps 18 m.qnt` | Safety up to the step bound, on Apalache | Anything beyond `--max-steps`; temporal properties (§3) | 29.3 s for 18 steps of a two-process model |
+| Verify | `quint verify --main inst --invariant Inv --max-steps 18 m.qnt` | Safety up to the step bound, on Apalache; a deadlock is reported (`error: reached a deadlock`) | Anything beyond `--max-steps`; temporal properties (§3) | 29.3 s for 18 steps of a two-process model |
+| Inductive invariant | `quint verify --invariant Inv --inductive-invariant Ind m.qnt` | `Ind` holds initially, every step keeps it, and it implies `Inv`: no step bound, for this instance | Other instances; `Ind` must open with an assignment (`x.in(0.to(3))`), else `x is used before it is assigned` | 4.6 s on a one-variable model |
+| Reachability | `quint run --observation Reached --max-steps 30 m.qnt` | In how many traces a state was reached: the witness that a pass is not vacuous | That an unobserved state is unreachable | 13 ms |
 
 - `--main` names the module to check; for an instantiated module, the instance
   (`counterLock`), not the parameterised one. An invariant is a `val` of that module, named by
@@ -48,6 +51,14 @@ A mixed set is TLA+. Say in the report which language was chosen and why.
   and `[ok] No violation found`, or `[violation] Found an issue` and `error: found a
   counterexample`, exit 1.
 - Variables of an instance print fully qualified: `counterLock::counter::pc`.
+- Choosing `--max-steps`: an `[ok]` says nothing past the bound. Either say why the bound
+  reaches every state of the instance, or report "no violation up to N steps". Measured: a
+  deadlock of a 3-producer, 2-consumer queue held at 16 steps and was found at 24; the simulator
+  at 30 steps and 10 000 samples missed it and found it at 60 steps and 100 000.
+- `verify` is slow per step: on a ledger model whose TLA+ twin has 35 distinct states it took
+  200 s for 6 steps and gave no result in 290 s for 10. A timeout is not a result. The simulator does not report
+  a deadlock at all; only `verify` does.
+- `--witnesses` is deprecated in favour of `--observation`.
 - `--out-itf dir/f_{seq}.itf.json` into a missing directory crashes the CLI with a Node stack
   trace; create the directory first.
 - Ladder: typecheck, tests, simulator, then `verify` for the properties owners rank first. A
@@ -60,7 +71,7 @@ A mixed set is TLA+. Say in the report which language was chosen and why.
 |------|----------|
 | Never check a temporal property through Apalache. With fairness it stops; without, it can say "holds" for a property TLC shows violated | `Handling fairness is not supported yet!`, exit 1. Without fairness, `Termination = eventually(allDone)` gave `The outcome is: NoError`, `[ok] No violation found`, exit 0 after 454 s to 20 steps; TLC on the same model: exit 13, a lasso ending in stuttering. Apalache searches only among the transitions of `step`, and that has no stuttering transition |
 | Never run `quint verify` with a temporal property where stdin is not a person. Never treat exit 0 alone as a result | Before any temporal property Quint asks `Do you want to proceed with Apalache anyway? (y/N)`. Answered `n`: exit 1, `Aborted`. Stdin at end-of-file (`< /dev/null`): exit 0, only the prompt printed, nothing checked. No flag answers it |
-| Do not use `--backend tlc` | It runs a TLC inside `apalache.jar` whose banner is the time of the run, not a build; passes `-deadlock`, so deadlock checking is off; fixed `-workers auto`, 8 GB heap, no `-fp` or `-seed`; every invariant becomes one `q_inv`, so the violation does not name yours; TLC exit codes 12 and 13 become 1; `--out-itf` is accepted and no file is written |
+| Do not use `--backend tlc` (its help lists `--tlc-config`, a JSON file; not measured) | It runs a TLC inside `apalache.jar` whose banner is the time of the run, not a build; passes `-deadlock`, so deadlock checking is off; fixed `-workers auto`, 8 GB heap, no `-fp` or `-seed`; every invariant becomes one `q_inv`, so the violation does not name yours; TLC exit codes 12 and 13 become 1; `--out-itf` is accepted and no file is written |
 | A violation and a Quint error both exit 1: read the output, not the code | A missing evaluator or Apalache also exits 1; exit 0 is the only code that means a check ran and held, and only for a mode that ran (previous row) |
 | Offline, the simulator needs its evaluator installed beforehand | `run` and `test` default to `--backend rust`, a separate binary (`quint_evaluator` v0.8.0) fetched on first use; offline: `TypeError: fetch failed`. Quint finds it only at `$QUINT_HOME/rust-evaluator-v0.8.0/quint_evaluator`; `--backend typescript` avoids it at about five times the time |
 | `quint verify` needs the Apalache version this Quint release expects, and nothing else | 0.35.0 expects 0.62.4. Found as a running server (`--server-endpoint`, default `localhost:8822`), else at `$QUINT_HOME/apalache-dist-0.62.4/apalache/bin/apalache-mc` (`QUINT_HOME` defaults to `~/.quint`). Absent, Quint tries to download it. A different `--apalache-version` is a different directory name |

@@ -28,7 +28,7 @@ Model when any row scores yes; otherwise write a two-line refusal with the reaso
 | Failure handling | Crash, restart or partial failure must leave an invariant intact |
 | Multi-step protocol | A transaction, handshake, saga or workflow spans several messages or commits |
 | Money or inventory under races | A quantity must never go negative or be double-spent |
-| Non-trivial state machine | More than four states, or transitions that depend on other aggregates |
+| Non-trivial state machine | More than four states (a default, not a law), or transitions that depend on other aggregates |
 
 ## 2. Inputs and the link to prose
 
@@ -61,7 +61,8 @@ answer the model assumes, marked `proposed`; a `proposed` property is never repo
 ## 3. Spec rules
 
 - `TypeOK` is the first invariant in every configuration. Write it so both TLC and Apalache
-  evaluate it: no `\in Seq(S)`; bound sequences by `Len` and element membership.
+  evaluate it: no `\in Seq(S)`, which TLC evaluates and Apalache does not; bound sequences by
+  `Len` and element membership.
 - Every variable is in `vars`; every action ends with `UNCHANGED` for what it leaves alone.
 - Actions are named after domain commands, properties after the invariant they encode. A name
   that promises more than the predicate says (`NoDoublePayment` over a set) is a defect.
@@ -87,16 +88,16 @@ answer the model assumes, marked `proposed`; a `proposed` property is never repo
 | First feedback on safety and liveness | TLC, small instance | Counterexample in minutes | Anything beyond the instance |
 | Liveness with fairness | TLC | `~>`, `[]<>` with WF/SF | Large instances |
 | Safety beyond a handful of constants | Apalache bounded (`--length`, `CInit`) | A constant family per run | Beyond `--length` steps |
-| Safety for every reachable state | Apalache inductive invariant | No step bound | Finding the invariant is the work |
+| Safety for every reachable state | Apalache inductive invariant | No step bound, for the instances `CInit` admits | Other parameter values (only TLAPS covers all); finding the invariant is the work |
 | A citable proof | TLAPS on the inductive invariant | Machine-checked | Expensive; one or two invariants |
 | Algorithm with loops and locks | PlusCal, translated | Readable to engineers | Coarse labels hide interleavings |
 | Abstract and detailed spec | Refinement (`INSTANCE`, `Spec => A!Spec`) in TLC | Detail keeps the guarantees | Needs a mapping |
-| Implementation exists | Trace validation (§8) | Model meets the code | Only executions seen |
+| Implementation exists | Trace validation (§8) | The logged executions are behaviours of the spec | Any execution not logged; that the code does what the spec allows elsewhere |
 
 Ladder: TLC small instance → Apalache bounded with `CInit` → inductive invariant for the safety
 property the owners rank first → trace validation once code exists; TLAPS only on request.
 Budgets: a TLC run stops at thirty minutes or fifty million distinct states and reports the
-partial result; inductive strengthening stops after six rounds. Record every run's command,
+partial result; inductive strengthening stops after six rounds (both are defaults). Record every run's command,
 instance, distinct states or length, time and outcome as the tool printed them.
 
 ## 5. Run
@@ -118,7 +119,8 @@ tlapm Spec.tla
 ```
 
 `.cfg` keys: `SPECIFICATION`, `CONSTANTS` (model values or sets), `INVARIANTS`, `PROPERTIES`,
-`SYMMETRY` (never together with `PROPERTIES`: unsound), `CHECK_DEADLOCK`, `POSTCONDITION`. TLC
+`SYMMETRY` (never with a temporal property: TLC warns that it can miss violations; with
+invariants only it is sound), `CHECK_DEADLOCK`, `POSTCONDITION`. TLC
 flags: `-deadlock` turns deadlock checking off, `-coverage 1` prints action coverage (zero
 coverage is a dead action), `-dump dot out.dot` draws small graphs. A TLAPS proof is the standard
 `Init => Inv`, `Inv /\ [Next]_vars => Inv'`, `Inv => Safety`, `QED BY ..., PTL DEF Spec` with
@@ -126,7 +128,8 @@ coverage is a dead action), `-dump dot out.dot` draws small graphs. A TLAPS proo
 
 ## 6. Apalache specifics
 
-Annotate every `CONSTANT` and `VARIABLE` on the line before it (`\* @type: Set(Str);`); types are
+Apalache refuses a module with an unannotated constant or variable (`typecheck` exits 255,
+`Expected a type annotation`); the rung has then not run. Annotate every `CONSTANT` and `VARIABLE` on the line before it (`\* @type: Set(Str);`); types are
 `Int`, `Bool`, `Str`, `Set(T)`, `Seq(T)`, `A -> B`, `<<A, B>>`, `{ f: Int }`, operators
 `(Int, Str) => Bool`. Operators are inferred; annotate one only when `typecheck` asks. Model
 values from a `.cfg` are strings. `CInit` constrains constants symbolically
@@ -195,7 +198,7 @@ fixture: not an OpenTelemetry trace, never the service logger or the telemetry p
   `IsEvent(name) == l <= Len(Trace) /\ name \in DOMAIN Trace[l] /\ l' = l + 1`; an argument on the line fixes the step, a missing one is chosen with
   `\E`; `POSTCONDITION TraceAccepted` with `TLCGet("stats").diameter = Len(Trace) + 1`;
   `CHECK_DEADLOCK FALSE`. A rejected trace names the first unmatched line.
-- **Scenarios**: happy path single and concurrent (three actors), each admitted failure injected
+- **Scenarios**: happy path single and concurrent (three actors by default), each admitted failure injected
   once, restart. Report accepted, rejected, and actions never exercised.
 
 | Artefact | In git | Edited |
@@ -218,8 +221,8 @@ ever. TLC prints a trace ending in `Back to state N` (the loop starts at state N
 `Stuttering` (the system stands still for ever in the last state). Check, in order: (1) in the
 loop, is some action of the property enabled and never taken? Then fairness is missing or too
 weak (WF vs SF, §3). (2) Is nothing enabled in the loop or at the stutter? Then it is a stall
-or deadlock of the design: rerun with `-deadlock` off only to tell them apart, and classify it
-as a design flaw. (3) Does the loop contain a fault action? Then it is an environment
+or deadlock of the design: rerun with deadlock checking on (without the `-deadlock` flag) to
+tell them apart, and classify it as a design flaw. (3) Does the loop contain a fault action? Then it is an environment
 assumption. Never add fairness just to remove the lasso without asking which of these it is.
 
 Never weaken a property to make a run pass; never edit tool output.

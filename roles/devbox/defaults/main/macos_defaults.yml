@@ -107,14 +107,12 @@ devbox_macos_defaults:
   # System Settings > Control Center > "Automatically hide and show the menu
   # bar" as (_HIHideMenuBar, AppleMenuBarVisibleInFullscreen): Always is
   # (true, false), the macOS default "In Full Screen Only" is (false, false).
-  # Under Rift the bar always hides and SketchyBar takes its place
-  # (configure_sketchybar.yml); under AeroSpace, whose gaps leave no room for
-  # SketchyBar, the default is written back. Running apps pick them up at the
-  # next login.
+  # The bar always hides and SketchyBar takes its place
+  # (configure_sketchybar.yml). Running apps pick them up at the next login.
   - domain: NSGlobalDomain
     key: _HIHideMenuBar
     type: bool
-    value: "{{ devbox_wm == 'rift' }}"
+    value: true
   - domain: NSGlobalDomain
     key: AppleMenuBarVisibleInFullscreen
     type: bool

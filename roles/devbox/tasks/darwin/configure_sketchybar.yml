@@ -3,9 +3,8 @@
 # the bottom bar below the windows (end of this file).
 #
 # The config only declares the items; Hammerspoon (.hammerspoon/modules/bar.lua,
-# deployed by install_configs.yml) pushes everything the bar shows. The bar
-# runs only under Rift, whose top gap leaves room for it; under AeroSpace the
-# service is stopped and the macOS menu bar comes back (macos_defaults.yml).
+# deployed by install_configs.yml) pushes everything the bar shows. Rift's top
+# gap leaves room for it, and the macOS menu bar hides (macos_defaults.yml).
 #
 # SketchyBar executes ~/.config/sketchybar/sketchybarrc on start and on
 # `--reload`, so the file must land executable. The service is Homebrew's
@@ -27,10 +26,10 @@
   register: devbox_sketchybar_config
   tags: [configs, macos, sketchybar]
 
-- name: "SketchyBar — run as a launchd service under Rift, stop it otherwise"
+- name: "SketchyBar — run as a launchd service"
   community.general.homebrew_services:
     name: sketchybar
-    state: "{{ 'present' if devbox_wm == 'rift' else 'absent' }}"
+    state: present
   environment:
     PATH: "/opt/homebrew/bin:{{ ansible_facts['env']['PATH'] }}"
   register: devbox_sketchybar_service
@@ -44,7 +43,6 @@
   changed_when: true
   when:
     - not (dev_mode | default(false) | bool)
-    - devbox_wm == 'rift'
     - devbox_sketchybar_config is changed
     - devbox_sketchybar_service is not changed
   tags: [configs, macos, sketchybar]
@@ -55,9 +53,8 @@
 # `bottom_bar` symlink makes one that reads ~/.config/bottom_bar/sketchybarrc
 # and answers only to `bottom_bar` commands. Homebrew's service runs only
 # `sketchybar`, so the LaunchAgent local.bottom-bar runs this one. Rift's outer
-# bottom gap leaves room for it; under AeroSpace neither the agent nor the
-# symlink exists, and Hammerspoon pushes to the bottom bar only while the
-# symlink does.
+# bottom gap leaves room for it. Hammerspoon pushes to the bottom bar only
+# while the symlink exists.
 
 - name: "Bottom bar — ensure the config and symlink directories"
   ansible.builtin.file:
@@ -77,20 +74,12 @@
   register: devbox_bottom_bar_config
   tags: [configs, macos, sketchybar]
 
-- name: "Bottom bar — link the instance name to SketchyBar under Rift"
+- name: "Bottom bar — link the instance name to SketchyBar"
   ansible.builtin.file:
     path: "{{ devbox_paths.dotfiles_root_dir }}/.local/bin/bottom_bar"
     src: /opt/homebrew/bin/sketchybar
     state: link
     force: true
-  when: devbox_wm == 'rift'
-  tags: [configs, macos, sketchybar]
-
-- name: "Bottom bar — remove the instance name outside Rift"
-  ansible.builtin.file:
-    path: "{{ devbox_paths.dotfiles_root_dir }}/.local/bin/bottom_bar"
-    state: absent
-  when: devbox_wm != 'rift'
   tags: [configs, macos, sketchybar]
 
 - name: "Bottom bar — check the LaunchAgent"
@@ -103,10 +92,8 @@
   when: not (dev_mode | default(false) | bool)
   tags: [configs, macos, sketchybar]
 
-- name: "Bottom bar — run the LaunchAgent under Rift"
-  when:
-    - not (dev_mode | default(false) | bool)
-    - devbox_wm == 'rift'
+- name: "Bottom bar — run the LaunchAgent"
+  when: not (dev_mode | default(false) | bool)
   tags: [configs, macos, sketchybar]
   block:
     - name: "Bottom bar — ensure the LaunchAgent and log directories"
@@ -156,22 +143,3 @@
         - devbox_bottom_bar_config is changed
         - devbox_bottom_bar_plist is not changed
         - devbox_bottom_bar_status.rc == 0
-
-- name: "Bottom bar — stop and remove the LaunchAgent outside Rift"
-  when:
-    - not (dev_mode | default(false) | bool)
-    - devbox_wm != 'rift'
-  tags: [configs, macos, sketchybar]
-  block:
-    - name: "Bottom bar — unload the LaunchAgent"
-      ansible.builtin.command:
-        argv: [/bin/launchctl, bootout, "gui/{{ ansible_facts['user_uid'] }}/local.bottom-bar"]
-      changed_when: true
-      when:
-        - not ansible_check_mode
-        - devbox_bottom_bar_status.rc == 0
-
-    - name: "Bottom bar — remove the LaunchAgent"
-      ansible.builtin.file:
-        path: "{{ ansible_facts['env']['HOME'] }}/Library/LaunchAgents/local.bottom-bar.plist"
-        state: absent

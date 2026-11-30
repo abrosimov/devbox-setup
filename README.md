@@ -121,19 +121,16 @@ Keybindings and usage for each tool:
 
 - [Neovim](roles/devbox/files/.config/nvim/README.md) — LSP, completion, navigation, testing, debugging
 - [Kitty](roles/devbox/files/.config/kitty/README.md) — layout-independent bindings, readline-on-cyrillic, smart Cmd+Q, session save/restore
-- [Window manager](#window-manager-rift) — Rift (the default) or AeroSpace, chosen by `devbox_wm`
-- [AeroSpace](roles/devbox/files/.config/aerospace/README.md) — i3-style tiling WM, ijlm bindings, workspace→monitor auto-assignment
+- [Window manager](#window-manager-rift) — Rift, master-stack tiling with global workspaces
 - [Fish](roles/devbox/files/.config/fish/README.md) — abbreviations, functions, plugins
 - [Claude Config](roles/devbox/files/dot_claude/README.md) — Claude runtime, hooks, schemas, and templates
 - [Codex Config](roles/devbox/files/dot_codex/README.md) — portable settings, global guidance, native agents, FPF references, and ownership boundaries
 
 ## Window Manager (Rift)
 
-Rift ([acsandmann/rift](https://github.com/acsandmann/rift)) is installed beside
-AeroSpace. `devbox_wm` in `roles/devbox/defaults/main/core.yml` chooses which one
-runs (`rift` by default, or `aerospace`), and
-`roles/devbox/tasks/darwin/configure_window_manager.yml` keeps the other one
-stopped and out of the login items.
+Rift ([acsandmann/rift](https://github.com/acsandmann/rift)) is the window
+manager, installed and run by
+`roles/devbox/tasks/darwin/configure_window_manager.yml`.
 
 - **Install.** Rift.app goes to `~/Applications`, `rift-cli` to `~/.local/bin`,
   from the release pinned in `devbox_packages.rift` (version and the asset's
@@ -141,7 +138,7 @@ stopped and out of the login items.
   restoring the layout.
 - **Service.** The LaunchAgent `local.rift` starts Rift with `--restore`, so the
   layout saved at the last clean exit comes back, and restarts it only after a
-  crash. It exists only while Rift is the window manager. An upgrade runs
+  crash. It exists only once Rift can run. An upgrade runs
   `rift-cli execute save-and-exit` before replacing the app.
 - **Config.** `~/.config/rift/config.toml` is rendered from
   `roles/devbox/templates/darwin/.config/rift/config.toml.j2`: global
@@ -156,42 +153,38 @@ stopped and out of the login items.
   otherwise put it in troubleshoot mode. A running Rift
   is reloaded after a change; if it rejects the file, the previous one
   (`config.toml.prev`) is put back and the run fails.
-- **Switching to Rift** takes two runs and one manual step, because Rift needs
-  two things the playbook cannot give it in a running session:
-  1. Run the playbook with `devbox_wm: rift` (the default). It stores "Displays have
-     separate Spaces" (Rift refuses to start without it), leaves AeroSpace
-     running and prints that a new login is needed.
+- **First start** takes two runs and one manual step, because Rift needs two
+  things the playbook cannot give it in a running session:
+  1. Run the playbook. It stores "Displays have separate Spaces" (Rift refuses
+     to start without it) and prints that a new login is needed.
   2. Grant Accessibility to `~/Applications/Rift.app` in System Settings ›
      Privacy & Security › Accessibility (add it with "+"). Only the user (or
      MDM on a supervised Mac) can grant it. The grant survives Rift upgrades:
      every release is signed with the same certificate.
-  3. Log out and back in, then run the playbook again. AeroSpace is taken off
-     its login items and quits, and Rift is started. If Rift lacks the grant,
-     it shows the system prompt and the playbook opens the Accessibility
-     settings; turning Rift on within 30 s completes the switch. If Rift does
-     not answer within 40 s, the switch is undone: the Rift LaunchAgent is
-     removed, AeroSpace is started again, and the run prints why.
-  While the switch runs (up to about 45 s) no window manager is active, so run
-  step 3 when that does not get in the way.
-- **Switching back.** With `aerospace`, Rift saves its layout and exits, its
-  LaunchAgent is booted out and removed, and AeroSpace is deployed and launched
-  as before. Logs: `~/Library/Logs/rift.log`.
+  3. Log out and back in, then run the playbook again. Rift is started. If it
+     lacks the grant, it shows the system prompt and the playbook opens the
+     Accessibility settings; turning Rift on within 30 s completes the start.
+     If Rift does not answer within 40 s, its LaunchAgent is removed and the
+     run prints why.
+  While the start runs (up to about 45 s) no window manager is active, so run
+  step 3 when that does not get in the way. Logs: `~/Library/Logs/rift.log`.
+- **AeroSpace**, the window manager this repository used before Rift, is
+  retired by the same task once Rift answers: it quits, its cask, its
+  `~/.config/aerospace/` and `~/.local/state/aerospace-layouts/` and the
+  `nikitabobko/tap` tap are removed. Until Rift answers it stays installed,
+  and a failed first start of Rift puts it back, so a machine is not left
+  without a window manager.
 
-### Trying Rift by hand
+### Working with Rift by hand
 
-With `devbox_wm: aerospace` the playbook installs Rift and its config without
-running it, so Rift can be tried while AeroSpace stays the login default.
-Steps 1 and 2 of the switch above (separate Spaces, then a new login, and the
-Accessibility grant) are needed once. Launch Rift with `open`, not by running
-its binary from a terminal: macOS checks the permission of the app that
-launched the binary, which would be the terminal.
+Launch Rift with `open`, not by running its binary from a terminal: macOS
+checks the permission of the app that launched the binary, which would be the
+terminal.
 
 ```sh
-osascript -e 'quit app "AeroSpace"'     # AeroSpace puts its hidden windows back
 open ~/Applications/Rift.app
 ~/.local/bin/rift-cli query displays    # display names for devbox_rift_display_*
 ~/.local/bin/rift-cli execute config reload   # after editing ~/.config/rift/config.toml
-~/.local/bin/rift-cli execute save-and-exit; open -a AeroSpace   # back to AeroSpace
 ```
 
 Edits to `~/.config/rift/config.toml` last until the next playbook run; keep
@@ -199,12 +192,11 @@ the ones worth having in the template.
 
 ## Status Bar (SketchyBar)
 
-Under Rift, SketchyBar replaces the macOS menu bar, which is set to hide always
+SketchyBar replaces the macOS menu bar, which is set to hide always
 (`_HIHideMenuBar`, `AppleMenuBarVisibleInFullscreen` in
 `roles/devbox/defaults/main/macos_defaults.yml`; running apps notice at the
 next login). Rift's outer top gap is the bar height plus one, so tiled windows
-stay below it. With `devbox_wm: aerospace` the SketchyBar service is stopped
-and the menu bar goes back to the macOS default (hidden in full screen only).
+stay below it.
 
 - **Bar.** `~/.config/sketchybar/sketchybarrc` is a Lua script rendered from
   `roles/devbox/templates/darwin/.config/sketchybar/sketchybarrc.j2`
@@ -226,8 +218,7 @@ and the menu bar goes back to the macOS default (hidden in full screen only).
   cannot be read. SketchyBar names an instance after the binary it is started
   as, so the symlink `~/.local/bin/bottom_bar` → `sketchybar` makes the second
   one, run by the LaunchAgent `local.bottom-bar` (Homebrew's service runs only
-  `sketchybar`). Rift's outer bottom gap is its height plus one; with
-  `devbox_wm: aerospace` the agent and the symlink are removed.
+  `sketchybar`). Rift's outer bottom gap is its height plus one.
 - **Content.** Hammerspoon pushes everything the bar shows
   (`.hammerspoon/modules/bar.lua`):
   - workspaces 1–9, each on its own display, with its layout as one letter

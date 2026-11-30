@@ -69,14 +69,6 @@ devbox_drive_backup:
     hour: 3
     minute: 0
 
-# Window manager that runs: "aerospace" or "rift". Both stay installed, so
-# switching is this one value. The inactive one is stopped and removed from
-# login items by tasks/darwin/configure_window_manager.yml. "rift" takes effect
-# only once the session has separate Spaces per display (a new login after the
-# first run) and Rift has the Accessibility permission; until then AeroSpace
-# keeps running.
-devbox_wm: "rift"
-
 # Rift configuration (templates/darwin/.config/rift/config.toml.j2).
 # The logical Super modifier every Rift binding is built on. Ctrl+Opt is what
 # Caps Lock sends through the Karabiner rule "Caps Lock → Control+Option"

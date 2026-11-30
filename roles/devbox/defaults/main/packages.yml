@@ -8,7 +8,6 @@
 # `brew tap`), so adding an entry here also marks intent — `make audit-taps`
 # flags any third-party tap that is on the machine but missing from this list.
 devbox_brew_taps:
-  - nikitabobko/tap        # aerospace tiling WM
   - FelixKratz/formulae    # sketchybar, borders (JankyBorders)
   - grafana/grafana        # gcx + Grafana CLIs
   - bufbuild/buf           # `buf` Protobuf CLI (no longer in homebrew-core)
@@ -162,7 +161,6 @@ devbox_brew_secondary_casks:
   - keepassxc             # KeePass password manager; can unlock a database with a YubiKey
   - goreleaser/tap/goreleaser-pro  # Go release automation (Pro edition, cask); replaces goreleaser formula
   # Window management / awesome-wm-on-mac stack (configured separately).
-  - nikitabobko/tap/aerospace  # i3-like tiling window manager (no SIP off)
   - raycast                    # App launcher with script-commands (rofi replacement)
   - hammerspoon                # Lua scripting bridge to macOS (cursor/window/USB events)
   - karabiner-elements         # Key remap for built-in laptop kb (Kinesis has its own ZMK)
@@ -237,7 +235,6 @@ devbox_packages:
   # ~/.local/bin. No Homebrew: the formula's post_install restarts Rift without
   # --restore, which loses the layout, so the task refuses to run beside it.
   # `sha256` is the digest GitHub reports for the asset; bump it with `version`.
-  # Whether Rift actually runs is devbox_wm (core.yml), not this entry.
   rift:
     repository: "acsandmann/rift"
     version: "0.8.6"

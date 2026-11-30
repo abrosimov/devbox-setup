@@ -1,32 +1,21 @@
 ---
-# Window manager: installs Rift from its pinned GitHub release and runs exactly
-# one of Rift and AeroSpace, chosen by devbox_wm.
+# Window manager: installs Rift from its pinned GitHub release and runs it.
 #
-# Rift is installed in both modes; switching is one variable. The inactive WM
-# is stopped and kept from starting at the next login:
-#   rift      — switched on only when this session already has separate Spaces
-#               per display (Rift exits without them) and Rift answers after a
-#               trial start (it needs Accessibility, which only the user can
-#               grant). Otherwise AeroSpace stays or is put back, the Rift
-#               LaunchAgent is removed, and the run prints why.
-#   aerospace — Rift saves its layout and exits, and the local.rift LaunchAgent
-#               is booted out and removed. AeroSpace itself is deployed and
-#               launched by install_configs.yml (Block 3c) and apply_configs.yml,
-#               both gated on devbox_wm.
+# Rift is switched on only when this session already has separate Spaces per
+# display (Rift exits without them) and Rift answers after a trial start (it
+# needs Accessibility, which only the user can grant). Otherwise the Rift
+# LaunchAgent is removed, a machine that still has AeroSpace gets it back, and
+# the run prints why.
+#
+# AeroSpace, the window manager this repository used before Rift, is retired
+# at the end of this file, once Rift answers: quit, cask uninstalled, its
+# config, layout state and tap removed. Until then it is left installed, so a
+# machine whose Rift cannot start yet is not left without a window manager.
 #
 # Rift's config is written with a backup; when Rift is running it is reloaded,
 # and a rejected file is replaced by the previous one and fails the run.
 #
-# Guarded by the include in main_darwin.yml (Darwin, not dev_mode). Runs after
-# apply_configs.yml, so AeroSpace's own tasks have already run.
-
-- name: "Window manager — refuse an unknown window manager"
-  ansible.builtin.assert:
-    that:
-      - devbox_wm in ['rift', 'aerospace']
-    fail_msg: "devbox_wm must be 'rift' or 'aerospace', not '{{ devbox_wm }}'."
-    quiet: true
-  tags: [wm, rift]
+# Guarded by the include in main_darwin.yml (Darwin, not dev_mode).
 
 - name: "Window manager — resolve Rift paths"
   ansible.builtin.set_fact:
@@ -275,15 +264,15 @@
 
 # --- Displays have separate Spaces ---------------------------------------------
 # Rift refuses to run unless each display has its own Spaces ("Displays have
-# separate Spaces" on, spans-displays = false); AeroSpace wants the opposite.
-# The stored value takes effect only at the next login, so the switch below
-# reads the value the current session actually runs with.
-- name: "Window manager — set whether displays have separate Spaces"
+# separate Spaces" on, spans-displays = false). The stored value takes effect
+# only at the next login, so the switch below reads the value the current
+# session actually runs with.
+- name: "Window manager — turn on separate Spaces per display"
   community.general.osx_defaults:
     domain: com.apple.spaces
     key: spans-displays
     type: bool
-    value: "{{ devbox_wm == 'aerospace' }}"
+    value: false
     state: present
     check_type: false
   notify: Report that the Spaces change needs a new login
@@ -301,7 +290,6 @@
   changed_when: false
   failed_when: false
   check_mode: false
-  when: devbox_wm == 'rift'
   tags: [wm, rift]
 
 # --- Rift config ------------------------------------------------------------------
@@ -334,7 +322,6 @@
     mode: "0644"
   check_mode: true
   register: devbox_rift_plist_drift
-  when: devbox_wm == 'rift'
   tags: [wm, rift]
 
 - name: "Window manager — decide what Rift needs"
@@ -355,8 +342,7 @@
   ansible.builtin.set_fact:
     devbox_rift_switch: >-
       {{
-        devbox_wm == 'rift'
-        and devbox_wm_spaces_ready | bool
+        devbox_wm_spaces_ready | bool
         and not (devbox_rift_healthy | bool)
       }}
   tags: [wm, rift]
@@ -366,14 +352,12 @@
     msg: >-
       WARNING: Rift was not switched on. This session does not have separate
       Spaces per display, which Rift requires; the setting is stored and takes
-      effect after you log out and back in. AeroSpace stays the window manager
-      until then; re-run the playbook after the new login.
-  when:
-    - devbox_wm == 'rift'
-    - not (devbox_wm_spaces_ready | bool)
+      effect after you log out and back in. Re-run the playbook after the new
+      login.
+  when: not (devbox_wm_spaces_ready | bool)
   tags: [wm, rift]
 
-# --- devbox_wm == rift, Rift healthy: apply a config change ----------------------
+# --- Rift healthy: apply a config change -----------------------------------------
 - name: "Window manager — reload a running Rift after a config change"
   ansible.builtin.command:
     argv: ["{{ devbox_rift_cli }}", execute, config, reload]
@@ -381,7 +365,6 @@
   changed_when: true
   failed_when: false
   when:
-    - devbox_wm == 'rift'
     - devbox_rift_healthy | bool
     - devbox_rift_config.changed
     - not ansible_check_mode
@@ -430,14 +413,15 @@
   when: devbox_rift_config.backup_file is defined
   tags: [wm, rift]
 
-# --- devbox_wm == rift: switch from AeroSpace to Rift -----------------------------
+# --- Start Rift -------------------------------------------------------------------
 # Accessibility cannot be granted or read by the playbook: macOS grants it only
 # through the user or an MDM profile on a supervised Mac, and the TCC database
-# is closed to reading. So the switch is a trial: AeroSpace is taken off, Rift
-# is started once, and if Rift does not answer within the 30 s it waits for the
-# grant, everything is put back and AeroSpace runs again. The grant survives
-# upgrades: every Rift release is signed with the same certificate.
-- name: "Window manager — switch from AeroSpace to Rift"
+# is closed to reading. So the start is a trial: an AeroSpace still present is
+# taken off, Rift is started once, and if Rift does not answer within the 30 s
+# it waits for the grant, Rift is removed again and AeroSpace, if present, runs
+# again. The grant survives upgrades: every Rift release is signed with the
+# same certificate.
+- name: "Window manager — start Rift"
   when:
     - devbox_rift_switch | bool
     - not ansible_check_mode
@@ -449,8 +433,6 @@
       register: devbox_aerospace_toml
 
     - name: "Switch — turn off AeroSpace's start at login"
-      # Block 3c is skipped while Rift is the WM, so this edit stays until
-      # devbox_wm goes back to aerospace and the repo copy is synced again.
       ansible.builtin.replace:
         path: "{{ devbox_paths.dotfiles_root_dir }}/.config/aerospace/aerospace.toml"
         regexp: '^start-at-login\s*=\s*true\b'
@@ -619,18 +601,26 @@
       changed_when: true
       failed_when: false
 
+    - name: "Switch back — check whether AeroSpace is still installed"
+      ansible.builtin.stat:
+        path: /Applications/AeroSpace.app
+      register: devbox_aerospace_app
+
     - name: "Switch back — turn AeroSpace's start at login on again"
       ansible.builtin.replace:
         path: "{{ devbox_paths.dotfiles_root_dir }}/.config/aerospace/aerospace.toml"
         regexp: '^start-at-login\s*=\s*false\b'
         replace: "start-at-login = true"
-      when: devbox_aerospace_toml.stat.exists | default(false)
+      when:
+        - devbox_aerospace_app.stat.exists
+        - devbox_aerospace_toml.stat.exists | default(false)
 
     - name: "Switch back — start AeroSpace"
       # At start AeroSpace loads its config and registers its login item again.
       ansible.builtin.command:
         argv: [open, -g, -b, bobko.aerospace]
       changed_when: true
+      when: devbox_aerospace_app.stat.exists
 
     - name: "Switch back — confirm AeroSpace answers"
       ansible.builtin.command:
@@ -641,56 +631,109 @@
       until: devbox_aerospace_back.rc == 0
       retries: 10
       delay: 1
+      when: devbox_aerospace_app.stat.exists
 
     - name: "Switch back — report why Rift is not running"
       ansible.builtin.debug:
         msg: >-
-          WARNING: Rift did not start, so AeroSpace is the window manager again
-          {{- '' if devbox_aerospace_back.rc == 0 else
-              ' (but AeroSpace did not answer either: start it with `open -a AeroSpace`)' }}.
+          WARNING: Rift did not start
+          {{- '' if not devbox_aerospace_app.stat.exists else
+              ', so AeroSpace is the window manager again until it does'
+              if devbox_aerospace_back.rc | default(1) == 0 else
+              ', and AeroSpace did not answer either: start it with `open -a AeroSpace`' }}.
           The usual cause is a missing Accessibility permission: turn on Rift
           ({{ devbox_rift_app }}) in System Settings > Privacy & Security >
           Accessibility and re-run. Otherwise see ~/Library/Logs/rift.log.
 
-# --- devbox_wm == aerospace: Rift off --------------------------------------------
-- name: "Window manager — save the layout and stop Rift"
+# --- Retire AeroSpace -------------------------------------------------------------
+# AeroSpace is no longer managed by this repository. It is removed only once
+# Rift answers, so a machine whose Rift cannot start yet keeps a window manager;
+# the next run after Rift starts removes it. Its login item is unregistered by
+# the start above (start-at-login = false, then a reload), which only AeroSpace
+# itself can do, so the uninstall comes after it.
+- name: "Window manager — check that Rift answers before retiring AeroSpace"
   ansible.builtin.command:
-    argv: ["{{ devbox_rift_cli }}", execute, save-and-exit]
-  changed_when: true
-  failed_when: false
-  when:
-    - devbox_wm == 'aerospace'
-    - devbox_rift_running.rc == 0
-  tags: [wm, rift]
-
-- name: "Window manager — wait for Rift to exit after saving"
-  # bootout would end a Rift still writing its layout file.
-  ansible.builtin.command:
-    argv: [pgrep, -x, rift]
-  register: devbox_rift_exit_after_save
+    argv: ["{{ devbox_rift_cli }}", query, workspaces]
+  register: devbox_rift_answers
   changed_when: false
   failed_when: false
-  until: devbox_rift_exit_after_save.rc != 0
-  retries: 10
-  delay: 1
-  when:
-    - devbox_wm == 'aerospace'
-    - devbox_rift_running.rc == 0
+  check_mode: false
   tags: [wm, rift]
 
-- name: "Window manager — boot out the Rift LaunchAgent"
-  ansible.builtin.command:
-    argv: [/bin/launchctl, bootout, "{{ devbox_rift_service }}"]
-  changed_when: true
-  failed_when: false
-  when:
-    - devbox_wm == 'aerospace'
-    - devbox_rift_agent.rc == 0
+- name: "Window manager — check whether AeroSpace is installed"
+  ansible.builtin.stat:
+    path: /Applications/AeroSpace.app
+  register: devbox_aerospace_installed
   tags: [wm, rift]
 
-- name: "Window manager — remove the Rift LaunchAgent, so login does not start Rift"
-  ansible.builtin.file:
-    path: "{{ devbox_rift_plist_path }}"
-    state: absent
-  when: devbox_wm == 'aerospace'
+- name: "Window manager — retire AeroSpace"
+  when:
+    - devbox_rift_answers.rc == 0
+    - not ansible_check_mode
+  tags: [wm, rift]
+  block:
+    - name: "Retire AeroSpace — check whether it is running"
+      ansible.builtin.command:
+        argv: [pgrep, -x, AeroSpace]
+      register: devbox_aerospace_running_retire
+      changed_when: false
+      failed_when: false
+
+    - name: "Retire AeroSpace — quit it normally (restores its hidden windows)"
+      ansible.builtin.command:
+        argv: [/usr/bin/osascript, -e, 'tell application id "bobko.aerospace" to quit']
+      changed_when: true
+      failed_when: false
+      when: devbox_aerospace_running_retire.rc == 0
+
+    - name: "Retire AeroSpace — wait for it to exit"
+      ansible.builtin.command:
+        argv: [pgrep, -x, AeroSpace]
+      register: devbox_aerospace_exit_retire
+      changed_when: false
+      failed_when: false
+      until: devbox_aerospace_exit_retire.rc != 0
+      retries: 10
+      delay: 1
+      when: devbox_aerospace_running_retire.rc == 0
+
+    - name: "Retire AeroSpace — terminate it if it did not quit"
+      ansible.builtin.command:
+        argv: [pkill, -x, AeroSpace]
+      changed_when: true
+      failed_when: false
+      when:
+        - devbox_aerospace_exit_retire is not skipped
+        - devbox_aerospace_exit_retire.rc == 0
+
+    - name: "Retire AeroSpace — uninstall the cask"
+      community.general.homebrew_cask:
+        name: aerospace
+        state: absent
+      environment:
+        PATH: "/opt/homebrew/bin:{{ ansible_facts['env']['PATH'] }}"
+
+    - name: "Retire AeroSpace — remove its config and the layout engine's state"
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+        - "{{ devbox_paths.dotfiles_root_dir }}/.config/aerospace"
+        - "{{ ansible_facts['env']['HOME'] }}/.local/state/aerospace-layouts"
+
+    - name: "Retire AeroSpace — remove its Homebrew tap"
+      community.general.homebrew_tap:
+        name: nikitabobko/tap
+        state: absent
+      environment:
+        PATH: "/opt/homebrew/bin:{{ ansible_facts['env']['PATH'] }}"
+
+- name: "Window manager — report that AeroSpace waits for Rift"
+  ansible.builtin.debug:
+    msg: >-
+      AeroSpace was not removed, because Rift does not answer yet. The first
+      run after Rift starts removes it.
+  when:
+    - devbox_rift_answers.rc != 0
+    - devbox_aerospace_installed.stat.exists
   tags: [wm, rift]

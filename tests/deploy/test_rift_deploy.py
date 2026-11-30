@@ -2,8 +2,8 @@
 
 Four artefacts have to agree: the pinned release in devbox_packages.rift, the Rift
 config template, the local.rift LaunchAgent, and tasks/darwin/configure_window_manager.yml
-together with the AeroSpace tasks that devbox_wm now gates. Nothing here starts a
-process: templates are rendered under StrictUndefined with Ansible's trim_blocks, task
+and the retirement of AeroSpace, which this repository no longer manages. Nothing
+here starts a process: templates are rendered under StrictUndefined with Ansible's trim_blocks, task
 files are loaded as YAML, and their `when` conditions and `set_fact` expressions are
 evaluated in file order against modelled machine states, so a gate that is spelled
 differently but behaves the same still passes. A block's rescue is never simulated; it
@@ -41,7 +41,6 @@ HANDLERS = ROLE / "handlers/main.yml"
 INSTALL_CONFIGS = ROLE / "tasks/install_configs.yml"
 APPLY_CONFIGS = ROLE / "tasks/apply_configs.yml"
 MAIN_DARWIN = ROLE / "tasks/main_darwin.yml"
-AEROSPACE_TOML = ROLE / "files/.config/aerospace/aerospace.toml"
 
 PROFILE_NAMES: Final = ("personal", "work")
 HOME: Final = "/Users/tester"
@@ -49,7 +48,17 @@ USER_UID: Final = 501
 SERVICE_LABEL: Final = "local.rift"
 INSTALL_BLOCK: Final = "download, verify and install the pinned Rift"
 ROLLBACK_BLOCK: Final = "roll back a config Rift rejected"
-SWITCH_BLOCK: Final = "switch from AeroSpace to Rift"
+SWITCH_BLOCK: Final = "Window manager — start Rift"
+RETIRE_BLOCK: Final = "Window manager — retire AeroSpace"
+AEROSPACE_APP: Final = "/Applications/AeroSpace.app"
+AEROSPACE_CONFIG: Final = """\
+config-version = 2
+
+# start-at-login = true is what the baseline ships with
+start-at-login = true
+
+default-root-container-layout = 'tiles'
+"""
 NEW_KITTY_WINDOW_BINDING: Final = "Meta + Enter"
 KITTY_EXECUTABLE: Final = "/Applications/kitty.app/Contents/MacOS/kitty"
 ZEN_BINDING: Final = "super + Shift + B"
@@ -685,9 +694,8 @@ class TestSketchybarGap:
 
 @dataclass(frozen=True)
 class Machine:
-    """What the playbook finds on the host, and the devbox_wm it was asked for."""
+    """What the playbook finds on the host."""
 
-    wm: str = "rift"
     spaces_ready: bool = True
     current: bool = True
     rift_running: bool = False
@@ -701,6 +709,10 @@ class Machine:
     app_installed: bool = True
     rift_answers_quickly: bool = True
     rift_answers_slowly: bool = True
+    rift_answers: bool = True
+    aerospace_installed: bool = True
+    aerospace_retire_running: bool = False
+    aerospace_retire_exits: bool = True
     reload_rc: int = 0
     check_mode: bool = False
 
@@ -778,13 +790,16 @@ def _outcome(machine: Machine, register: str) -> Doc:
         "devbox_aerospace_exit_wait": _probe(found=not machine.aerospace_exits),
         "devbox_rift_quick": _probe(found=machine.rift_answers_quickly),
         "devbox_rift_alive": _probe(found=machine.rift_answers_slowly),
+        "devbox_rift_answers": _probe(found=machine.rift_answers),
+        "devbox_aerospace_installed": {"stat": {"exists": machine.aerospace_installed}},
+        "devbox_aerospace_running_retire": _probe(found=machine.aerospace_retire_running),
+        "devbox_aerospace_exit_retire": _probe(found=not machine.aerospace_retire_exits),
     }
     return outcomes.get(register, {"rc": 0, "changed": False})
 
 
 def _base_context(machine: Machine) -> Doc:
     return {
-        "devbox_wm": machine.wm,
         "ansible_check_mode": machine.check_mode,
         "dev_mode": False,
         "item": "any-item",
@@ -898,7 +913,7 @@ def _registers(name: str) -> Callable[[Doc], bool]:
 
 
 def _starts_rift(task: Doc) -> bool:
-    return any(probe(task) for probe in (_BOOTSTRAP, _KICKSTART, _RELOAD, _QUERY))
+    return any(probe(task) for probe in (_BOOTSTRAP, _KICKSTART, _RELOAD))
 
 
 def _aerospace_reload(task: Doc) -> bool:
@@ -942,7 +957,9 @@ def _removes_plist(task: Doc) -> bool:
 
 _SESSION_SPACES: Final = _registers("devbox_wm_session_spaces")
 _WAITS_FOR_LOGIN: Final = _named("Rift waits for a new login")
-_WAITS_FOR_SAVED_RIFT: Final = _registers("devbox_rift_exit_after_save")
+_REPORTS_AEROSPACE_WAITING: Final = _named("report that AeroSpace waits for Rift")
+_PROBES_RIFT_ANSWER: Final = _registers("devbox_rift_answers")
+_CHECKS_AEROSPACE_INSTALLED: Final = _registers("devbox_aerospace_installed")
 
 _SWITCH_STEPS: Final[dict[str, Callable[[Doc], bool]]] = {
     "inspect_toml": _registers("devbox_aerospace_toml"),
@@ -1012,6 +1029,44 @@ def _switch_ran(steps: list[Step]) -> bool:
     return any(step.ran for step in steps if _in_block(step, SWITCH_BLOCK))
 
 
+_RETIRE_STEPS: Final[dict[str, Callable[[Doc], bool]]] = {
+    "probe_running": _registers("devbox_aerospace_running_retire"),
+    "quit": lambda task: (
+        _argv(task)[:1] == ["/usr/bin/osascript"]
+        and any("bobko.aerospace" in a for a in _argv(task))
+    ),
+    "wait_exit": _registers("devbox_aerospace_exit_retire"),
+    "terminate": lambda task: _argv(task) == ["pkill", "-x", "AeroSpace"],
+    "uninstall_cask": lambda task: "community.general.homebrew_cask" in task,
+    "remove_files": lambda task: "ansible.builtin.file" in task,
+    "untap": lambda task: "community.general.homebrew_tap" in task,
+}
+
+_RETIRE_ORDER: Final = list(_RETIRE_STEPS)
+
+
+def _retire_block() -> Doc:
+    return next(t for t in _WM_TASKS if t["name"] == RETIRE_BLOCK)
+
+
+def _retire_key(task: Doc) -> str:
+    keys = [key for key, probe in _RETIRE_STEPS.items() if probe(task)]
+    assert len(keys) == 1, (task["name"], keys)
+    return keys[0]
+
+
+def _retire_trace(machine: Machine) -> list[str]:
+    return [
+        _retire_key(step.task)
+        for step in _simulate(_WM_TASKS, machine)
+        if step.ran and _in_block(step, RETIRE_BLOCK)
+    ]
+
+
+def _retire_ran(steps: list[Step]) -> bool:
+    return any(step.ran for step in steps if _in_block(step, RETIRE_BLOCK))
+
+
 _BUSY_MACHINE: Final = Machine(
     current=False,
     rift_running=True,
@@ -1042,46 +1097,51 @@ class TestWindowManagerChoice:
 
         assert len(_ran(steps, _BOOTSTRAP)) == 1
         assert len(_ran(steps, _KICKSTART)) == 1
-        assert len(_ran(steps, _BOOTOUT)) == 3
+        assert len(_ran(steps, _BOOTOUT)) == 2
         assert len(_ran(steps, _RELOAD)) == 2
-        assert len(_ran(steps, _SAVE_AND_EXIT)) == 3
-        assert len(_ran(steps, _QUERY)) == 2
+        assert len(_ran(steps, _SAVE_AND_EXIT)) == 2
+        assert len(_ran(steps, _QUERY)) == 3
         assert len(_ran(steps, _writes_plist)) == 1
         assert len(_ran(steps, _checks_plist_drift)) == 1
-        assert len(_ran(steps, _removes_plist)) == 2
+        assert len(_ran(steps, _removes_plist)) == 1
         assert len(_ran(steps, _SESSION_SPACES)) == 1
         assert len(_ran(steps, _WAITS_FOR_LOGIN)) == 1
-        assert len(_ran(steps, _WAITS_FOR_SAVED_RIFT)) == 1
-        assert len([s for s in steps if _mentions_aerospace(s.task)]) == 11
+        assert len(_ran(steps, _PROBES_RIFT_ANSWER)) == 1
+        assert len(_ran(steps, _CHECKS_AEROSPACE_INSTALLED)) == 1
+        assert len(_ran(steps, _REPORTS_AEROSPACE_WAITING)) == 1
+        assert len([s for s in steps if _mentions_aerospace(s.task)]) == 19
+
+    def test_the_window_manager_choice_variable_is_gone_everywhere(self) -> None:
+        pattern = re.compile(r"\bdevbox_wm\b")
+        sources = [
+            path
+            for root in (
+                ROLE / "defaults",
+                ROLE / "tasks",
+                ROLE / "handlers",
+                ROLE / "templates",
+                PROFILES_DIR,
+            )
+            for path in root.rglob("*")
+            if path.is_file() and path.suffix in {".yml", ".yaml", ".j2"}
+        ]
+
+        assert len(sources) > 10
+        assert [str(p) for p in sources if pattern.search(p.read_text(encoding="utf-8"))] == []
+        assert "devbox_wm" not in _DEFAULTS
 
     @pytest.mark.parametrize("profile", PROFILE_NAMES)
-    def test_rift_is_the_default_in_every_profile(self, profile: str) -> None:
-        assert _DEFAULTS["devbox_wm"] == "rift"
-        assert _profile_vars(profile)["devbox_wm"] == "rift"
+    def test_no_profile_sets_a_window_manager(self, profile: str) -> None:
+        assert "devbox_wm" not in _profile_vars(profile)
 
-    def test_the_allowed_values_are_the_two(self) -> None:
-        guard = _WM_TASKS[0]["ansible.builtin.assert"]["that"]
-        env = _logic_env()
-
-        assert all(env.compile_expression(expr)(devbox_wm="rift") for expr in guard)
-        assert all(env.compile_expression(expr)(devbox_wm="aerospace") for expr in guard)
-
-    @pytest.mark.parametrize("wm", ["sway", "Rift", "", "rift ", None, "yabai"])
-    def test_an_unknown_window_manager_is_refused(self, wm: str | None) -> None:
-        guard = _WM_TASKS[0]["ansible.builtin.assert"]["that"]
-        env = _logic_env()
-
-        assert not all(env.compile_expression(expr)(devbox_wm=wm) for expr in guard)
-
-    def test_rift_is_installed_in_both_modes(self) -> None:
-        steps = _simulate(_WM_TASKS, Machine(wm="aerospace", current=False))
+    def test_rift_is_installed_when_it_is_not_current(self) -> None:
+        steps = _simulate(_WM_TASKS, Machine(current=False))
         download = next(s for s in steps if "ansible.builtin.get_url" in s.task)
 
         assert download.ran
 
-    @pytest.mark.parametrize("wm", ["rift", "aerospace"])
-    def test_the_rift_config_is_written_in_both_modes(self, wm: str) -> None:
-        steps = _simulate(_WM_TASKS, Machine(wm=wm))
+    def test_the_rift_config_is_written(self) -> None:
+        steps = _simulate(_WM_TASKS, Machine())
 
         written = [
             s.task["register"]
@@ -1118,130 +1178,70 @@ class TestWindowManagerChoice:
         assert {"wm", "rift"} <= set(include["tags"])
 
 
-_AEROSPACE_MACHINES: Final = [
-    pytest.param(replace(_BUSY_MACHINE, wm="aerospace"), id="busy"),
-    pytest.param(replace(_BUSY_MACHINE, wm="aerospace", current=True), id="busy-and-current"),
-    pytest.param(
-        replace(_BUSY_MACHINE, wm="aerospace", aerospace_running=False), id="aerospace-idle"
-    ),
-    pytest.param(replace(_BUSY_MACHINE, wm="aerospace", spaces_ready=False), id="no-spaces"),
-    pytest.param(Machine(wm="aerospace"), id="idle"),
-    pytest.param(replace(_BUSY_MACHINE, wm="aerospace", check_mode=True), id="check-mode"),
-]
+class TestRiftIsStoppedOnlyByItsOwnInstallAndStart:
+    def test_no_top_level_task_stops_rift_or_removes_its_agent(self) -> None:
+        top_level = [task for task in _WM_TASKS if "block" not in task]
 
+        assert [t["name"] for t in top_level if _SAVE_AND_EXIT(t)] == []
+        assert [t["name"] for t in top_level if _BOOTOUT(t)] == []
+        assert [t["name"] for t in top_level if _removes_plist(t)] == []
 
-class TestAerospaceMode:
-    @pytest.mark.parametrize("machine", _AEROSPACE_MACHINES)
-    def test_the_switch_never_runs_and_aerospace_is_never_touched(self, machine: Machine) -> None:
-        steps = _simulate(_WM_TASKS, machine)
-
-        assert not _switch_ran(steps)
-        assert [s.task["name"] for s in steps if s.ran and _starts_rift(s.task)] == []
-        assert [s.task["name"] for s in steps if s.ran and _mentions_aerospace(s.task)] == []
-
-    @pytest.mark.parametrize("machine", _AEROSPACE_MACHINES)
-    def test_the_agent_plist_is_never_written(self, machine: Machine) -> None:
-        steps = _simulate(_WM_TASKS, machine)
-
-        assert _ran(steps, _writes_plist) == [False]
-        assert _ran(steps, _checks_plist_drift) == [False]
-
-    @pytest.mark.parametrize("machine", _AEROSPACE_MACHINES)
-    def test_the_agent_plist_file_is_removed_so_login_does_not_start_rift(
+    @pytest.mark.parametrize(
+        "machine",
+        [
+            _HEALTHY,
+            replace(_HEALTHY, config_changed=True),
+            replace(_HEALTHY, aerospace_installed=False),
+        ],
+        ids=["healthy", "healthy-config-changed", "healthy-no-aerospace"],
+    )
+    def test_a_healthy_rift_is_neither_saved_nor_booted_out_nor_unregistered(
         self, machine: Machine
     ) -> None:
         steps = _simulate(_WM_TASKS, machine)
 
-        assert _ran(steps, _removes_plist, top_level=True) == [True]
+        assert not any(s.ran for s in steps if _SAVE_AND_EXIT(s.task) or _BOOTOUT(s.task))
+        assert not any(s.ran for s in steps if _removes_plist(s.task))
 
-    @pytest.mark.parametrize("machine", _AEROSPACE_MACHINES)
-    def test_no_rift_probe_or_warning_runs(self, machine: Machine) -> None:
+    @pytest.mark.parametrize("machine", [_BUSY_MACHINE, _EVERYTHING, Machine()])
+    def test_only_the_install_and_start_blocks_touch_the_agent_or_a_running_rift(
+        self, machine: Machine
+    ) -> None:
         steps = _simulate(_WM_TASKS, machine)
 
-        assert _ran(steps, _SESSION_SPACES) == [False]
-        assert _ran(steps, _WAITS_FOR_LOGIN) == [False]
-        assert _ran(steps, _RELOAD) == [False, False]
+        touching = [
+            s
+            for s in steps
+            if s.ran and (_SAVE_AND_EXIT(s.task) or _BOOTOUT(s.task) or _removes_plist(s.task))
+        ]
 
-    @pytest.mark.parametrize(
-        ("rift_running", "agent_loaded"),
-        [(True, True), (True, False), (False, True), (False, False)],
-        ids=["both", "hand-started", "agent-only", "neither"],
-    )
-    def test_a_running_rift_is_saved_and_a_loaded_agent_booted_out(
-        self, *, rift_running: bool, agent_loaded: bool
-    ) -> None:
-        steps = _simulate(
-            _WM_TASKS,
-            Machine(wm="aerospace", rift_running=rift_running, agent_loaded=agent_loaded),
-        )
-
-        assert _ran(steps, _SAVE_AND_EXIT, top_level=True) == [rift_running]
-        assert _ran(steps, _BOOTOUT, top_level=True) == [agent_loaded]
-
-    @pytest.mark.parametrize("agent_loaded", [True, False])
-    def test_the_exit_is_awaited_only_when_rift_was_running(self, *, agent_loaded: bool) -> None:
-        running = _simulate(
-            _WM_TASKS, Machine(wm="aerospace", rift_running=True, agent_loaded=agent_loaded)
-        )
-        stopped = _simulate(
-            _WM_TASKS, Machine(wm="aerospace", rift_running=False, agent_loaded=agent_loaded)
-        )
-
-        assert _ran(running, _WAITS_FOR_SAVED_RIFT) == [True]
-        assert _ran(stopped, _WAITS_FOR_SAVED_RIFT) == [False]
-
-    @pytest.mark.parametrize("machine", [_HEALTHY, _BUSY_MACHINE, Machine()])
-    def test_the_exit_is_never_awaited_in_rift_mode(self, machine: Machine) -> None:
-        assert _ran(_simulate(_WM_TASKS, machine), _WAITS_FOR_SAVED_RIFT) == [False]
-
-    def test_the_wait_polls_for_a_rift_process_until_it_is_gone(self) -> None:
-        wait = next(t for t, *_ in _leaves(_WM_TASKS) if _WAITS_FOR_SAVED_RIFT(t))
-
-        assert _argv(wait) == ["pgrep", "-x", "rift"]
-        assert wait["until"] == "devbox_rift_exit_after_save.rc != 0"
-        assert wait["retries"] == 10
-        assert wait["failed_when"] is False
-        assert wait["changed_when"] is False
-        assert _conditions(wait) == (
-            "devbox_wm == 'aerospace'",
-            "devbox_rift_running.rc == 0",
-        )
-
-    def test_the_layout_is_saved_and_the_exit_awaited_before_bootout_and_plist_removal(
-        self,
-    ) -> None:
-        top = [s for s in _simulate(_WM_TASKS, Machine(wm="aerospace")) if not s.ancestors]
-
-        save = _index(top, _SAVE_AND_EXIT)
-        wait = _index(top, _WAITS_FOR_SAVED_RIFT)
-        bootout = _index(top, _BOOTOUT)
-        remove = _index(top, _removes_plist)
-
-        assert save < wait < bootout < remove
-
-    def test_the_removal_is_gated_on_aerospace_alone(self) -> None:
-        removal = next(t for t, *_ in _leaves(_WM_TASKS) if _removes_plist(t) and "when" in t)
-
-        assert _conditions(removal) == ("devbox_wm == 'aerospace'",)
+        assert all(_in_block(s, SWITCH_BLOCK) or _in_block(s, INSTALL_BLOCK) for s in touching), [
+            s.task["name"] for s in touching
+        ]
 
 
 class TestSessionWithoutSeparateSpaces:
     _MACHINES: Final = [
-        pytest.param(Machine(spaces_ready=False), id="fresh"),
-        pytest.param(replace(_BUSY_MACHINE, spaces_ready=False), id="busy"),
+        pytest.param(Machine(spaces_ready=False, rift_answers=False), id="fresh"),
+        pytest.param(replace(_BUSY_MACHINE, spaces_ready=False, rift_answers=False), id="busy"),
         pytest.param(
-            Machine(spaces_ready=False, rift_running=True, agent_loaded=True), id="healthy-looking"
+            Machine(spaces_ready=False, rift_running=True, agent_loaded=True, rift_answers=False),
+            id="healthy-looking",
         ),
-        pytest.param(Machine(spaces_ready=False, check_mode=True), id="check-mode"),
+        pytest.param(
+            Machine(spaces_ready=False, check_mode=True, rift_answers=False), id="check-mode"
+        ),
     ]
 
     @pytest.mark.parametrize("machine", _MACHINES)
-    def test_rift_is_not_switched_on_and_aerospace_is_left_alone(self, machine: Machine) -> None:
+    def test_rift_is_not_started_and_aerospace_is_left_installed_and_running(
+        self, machine: Machine
+    ) -> None:
         steps = _simulate(_WM_TASKS, machine)
 
         assert not _switch_ran(steps)
+        assert not _retire_ran(steps)
         assert [s.task["name"] for s in steps if s.ran and _starts_rift(s.task)] == []
-        assert [s.task["name"] for s in steps if s.ran and _mentions_aerospace(s.task)] == []
 
     @pytest.mark.parametrize("machine", _MACHINES)
     def test_the_agent_plist_is_not_written(self, machine: Machine) -> None:
@@ -1258,16 +1258,11 @@ class TestSessionWithoutSeparateSpaces:
         assert _ran(steps, _WAITS_FOR_LOGIN) == [True]
         assert message.startswith("WARNING: Rift was not switched on.")
         assert "log out and back in" in message
-        assert "AeroSpace stays the window manager" in message
+        assert message.endswith("Re-run the playbook after the new login.")
+        assert "AeroSpace" not in message
 
-    @pytest.mark.parametrize(
-        "machine",
-        [Machine(), replace(_BUSY_MACHINE), Machine(wm="aerospace", spaces_ready=False)],
-        ids=["fresh", "busy", "aerospace-mode"],
-    )
-    def test_no_warning_when_the_session_is_ready_or_rift_is_not_chosen(
-        self, machine: Machine
-    ) -> None:
+    @pytest.mark.parametrize("machine", [Machine(), replace(_BUSY_MACHINE)], ids=["fresh", "busy"])
+    def test_no_warning_when_the_session_is_ready(self, machine: Machine) -> None:
         assert _ran(_simulate(_WM_TASKS, machine), _WAITS_FOR_LOGIN) == [False]
 
     def test_the_session_is_read_not_the_stored_default(self) -> None:
@@ -1285,11 +1280,13 @@ class TestSessionWithoutSeparateSpaces:
         assert probe["check_mode"] is False
         assert probe["changed_when"] is False
         assert probe["failed_when"] is False
-        assert _conditions(probe) == ("devbox_wm == 'rift'",)
+        assert _conditions(probe) == ()
 
-    def test_the_session_is_read_in_check_mode_and_only_when_rift_is_chosen(self) -> None:
-        assert _ran(_simulate(_WM_TASKS, Machine(check_mode=True)), _SESSION_SPACES) == [True]
-        assert _ran(_simulate(_WM_TASKS, Machine(wm="aerospace")), _SESSION_SPACES) == [False]
+    @pytest.mark.parametrize("check_mode", [False, True])
+    def test_the_session_is_always_read_even_in_check_mode(self, *, check_mode: bool) -> None:
+        steps = _simulate(_WM_TASKS, Machine(check_mode=check_mode))
+
+        assert _ran(steps, _SESSION_SPACES) == [True]
 
     @pytest.mark.parametrize(
         ("stdout", "ready"),
@@ -1356,21 +1353,14 @@ class TestSwitchDecision:
         assert _evaluate_fact("devbox_rift_healthy", context) is True
 
     @pytest.mark.parametrize(
-        ("wm", "ready", "healthy"),
-        list(itertools.product(["rift", "aerospace"], [True, False], [True, False])),
+        ("ready", "healthy"), list(itertools.product([True, False], [True, False]))
     )
-    def test_the_switch_needs_rift_chosen_a_ready_session_and_an_unhealthy_rift(
-        self, wm: str, *, ready: bool, healthy: bool
+    def test_the_switch_needs_a_ready_session_and_an_unhealthy_rift(
+        self, *, ready: bool, healthy: bool
     ) -> None:
-        context: Doc = {
-            "devbox_wm": wm,
-            "devbox_wm_spaces_ready": ready,
-            "devbox_rift_healthy": healthy,
-        }
+        context: Doc = {"devbox_wm_spaces_ready": ready, "devbox_rift_healthy": healthy}
 
-        expected = wm == "rift" and ready and not healthy
-
-        assert _evaluate_fact("devbox_rift_switch", context) is expected
+        assert _evaluate_fact("devbox_rift_switch", context) is (ready and not healthy)
 
     def test_the_decision_runs_after_the_drift_check_and_before_the_switch(self) -> None:
         names = [t["name"] for t in _WM_TASKS]
@@ -1382,6 +1372,13 @@ class TestSwitchDecision:
 
         assert agent < drift < health < switch < block
 
+    def test_the_decision_ignores_whether_aerospace_is_installed_or_answering(self) -> None:
+        task = next(
+            t for t in _WM_TASKS if "devbox_rift_switch" in t.get("ansible.builtin.set_fact", {})
+        )
+
+        assert "aerospace" not in json.dumps(task).lower()
+
 
 class TestHealthyRift:
     def test_a_healthy_rift_is_not_switched_or_disturbed(self) -> None:
@@ -1389,10 +1386,9 @@ class TestHealthyRift:
 
         assert not _switch_ran(steps)
         assert not any(s.ran for s in steps if _starts_rift(s.task))
-        assert _ran(steps, _BOOTOUT) == [False, False, False]
-        assert _ran(steps, _SAVE_AND_EXIT) == [False, False, False]
+        assert _ran(steps, _BOOTOUT) == [False, False]
+        assert _ran(steps, _SAVE_AND_EXIT) == [False, False]
         assert _ran(steps, _writes_plist) == [False]
-        assert not any(s.ran for s in steps if _mentions_aerospace(s.task))
 
     def test_a_changed_config_is_reloaded_only_in_a_healthy_rift(self) -> None:
         healthy = _simulate(_WM_TASKS, replace(_HEALTHY, config_changed=True))
@@ -1750,9 +1746,9 @@ class TestSwitchToRift:
         assert not any(s.ran for s in steps if _KICKSTART(s.task) or _RELOAD(s.task))
         assert _ran(steps, _writes_plist) == [False]
 
-    def test_the_login_item_edit_flips_start_at_login_in_the_real_aerospace_config(self) -> None:
+    def test_the_login_item_edit_flips_start_at_login_in_a_deployed_aerospace_config(self) -> None:
         edit = _forward_edit()
-        source = AEROSPACE_TOML.read_text(encoding="utf-8")
+        source = AEROSPACE_CONFIG
 
         result = re.sub(edit["regexp"], edit["replace"], source, flags=re.MULTILINE)
         changed = [
@@ -1783,6 +1779,11 @@ def _rescue() -> list[Doc]:
     return _switch_block()["rescue"]
 
 
+def _checks_aerospace_app(task: Doc) -> bool:
+    stat = task.get("ansible.builtin.stat")
+    return isinstance(stat, dict) and stat.get("path") == AEROSPACE_APP
+
+
 class TestSwitchRescue:
     def test_the_rescue_undoes_the_switch_in_order(self) -> None:
         rescue = _rescue()
@@ -1793,6 +1794,8 @@ class TestSwitchRescue:
             if _removes_plist(t)
             else "pkill_rift"
             if _argv(t) == ["pkill", "-x", "rift"]
+            else "check_app"
+            if _checks_aerospace_app(t)
             else "restore_login"
             if "ansible.builtin.replace" in t
             else "open_aerospace"
@@ -1809,6 +1812,7 @@ class TestSwitchRescue:
             "bootout",
             "remove_plist",
             "pkill_rift",
+            "check_app",
             "restore_login",
             "open_aerospace",
             "reload_aerospace",
@@ -1845,21 +1849,57 @@ class TestSwitchRescue:
         assert reload_task["until"] == "devbox_aerospace_back.rc == 0"
         assert reload_task["retries"] >= 1
 
-    @pytest.mark.parametrize(("exists", "restores"), [(True, True), (False, False)])
-    def test_the_login_item_is_restored_only_when_the_config_existed(
-        self, *, exists: bool, restores: bool
+    @pytest.mark.parametrize(
+        ("app", "toml", "restores"),
+        [(True, True, True), (True, False, False), (False, True, False), (False, False, False)],
+        ids=["both", "app-only", "config-only", "neither"],
+    )
+    def test_the_login_item_is_restored_only_when_the_app_and_the_config_exist(
+        self, *, app: bool, toml: bool, restores: bool
     ) -> None:
         restore = next(t for t in _rescue() if "ansible.builtin.replace" in t)
-        context: Doc = {"devbox_aerospace_toml": {"stat": {"exists": exists}}}
+        context: Doc = {
+            "devbox_aerospace_app": {"stat": {"exists": app}},
+            "devbox_aerospace_toml": {"stat": {"exists": toml}},
+        }
 
         assert _holds(_conditions(restore), context) is restores
+
+    def test_the_app_is_checked_unconditionally_and_before_any_aerospace_step(self) -> None:
+        rescue = _rescue()
+        check = next(t for t in rescue if _checks_aerospace_app(t))
+        first_use = next(
+            i
+            for i, t in enumerate(rescue)
+            if "devbox_aerospace_app" in json.dumps(t.get("when", ""))
+        )
+
+        assert _conditions(check) == ()
+        assert check["register"] == "devbox_aerospace_app"
+        assert rescue.index(check) < first_use
+
+    @pytest.mark.parametrize("exists", [True, False])
+    def test_aerospace_is_started_and_asked_only_when_the_app_is_installed(
+        self, *, exists: bool
+    ) -> None:
+        context: Doc = {"devbox_aerospace_app": {"stat": {"exists": exists}}}
+        start = next(t for t in _rescue() if _opens_aerospace(t))
+        confirm = next(t for t in _rescue() if _aerospace_reload(t))
+
+        assert _holds(_conditions(start), context) is exists
+        assert _holds(_conditions(confirm), context) is exists
+
+    def test_the_agent_and_rift_are_undone_whether_or_not_aerospace_is_installed(self) -> None:
+        for task in _rescue():
+            if _BOOTOUT(task) or _removes_plist(task) or _argv(task) == ["pkill", "-x", "rift"]:
+                assert _conditions(task) == (), task["name"]
 
     def test_the_restore_regexp_undoes_the_forward_edit_on_exactly_one_line(self) -> None:
         forward = _forward_edit()
         restore = next(t for t in _rescue() if "ansible.builtin.replace" in t)[
             "ansible.builtin.replace"
         ]
-        source = AEROSPACE_TOML.read_text(encoding="utf-8")
+        source = AEROSPACE_CONFIG
 
         edited = re.sub(forward["regexp"], forward["replace"], source, flags=re.MULTILINE)
         restored = re.sub(restore["regexp"], restore["replace"], edited, flags=re.MULTILINE)
@@ -1884,29 +1924,70 @@ class TestSwitchRescue:
 
         assert re.sub(restore["regexp"], restore["replace"], line, flags=re.MULTILINE) == line
 
-    @pytest.mark.parametrize(
-        ("back_rc", "unanswered"), [(0, False), (1, True)], ids=["answers", "silent"]
-    )
-    def test_the_warning_names_the_accessibility_grant_and_a_silent_aerospace(
-        self, back_rc: int, *, unanswered: bool
-    ) -> None:
+    @staticmethod
+    def _warning(app: Doc, back: Doc) -> str:
         warning = next(t for t in _rescue() if "ansible.builtin.debug" in t)
-        message = " ".join(
+        return " ".join(
             _logic_env()
             .from_string(warning["ansible.builtin.debug"]["msg"])
             .render(
-                devbox_aerospace_back={"rc": back_rc},
+                devbox_aerospace_app=app,
+                devbox_aerospace_back=back,
                 devbox_rift_app=f"{HOME}/Applications/Rift.app",
             )
             .split()
         )
 
-        assert message.startswith(
-            "WARNING: Rift did not start, so AeroSpace is the window manager again"
-        )
+    @pytest.mark.parametrize(
+        ("back", "expected"),
+        [
+            pytest.param(
+                {"rc": 0},
+                "WARNING: Rift did not start, so AeroSpace is the window manager again "
+                "until it does.",
+                id="answers",
+            ),
+            pytest.param(
+                {"rc": 1},
+                "WARNING: Rift did not start, and AeroSpace did not answer either: "
+                "start it with `open -a AeroSpace`.",
+                id="silent",
+            ),
+        ],
+    )
+    def test_the_warning_says_what_runs_instead_when_aerospace_is_installed(
+        self, back: Doc, expected: str
+    ) -> None:
+        message = self._warning({"stat": {"exists": True}}, back)
+
+        assert message.startswith(expected)
+        assert message.count("AeroSpace") == expected.count("AeroSpace")
+
+    def test_the_warning_does_not_mention_aerospace_when_it_is_not_installed(self) -> None:
+        skipped = {"changed": False, "skipped": True}
+
+        message = self._warning({"stat": {"exists": False}}, skipped)
+
+        assert message.startswith("WARNING: Rift did not start.")
+        assert "AeroSpace" not in message
+
+    @pytest.mark.parametrize(
+        ("app", "back"),
+        [
+            ({"stat": {"exists": True}}, {"rc": 0}),
+            ({"stat": {"exists": True}}, {"rc": 1}),
+            ({"stat": {"exists": False}}, {"changed": False, "skipped": True}),
+        ],
+        ids=["answers", "silent", "not-installed"],
+    )
+    def test_every_warning_names_the_accessibility_grant_and_the_rift_app(
+        self, app: Doc, back: Doc
+    ) -> None:
+        message = self._warning(app, back)
+
         assert "Accessibility" in message
         assert f"{HOME}/Applications/Rift.app" in message
-        assert ("AeroSpace did not answer either" in message) is unanswered
+        assert "~/Library/Logs/rift.log" in message
 
     def test_the_rescue_ends_the_run_normally_with_the_warning(self) -> None:
         last = _rescue()[-1]
@@ -1955,9 +2036,9 @@ class TestPlistOwnership:
         assert drift["check_mode"] is True
         assert "check_mode" not in deploy
         assert drift["register"] == "devbox_rift_plist_drift"
-        assert _conditions(drift) == ("devbox_wm == 'rift'",)
+        assert _conditions(drift) == ()
 
-    def test_the_drift_check_runs_in_rift_mode_even_in_check_mode(self) -> None:
+    def test_the_drift_check_always_runs_even_in_check_mode(self) -> None:
         assert _ran(_simulate(_WM_TASKS, Machine()), _checks_plist_drift) == [True]
         assert _ran(_simulate(_WM_TASKS, Machine(check_mode=True)), _checks_plist_drift) == [True]
 
@@ -1985,55 +2066,293 @@ def _aerospace_tasks(path: Path) -> list[tuple[Doc, tuple[str, ...]]]:
     ]
 
 
-class TestAerospaceTasksFollowTheWindowManager:
-    @pytest.mark.parametrize(("path", "expected"), [(INSTALL_CONFIGS, 3), (APPLY_CONFIGS, 2)])
-    def test_the_aerospace_tasks_exist(self, path: Path, expected: int) -> None:
-        assert len(_aerospace_tasks(path)) == expected
-
+class TestAerospaceIsNoLongerDeployedOrLaunched:
     @pytest.mark.parametrize("path", [INSTALL_CONFIGS, APPLY_CONFIGS])
-    def test_none_runs_while_rift_is_the_window_manager(self, path: Path) -> None:
-        context = {**_base_context(Machine(wm="rift")), "devbox_aerospace_running": {"rc": 1}}
+    def test_no_task_syncs_bootstraps_or_launches_it(self, path: Path) -> None:
+        assert [task["name"] for task, _ in _aerospace_tasks(path)] == []
 
-        ran = [
+    def test_the_only_aerospace_tasks_left_are_the_ones_that_start_rift_or_retire_it(self) -> None:
+        names = [
             task["name"]
-            for task, conditions in _aerospace_tasks(path)
-            if _holds(conditions, context)
+            for task, _, ancestors, _section in _leaves(_WM_TASKS)
+            if _mentions_aerospace(task)
+            and not any(SWITCH_BLOCK in a or RETIRE_BLOCK in a for a in ancestors)
         ]
 
-        assert ran == []
+        assert names == ["Window manager — check whether AeroSpace is installed"]
 
-    @pytest.mark.parametrize("path", [INSTALL_CONFIGS, APPLY_CONFIGS])
-    def test_all_run_while_aerospace_is_the_window_manager(self, path: Path) -> None:
-        context = {**_base_context(Machine(wm="aerospace")), "devbox_aerospace_running": {"rc": 1}}
 
-        skipped = [
-            task["name"]
-            for task, conditions in _aerospace_tasks(path)
-            if not _holds(conditions, context)
+class TestRetireAeroSpace:
+    def test_the_section_comes_last_after_the_rift_start_and_its_rescue(self) -> None:
+        names = [t["name"] for t in _WM_TASKS]
+        start = names.index(_switch_block()["name"])
+        tail = names[names.index(RETIRE_BLOCK) - 2 :]
+
+        assert tail == [
+            "Window manager — check that Rift answers before retiring AeroSpace",
+            "Window manager — check whether AeroSpace is installed",
+            RETIRE_BLOCK,
+            "Window manager — report that AeroSpace waits for Rift",
         ]
+        assert names.index(tail[0]) > start
 
-        assert skipped == []
+    def test_the_block_steps_are_those_the_probes_know_in_the_stated_order(self) -> None:
+        assert [_retire_key(task) for task in _retire_block()["block"]] == _RETIRE_ORDER
 
-    def test_the_layouts_venv_bootstrap_still_skips_check_mode(self) -> None:
-        context = {
-            **_base_context(Machine(wm="aerospace", check_mode=True)),
-            "devbox_aerospace_running": {"rc": 1},
-        }
-        bootstrap = next(c for t, c in _aerospace_tasks(INSTALL_CONFIGS) if "uv sync" in str(t))
+    def test_the_block_has_no_rescue_so_a_failed_step_fails_the_run(self) -> None:
+        assert set(_retire_block()) == {"name", "when", "tags", "block"}
 
-        assert not _holds(bootstrap, context)
+    def test_the_rift_probe_asks_the_cli_for_workspaces_and_never_fails_or_changes(self) -> None:
+        probe = next(t for t in _WM_TASKS if _PROBES_RIFT_ANSWER(t))
 
-    def test_launching_aerospace_still_skips_dev_mode_and_a_running_aerospace(self) -> None:
-        launch = next(
-            c
-            for t, c in _aerospace_tasks(APPLY_CONFIGS)
-            if t["ansible.builtin.command"].startswith("open")
+        assert _argv(probe) == ["{{ devbox_rift_cli }}", "query", "workspaces"]
+        assert probe["failed_when"] is False
+        assert probe["changed_when"] is False
+        assert probe["check_mode"] is False
+        assert _conditions(probe) == ()
+
+    def test_the_installed_check_looks_at_the_application_bundle(self) -> None:
+        check = next(t for t in _WM_TASKS if _CHECKS_AEROSPACE_INSTALLED(t))
+
+        assert check["ansible.builtin.stat"]["path"] == AEROSPACE_APP
+        assert _conditions(check) == ()
+
+    @pytest.mark.parametrize(
+        ("rift_answers", "check_mode", "retires"),
+        [(True, False, True), (True, True, False), (False, False, False), (False, True, False)],
+        ids=["answers", "answers-in-check-mode", "silent", "silent-in-check-mode"],
+    )
+    def test_it_runs_only_when_rift_answers_and_not_in_check_mode(
+        self, *, rift_answers: bool, check_mode: bool, retires: bool
+    ) -> None:
+        machine = Machine(rift_answers=rift_answers, check_mode=check_mode)
+
+        assert _retire_ran(_simulate(_WM_TASKS, machine)) is retires
+
+    @pytest.mark.parametrize("check_mode", [False, True])
+    def test_the_probe_and_the_installed_check_run_in_every_mode(self, *, check_mode: bool) -> None:
+        steps = _simulate(_WM_TASKS, Machine(check_mode=check_mode))
+
+        assert _ran(steps, _PROBES_RIFT_ANSWER) == [True]
+        assert _ran(steps, _CHECKS_AEROSPACE_INSTALLED) == [True]
+
+    @pytest.mark.parametrize(
+        "machine",
+        [
+            pytest.param(_HEALTHY, id="healthy-rift-nothing-started"),
+            pytest.param(Machine(), id="rift-started-this-run"),
+            pytest.param(Machine(aerospace_installed=False), id="not-installed"),
+        ],
+    )
+    def test_it_does_not_depend_on_whether_rift_was_started_in_this_run(
+        self, machine: Machine
+    ) -> None:
+        assert _retire_ran(_simulate(_WM_TASKS, machine))
+
+    def test_a_rift_that_never_answers_leaves_aerospace_installed_and_untouched(self) -> None:
+        machine = Machine(
+            rift_answers_quickly=False,
+            rift_answers_slowly=False,
+            rift_answers=False,
+            aerospace_retire_running=True,
         )
-        context = {**_base_context(Machine(wm="aerospace")), "devbox_aerospace_running": {"rc": 1}}
+        assert not _retire_ran(_simulate(_WM_TASKS, machine))
 
-        assert _holds(launch, context)
-        assert not _holds(launch, {**context, "dev_mode": True})
-        assert not _holds(launch, {**context, "devbox_aerospace_running": {"rc": 0}})
+    @pytest.mark.parametrize(
+        ("machine", "expected"),
+        [
+            pytest.param(
+                Machine(aerospace_retire_running=True),
+                ["probe_running", "quit", "wait_exit", "uninstall_cask", "remove_files", "untap"],
+                id="running-and-quits",
+            ),
+            pytest.param(
+                Machine(aerospace_retire_running=True, aerospace_retire_exits=False),
+                [
+                    "probe_running",
+                    "quit",
+                    "wait_exit",
+                    "terminate",
+                    "uninstall_cask",
+                    "remove_files",
+                    "untap",
+                ],
+                id="running-and-does-not-quit",
+            ),
+            pytest.param(
+                Machine(),
+                ["probe_running", "uninstall_cask", "remove_files", "untap"],
+                id="installed-not-running",
+            ),
+            pytest.param(
+                Machine(aerospace_installed=False),
+                ["probe_running", "uninstall_cask", "remove_files", "untap"],
+                id="app-bundle-gone-cask-still-recorded",
+            ),
+            pytest.param(
+                Machine(aerospace_installed=False, aerospace_retire_running=True),
+                ["probe_running", "quit", "wait_exit", "uninstall_cask", "remove_files", "untap"],
+                id="running-without-the-app-bundle",
+            ),
+        ],
+    )
+    def test_each_step_runs_only_for_the_state_it_answers(
+        self, machine: Machine, expected: list[str]
+    ) -> None:
+        assert _retire_trace(machine) == expected
+
+    def test_the_semantic_order_quit_then_wait_then_terminate_then_uninstall_then_untap(
+        self,
+    ) -> None:
+        order = _RETIRE_ORDER
+
+        assert (
+            order.index("probe_running")
+            < order.index("quit")
+            < order.index("wait_exit")
+            < order.index("terminate")
+            < order.index("uninstall_cask")
+            < order.index("remove_files")
+            < order.index("untap")
+        )
+
+    def test_it_is_quit_through_its_bundle_identifier_so_its_hidden_windows_come_back(self) -> None:
+        quit_task = next(t for t in _retire_block()["block"] if _RETIRE_STEPS["quit"](t))
+
+        assert _argv(quit_task) == [
+            "/usr/bin/osascript",
+            "-e",
+            'tell application id "bobko.aerospace" to quit',
+        ]
+        assert quit_task["failed_when"] is False
+        assert _conditions(quit_task) == ("devbox_aerospace_running_retire.rc == 0",)
+
+    def test_the_exit_is_polled_by_process_name_and_never_fails_the_run(self) -> None:
+        wait = next(t for t in _retire_block()["block"] if _RETIRE_STEPS["wait_exit"](t))
+
+        assert _argv(wait) == ["pgrep", "-x", "AeroSpace"]
+        assert wait["until"] == "devbox_aerospace_exit_retire.rc != 0"
+        assert wait["retries"] == 10
+        assert wait["delay"] == 1
+        assert wait["failed_when"] is False
+        assert wait["changed_when"] is False
+        assert _conditions(wait) == ("devbox_aerospace_running_retire.rc == 0",)
+
+    @pytest.mark.parametrize(
+        ("wait_result", "terminates"),
+        [
+            ({"rc": 0}, True),
+            ({"rc": 1}, False),
+            ({"skipped": True, "changed": False}, False),
+        ],
+        ids=["still-running", "exited", "wait-skipped"],
+    )
+    def test_it_is_terminated_only_when_the_wait_saw_it_still_running(
+        self, wait_result: Doc, *, terminates: bool
+    ) -> None:
+        terminate = next(t for t in _retire_block()["block"] if _RETIRE_STEPS["terminate"](t))
+
+        assert (
+            _holds(_conditions(terminate), {"devbox_aerospace_exit_retire": wait_result})
+            is terminates
+        )
+        assert terminate["failed_when"] is False
+
+    def test_the_cask_removal_is_unconditional_inside_the_block_and_runs_before_the_untap(
+        self,
+    ) -> None:
+        block = _retire_block()["block"]
+        cask = next(t for t in block if _RETIRE_STEPS["uninstall_cask"](t))
+        tap = next(t for t in block if _RETIRE_STEPS["untap"](t))
+
+        assert cask["community.general.homebrew_cask"] == {"name": "aerospace", "state": "absent"}
+        assert _conditions(cask) == ()
+        assert cask["environment"]["PATH"].startswith("/opt/homebrew/bin:")
+        assert block.index(cask) < block.index(tap)
+
+    @pytest.mark.parametrize("installed", [True, False])
+    @pytest.mark.parametrize("running", [True, False])
+    def test_the_cask_is_removed_whether_or_not_the_app_bundle_exists(
+        self, *, installed: bool, running: bool
+    ) -> None:
+        machine = Machine(aerospace_installed=installed, aerospace_retire_running=running)
+
+        trace = _retire_trace(machine)
+
+        assert "uninstall_cask" in trace
+        assert trace.index("uninstall_cask") < trace.index("untap")
+
+    def test_the_config_and_the_layout_engines_state_are_removed_and_nothing_wider(self) -> None:
+        removal = next(t for t in _retire_block()["block"] if _RETIRE_STEPS["remove_files"](t))
+        context: Doc = {
+            "devbox_paths": {"dotfiles_root_dir": "/dotfiles"},
+            "ansible_facts": {"env": {"HOME": HOME}},
+        }
+        paths = [_render_env().from_string(item).render(**context) for item in removal["loop"]]
+
+        assert removal["ansible.builtin.file"] == {"path": "{{ item }}", "state": "absent"}
+        assert paths == ["/dotfiles/.config/aerospace", f"{HOME}/.local/state/aerospace-layouts"]
+        assert _conditions(removal) == ()
+
+    def test_the_tap_is_removed_unconditionally(self) -> None:
+        tap = next(t for t in _retire_block()["block"] if _RETIRE_STEPS["untap"](t))
+
+        assert tap["community.general.homebrew_tap"] == {
+            "name": "nikitabobko/tap",
+            "state": "absent",
+        }
+        assert tap["environment"]["PATH"].startswith("/opt/homebrew/bin:")
+        assert _conditions(tap) == ()
+
+    @pytest.mark.parametrize("profile", PROFILE_NAMES)
+    def test_no_brew_list_installs_the_tap_or_the_cask_the_retirement_removes(
+        self, profile: str
+    ) -> None:
+        listed = [
+            item
+            for key, value in _profile_vars(profile).items()
+            if "brew" in key and isinstance(value, list)
+            for item in value
+            if isinstance(item, str)
+        ]
+
+        assert "FelixKratz/formulae" in listed
+        assert not [item for item in listed if "nikitabobko" in item or "aerospace" in item.lower()]
+
+    @pytest.mark.parametrize(
+        ("rift_answers", "installed", "reported"),
+        [(False, True, True), (False, False, False), (True, True, False), (True, False, False)],
+        ids=["waiting", "nothing-to-wait-for", "retired-this-run", "never-installed"],
+    )
+    def test_the_waiting_message_shows_only_when_rift_is_silent_and_aerospace_installed(
+        self, *, rift_answers: bool, installed: bool, reported: bool
+    ) -> None:
+        machine = Machine(rift_answers=rift_answers, aerospace_installed=installed)
+
+        steps = _simulate(_WM_TASKS, machine)
+
+        assert _ran(steps, _REPORTS_AEROSPACE_WAITING) == [reported]
+
+    def test_the_waiting_message_says_why_and_when_it_goes(self) -> None:
+        task = next(t for t in _WM_TASKS if _REPORTS_AEROSPACE_WAITING(t))
+        message = " ".join(task["ansible.builtin.debug"]["msg"].split())
+
+        assert message == (
+            "AeroSpace was not removed, because Rift does not answer yet. "
+            "The first run after Rift starts removes it."
+        )
+
+    def test_the_waiting_message_is_not_gated_on_check_mode(self) -> None:
+        machine = Machine(rift_answers=False, check_mode=True)
+
+        assert _ran(_simulate(_WM_TASKS, machine), _REPORTS_AEROSPACE_WAITING) == [True]
+
+    def test_the_retirement_follows_the_start_so_the_login_item_is_unregistered_first(self) -> None:
+        steps = _simulate(_WM_TASKS, Machine(aerospace_login_item_on=True))
+        unregister = _index(steps, _aerospace_reload)
+        first_retire = next(i for i, s in enumerate(steps) if _in_block(s, RETIRE_BLOCK))
+
+        assert unregister < first_retire
 
 
 _FACT_TASKS: Final = [
@@ -2494,13 +2813,10 @@ class TestSpacesSetting:
     def _task() -> Doc:
         return next(t for t in _WM_TASKS if "community.general.osx_defaults" in t)
 
-    @pytest.mark.parametrize(("wm", "spans"), [("rift", "False"), ("aerospace", "True")])
-    def test_rift_wants_separate_spaces_and_aerospace_wants_one_shared_space(
-        self, wm: str, spans: str
-    ) -> None:
+    def test_rift_always_wants_separate_spaces_so_spans_displays_is_the_literal_false(self) -> None:
         value = self._task()["community.general.osx_defaults"]["value"]
 
-        assert _logic_env().from_string(value).render(devbox_wm=wm) == spans
+        assert value is False
 
     def test_the_setting_is_the_spaces_domain_key(self) -> None:
         defaults = self._task()["community.general.osx_defaults"]
@@ -2511,13 +2827,13 @@ class TestSpacesSetting:
             "bool",
         )
 
-    def test_a_change_notifies_a_handler_that_exists_and_names_the_window_manager(self) -> None:
+    def test_a_change_notifies_a_handler_that_exists_and_says_rift_needs_the_setting(self) -> None:
         handler = next(h for h in _task_list(HANDLERS) if h["name"] == self._task()["notify"])
 
-        message = (
-            _logic_env()
-            .from_string(handler["ansible.builtin.debug"]["msg"])
-            .render(devbox_wm="rift")
+        message = " ".join(
+            _logic_env().from_string(handler["ansible.builtin.debug"]["msg"]).render().split()
         )
 
-        assert "devbox_wm=rift" in message
+        assert "changed (Rift needs it on)" in message
+        assert message.endswith("Log out and back in for it to take effect.")
+        assert "devbox_wm" not in message

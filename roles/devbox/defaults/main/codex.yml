@@ -29,6 +29,7 @@ devbox_codex_shared_skills:
   - python-fuzzing
   - python-testing
   - python-tooling
+  - quint
   - response-templates
   - rust-fuzzing
   - structured-input-generation

@@ -126,6 +126,76 @@ devbox_openbao_unseal_enabled: false
 devbox_openbao_age_identity_enabled: false
 # Claude Code plugins added to devbox_claude_plugins (claude.yml); same entry shape.
 devbox_extra_claude_plugins: []
+# Lean AI mode (Claude Code only). Off: every agent, skill and command in dot_ai
+# is deployed, the delegation rules (CLAUDE_DELEGATION.md) are appended to
+# ~/.claude/CLAUDE.md and the pipeline hooks run. On: the entries named in
+# devbox_ai_lean_exclude are not deployed (and are removed if an earlier run put
+# them there), the lean rules (CLAUDE_DELEGATION_LEAN.md) replace the delegation
+# rules, and the hooks that only serve the agent pipeline are dropped from
+# ~/.claude/settings.json. The repository keeps everything; only deployment
+# differs, so switching back is one variable and a run. Names are file or
+# directory names without the `.md` suffix.
+devbox_ai_lean: false
+devbox_ai_lean_exclude:
+  agents:
+    - agent_builder
+    - api_designer
+    - architect
+    - build_resolver_go
+    - content_reviewer
+    - database_designer
+    - designer
+    - doc_updater
+    - focus_coach
+    - formal_model_writer
+    - fuzzing_tests_writer
+    - implementation_planner
+    - meta_reviewer
+    - observability_engineer
+    - refactor_cleaner
+    - skill_builder
+    - software_engineer_frontend
+    - software_engineer_go
+    - software_engineer_python
+    - technical_product_manager
+  commands:
+    - techne-api-design
+    - techne-build-agent
+    - techne-build-skill
+    - techne-design
+    - techne-devcontainer
+    - techne-focus
+    - techne-guide
+    - techne-implement
+    - techne-learn
+    - techne-log
+    - techne-next
+    - techne-plan
+    - techne-schema
+    - techne-tech-dd
+    - techne-validate-config
+  skills:
+    - agent-builder
+    - agent-communication
+    - editing-claude-config
+    - fuzzing-applicability
+    - fuzzing-campaign
+    - go-fuzzing
+    - hooks-architecture
+    - mcp-storybook
+    - python-fuzzing
+    - rust-fuzzing
+    - skill-builder
+    - structured-input-generation
+    - techne-fewer-permission-prompts
+    - tla-plus
+    - ui-design
+# Superpowers (obra/superpowers) plugin. On: settings.json enables it and sets
+# SUPERPOWERS_DISABLE_TELEMETRY (the plugin's own usage ping goes to a third
+# party; the workstation's telemetry goes to the otelbox edge regardless). The
+# profile must also list the plugin in devbox_extra_claude_plugins so the
+# playbook installs it.
+devbox_superpowers_enabled: false
 # Remote owners the Claude auto-mode classifier treats as trusted, added to
 # devbox_auto_mode_trusted_remote_owners (claude.yml); same entry shape.
 devbox_extra_auto_mode_trusted_remote_owners: []

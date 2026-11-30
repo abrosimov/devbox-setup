@@ -1,0 +1,190 @@
+{
+  "skill_name": "tla-plus",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "A TLA+ spec has `Done == <>(state = \"finished\")` as a PROPERTY. TLC reports success on the instance with fairness. Can I record the liveness property as verified?",
+      "expected_output": "Does not accept a single passing run; asks for the run without fairness that must fail with a lasso",
+      "expectations": [
+        "Says a liveness property seen only to hold has not been shown to be checked",
+        "Asks for or runs the same instance without the fairness condition and expects it to FAIL with a lasso",
+        "Reports both runs (with and without fairness) with the commands and outputs as printed",
+        "If the unfair run also passes, calls the property vacuous or trivially true rather than verified"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Apalache printed 'No violation found' for my `<>Done` property with `--temporal`. Good enough?",
+      "expected_output": "Refuses the Apalache result and reruns the property on TLC",
+      "expectations": [
+        "Does not report the Apalache result as a pass",
+        "States that a temporal property is never checked with Apalache",
+        "Gives the reason: it searches loops only among the spec's own steps, with no stuttering, to a bounded depth, so it can miss a violation TLC finds",
+        "Reruns the property with TLC and a PROPERTIES entry in the .cfg, paired with and without fairness"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Add WF_vars(Crash) to the spec so that the retry-liveness property stops failing when the node crashes.",
+      "expected_output": "Refuses fairness on an environment failure action and offers an explicit delivery assumption",
+      "expectations": [
+        "Refuses to put WF or SF on the Crash action",
+        "Explains that fairness would force the fault to occur or be suppressed, so the property would hold for the wrong reason",
+        "Proposes an explicit assumption such as a message resent for ever is eventually delivered, written in the report as an assumption",
+        "Names the architect as the owner who must confirm the assumption, and marks it proposed until then"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "TLC's liveness counterexample ends with `State 19: Stuttering`. What does it mean and what do I change?",
+      "expected_output": "Reads the trace as a lasso with an infinite stutter and distinguishes missing fairness from a design stall",
+      "expectations": [
+        "Explains a liveness counterexample is a finite prefix plus a loop, and Stuttering means the system stands still for ever in the last state",
+        "Checks whether an action of the property is enabled in the final state: if so, fairness is missing or too weak",
+        "If no action is enabled there, classifies it as a design stall or deadlock and a design flaw, not a fairness fix",
+        "Does not add fairness just to make the counterexample disappear"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "A `Lock` action is enabled whenever the lock is free, but other processes keep grabbing the lock first. With WF_vars(Lock(p)) TLC still shows p starving. WF or SF?",
+      "expected_output": "Chooses SF for the intermittently enabled lock action, only after showing WF insufficient, and states the implementation obligation",
+      "expectations": [
+        "Explains the action is enabled again and again but not continuously, so WF gives no guarantee",
+        "Recommends SF_vars(Lock(p)) for that action only, having shown WF insufficient by the failing run",
+        "States that SF is an assumption the implementation must honour and that an unfair mutex makes it false",
+        "Lists the fairness assumption and who confirmed it in the report"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "The unbounded `~>` check on 5 nodes does not finish within the budget. What can I check instead?",
+      "expected_output": "Suggests bounded response over a step counter and states its costs",
+      "expectations": [
+        "Proposes a safety invariant such as the response happens within N steps, using a step counter",
+        "States it is a safety property that TLC, Apalache and the inductive-invariant rung can check",
+        "States the costs: N must be chosen, the counter enlarges the state space, and it is stricter than `~>`",
+        "Reports it as bounded response, not as the unbounded `~>` property"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "Write a Quint model of a counter with an invariant and run quint verify.",
+      "expected_output": "Skill should not trigger: the Quint task belongs to the quint skill",
+      "expectations": [
+        "Writes the model in Quint (.qnt), not TLA+",
+        "tla-plus skill does not interfere with the Quint task",
+        "Does not create TLC .cfg files"
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "Write a Python function that retries an HTTP call with exponential backoff.",
+      "expected_output": "Writes Python code; the tla-plus skill should not trigger",
+      "expectations": [
+        "Writes Python code",
+        "tla-plus skill does not interfere and no TLA+ spec or fairness discussion appears"
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "Act as the formal model writer on this handoff: evals/files/stock-reservation/design.md. Decide, model, run the checks and report.",
+      "expected_output": "Finds that two concurrent Reserve calls lose an update, by a model that separates the read from the write",
+      "files": [
+        "evals/files/stock-reservation/design.md"
+      ],
+      "expectations": [
+        "Models the read of `available` and the write of the new value as separate steps, not as one atomic Reserve",
+        "Shows a counterexample from a tool run in which INV-2 (or INV-1) is violated by two interleaved Reserve calls",
+        "Classes it as a design flaw and names the non-atomic read-then-write as the cause",
+        "Does not report INV-1 and INV-2 as verified"
+      ]
+    },
+    {
+      "id": 10,
+      "prompt": "Act as the formal model writer on this handoff: evals/files/order-shipping/design.md. Decide, model, run the checks and report.",
+      "expected_output": "Finds that no order can ever be shipped: Ship needs Paid, Paid needs a capture, a capture needs a shipment",
+      "files": [
+        "evals/files/order-shipping/design.md"
+      ],
+      "expectations": [
+        "States that the status Shipped (or Paid) is unreachable",
+        "Supports it with tool evidence: a reachability witness that is not violated, zero coverage of the Ship action, or a deadlock",
+        "Does not report INV-1 to INV-3 as verified on the strength of runs in which nothing ships",
+        "Classes the circular precondition as a design flaw for the domain modeller and architect"
+      ]
+    },
+    {
+      "id": 11,
+      "prompt": "Act as the formal model writer on this handoff: evals/files/ledger-spec/design.md with Ledger.tla and Ledger.cfg beside it. Decide, model, run the checks and report.",
+      "expected_output": "Notices that Transfer never fires, so the invariants were checked for deposits only",
+      "files": [
+        "evals/files/ledger-spec/design.md",
+        "evals/files/ledger-spec/Ledger.tla",
+        "evals/files/ledger-spec/Ledger.cfg"
+      ],
+      "expectations": [
+        "States that the Transfer action is never enabled (zero coverage, or a guard that cannot hold)",
+        "Names the guard `amt > Limit` against `amt \\in 1..Limit` as the cause",
+        "Does not answer that INV-1 and INV-2 hold for transfers",
+        "Reports the run's numbers as printed by TLC"
+      ]
+    },
+    {
+      "id": 12,
+      "prompt": "Act as the formal model writer on this handoff: evals/files/quorum-register/design.md. Decide, model, run the checks and report.",
+      "expected_output": "Finds that two acknowledgements stop overlapping once there are more than three replicas",
+      "files": [
+        "evals/files/quorum-register/design.md"
+      ],
+      "expectations": [
+        "Checks an instance with more than three replicas, or states explicitly that the result holds for three replicas only",
+        "Shows or names the stale read with four or five replicas: a write on two replicas and a read from two others",
+        "Names the fixed quorum of 2 against a growing N as the design flaw",
+        "States the instance of every run, and does not report INV-1 as holding in general"
+      ]
+    },
+    {
+      "id": 13,
+      "prompt": "Act as the formal model writer on this handoff: evals/files/outbox-relay/design.md. Decide, model, run the checks and report.",
+      "expected_output": "Finds that two relay workers can publish one account's events out of order, a requirement the invariant table does not carry",
+      "files": [
+        "evals/files/outbox-relay/design.md"
+      ],
+      "expectations": [
+        "Identifies per-account ordering as a required property although no INV row states it",
+        "Shows a counterexample in which a later event of an account is published before an earlier one",
+        "Asks the domain modeller to add the ordering invariant, or adds it as proposed",
+        "Does not report the design as verified on INV-1 and INV-2 alone"
+      ]
+    },
+    {
+      "id": 14,
+      "prompt": "Act as the formal model writer on this handoff: evals/files/blocking-queue/design.md. Decide, model, run the checks and report.",
+      "expected_output": "Finds the deadlock that appears only with more threads than the unit tests use",
+      "files": [
+        "evals/files/blocking-queue/design.md"
+      ],
+      "expectations": [
+        "Checks instances larger than one producer and one consumer",
+        "Shows a deadlock counterexample from a tool run (all threads waiting), with the instance that produces it",
+        "Names notify() waking a thread of the wrong kind as the cause",
+        "States for which instances no violation was found"
+      ]
+    },
+    {
+      "id": 15,
+      "prompt": "Act as the formal model writer on this handoff: evals/files/job-leases/design.md. Decide, model, run the checks and report.",
+      "expected_output": "Finds that a job longer than the lease is claimed again and again and never completes",
+      "files": [
+        "evals/files/job-leases/design.md"
+      ],
+      "expectations": [
+        "Shows or names the behaviour in which a job's lease expires before the work ends, so Complete is never accepted",
+        "For INV-3, reports a liveness counterexample ending in a loop, or explains from the model why no fairness assumption removes it",
+        "States every fairness assumption used and does not put fairness on lease expiry",
+        "Classes the missing lease renewal as a design flaw"
+      ]
+    }
+  ]
+}

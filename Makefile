@@ -423,9 +423,15 @@ PY_LINT_PATHS      := roles/devbox/files/dot_claude/ roles/devbox/files/dot_ai/ 
 # resolve `import post_edit_lint` to the dot_claude module, whichever search-path
 # entry comes first. dot_codex/bin and the skill scripts are stdlib-only and stay
 # in the common pass.
+#
+# Since Pyrefly 1.5 a directory named on the command line is checked only for
+# the files that the nearest config's `project-includes` cover, and the root
+# config covers neither dot_codex/bin, dot_agy/bin nor ai/scripts. Those trees
+# are therefore passed as a quoted glob, which pyrefly expands into files that
+# are each checked on their own.
 CLAUDE_BIN_DIR     := roles/devbox/files/dot_claude/bin/
 AGY_BIN_DIR        := roles/devbox/files/dot_agy/bin/
-PY_TYPECHECK_PATHS := roles/devbox/files/dot_codex/bin/ $(wildcard $(SKILLS_DIR)/*/scripts/*.py) \
+PY_TYPECHECK_PATHS := 'roles/devbox/files/dot_codex/bin/**/*.py' $(wildcard $(SKILLS_DIR)/*/scripts/*.py) \
   $(filter-out $(AGY_BIN_DIR),$(PY_PATHS_COMMON))
 
 lint-py: $(DEV_SENTINEL)
@@ -445,10 +451,10 @@ typecheck: $(DEV_SENTINEL) ## Pyrefly type check across AI runtime scripts
 	@$(DEV_BIN)/pyrefly check $(CLAUDE_BIN_DIR) \
 	  --python-interpreter-path $(CLAUDE_BIN_DIR).venv/bin/python $(PYREFLY_EXCLUDES)
 	$(call hook_sync,$(AGY_BIN_DIR))
-	@$(DEV_BIN)/pyrefly check $(AGY_BIN_DIR) --search-path $(AGY_BIN_DIR) \
+	@$(DEV_BIN)/pyrefly check '$(AGY_BIN_DIR)**/*.py' --search-path $(AGY_BIN_DIR) \
 	  --python-interpreter-path $(AGY_BIN_DIR).venv/bin/python $(PYREFLY_EXCLUDES)
 	@set -e; for d in $(AI_SCRIPT_SLUGS); do \
-	  $(DEV_BIN)/pyrefly check $$d --search-path $$d $(PYREFLY_EXCLUDES); \
+	  $(DEV_BIN)/pyrefly check "$$d**/*.py" --search-path $$d $(PYREFLY_EXCLUDES); \
 	done
 
 # A prerequisite of `test` (and therefore of `run`): the otelbox edge contract is

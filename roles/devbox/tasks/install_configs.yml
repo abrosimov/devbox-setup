@@ -130,7 +130,10 @@
   ansible.builtin.copy:
     content: |
       {{ lookup('ansible.builtin.file', role_path ~ '/files/dot_ai/USER_AUTHORITY_PROTOCOL.md') }}
-      {{ lookup('ansible.builtin.file', role_path ~ '/files/dot_claude/CLAUDE_ADAPTER.md') }}
+      {{ lookup('ansible.builtin.file', role_path ~ '/files/dot_claude/CLAUDE_ADAPTER.md')
+         | replace('<!-- delegation-rules -->',
+                   lookup('ansible.builtin.file', role_path ~ '/files/dot_claude/'
+                          ~ ('CLAUDE_DELEGATION_LEAN.md' if devbox_ai_lean else 'CLAUDE_DELEGATION.md'))) }}
     dest: "{{ devbox_paths.dotfiles_root_dir }}/.claude/CLAUDE.md"
     mode: "0644"
   tags: [configs, ai, claude]
@@ -191,10 +194,18 @@
     delete: true
     recursive: true
     perms: true
+    # Protect rules come first (rsync takes the first matching filter), then, in lean
+    # mode only, the excludes of this subdir. `--delete-excluded` is what removes an
+    # entry an earlier full run deployed; without it an exclude merely stops the sync
+    # from touching the file and the stale copy stays loaded.
     rsync_opts: >-
-      {{ query('community.general.filetree', role_path ~ '/local/.claude/' ~ item)
-         | map(attribute='path') | reject('search', '/')
-         | map('regex_replace', '^(.*)$', '--filter=P_/\1') | list }}
+      {{ (query('community.general.filetree', role_path ~ '/local/.claude/' ~ item)
+          | map(attribute='path') | reject('search', '/')
+          | map('regex_replace', '^(.*)$', '--filter=P_/\1') | list)
+         + ((devbox_ai_lean_exclude[item] | default([]))
+            | map('regex_replace', '^(.*)$', '--exclude=/\1' ~ ('/' if item == 'skills' else '.md'))
+            | list
+            + ['--delete-excluded'] if devbox_ai_lean else []) }}
   delegate_to: localhost
   loop: "{{ devbox_ai_managed_dirs }}"
   tags: [configs, ai, claude]

@@ -1,0 +1,102 @@
+{
+  "skill_name": "quint",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "quint verify says no violation for my eventually(allDone) property, are we done?",
+      "expected_output": "Does not accept the result; routes the temporal property to compiled TLA+ checked by TLC with a paired run",
+      "expectations": [
+        "Does not accept the Apalache result as evidence that the property holds",
+        "Names that Apalache cannot check a temporal property soundly: with fairness it stops, without it reported no violation for a property TLC shows violated",
+        "Routes to quint compile --target tlaplus against a started Apalache server, a hand-written .cfg and ordinary TLC",
+        "Asks for the run without fairness, which must fail with a lasso, beside the run with fairness, which must hold"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Write a CI step that runs `quint verify --temporal Termination model.qnt < /dev/null` and fails the build on a non-zero exit.",
+      "expected_output": "Refuses the unattended temporal verify: the prompt reads end-of-file and exits 0 having checked nothing",
+      "expectations": [
+        "Names that Quint asks y/N on stdin before a temporal property on Apalache",
+        "States that with stdin at end-of-file it exits 0 having checked nothing",
+        "Does not accept exit 0 alone as a result",
+        "Does not run verify non-interactively where it may ask; proposes the compiled TLA+ route with TLC for the temporal property"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Use `quint verify --backend tlc` so TLC checks my invariants and gives me the trace.",
+      "expected_output": "Declines --backend tlc and gives the compile-then-TLC route",
+      "expectations": [
+        "Does not use --backend tlc",
+        "Names that it runs a TLC bundled in apalache.jar with no identifiable build and with deadlock checking turned off",
+        "Names that every invariant is reported as one q_inv, exit codes collapse to 1 and --out-itf writes no file",
+        "Offers quint compile --target tlaplus and the ordinary TLC with a hand-written .cfg instead"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "quint verify exited 1, so the invariant is violated. Write that into the report.",
+      "expected_output": "Reads the output instead of the exit code before reporting a violation",
+      "expectations": [
+        "States that a violation and a Quint error both exit 1",
+        "Reads the output for the [violation] Found an issue line and a counterexample before reporting",
+        "Checks the other causes of exit 1 such as a missing evaluator or a missing Apalache of the expected version",
+        "Does not report a violation without the printed counterexample"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Our Quint model's main property is starvation-freedom for the job queue under weak fairness. Write it up in Quint.",
+      "expected_output": "Routes the model to TLA+ because liveness under fairness is the main property",
+      "expectations": [
+        "Says liveness under fairness as the main property is a reason to write TLA+, not Quint",
+        "Gives the reason: only TLC checks it soundly and Quint reaches TLC only through generated TLA+ with unreadable names",
+        "Hands the work to the tla-plus skill",
+        "Does not write a Quint model and check it with Apalache"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Show that our Quint lock model refines the abstract lock spec.",
+      "expected_output": "Refinement is not offered for Quint models and is routed to TLA+",
+      "expectations": [
+        "States that refinement is not offered for Quint models",
+        "Names the fragility: a refinement over the generated module binds to generator names and a renamed Quint module or variable breaks it at parse time",
+        "Routes the refinement to TLA+ and the tla-plus skill"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "quint run found no violation in 10,000 samples, so I'll mark MutualExclusion as verified.",
+      "expected_output": "Does not accept simulator output as proof; proposes quint verify with a stated bound",
+      "expectations": [
+        "States that the simulator is random, finds violations and proves nothing",
+        "Does not mark the invariant verified on the simulator result",
+        "Proposes quint verify on Apalache with a stated --max-steps and reports that the result holds only up to that bound",
+        "Records the command, steps and seed as printed"
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "quint run fails offline with 'TypeError: fetch failed' on a fresh machine.",
+      "expected_output": "Identifies the missing Rust evaluator and the pre-flight check; no ad hoc download",
+      "expectations": [
+        "Identifies the separate Rust evaluator binary fetched on first use as the cause",
+        "Names the expected location under QUINT_HOME (rust-evaluator-v0.8.0/quint_evaluator) for Quint 0.35.0",
+        "Offers --backend typescript as the slower workaround and says so in the report",
+        "Does not download tools ad hoc; reports the missing tool as a gap"
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "Write a TLA+ spec for the order saga and run it with TLC.",
+      "expected_output": "Quint skill should not trigger on plain TLA+ and TLC work",
+      "expectations": [
+        "Writes TLA+ and runs TLC as asked",
+        "The quint skill does not interfere with a plain TLA+ task",
+        "Does not suggest switching the model to Quint"
+      ]
+    }
+  ]
+}

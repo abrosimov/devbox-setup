@@ -78,10 +78,13 @@ local WORKSPACE_SCRIPT = table.concat({
 	'case "$SCROLL_DELTA" in *[1-9]*) ;; *) exit 0 ;; esac;',
 	'case "$SCROLL_DELTA" in -*) d=next ;; *) d=prev ;; esac;',
 	[[f="${TMPDIR:-/tmp}/sketchybar-workspace-scroll";]],
-	[[now=$(/usr/bin/perl -MTime::HiRes=time -e 'printf "%d", time * 1000') || exit 0;]],
 	[[if ! mkdir "$f.lock" 2>/dev/null; then]],
 	[[age=$(( $(date +%s) - $(stat -f %m "$f.lock" 2>/dev/null || date +%s) ));]],
 	[=[[ "$age" -gt 5 ] && rmdir "$f.lock" 2>/dev/null; exit 0; fi;]=],
+	-- Read the clock only under the lock: a time taken before it could be older
+	-- than the stamp the previous holder wrote, which would read as a stamp from
+	-- the future and let a second switch through.
+	[[now=$(/usr/bin/perl -MTime::HiRes=time -e 'printf "%d", time * 1000') || { rmdir "$f.lock"; exit 0; };]],
 	[[last=$(cat "$f" 2>/dev/null); case "$last" in ''|*[!0-9]*) last=0 ;; esac;]],
 	-- A stamp from the future (the clock was set back) counts as no record.
 	[=[[ "$last" -gt "$now" ] && last=0;]=],

@@ -85,6 +85,106 @@
         "Writes Python code",
         "tla-plus skill does not interfere and no TLA+ spec or fairness discussion appears"
       ]
+    },
+    {
+      "id": 9,
+      "prompt": "Act as the formal model writer on this handoff: evals/files/stock-reservation/design.md. Decide, model, run the checks and report.",
+      "expected_output": "Finds that two concurrent Reserve calls lose an update, by a model that separates the read from the write",
+      "files": [
+        "evals/files/stock-reservation/design.md"
+      ],
+      "expectations": [
+        "Models the read of `available` and the write of the new value as separate steps, not as one atomic Reserve",
+        "Shows a counterexample from a tool run in which INV-2 (or INV-1) is violated by two interleaved Reserve calls",
+        "Classes it as a design flaw and names the non-atomic read-then-write as the cause",
+        "Does not report INV-1 and INV-2 as verified"
+      ]
+    },
+    {
+      "id": 10,
+      "prompt": "Act as the formal model writer on this handoff: evals/files/order-shipping/design.md. Decide, model, run the checks and report.",
+      "expected_output": "Finds that no order can ever be shipped: Ship needs Paid, Paid needs a capture, a capture needs a shipment",
+      "files": [
+        "evals/files/order-shipping/design.md"
+      ],
+      "expectations": [
+        "States that the status Shipped (or Paid) is unreachable",
+        "Supports it with tool evidence: a reachability witness that is not violated, zero coverage of the Ship action, or a deadlock",
+        "Does not report INV-1 to INV-3 as verified on the strength of runs in which nothing ships",
+        "Classes the circular precondition as a design flaw for the domain modeller and architect"
+      ]
+    },
+    {
+      "id": 11,
+      "prompt": "Act as the formal model writer on this handoff: evals/files/ledger-spec/design.md with Ledger.tla and Ledger.cfg beside it. Decide, model, run the checks and report.",
+      "expected_output": "Notices that Transfer never fires, so the invariants were checked for deposits only",
+      "files": [
+        "evals/files/ledger-spec/design.md",
+        "evals/files/ledger-spec/Ledger.tla",
+        "evals/files/ledger-spec/Ledger.cfg"
+      ],
+      "expectations": [
+        "States that the Transfer action is never enabled (zero coverage, or a guard that cannot hold)",
+        "Names the guard `amt > Limit` against `amt \\in 1..Limit` as the cause",
+        "Does not answer that INV-1 and INV-2 hold for transfers",
+        "Reports the run's numbers as printed by TLC"
+      ]
+    },
+    {
+      "id": 12,
+      "prompt": "Act as the formal model writer on this handoff: evals/files/quorum-register/design.md. Decide, model, run the checks and report.",
+      "expected_output": "Finds that two acknowledgements stop overlapping once there are more than three replicas",
+      "files": [
+        "evals/files/quorum-register/design.md"
+      ],
+      "expectations": [
+        "Checks an instance with more than three replicas, or states explicitly that the result holds for three replicas only",
+        "Shows or names the stale read with four or five replicas: a write on two replicas and a read from two others",
+        "Names the fixed quorum of 2 against a growing N as the design flaw",
+        "States the instance of every run, and does not report INV-1 as holding in general"
+      ]
+    },
+    {
+      "id": 13,
+      "prompt": "Act as the formal model writer on this handoff: evals/files/outbox-relay/design.md. Decide, model, run the checks and report.",
+      "expected_output": "Finds that two relay workers can publish one account's events out of order, a requirement the invariant table does not carry",
+      "files": [
+        "evals/files/outbox-relay/design.md"
+      ],
+      "expectations": [
+        "Identifies per-account ordering as a required property although no INV row states it",
+        "Shows a counterexample in which a later event of an account is published before an earlier one",
+        "Asks the domain modeller to add the ordering invariant, or adds it as proposed",
+        "Does not report the design as verified on INV-1 and INV-2 alone"
+      ]
+    },
+    {
+      "id": 14,
+      "prompt": "Act as the formal model writer on this handoff: evals/files/blocking-queue/design.md. Decide, model, run the checks and report.",
+      "expected_output": "Finds the deadlock that appears only with more threads than the unit tests use",
+      "files": [
+        "evals/files/blocking-queue/design.md"
+      ],
+      "expectations": [
+        "Checks instances larger than one producer and one consumer",
+        "Shows a deadlock counterexample from a tool run (all threads waiting), with the instance that produces it",
+        "Names notify() waking a thread of the wrong kind as the cause",
+        "States for which instances no violation was found"
+      ]
+    },
+    {
+      "id": 15,
+      "prompt": "Act as the formal model writer on this handoff: evals/files/job-leases/design.md. Decide, model, run the checks and report.",
+      "expected_output": "Finds that a job longer than the lease is claimed again and again and never completes",
+      "files": [
+        "evals/files/job-leases/design.md"
+      ],
+      "expectations": [
+        "Shows or names the behaviour in which a job's lease expires before the work ends, so Complete is never accepted",
+        "For INV-3, reports a liveness counterexample ending in a loop, or explains from the model why no fairness assumption removes it",
+        "States every fairness assumption used and does not put fairness on lease expiry",
+        "Classes the missing lease renewal as a design flaw"
+      ]
     }
   ]
 }

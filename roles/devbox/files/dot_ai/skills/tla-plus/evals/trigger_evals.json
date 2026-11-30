@@ -1,10 +1,66 @@
 [
-  {"query": "Write a TLA+ spec for our two-phase commit and check it with TLC", "should_trigger": true},
-  {"query": "Apalache reports a counterexample for the inventory invariant, what do I do with it?", "should_trigger": true},
-  {"query": "Should this order saga get a formal model, and which checker fits: TLC or Apalache?", "should_trigger": true},
-  {"query": "Validate the Go service's execution traces against the TLA+ specification", "should_trigger": true},
-  {"query": "Prove the NoDoublePayment invariant with TLAPS", "should_trigger": true},
-  {"query": "Write a Go HTTP handler for the /orders endpoint", "should_trigger": false},
-  {"query": "Design the DDD bounded contexts for the billing domain", "should_trigger": false},
-  {"query": "Add Prometheus alerts for the payment service", "should_trigger": false}
+  {
+    "query": "Write a TLA+ spec for our two-phase commit and check it with TLC",
+    "should_trigger": true
+  },
+  {
+    "query": "Apalache reports a counterexample for the inventory invariant, what do I do with it?",
+    "should_trigger": true
+  },
+  {
+    "query": "Should this order saga get a formal model, and which checker fits: TLC or Apalache?",
+    "should_trigger": true
+  },
+  {
+    "query": "Validate the Go service's execution traces against the TLA+ specification",
+    "should_trigger": true
+  },
+  {
+    "query": "Prove the NoDoublePayment invariant with TLAPS",
+    "should_trigger": true
+  },
+  {
+    "query": "Write a Go HTTP handler for the /orders endpoint",
+    "should_trigger": false
+  },
+  {
+    "query": "Design the DDD bounded contexts for the billing domain",
+    "should_trigger": false
+  },
+  {
+    "query": "Add Prometheus alerts for the payment service",
+    "should_trigger": false
+  },
+  {
+    "query": "TLC says my spec violates the liveness property and the trace ends with 'Back to state 7'. How do I read that?",
+    "should_trigger": true
+  },
+  {
+    "query": "Do I need weak or strong fairness for this TLA+ lock-acquire action in my spec?",
+    "should_trigger": true
+  },
+  {
+    "query": "My TLA+ spec has a process that starves; how do I show it with a PROPERTY and a lasso counterexample?",
+    "should_trigger": true
+  },
+  {
+    "query": "TLC printed 'Stuttering' at the end of a temporal counterexample, what is missing from the spec?",
+    "should_trigger": true
+  },
+  {
+    "query": "Write a Quint model of the ticket queue and run quint verify on the .qnt file",
+    "should_trigger": false
+  },
+  {
+    "query": "Fix the type error in my counter.qnt Quint specification",
+    "should_trigger": false
+  },
+  {
+    "query": "Explain starvation and fairness in the Linux CFS scheduler",
+    "should_trigger": false
+  },
+  {
+    "query": "Prove a loop invariant for this Dafny method",
+    "should_trigger": false
+  }
 ]

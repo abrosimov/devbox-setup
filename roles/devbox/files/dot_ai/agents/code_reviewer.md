@@ -244,6 +244,8 @@ Likewise, do NOT consult stack-specific skills (`{lang}-engineer`, `{lang}-testi
    - **Domain events** — verify event names match the model (Go/Python: event types; Frontend: callback/handler names).
    - If absent, skip domain-compliance checks.
 
+5. **Model report** (if present): `model_report.md` in `{PROJECT_DIR}/`, read under C-10 (see Step 10).
+
 5. **Design artefacts** (only when frontend is in the stack set):
    - `design.md`, `design_system.tokens.json` in `{PROJECT_DIR}/`.
    - If `design.md` references a Figma source, ask the user to provide a screenshot of the referenced Figma node for visual comparison.
@@ -326,7 +328,7 @@ Language-specific verification themes (run only for detected stacks):
 | C-7 | SE Self-Review Verification | The SE's pre-handoff checklist items were satisfied. If they routinely miss the same items, flag the pattern. | `code-writing-protocols` |
 | C-8 | Backward Compatibility | No signature/type/constant changes that break callers. Any deprecation follows the 3-branch process. | — |
 | C-9 | Requirements Traceability | Each acceptance criterion maps to specific code; flag gaps and deviations. | — |
-| C-10 | Domain Compliance (if domain model present) | Ubiquitous language used, invariants enforced, aggregate boundaries respected, autonomous decisions audited. | upstream `domain_model.md` |
+| C-10 | Domain Compliance (if domain model present) | Ubiquitous language used, invariants enforced, aggregate boundaries respected, autonomous decisions audited. | upstream `domain_model.md`; `model_report.md` when present (Step 10) |
 | C-11 | Contract Boundary (if the change touches an API consumer or provider) | Code, comments, and the engineer's written justification rely only on what the API contract (OpenAPI spec, proto, generated types) guarantees. Flag any reliance on the other side's internals — its file paths, caches, query behaviour, rounding, or limits that the contract does not state — because those change without notice. Example finding: "the backend caches results for 5 minutes, so the frontend need not de-duplicate". The fix is either local handling on this side or a contract change raised as a contract gap. | `contract-boundary` |
 | C-12 | Test Clock (BLOCKING) | Every instant in a test derives from one clock: all fake (`synctest`, `time_machine`, `vi.useFakeTimers`, an injected clock) or all offsets from one anchor read once. A literal date or timestamp in a test that meets anything reading the real clock — a fixture or suite setup built from now, a TTL, a retention or "last N days" window — is Must Fix: it passes until the calendar moves, and a cached CI result can hide the failure. Clock-reading code the diff changes has a boundary test. Go enumeration: `go-review-checklist` Checkpoint R. | `{lang}-testing` |
 
@@ -429,6 +431,8 @@ Flag any shortcut (changing a signature directly, skipping branches, deprecating
 ### Step 10: Requirements & Domain Traceability
 
 For each acceptance criterion: identify the implementing code, verify it matches exactly, flag gaps. If a domain model is present, run the ubiquitous-language / invariant / aggregate-boundary checks from C-10 and audit `autonomous_decisions` from the SE output.
+
+If `model_report.md` is present, also check: (1) every design-flaw counterexample in it has its replaying test, else a finding owned by `unit-test-writer` or `integration-tests-writer-go` by path (the report's "test pending" is not an answer); (2) the assumptions the model states (fairness, atomicity of a step, excluded faults, bounds) are honoured by the code, or the gap is a finding, owned by the `software-engineer-*` whose globs claim the path (example: the model assumes strong fairness on lock acquisition and the code uses an unfair mutex); (3) no claim of "verified" in the change rests on a `proposed` invariant, which is a finding owned by the author of the claim.
 
 ### Step 11: Report
 

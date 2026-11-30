@@ -64,8 +64,8 @@ All paths are relative to `{PROJECT_DIR}` (see `config` skill: `{PLANS_DIR}/{JIR
 | **SE (backend)** | `plan.md`, `api_spec.yaml`, `schema_design.md`, `domain_model.md`?, `observability_design.md`? | *(source code)*, `se_{lang}_output.json` |
 | **SE (frontend)** | `plan.md`, `design.md`, `api_spec.yaml`, `domain_model.md`? | *(source code)*, `se_frontend_output.json` |
 | **Observability** | `plan.md`, `domain_model.md`?, `spec.md`?, `se_{lang}_output.json`? | `observability_audit.md`, `observability_design.md` (the instrumentation specification the backend engineer implements), *(`observability/` in the repository)* |
-| **Test Writer** | `plan.md`, `spec.md`, `domain_model.md`?, `se_{lang}_output.json`?, `se_frontend_output.json`? | *(test files)* |
-| **Code Reviewer** | `plan.md`, `spec.md`, `domain_model.md`?, `design.md`?, `se_{lang}_output.json`?, `se_frontend_output.json`? | *(review report — inline)* |
+| **Test Writer** | `plan.md`, `spec.md`, `domain_model.md`?, `model_report.md`?, `se_{lang}_output.json`?, `se_frontend_output.json`? | *(test files)* |
+| **Code Reviewer** | `plan.md`, `spec.md`, `domain_model.md`?, `model_report.md`?, `design.md`?, `se_{lang}_output.json`?, `se_frontend_output.json`? | *(review report — inline)* |
 | **Content Reviewer** | agent/skill artifact, 2-3 referenced skills | `<audit-findings>` XML (inline) |
 | **Freshness Auditor** | all `agents/*.md`, all `skills/*/SKILL.md` | `<audit-findings scope="library">` XML (inline) |
 | **Consistency Checker** | all `agents/*.md`, all `skills/*/SKILL.md`, all `commands/*.md` | `<audit-findings scope="library">` XML (inline) |

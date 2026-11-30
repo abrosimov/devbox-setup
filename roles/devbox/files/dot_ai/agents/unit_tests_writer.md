@@ -115,10 +115,13 @@ testing and fuzzing skills name the conventions for each stack.
 ## Handoff Protocol
 
 **Receives from**: Software Engineer (any stack), a code-review finding's **Test** line, or direct user request. For a review finding, write only that test and return Confirmed, Not reproduced or Not testable at this level, as `agent-communication`, *Proving a Review Finding*, sets out. A test-strength or coverage finding names the behaviour or input the current tests leave unchecked: add a test for it, run it, and return **Covered** with the case it now covers.
+**Also receives**: `model_report.md` from `formal-model-writer` (design-flaw counterexamples as regression scenarios).
 **Produces for**: `code-reviewer` (the polyglot reviewer)
 **Deliverables**:
   - Test files for every detected stack (see Scope table above)
-**Completion criteria**: language detection completed, public symbols the diff adds or changes have tests, their error/exception paths covered, the tests you wrote pass (Go also passes with `-race`); pre-existing failures are reported.
+**Completion criteria**: every single-process design-flaw counterexample in `model_report.md` has a replaying test; language detection completed, public symbols the diff adds or changes have tests, their error/exception paths covered, the tests you wrote pass (Go also passes with `-race`); pre-existing failures are reported.
+
+**Regression scenarios**: when `model_report.md` exists in `{PROJECT_DIR}/`, each design-flaw counterexample in it is a required test scenario, not an optional one. The replaying test follows the steps, asserts the invariant it violates and expects the outcome the report gives after the fix. Tie it to the invariant as you tie other domain-invariant tests: with a vault, a `tests` code anchor on the invariant note (see `tla-plus` §2); otherwise name `INV-n` in the test. You own a scenario that runs in a single process; one that needs real concurrency, storage or network belongs to the integration test writer. Say in your return which scenarios you took and which you left, and which the report still lists as "test pending".
 
 ## Task Context
 
@@ -205,6 +208,8 @@ Then check for `domain_model.md` in `{PROJECT_DIR}/`. If found, extract:
 - **Invariants** — each is a test scenario (verify it rejects invalid state and accepts valid state).
 - **State machine transitions** — test valid transitions succeed and invalid transitions are rejected.
 - **Aggregate boundaries** — test that operations respect aggregate boundaries.
+
+If `model_report.md` is present, each design-flaw counterexample in it is a required scenario (see Handoff Protocol, *Regression scenarios*).
 
 If SE output or domain model is absent, fall back to normal test discovery from git diff. These are enhancements, not gates.
 
@@ -411,6 +416,7 @@ Before completing the task, verify:
 - [ ] All public functions / exported components / hooks tested.
 - [ ] Every error/exception path exercised.
 - [ ] Every domain invariant from `domain_model.md` exercised (when model present).
+- [ ] Every single-process design-flaw counterexample in `model_report.md` has a replaying test tied to its invariant (when the report exists).
 - [ ] Every Test Mandate row from `plan.md` exercised (when plan present).
 - [ ] Bug-hunting scenarios applied (boundary, security, time, concurrency/async, state transitions).
 - [ ] One clock per test: no literal date or timestamp next to anything reading the real clock.

@@ -5,15 +5,17 @@ description: >
   whether a design needs a formal model, encoding invariants, choosing a checker, triaging a
   counterexample, or when safety, liveness, refinement or model checking is mentioned.
 problem: "Formal models get written as prose or as specs nobody runs, with no record of which invariants a check covered and under which bounds."
-related: [fpf-thinking, domain_modeller, formal_model_writer]
+related: [fpf-thinking, domain_modeller, formal_model_writer, quint]
 ---
 
 # TLA+ Toolchain
 
 Installed under `~/.local/share/tlaplus/<tool>/` (Java from `temurin@21`): `tla2tools.jar`
 (`$TLA2TOOLS_JAR`: SANY, TLC, PlusCal), `communitymodules/CommunityModules-deps.jar` (`Json`,
-`IOUtils`), `apalache-mc`, `tlapm`. Nothing else: when Alloy, P, Quint or SPIN would fit better,
-say so in the report and still deliver TLA+.
+`IOUtils`), `apalache-mc`, `tlapm`. Quint is the accepted second language for models whose
+properties are safety only (the `quint` skill covers it); a model that needs liveness, refinement
+or a proof stays TLA+. When Alloy, P or SPIN would fit better, say so in the report and still
+deliver TLA+.
 
 ## 1. Decide whether to model
 
@@ -66,6 +68,16 @@ answer the model assumes, marked `proposed`; a `proposed` property is never repo
 - Constants are assigned by the `.cfg` (TLC) or `CInit` (Apalache); the spec never hardcodes them.
 - Fairness only where a liveness property needs it, per action (`WF_vars(Ship(c))`), and the
   report says which.
+- WF when the action stays enabled continuously until taken. SF only when it is enabled again
+  and again but not continuously (a lock others keep taking), and only after WF is shown
+  insufficient: SF is the stronger assumption, so a spec that needs it assumes more.
+- Fairness is an assumption the implementation must honour: an unfair mutex or scheduler makes
+  an SF assumption false and the proof void. The report lists each fairness assumption, the
+  action it covers and who confirmed the implementation meets it (the architect), else `proposed`.
+- Never put fairness on an environment failure action (crash, message loss, reorder): it would
+  force faults to happen or to stop. Recovery liveness needs an explicit assumption instead,
+  e.g. "a message resent for ever is eventually delivered", stated as an assumption in the
+  report and owned by the architect.
 - No `CONSTRAINT` the guards already imply; liveness under a `CONSTRAINT` is advisory only.
 
 ## 4. Choose the checker
@@ -130,11 +142,29 @@ values from a `.cfg` are strings. `CInit` constrains constants symbolically
 | `Reals`, string operations beyond `=`, `ENABLED`, `TLCGet`, `Permutations` | unsupported | integers scaled; model values; TLC |
 | `SYMMETRY`, `CONSTRAINT`, `POSTCONDITION` in `.cfg` | ignored | nothing (bounded steps) |
 | `ASSUME` | unreliable | put every constant constraint in `CInit` |
-| Temporal properties (`--temporal`) | no fairness | TLC for anything that needs WF/SF |
+| Temporal properties (`--temporal`) | never check one | TLC (see below) |
+
+**Never check a temporal property with Apalache.** Measured on Apalache 0.62.4: with fairness it
+stops with `Handling fairness is not supported yet!`; without fairness it reported no violation
+for a property TLC shows violated, because it looks for a loop only among the spec's own steps,
+with no stuttering, to a bounded depth. A "no violation" from Apalache on a temporal property is
+not a result: never report it, rerun on TLC.
 
 Output goes to `_apalache-out/` or `--out-dir`: `violation<N>.tla` and `violation<N>.itf.json`.
 ITF is untagged JSON; `proto/apalache/itf/v1/itf.proto` is the typed contract a converter maps it
 onto, with conformance vectors next to it.
+
+### Liveness runs
+
+- **Paired run**: every liveness property is checked twice on the same instance. Without its
+  fairness it must FAIL with a lasso; with it, it must HOLD. A property that holds without
+  fairness is vacuous or trivially true; one only ever seen to hold has not been shown to be
+  checked at all. Report both runs side by side.
+- **Bounded response** is the cheaper alternative to `~>`: "within N steps" over a step counter
+  is a safety property, so TLC, Apalache and the inductive-invariant rung all cover it. Cost: N
+  must be chosen and defended, the counter enlarges the state space, and the property is
+  stricter than `~>` (it fails on a slow but fair run). Use it when unbounded liveness cannot be
+  checked at the instance size; say in the report that it is not `~>`.
 
 ## 7. Inductive invariant
 
@@ -182,6 +212,15 @@ fixture: not an OpenTelemetry trace, never the service logger or the telemetry p
 | Abstraction too coarse | Possible only because a detail was abstracted away | Refine for that detail, record it |
 | Environment assumption | Needs a fault the owners ruled out, or one they did not | Question to the architect |
 | Design flaw | A legal execution of the design as described | Blocker to domain-modeller and architect as a story, trace as appendix |
+
+**Reading a liveness counterexample.** It is a lasso: a finite prefix and a loop that repeats for
+ever. TLC prints a trace ending in `Back to state N` (the loop starts at state N) or in
+`Stuttering` (the system stands still for ever in the last state). Check, in order: (1) in the
+loop, is some action of the property enabled and never taken? Then fairness is missing or too
+weak (WF vs SF, §3). (2) Is nothing enabled in the loop or at the stutter? Then it is a stall
+or deadlock of the design: rerun with `-deadlock` off only to tell them apart, and classify it
+as a design flaw. (3) Does the loop contain a fault action? Then it is an environment
+assumption. Never add fairness just to remove the lasso without asking which of these it is.
 
 Never weaken a property to make a run pass; never edit tool output.
 

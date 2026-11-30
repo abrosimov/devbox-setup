@@ -177,6 +177,12 @@ devbox_brew_secondary_casks_no_binaries: []
 devbox_npm_packages:
   - dclint         # Docker Compose linter
   - typescript-language-server  # TypeScript LSP — used by Claude Code typescript-lsp plugin
+  # Quint, the typed specification language beside TLA+. On first use Quint
+  # itself fetches its Rust evaluator and the Apalache release it expects
+  # into ~/.quint; the Apalache under ~/.local/share/tlaplus is not shared
+  # with it, because Quint finds its own only by a directory named after
+  # the version it wants.
+  - "@informalsystems/quint"
 
 # Mac App Store apps (currently empty — kept for structure).
 devbox_appstore_apps: []

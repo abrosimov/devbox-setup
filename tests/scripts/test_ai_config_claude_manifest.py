@@ -43,6 +43,16 @@ PROFILE_TEMPLATED_PATHS = {
     ("env", "LANGFUSE_SECRET_KEY"),
     ("sandbox", "network", "allowedDomains"),
     ("autoMode", "environment"),
+    # Lean AI mode (devbox_ai_lean, devbox_superpowers_enabled): pipeline hook entries
+    # are dropped per profile, and the Superpowers plugin and its telemetry opt-out
+    # exist only where it is enabled. The second plugin path is the unrendered key.
+    ("hooks", "PreToolUse"),
+    ("env", "SUPERPOWERS_DISABLE_TELEMETRY"),
+    ("enabledPlugins", "superpowers@claude-plugins-official"),
+    (
+        "enabledPlugins",
+        "{{ 'superpowers@claude-plugins-official' if devbox_superpowers_enabled else '@omit@' }}",
+    ),
 }
 LANGFUSE_PLUGIN = "langfuse@claude-plugins-official"
 KEYCHAIN_DECLARATION = "@keychain@"

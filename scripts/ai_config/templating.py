@@ -47,6 +47,11 @@ _NO_HOME = "<no-home>"
 # which leaves a profile no block syntax to leave a field out. A member whose key or
 # value renders to this marker, and an array item that does, is dropped instead.
 OMIT_MARKER = "@omit@"
+# An array item that is an object is dropped whole when one of its members renders to
+# this marker (the member is conventionally named `_when`). A profile therefore removes
+# a hook entry or any other structured item with `"_when": "{{ '@omit-item@' if ... else
+# '@omit@' }}"`: the other branch drops only the member, leaving the item intact.
+OMIT_ITEM_MARKER = "@omit-item@"
 
 
 def load_template_variables(
@@ -157,10 +162,21 @@ def _drop_omitted_value(value: SemanticValue) -> SemanticValue:
     if isinstance(value, SemanticArray):
         return SemanticArray(
             items=tuple(
-                _drop_omitted_value(item) for item in value.items if not _is_omit_marker(item)
+                _drop_omitted_value(item)
+                for item in value.items
+                if not _is_omit_marker(item) and not _marks_item_omitted(item)
             )
         )
     return value
+
+
+def _marks_item_omitted(value: SemanticValue) -> bool:
+    return isinstance(value, SemanticObject) and any(
+        isinstance(member, SemanticScalar)
+        and member.kind is ScalarKind.STRING
+        and member.value == OMIT_ITEM_MARKER
+        for _, member in value.fields
+    )
 
 
 def _is_omit_marker(value: SemanticValue) -> bool:

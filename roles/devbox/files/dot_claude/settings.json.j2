@@ -35,7 +35,8 @@
     "LANGFUSE_USER_ID": "{{ devbox_langfuse_user_id }}",
     "LANGFUSE_HOST": "{{ devbox_langfuse_host or '@omit@' }}",
     "LANGFUSE_PUBLIC_KEY": "{{ '@keychain@' if devbox_langfuse_host else '@omit@' }}",
-    "LANGFUSE_SECRET_KEY": "{{ '@keychain@' if devbox_langfuse_host else '@omit@' }}"
+    "LANGFUSE_SECRET_KEY": "{{ '@keychain@' if devbox_langfuse_host else '@omit@' }}",
+    "SUPERPOWERS_DISABLE_TELEMETRY": "{{ '1' if devbox_superpowers_enabled else '@omit@' }}"
   },
   "permissions": {
     "allow": [
@@ -418,6 +419,7 @@
         "matcher": "Write"
       },
       {
+        "_when": "{{ '@omit-item@' if devbox_ai_lean else '@omit@' }}",
         "hooks": [
           {
             "command": "~/.claude/bin/.venv/bin/python ~/.claude/bin/pre_write_completion_gate.py",
@@ -436,6 +438,7 @@
         "matcher": "Write"
       },
       {
+        "_when": "{{ '@omit-item@' if devbox_ai_lean else '@omit@' }}",
         "hooks": [
           {
             "command": "~/.claude/bin/.venv/bin/python ~/.claude/bin/pre_plan_code_guard.py",
@@ -445,6 +448,7 @@
         "matcher": "Write"
       },
       {
+        "_when": "{{ '@omit-item@' if devbox_ai_lean else '@omit@' }}",
         "hooks": [
           {
             "command": "~/.claude/bin/.venv/bin/python ~/.claude/bin/pre_plan_code_guard.py",
@@ -454,6 +458,7 @@
         "matcher": "Edit"
       },
       {
+        "_when": "{{ '@omit-item@' if devbox_ai_lean else '@omit@' }}",
         "hooks": [
           {
             "command": "~/.claude/bin/.venv/bin/python ~/.claude/bin/pre_plan_code_guard.py",
@@ -463,6 +468,7 @@
         "matcher": "MultiEdit"
       },
       {
+        "_when": "{{ '@omit-item@' if devbox_ai_lean else '@omit@' }}",
         "hooks": [
           {
             "command": "~/.claude/bin/.venv/bin/python ~/.claude/bin/pre_edit_file_ownership_guard.py",
@@ -998,6 +1004,7 @@
     "example-skills@anthropic-agent-skills": true,
     "document-skills@anthropic-agent-skills": true,
     "langfuse@claude-plugins-official": true,
+    "{{ 'superpowers@claude-plugins-official' if devbox_superpowers_enabled else '@omit@' }}": true,
     "temporal@temporal-marketplace": true
   },
   "extraKnownMarketplaces": {

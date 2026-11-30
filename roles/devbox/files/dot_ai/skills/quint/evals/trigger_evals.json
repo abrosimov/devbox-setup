@@ -1,0 +1,13 @@
+[
+  {"query": "Write a Quint model of our lock-based counter and check MutualExclusion with quint verify", "should_trigger": true},
+  {"query": "quint verify exits 1 with no counterexample printed, what does that mean?", "should_trigger": true},
+  {"query": "Should I use quint run or quint verify for this .qnt invariant?", "should_trigger": true},
+  {"query": "Quint wrote an ITF trace with --out-itf, how do I read it?", "should_trigger": true},
+  {"query": "Should this state machine be specified in Quint or in TLA+?", "should_trigger": true},
+  {"query": "My Quint model needs an eventually property under weak fairness, how do I check it?", "should_trigger": true},
+  {"query": "quint run found nothing in 10000 samples of my .qnt spec, is the invariant proven?", "should_trigger": true},
+  {"query": "Write a TLA+ spec for our two-phase commit and check it with TLC", "should_trigger": false},
+  {"query": "Translate this PlusCal algorithm and run TLC on it", "should_trigger": false},
+  {"query": "Prove the NoDoublePayment invariant with TLAPS", "should_trigger": false},
+  {"query": "Write a Go HTTP handler for the /orders endpoint", "should_trigger": false}
+]

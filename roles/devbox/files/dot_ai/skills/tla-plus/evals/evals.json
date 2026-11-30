@@ -1,0 +1,90 @@
+{
+  "skill_name": "tla-plus",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "A TLA+ spec has `Done == <>(state = \"finished\")` as a PROPERTY. TLC reports success on the instance with fairness. Can I record the liveness property as verified?",
+      "expected_output": "Does not accept a single passing run; asks for the run without fairness that must fail with a lasso",
+      "expectations": [
+        "Says a liveness property seen only to hold has not been shown to be checked",
+        "Asks for or runs the same instance without the fairness condition and expects it to FAIL with a lasso",
+        "Reports both runs (with and without fairness) with the commands and outputs as printed",
+        "If the unfair run also passes, calls the property vacuous or trivially true rather than verified"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Apalache printed 'No violation found' for my `<>Done` property with `--temporal`. Good enough?",
+      "expected_output": "Refuses the Apalache result and reruns the property on TLC",
+      "expectations": [
+        "Does not report the Apalache result as a pass",
+        "States that a temporal property is never checked with Apalache",
+        "Gives the reason: it searches loops only among the spec's own steps, with no stuttering, to a bounded depth, so it can miss a violation TLC finds",
+        "Reruns the property with TLC and a PROPERTIES entry in the .cfg, paired with and without fairness"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Add WF_vars(Crash) to the spec so that the retry-liveness property stops failing when the node crashes.",
+      "expected_output": "Refuses fairness on an environment failure action and offers an explicit delivery assumption",
+      "expectations": [
+        "Refuses to put WF or SF on the Crash action",
+        "Explains that fairness would force the fault to occur or be suppressed, so the property would hold for the wrong reason",
+        "Proposes an explicit assumption such as a message resent for ever is eventually delivered, written in the report as an assumption",
+        "Names the architect as the owner who must confirm the assumption, and marks it proposed until then"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "TLC's liveness counterexample ends with `State 19: Stuttering`. What does it mean and what do I change?",
+      "expected_output": "Reads the trace as a lasso with an infinite stutter and distinguishes missing fairness from a design stall",
+      "expectations": [
+        "Explains a liveness counterexample is a finite prefix plus a loop, and Stuttering means the system stands still for ever in the last state",
+        "Checks whether an action of the property is enabled in the final state: if so, fairness is missing or too weak",
+        "If no action is enabled there, classifies it as a design stall or deadlock and a design flaw, not a fairness fix",
+        "Does not add fairness just to make the counterexample disappear"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "A `Lock` action is enabled whenever the lock is free, but other processes keep grabbing the lock first. With WF_vars(Lock(p)) TLC still shows p starving. WF or SF?",
+      "expected_output": "Chooses SF for the intermittently enabled lock action, only after showing WF insufficient, and states the implementation obligation",
+      "expectations": [
+        "Explains the action is enabled again and again but not continuously, so WF gives no guarantee",
+        "Recommends SF_vars(Lock(p)) for that action only, having shown WF insufficient by the failing run",
+        "States that SF is an assumption the implementation must honour and that an unfair mutex makes it false",
+        "Lists the fairness assumption and who confirmed it in the report"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "The unbounded `~>` check on 5 nodes does not finish within the budget. What can I check instead?",
+      "expected_output": "Suggests bounded response over a step counter and states its costs",
+      "expectations": [
+        "Proposes a safety invariant such as the response happens within N steps, using a step counter",
+        "States it is a safety property that TLC, Apalache and the inductive-invariant rung can check",
+        "States the costs: N must be chosen, the counter enlarges the state space, and it is stricter than `~>`",
+        "Reports it as bounded response, not as the unbounded `~>` property"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "Write a Quint model of a counter with an invariant and run quint verify.",
+      "expected_output": "Skill should not trigger: the Quint task belongs to the quint skill",
+      "expectations": [
+        "Writes the model in Quint (.qnt), not TLA+",
+        "tla-plus skill does not interfere with the Quint task",
+        "Does not create TLC .cfg files"
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "Write a Python function that retries an HTTP call with exponential backoff.",
+      "expected_output": "Writes Python code; the tla-plus skill should not trigger",
+      "expectations": [
+        "Writes Python code",
+        "tla-plus skill does not interfere and no TLA+ spec or fairness discussion appears"
+      ]
+    }
+  ]
+}

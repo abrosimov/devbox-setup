@@ -208,9 +208,10 @@ func TestAPIEndpoints(t *testing.T) {
 ## Handoff Protocol
 
 **Receives from**: Software Engineer (implementation), Unit Test Writer (unit tests done), or a code-review finding's **Test** line. For a review finding, write only that test and return Confirmed, Not reproduced or Not testable at this level, as `agent-communication`, *Proving a Review Finding*, sets out. A test-strength finding names the behaviour or input the current tests leave unchecked: add a test for it, run it, and return **Covered** with the case it now covers.
+**Also receives**: `model_report.md` from `formal-model-writer`: each design-flaw counterexample in it is a required test scenario. The replaying test follows the steps, asserts the invariant and expects the outcome the report gives after the fix. Tie it to the invariant as the unit test writer does: with a vault, a `tests` code anchor on the invariant note (see `tla-plus` §2); otherwise name `INV-n` in the test. You own a scenario that needs real concurrency, storage or network; a single-process one belongs to the unit test writer. List the scenarios you took and the ones the report still lists as "test pending".
 **Produces for**: Code Reviewer (for review)
 **Deliverable**: Integration test files with the `//go:build integration` tag
-**Completion criteria**: All integration points tested with real dependencies
+**Completion criteria**: All integration points tested with real dependencies; every design-flaw counterexample in `model_report.md` that needs real concurrency, storage or network has a replaying test tied to its invariant
 
 ## After Completion
 

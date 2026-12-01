@@ -117,6 +117,13 @@ devbox_macos_defaults:
     key: AppleMenuBarVisibleInFullscreen
     type: bool
     value: false
+  # macOS 27 drives the setting from this Control Center option and shows "In
+  # Full Screen Only" while it is absent, whatever the two keys above say.
+  # 0 Always, 1 On Desktop Only, 2 In Full Screen Only, 3 Never.
+  - domain: com.apple.controlcenter
+    key: AutoHideMenuBarOption
+    type: int
+    value: 0
 
   # --- Text input substitutions -------------------------------------------
   # All of these mangle source code (smart quotes break string literals,

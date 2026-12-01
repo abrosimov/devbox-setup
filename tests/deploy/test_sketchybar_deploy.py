@@ -952,6 +952,22 @@ class TestMenuBarDefaults:
 
         assert (hide["value"], fullscreen["value"]) == (True, False)
 
+    @pytest.mark.parametrize("profile", [None, *PROFILE_NAMES])
+    def test_the_control_center_option_is_always_hide(self, profile: str | None) -> None:
+        (entry,) = self._entries("AutoHideMenuBarOption", profile)
+
+        assert entry["domain"] == "com.apple.controlcenter"
+        assert "host" not in entry
+        assert entry["type"] == "int"
+        assert entry["value"] == 0
+
+    def test_the_verify_task_accepts_zero_and_rejects_full_screen_only(self) -> None:
+        (entry,) = self._entries("AutoHideMenuBarOption")
+
+        assert not self._verify_fails(entry, 0, stdout="0\n")
+        assert self._verify_fails(entry, 0, stdout="2\n")
+        assert self._verify_fails(entry, 0, stdout="", rc=1)
+
     @pytest.mark.parametrize(
         ("key", "value"),
         [("_HIHideMenuBar", True), ("AppleMenuBarVisibleInFullscreen", False)],
@@ -1020,7 +1036,13 @@ class TestReloginHint:
 
     @pytest.mark.parametrize(
         "key",
-        ["_HIHideMenuBar", "AppleMenuBarVisibleInFullscreen", "KeyRepeat", "InitialKeyRepeat"],
+        [
+            "_HIHideMenuBar",
+            "AppleMenuBarVisibleInFullscreen",
+            "AutoHideMenuBarOption",
+            "KeyRepeat",
+            "InitialKeyRepeat",
+        ],
     )
     def test_a_changed_login_cached_key_shows_the_hint(self, key: str) -> None:
         assert _hint_shown([_result("com.apple.other", changed=True), _result(key, changed=True)])

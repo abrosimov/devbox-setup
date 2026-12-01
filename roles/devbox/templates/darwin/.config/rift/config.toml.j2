@@ -68,6 +68,9 @@ workspace_rules = [
 
 app_rules = [
   { app_id = "app.zen-browser.zen", workspace = 0, focus = true },
+{% for bundle_id in devbox_rift_floating_apps %}
+  { app_id = "{{ bundle_id }}", floating = true },
+{% endfor %}
 ]
 
 [modifier_combinations]

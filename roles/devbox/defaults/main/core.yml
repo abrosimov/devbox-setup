@@ -84,6 +84,11 @@ devbox_rift_auto_focus_blacklist:
   # Finder owns the desktop window, which Rift focuses on an empty workspace;
   # following that activation jumps to the workspace of Finder's sole window.
   - com.apple.finder                # Finder
+# Apps whose windows Rift leaves floating instead of tiling (exact bundle IDs).
+devbox_rift_floating_apps:
+  - com.apple.AboutThisMacLauncher  # Apple menu > About This Mac
+  - com.apple.systempreferences     # System Settings
+  - com.amazonaws.acvc.osx          # AWS VPN Client
 # Display preferences for workspaces 1-5 (main) and 6-9 (side), first eligible
 # match wins: an exact display name (macOS's localized name, as System Settings
 # shows it), then a position, `builtin` last. The names are the home monitors;

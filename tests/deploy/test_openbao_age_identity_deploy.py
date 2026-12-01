@@ -143,9 +143,9 @@ def test_role_defaults_leave_the_identity_off() -> None:
     assert _active(_role_defaults()) is False
 
 
-def test_personal_profile_creates_and_work_profile_removes() -> None:
-    assert _profile("personal")["devbox_openbao_age_identity_enabled"] is True
-    assert _active(_profile_variables("personal")) is True
+def test_identity_is_retired_on_both_profiles() -> None:
+    assert _profile("personal")["devbox_openbao_age_identity_enabled"] is False
+    assert _active(_profile_variables("personal")) is False
     assert _active(_profile_variables("work")) is False
 
 
@@ -153,10 +153,10 @@ def test_work_profile_does_not_switch_the_identity_on() -> None:
     assert "devbox_openbao_age_identity_enabled" not in _profile("work")
 
 
-def test_a_retired_identity_switch_deactivates_the_personal_profile() -> None:
+def test_personal_profile_still_creates_the_identity_when_the_switch_is_set() -> None:
     variables = _profile_variables("personal")
-    variables["devbox_openbao_age_identity_enabled"] = False
-    assert _active(variables) is False
+    variables["devbox_openbao_age_identity_enabled"] = True
+    assert _active(variables) is True
 
 
 def test_identity_lives_under_the_age_directory_in_the_home() -> None:

@@ -467,6 +467,7 @@ def render_plist(template: Path, home: Path) -> dict[str, object]:
         ansible_facts={"env": {"HOME": str(home)}},
         devbox_packages=defaults["devbox_packages"],
         devbox_langfuse_user_id=core["devbox_langfuse_user_id"],
+        devbox_otelbox_edge_outage_hours=core["devbox_otelbox_edge_outage_hours"],
     )
     loaded = plistlib.loads(rendered.encode())
     if not isinstance(loaded, dict):

@@ -294,15 +294,34 @@ class TestConfigTemplate:
     def test_each_floating_app_gets_one_floating_rule_after_zen(self) -> None:
         rules = _config()["virtual_workspaces"]["app_rules"]
 
-        assert rules[1:] == [
+        assert rules[1:4] == [
             {"app_id": "com.apple.SystemProfiler", "floating": True},
             {"app_id": "com.apple.systempreferences", "floating": True},
             {"app_id": "com.amazonaws.acvc.osx", "floating": True},
         ]
-        assert [r["app_id"] for r in rules[1:]] == _DEFAULTS["devbox_rift_floating_apps"]
+        assert [r["app_id"] for r in rules[1:4]] == _DEFAULTS["devbox_rift_floating_apps"]
 
-    def test_an_empty_floating_list_leaves_only_the_zen_rule(self) -> None:
-        rules = _config(devbox_rift_floating_apps=[])["virtual_workspaces"]["app_rules"]
+    def test_the_zen_settings_window_floats_by_its_exact_title(self) -> None:
+        rules = _config()["virtual_workspaces"]["app_rules"]
+
+        assert rules[4:] == [
+            {"app_id": "app.zen-browser.zen", "title_regex": "^Settings$", "floating": True},
+        ]
+        assert rules[4:] == [
+            {**window, "floating": True} for window in _DEFAULTS["devbox_rift_floating_windows"]
+        ]
+
+    def test_a_title_regex_with_backslashes_and_quotes_survives_rendering(self) -> None:
+        pattern = r'^Settings \(\d+\) "x"$'
+        windows = [{"app_id": "app.example", "title_regex": pattern}]
+        rules = _config(devbox_rift_floating_windows=windows)["virtual_workspaces"]["app_rules"]
+
+        assert rules[-1] == {"app_id": "app.example", "title_regex": pattern, "floating": True}
+
+    def test_empty_floating_lists_leave_only_the_zen_rule(self) -> None:
+        rules = _config(devbox_rift_floating_apps=[], devbox_rift_floating_windows=[])[
+            "virtual_workspaces"
+        ]["app_rules"]
 
         assert rules == [{"app_id": "app.zen-browser.zen", "workspace": 0, "focus": True}]
 

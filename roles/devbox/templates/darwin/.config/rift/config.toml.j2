@@ -71,6 +71,10 @@ app_rules = [
 {% for bundle_id in devbox_rift_floating_apps %}
   { app_id = "{{ bundle_id }}", floating = true },
 {% endfor %}
+{# tojson escapes quotes and backslashes the way a TOML basic string reads them. #}
+{% for window in devbox_rift_floating_windows %}
+  { app_id = {{ window.app_id | tojson }}, title_regex = {{ window.title_regex | tojson }}, floating = true },
+{% endfor %}
 ]
 
 [modifier_combinations]

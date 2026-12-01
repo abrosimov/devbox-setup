@@ -90,6 +90,12 @@ devbox_rift_floating_apps:
   - com.apple.SystemProfiler        # System Information
   - com.apple.systempreferences     # System Settings
   - com.amazonaws.acvc.osx          # AWS VPN Client
+# Single windows Rift leaves floating, for apps whose other windows tile: the
+# exact bundle ID plus a regex over the window title. Rift matches the title the
+# window has when it appears (reapply_app_rules_on_title_change is off).
+devbox_rift_floating_windows:
+  - app_id: app.zen-browser.zen     # Zen's Settings window
+    title_regex: "^Settings$"
 # Display preferences for workspaces 1-5 (main) and 6-9 (side), first eligible
 # match wins: an exact display name (macOS's localized name, as System Settings
 # shows it), then a position, `builtin` last. The names are the home monitors;

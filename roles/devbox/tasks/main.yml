@@ -51,7 +51,8 @@
     ((devbox_macos_defaults_result.results | default([]))
      | selectattr('changed', 'defined') | selectattr('changed')
      | map(attribute='item.key')
-     | select('in', ['KeyRepeat', 'InitialKeyRepeat', '_HIHideMenuBar', 'AppleMenuBarVisibleInFullscreen'])
+     | select('in', ['KeyRepeat', 'InitialKeyRepeat', '_HIHideMenuBar', 'AppleMenuBarVisibleInFullscreen',
+                   'AutoHideMenuBarOption'])
      | list | length > 0)
     or (devbox_user_result.changed | default(false))
     or (devbox_sh_cmd_space_write.changed | default(false))

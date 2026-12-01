@@ -86,7 +86,8 @@ devbox_rift_auto_focus_blacklist:
   - com.apple.finder                # Finder
 # Apps whose windows Rift leaves floating instead of tiling (exact bundle IDs).
 devbox_rift_floating_apps:
-  - com.apple.AboutThisMacLauncher  # Apple menu > About This Mac
+  # Owns the Apple menu > About This Mac window; its launcher has none.
+  - com.apple.SystemProfiler        # System Information
   - com.apple.systempreferences     # System Settings
   - com.amazonaws.acvc.osx          # AWS VPN Client
 # Display preferences for workspaces 1-5 (main) and 6-9 (side), first eligible
@@ -119,6 +120,11 @@ devbox_extra_brew_casks: []
 # installer into /usr/local/bin, so the user-facing surface is unchanged.
 devbox_extra_brew_casks_no_binaries: []
 devbox_extra_mcp_http_servers: []
+# Gateway outage, in hours, the otelbox edge holds without loss. Each signal's
+# queue is sized at 2 GiB per hour and its WAL file at 1.5 times that (see
+# local.otelbox-edge.plist.j2), so the three signals may claim up to
+# 9 GiB per hour of disk during an outage.
+devbox_otelbox_edge_outage_hours: 72
 # Private Go module proxy client (Tamias + go env), the value of
 # devbox_packages.tamias.enabled. Off unless a profile switches it on.
 devbox_tamias_enabled: false

@@ -295,7 +295,7 @@ class TestConfigTemplate:
         rules = _config()["virtual_workspaces"]["app_rules"]
 
         assert rules[1:] == [
-            {"app_id": "com.apple.AboutThisMacLauncher", "floating": True},
+            {"app_id": "com.apple.SystemProfiler", "floating": True},
             {"app_id": "com.apple.systempreferences", "floating": True},
             {"app_id": "com.amazonaws.acvc.osx", "floating": True},
         ]

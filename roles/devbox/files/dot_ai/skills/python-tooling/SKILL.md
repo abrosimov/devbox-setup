@@ -115,19 +115,22 @@ name = "my-project"
 version = "0.1.0"
 description = "Brief description"
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.NN"  # the project's floor; for a new project, one or two releases
+                             # behind current stable; keep equal to ruff and pyrefly below
 dependencies = []
 
 [dependency-groups]
+# Add with `uv add --group dev …` / `uv add --group lint …` so uv records the
+# current release as the floor; do not copy floors from this template.
 dev = [
-    "pytest>=8.0",
-    "pytest-mock>=3.12",
-    "pytest-cov>=4.1",
+    "pytest",
+    "pytest-mock",
+    "pytest-cov",
 ]
 lint = [
-    "ruff>=0.8",
-    "pylint>=3.0",
-    "pyrefly>=1.3",
+    "ruff",
+    "pylint",
+    "pyrefly",
 ]
 
 [build-system]
@@ -138,7 +141,7 @@ build-backend = "hatchling.build"
 
 [tool.ruff]
 line-length = 88
-target-version = "py311"
+target-version = "py3NN"
 src = ["src"]
 
 [tool.ruff.lint]
@@ -156,7 +159,7 @@ ignore-patterns = ["test_.*\\.py"]
 disable = ["C0114", "C0115", "C0116"]  # missing docstrings
 
 [tool.pyrefly]
-python-version = "3.11"
+python-version = "3.NN"
 preset = "strict"
 
 [[sub-config]]

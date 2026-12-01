@@ -221,7 +221,7 @@ leaving a half-installed environment that fails on every tool call. The
 blocking guards first and observers last, so a logger records the outcome the guards
 settled on rather than the state before them.
 
-**Logging.** `universal_logger.py <EventName>` is registered on all 33 events. It takes
+**Logging.** `universal_logger.py <EventName>` is registered on every event in the catalogue. It takes
 the event name as `argv[1]`; the `hook-events` check fails the build when that argument
 disagrees with the key it is registered under, because the log would otherwise attribute
 events to the wrong name.

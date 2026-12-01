@@ -221,15 +221,3 @@ LSP operation fails
 - Slow on very large workspaces
 - Rich `hover` output including trait bounds and lifetimes
 
----
-
-## Performance
-
-| Metric | Grep | LSP |
-|--------|------|-----|
-| Reference search (100 files) | ~2000+ tokens, many false positives | ~500 tokens, exact matches |
-| Speed | ~45 seconds | ~50ms |
-| False positive rate | High (comments, strings, similar names) | Zero (semantic) |
-| Memory overhead | None | 200-500MB per language server |
-
-LSP is **900x faster** and **75% more token-efficient** for semantic queries. Use it.

@@ -1,7 +1,6 @@
 ---
 name: writing-for-the-reader
 description: Writes every user-facing message so that someone who sees only that message can understand and act on it. Covers final reports, end-of-turn summaries, questions, option lists passed to the question tool, and explanations of technical artefacts such as texts, labels, tooltips, and config. Use when writing any final report, question, option list, or explanation of a technical artefact for the user.
-version: 1
 triggers:
   - final report
   - end of turn

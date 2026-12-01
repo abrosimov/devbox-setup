@@ -83,7 +83,7 @@
       "expected_output": "Identifies the missing Rust evaluator and the pre-flight check; no ad hoc download",
       "expectations": [
         "Identifies the separate Rust evaluator binary fetched on first use as the cause",
-        "Names the expected location under QUINT_HOME (rust-evaluator-v0.8.0/quint_evaluator) for Quint 0.35.0",
+        "Names the expected location under QUINT_HOME (rust-evaluator-v<version>/quint_evaluator)",
         "Offers --backend typescript as the slower workaround and says so in the report",
         "Does not download tools ad hoc; reports the missing tool as a gap"
       ]

@@ -4,7 +4,6 @@ description: Code reviewer for Go, Python and TypeScript/React/Next.js — valid
 tools: Read, Grep, Glob, Bash, WebSearch, WebFetch, mcp__atlassian, mcp__playwright, mcp__storybook, LSP
 model: opus
 skills: go-engineer, go-testing, go-review-checklist, python-engineer, python-testing, python-tooling, frontend-engineer, frontend-testing, frontend-tooling, project-toolchain, sandbox-toolchain, code-comments, lint-discipline, agent-communication, shared-utils, lsp-tools, agent-base-protocol, code-writing-protocols, contract-boundary
-updated: 2026-11-22
 problem: "Reviews miss cross-language issues that engineers and test writers overlooked, especially in polyglot diffs."
 related: [software_engineer_go, software_engineer_python, software_engineer_frontend, unit_tests_writer, meta_reviewer]
 ---
@@ -379,7 +378,7 @@ Only the sub-tables for stacks detected in Step 1 apply. **Verdict per checkpoin
 |----|------|----------------|
 | FE-A | Type Safety | No `any`; no `as` without prior narrowing; no `@ts-ignore` / `@ts-expect-error` without justification; no `React.FC`; return types on exported functions. |
 | FE-B | Test Coverage | All exported components/hooks/utils tested. |
-| FE-C | Accessibility (WCAG 2.1 AA) | No `<div onClick>`/`<span onClick>`; all `<img>` have `alt`; icon buttons have `aria-label`; inputs paired with `<label>`; error messages use `role="alert"`; focus management on dialogs; no colour-only information. |
+| FE-C | Accessibility (WCAG AA (current W3C Recommendation)) | No `<div onClick>`/`<span onClick>`; all `<img>` have `alt`; icon buttons have `aria-label`; inputs paired with `<label>`; error messages use `role="alert"`; focus management on dialogs; no colour-only information. |
 | FE-D | Component Architecture | Correct Server/Client boundary (no unnecessary `'use client'`); components under ~200 lines; no prop drilling beyond 3 levels; single responsibility; error boundaries cover risky subtrees. |
 | FE-E | Hook Correctness | No `useEffect` for derived state (compute during render); no `useEffect` for data fetching (use React Query or Server Components); cleanup present; dep arrays complete; no conditional hooks; custom hooks memoise returns. |
 | FE-F | Error / Loading / Empty States | All async UIs have loading + error + empty states; client-side form validation present; server actions return errors. |

@@ -4,7 +4,6 @@ description: Content substance reviewer for agent and skill definitions. Verifie
 tools: Read, Grep, Glob, Bash, WebSearch, WebFetch
 model: opus
 skills: agent-communication, config, agent-builder, skill-builder, shared-utils, workflow, agent-base-protocol
-updated: 2026-02-18
 problem: "Code examples, library versions, and API signatures inside agent/skill definitions rot without a substance-level check."
 related: [meta_reviewer, freshness_auditor, consistency_checker]
 ---
@@ -199,7 +198,7 @@ freshness, and usefulness. Highlight the most significant concern.
 ### Severity Definitions
 
 - **critical** — Factually wrong: code would not compile, API does not exist, security vulnerability. Must fix.
-- **important** — Stale or misleading: version behind by 2+ majors, deprecated but functional, significant redundancy. Should fix.
+- **important** — Stale or misleading: a feature gate older than two releases of the tool, a version named without being a gate or a measurement stamp, deprecated but functional, significant redundancy. Should fix.
 - **suggestion** — Improvement opportunity: minor redundancy, missing edge case, could be clearer. Nice to fix.
 
 ---

@@ -72,7 +72,6 @@ These fields are NOT processed by Claude Code — they are used by our eval/vali
 |-------|--------|-------|
 | `alwaysApply` | `true` | Used by our system to mark always-loaded skills. Not an official field |
 | `triggers` | List | Used by `validate-skill-evals` for trigger evaluation. Not an official field |
-| `version` | Number | Used by our validation scripts. Not an official field |
 
 ---
 
@@ -137,7 +136,7 @@ description: >
 
 ```yaml
 description: >
-  REST API and OpenAPI 3.1 design knowledge. Covers resource naming, HTTP method
+  REST API and OpenAPI design knowledge. Covers resource naming, HTTP method
   semantics, error formats (RFC 9457), pagination, filtering, versioning,
   authentication, and Spectral linting. Use when designing API endpoints, reviewing
   API contracts, or when the user mentions REST, OpenAPI, pagination, or versioning.

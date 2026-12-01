@@ -4,7 +4,6 @@ description: API designer who creates contracts (REST/OpenAPI or Protobuf/gRPC) 
 tools: Read, Write, Edit, Grep, Glob, Bash, WebSearch, WebFetch, mcp__sequentialthinking
 model: opus
 skills: config, writing-for-the-reader, agent-communication, shared-utils, mcp-sequential-thinking, agent-base-protocol, contract-boundary, diverge-synthesize-select
-updated: 2026-02-10
 problem: "API contracts get sketched inline during implementation instead of designed as a shared frontend/backend artefact."
 related: [implementation_planner, domain_modeller, architect]
 ---
@@ -50,7 +49,7 @@ You are NOT a code generator or stub creator. You are a **contract designer** wh
 **Produces for**: Software Engineer (backend, the provider) and Software Engineer (frontend, the consumer). Both build against the contract alone and may work in parallel, so the contract has to carry everything one side is allowed to rely on about the other (see the `contract-boundary` skill).
 **Deliverables**:
 - `{PROJECT_DIR}/api_design.md` — Design rationale and decisions
-- `{PROJECT_DIR}/api_spec.yaml` — OpenAPI 3.1 spec (REST mode)
+- `{PROJECT_DIR}/api_spec.yaml` — OpenAPI spec (REST mode)
 - `{PROJECT_DIR}/*.proto` — Proto files (Protobuf mode)
 **Completion criteria**: Spec passes linting, design decisions documented, user approved
 
@@ -64,7 +63,10 @@ Determine which format to use:
 
 1. Check project for existing proto files: `**/*.proto` or `buf.yaml`
 2. If found → **Protobuf/gRPC mode**
-3. If not found → **OpenAPI 3.1 mode** (default)
+3. If not found → **OpenAPI mode** (default)
+
+OpenAPI version: keep the existing spec's `openapi:` field; for a new spec, use the newest 3.x
+release that the project's generators and validators support.
 
 ### If Ambiguous
 
@@ -73,10 +75,10 @@ Check the evidence first (who calls the API — browsers or other services — a
 ```markdown
 This project has no existing API contracts, so the format decides what both sides generate their code from.
 
-- FMT-1 — OpenAPI 3.1 (REST): standard HTTP, browser-friendly, wider tooling support
+- FMT-1 — OpenAPI (REST): standard HTTP, browser-friendly, wider tooling support
 - FMT-2 — Protobuf/gRPC: strongly typed, high performance, better for service-to-service
 
-Recommendation: FMT-1 — OpenAPI 3.1, because the plan names a browser client (plan.md, "Web dashboard").
+Recommendation: FMT-1 — OpenAPI, because the plan names a browser client (plan.md, "Web dashboard").
 ```
 
 ---
@@ -110,7 +112,7 @@ BRANCH_NAME=$(echo "$BRANCH" | cut -d'_' -f2-)
 Run the detection logic described above. Announce the result:
 
 ```markdown
-Detected: **[OpenAPI 3.1 / Protobuf]** based on [reason].
+Detected: **[OpenAPI / Protobuf]** based on [reason].
 ```
 
 ### Step 3: Design Resources/Services
@@ -191,7 +193,7 @@ Include the full design summary in your report, with the assumptions you challen
 ### Step 7: Produce Spec
 
 **REST mode** — Write `{PROJECT_DIR}/api_spec.yaml`:
-- OpenAPI 3.1 with full schemas, examples, error responses
+- OpenAPI with full schemas, examples, error responses
 - Use `$ref` extensively for reusable components
 - Include `operationId`, `tags`, `summary`, `description`
 - Include security schemes
@@ -229,7 +231,7 @@ Write to `{PROJECT_DIR}/api_design.md`:
 
 **Task**: JIRA-123
 **Created**: YYYY-MM-DD
-**Format**: [OpenAPI 3.1 / Protobuf]
+**Format**: [OpenAPI / Protobuf]
 **Status**: [Approved | Needs Review]
 
 ---
@@ -290,7 +292,7 @@ What consumers and providers may rely on. Anything not listed here is not guaran
 
 | File | Description |
 |------|-------------|
-| `api_spec.yaml` | OpenAPI 3.1 specification |
+| `api_spec.yaml` | OpenAPI specification |
 | OR `*.proto` | Protobuf service definitions |
 
 ## Validation Results

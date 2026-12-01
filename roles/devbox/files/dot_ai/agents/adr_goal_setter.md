@@ -4,7 +4,6 @@ description: Sets the goal for one version of an ADR review comment. Turns the h
 tools: Read, Write, Edit, Grep, Glob
 model: opus
 skills: agent-base-protocol
-updated: 2026-11-24
 problem: "ADR review versions started without a goal that recorded the user's decisions, so later stages reversed them or chased contrary checks."
 related: [adr_explorer, adr_editor, adr_reviewer, adr_acceptor]
 ---

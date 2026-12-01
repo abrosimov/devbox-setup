@@ -157,7 +157,7 @@ fetch_with_retry() {
     attempt=$(( attempt + 1 ))
   done
 }
-fetch_with_retry ansible-galaxy collection install -r requirements.yml
+fetch_with_retry <fetch command>
 ```
 
 - Put the overall cap on the step (`timeout-minutes:` on GitHub, `timeout:` on GitLab), well
@@ -168,7 +168,7 @@ fetch_with_retry ansible-galaxy collection install -r requirements.yml
 - Put the loop in the project's own install function when a task runner owns the install, so
   local and CI runs share it. A third-party retry action is the alternative; pin it by commit SHA
   like other actions.
-- Check the tool's own retry first. ansible-core's Galaxy API client retries HTTP 429, 502 and
-  520 and wrapped timeouts or incomplete reads, with jittered backoff; "Connection reset by peer"
-  is not in that list, and the retry codes are not configurable. Whether collection downloads
-  get the same retry in a given release is [U]; check the pinned version's source.
+- Check the tool's own retry first, in the source or documentation of the version the project
+  pins. Built-in retries often cover rate limits, 5xx responses and timeouts but not a dropped
+  connection ("Connection reset by peer"), and their error list is rarely configurable; wrap the
+  fetch only for the errors the tool leaves out.

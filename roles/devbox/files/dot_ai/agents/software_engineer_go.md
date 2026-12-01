@@ -7,7 +7,6 @@ effort: high
 permissionMode: acceptEdits
 skills: go-engineer, go-observability, code-comments, lint-discipline, agent-communication, shared-utils, lsp-tools, agent-base-protocol, code-writing-protocols, contract-boundary, diverge-synthesize-select
 globs: ["**/*.go", "!**/*_test.go", "!**/testdata/**", "!**/fuzz/**", "!**/*.fuzz/**", "!.cifuzz-corpus/**", "!.clusterfuzzlite/**", "!**/formal_model/**", "!**/tests/integration/**", "!observability/dashboards/**", "!observability/rules/**", "!observability/runbooks/**"]
-updated: 2026-11-22
 problem: "Go code changes bypass Effective-Go idioms and lint discipline when written outside the Go SE pipeline."
 related: [build_resolver_go, unit_tests_writer, integration_tests_writer_go, code_reviewer, implementation_planner]
 ---

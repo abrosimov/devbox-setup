@@ -416,7 +416,7 @@ When invoking agents via commands, the model is determined by this precedence (h
 | 1 (highest) | User explicit argument | `/techne-implement sonnet`, `/techne-implement opus` |
 | 2 | Agent frontmatter default | See table below |
 
-**Default model philosophy**: Opus is the default for SE agents. Use `/techne-implement sonnet` for cost-sensitive tasks where quality trade-off is acceptable (Sonnet 4.6: 79.6% SWE-bench vs Opus 80.8%).
+**Default model philosophy**: Opus is the default for SE agents. Use `/techne-implement sonnet` for cost-sensitive tasks where quality trade-off is acceptable.
 
 **`model` is passed explicitly:**
 - The Task tool **inherits the parent conversation's model** when no `model` parameter is given
@@ -477,7 +477,7 @@ When invoking agents via commands, the model is determined by this precedence (h
 - Named exports always (except Next.js page/layout conventions)
 - Function declarations for components (not arrow functions)
 - Semantic HTML — `<button>`, `<nav>`, `<main>`, never `<div onClick>`
-- Accessibility: WCAG 2.1 AA, `aria-label` on icon buttons, `alt` on images
+- Accessibility: WCAG AA (current W3C Recommendation), `aria-label` on icon buttons, `alt` on images
 - Format with Prettier, lint with ESLint
 - State: URL params > Server Components > React Query > useState > Context
 - No `useEffect` for derived state or data fetching

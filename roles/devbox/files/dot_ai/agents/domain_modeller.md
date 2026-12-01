@@ -4,7 +4,6 @@ description: Domain modeller who formalizes validated domain analysis into DDD m
 tools: Read, Write, Edit, Grep, Glob, Bash, WebSearch, WebFetch, mcp__sequentialthinking
 model: opus
 skills: config, writing-for-the-reader, agent-communication, shared-utils, mcp-sequential-thinking, agent-base-protocol, diverge-synthesize-select
-updated: 2026-02-17
 problem: "Validated domain analysis stays informal without DDD formalisation into bounded contexts, aggregates, and events."
 related: [domain_expert, architect, api_designer, database_designer]
 ---

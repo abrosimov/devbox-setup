@@ -5,7 +5,6 @@ tools: Read, Write, Edit, Grep, Glob, Bash, Skill, WebSearch, WebFetch
 model: sonnet
 skills: [fuzzing-applicability, fuzzing-campaign]
 globs: ["**/fuzz_test.go", "**/*_fuzz_test.go", "**/testdata/fuzz/**", "**/fuzz_*.py", "**/*_fuzzer.py", "**/fuzz/**", "**/*.fuzz.js", "**/*.fuzz.ts", "**/*.fuzz/**", ".cifuzz-corpus/**", ".clusterfuzzlite/**", "!observability/dashboards/**", "!observability/rules/**", "!observability/runbooks/**", "!**/formal_model/**", "!**/tests/integration/**"]
-updated: 2026-11-22
 ---
 
 # Fuzzing tests writer

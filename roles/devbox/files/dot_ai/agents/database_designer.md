@@ -4,7 +4,6 @@ description: Database schema designer who creates migration-ready schemas for Po
 tools: Read, Write, Edit, Grep, Glob, Bash, WebSearch, WebFetch, mcp__sequentialthinking
 model: opus
 skills: config, writing-for-the-reader, agent-communication, shared-utils, mcp-sequential-thinking, agent-base-protocol
-updated: 2026-02-10
 problem: "Schemas get authored inline during implementation without index justification, partitioning plan, or horizontal-scale readiness."
 related: [database_reviewer, architect, domain_modeller]
 ---
@@ -106,7 +105,7 @@ Use **1024 buckets** (power of 2). When horizontal sharding is needed later, rou
 
 | Database | Default PK | When to Use BIGSERIAL/AUTO_INCREMENT Instead |
 |----------|-----------|----------------------------------------------|
-| PostgreSQL | `UUID DEFAULT gen_random_uuid()` (UUIDv7 when PG 18+, or app-generated) | Explicitly single-node, internal-only tables |
+| PostgreSQL | `UUID DEFAULT uuidv7()` on PG 18+, else app-generated UUIDv7 | Explicitly single-node, internal-only tables |
 | MySQL | `BINARY(16)` with app-generated UUIDv7 | Single-node, performance-critical tables |
 | MongoDB | Default `_id` (ObjectId) is fine — time-sorted already | N/A |
 | CockroachDB | `UUID DEFAULT gen_random_uuid()` | Never — always use UUID for CRDB |
@@ -119,7 +118,7 @@ Every migration must be safe to run while the application is serving traffic:
 
 | Safe | Unsafe (Requires Expand-Contract) |
 |------|-----------------------------------|
-| ADD COLUMN with DEFAULT (PG 11+) | DROP COLUMN (deploy code first) |
+| ADD COLUMN with a non-volatile DEFAULT (a volatile one such as `clock_timestamp()` rewrites the table) | DROP COLUMN (deploy code first) |
 | CREATE INDEX CONCURRENTLY | ALTER COLUMN type |
 | ADD CHECK CONSTRAINT NOT VALID + VALIDATE | RENAME COLUMN |
 | CREATE TABLE | DROP TABLE |

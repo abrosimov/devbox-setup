@@ -4,7 +4,6 @@ description: Read-only explorer for one topic of an ADR review (code, documents 
 tools: Read, Write, Grep, Glob, Bash, WebFetch, WebSearch
 model: sonnet
 skills: agent-base-protocol
-updated: 2026-11-24
 problem: "ADR review comments asserted facts read from moving branches or never opened, so claims could not be verified or revalidated."
 related: [adr_goal_setter, adr_editor, architect, domain_expert, database_reviewer]
 ---

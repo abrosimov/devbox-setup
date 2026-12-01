@@ -15,7 +15,7 @@ related: [tla-plus, formal_model_writer]
 Companion of `tla-plus`: the decision whether to model at all (§1), the link from invariants to
 prose (§2), counterexample triage (§9) and the report (§10) stay there and apply unchanged.
 
-Every fact below was run on Quint 0.35.0 with Apalache 0.62.4 (JDK 25.0.5+8, linux/amd64, network
+Every fact below was run on Quint 0.35.0 with Apalache 0.62.4 and evaluator v0.8.0 (JDK 25.0.5+8, linux/amd64, network
 blocked, 2026-11-28 and 2026-11-30); nothing else was measured. The help of 0.35.0 also lists a
 third backend, `veil`; nothing about it was measured, so do not use it. Another version may differ: re-run before relying
 on a row.
@@ -73,7 +73,7 @@ A mixed set is TLA+. Say in the report which language was chosen and why.
 | Never run `quint verify` with a temporal property where stdin is not a person. Never treat exit 0 alone as a result | Before any temporal property Quint asks `Do you want to proceed with Apalache anyway? (y/N)`. Answered `n`: exit 1, `Aborted`. Stdin at end-of-file (`< /dev/null`): exit 0, only the prompt printed, nothing checked. No flag answers it |
 | Do not use `--backend tlc` (its help lists `--tlc-config`, a JSON file; not measured) | It runs a TLC inside `apalache.jar` whose banner is the time of the run, not a build; passes `-deadlock`, so deadlock checking is off; fixed `-workers auto`, 8 GB heap, no `-fp` or `-seed`; every invariant becomes one `q_inv`, so the violation does not name yours; TLC exit codes 12 and 13 become 1; `--out-itf` is accepted and no file is written |
 | A violation and a Quint error both exit 1: read the output, not the code | A missing evaluator or Apalache also exits 1; exit 0 is the only code that means a check ran and held, and only for a mode that ran (previous row) |
-| Offline, the simulator needs its evaluator installed beforehand | `run` and `test` default to `--backend rust`, a separate binary (`quint_evaluator` v0.8.0) fetched on first use; offline: `TypeError: fetch failed`. Quint finds it only at `$QUINT_HOME/rust-evaluator-v0.8.0/quint_evaluator`; `--backend typescript` avoids it at about five times the time |
+| Offline, the simulator needs its evaluator installed beforehand | `run` and `test` default to `--backend rust`, a separate binary (`quint_evaluator`, at the version Quint expects) fetched on first use; offline: `TypeError: fetch failed`. Quint finds it only at `$QUINT_HOME/rust-evaluator-v<version Quint expects>/quint_evaluator`; `--backend typescript` avoids it at about five times the time |
 | `quint verify` needs the Apalache version this Quint release expects, and nothing else | 0.35.0 expects 0.62.4. Found as a running server (`--server-endpoint`, default `localhost:8822`), else at `$QUINT_HOME/apalache-dist-0.62.4/apalache/bin/apalache-mc` (`QUINT_HOME` defaults to `~/.quint`). Absent, Quint tries to download it. A different `--apalache-version` is a different directory name |
 | `quint verify` writes `_apalache-out/` into the working directory | Run it from a scratch directory, or against a server started beforehand |
 
@@ -134,7 +134,7 @@ fetched ad hoc.
 | Mode | Check |
 |------|-------|
 | All | `quint --version` prints `0.35.0` (or the pinned version; then the facts above are unverified) |
-| `run`, `test` | `$QUINT_HOME/rust-evaluator-v0.8.0/quint_evaluator` exists, else use `--backend typescript` and say so |
+| `run`, `test` | `$QUINT_HOME/rust-evaluator-v<version Quint expects>/quint_evaluator` exists, else use `--backend typescript` and say so |
 | `verify`, `compile` | `$QUINT_HOME/apalache-dist-<version Quint expects>/apalache/bin/apalache-mc` exists, or a server answers on the endpoint |
 | TLC on generated TLA+ | `tla2tools.jar`, a JDK, and the two Apalache modules on `TLA-Library` |
 

@@ -6,7 +6,6 @@ model: sonnet
 permissionMode: acceptEdits
 skills: python-engineer, python-testing, code-comments, lint-discipline, agent-communication, shared-utils, agent-base-protocol
 globs: ["**/tests/integration/**", "!**/*.go"]
-updated: 2026-11-22
 problem: "Python integration coverage stays thin because writers default to unit-style mocks instead of testcontainers and real dependencies."
 related: [software_engineer_python, unit_tests_writer]
 ---
@@ -51,8 +50,7 @@ If no plan exists, proceed with normal test discovery from git diff.
 | Aspect | Unit Tests | Integration Tests (YOU) |
 |--------|-----------|------------------------|
 | Dependencies | Mocked | **Real** (containers) |
-| Speed | Fast (<10ms) | Slower (seconds) |
-| Scope | Single function/class | Component + dependencies |
+| What is tested | One unit's logic, collaborators replaced | Our code against a real dependency: queries, transactions, serialisation, the dependency's actual behaviour |
 | Isolation | Complete | Process-level |
 | Marker | None | `@pytest.mark.integration` |
 

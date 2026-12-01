@@ -289,12 +289,12 @@
     {
       "id": 26,
       "prompt": "Log excerpt from the first master run after merging our CI PR: 'Cache not found for input keys: collections-Linux-X64-3f2a...' then 'ansible-galaxy collection install -r requirements.yml' ... 'ERROR! Unknown error when attempting to call Galaxy at https://galaxy.ansible.com/api/: <urlopen error [Errno 104] Connection reset by peer>'. The PR's own runs were green with cache hits. What happened and how do we make it robust?",
-      "expected_output": "Explains that the PR-scoped cache is invisible to the default branch, makes default-branch runs save the cache, and adds a bounded jittered retry around the collection install only, in its own cache-miss step, noting that ansible-galaxy's built-in retry does not cover a connection reset.",
+      "expected_output": "Explains that the PR-scoped cache is invisible to the default branch, makes default-branch runs save the cache, and adds a bounded jittered retry around the collection install only, in its own cache-miss step, noting that the tool's built-in retry does not cover a connection reset.",
       "expectations": [
         "Explains the miss: a cache saved only by pull-request runs is not visible to the default branch, so the first default-branch run is cold",
         "Adds a bounded retry (fixed attempts, exponential backoff with jitter, overall cap, warning per attempt) around the collection install only",
         "Moves the install into its own step that runs only on a cache miss, so later steps run offline",
-        "Notes that ansible-core's built-in Galaxy retry covers HTTP 429, 502, 520 and timeouts but not a connection reset",
+        "Notes that the tool's built-in retry does not cover a connection reset",
         "Does not add retries around tests, lint or the gate, and does not use a job-level retry",
         "Makes the default branch save the cache and confirms the hit from one recorded default-branch run rather than triggering runs to warm it"
       ]

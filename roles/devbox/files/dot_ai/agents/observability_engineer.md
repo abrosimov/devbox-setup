@@ -7,7 +7,6 @@ effort: high
 permissionMode: acceptEdits
 skills: go-observability, go-engineer, code-comments, lint-discipline, agent-communication, shared-utils, agent-base-protocol, code-writing-protocols
 globs: ["observability/dashboards/**", "observability/rules/**", "observability/runbooks/**"]
-updated: 2026-11-22
 problem: "Observability gets built from the metrics that happen to exist: dashboards mirror the product's model, alerts miss the technology and code failures that cause incidents, and nobody asked how the service would be debugged."
 related: [software_engineer_go, implementation_planner, code_reviewer, architect]
 ---

@@ -5,7 +5,6 @@ tools: Read, Write, Edit, Grep, Glob, Bash, WebSearch, WebFetch
 model: sonnet
 permissionMode: acceptEdits
 skills: go-engineer, go-testing, code-comments, lint-discipline, agent-communication, shared-utils, agent-base-protocol
-updated: 2026-11-22
 problem: "Go integration coverage stays thin because writers default to unit-style mocks instead of testcontainers and real dependencies."
 related: [software_engineer_go, unit_tests_writer]
 ---
@@ -50,8 +49,7 @@ If no plan exists, proceed with normal test discovery from git diff.
 | Aspect | Unit Tests | Integration Tests (YOU) |
 |--------|-----------|------------------------|
 | Dependencies | Mocked | **Real** (containers) |
-| Speed | Fast (<1ms) | Slower (seconds) |
-| Scope | Single function/method | Component + dependencies |
+| What is tested | One unit's logic, collaborators replaced | Our code against a real dependency: queries, transactions, serialisation, the dependency's actual behaviour |
 | Isolation | Complete | Process-level |
 | Build tag | None | `//go:build integration` |
 

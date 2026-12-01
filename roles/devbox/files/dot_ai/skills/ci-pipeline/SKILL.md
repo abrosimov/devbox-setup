@@ -305,8 +305,8 @@ Run through it before the push that will start the confirmation run.
     it, and a final non-zero exit with the tool's own error.
   - Put the fetch in its own step that runs only on a cache miss, so the steps after it run
     offline and are never inside the retry.
-  - Check the tool's built-in retry before adding one: ansible-galaxy retries HTTP 429, 502, 520
-    and timeouts, but not "Connection reset by peer".
+  - Check which errors the tool already retries before adding a retry: built-in retries often
+    cover rate limits and 5xx responses but not a dropped connection.
   - GitHub has no retry key for steps or jobs: the retry is a loop in the step's script or the
     task runner's install function. GitLab's `retry:` re-runs the whole job and defaults to
     `when: always`; limit it with `retry:exit_codes` and a dedicated exit code from the fetch

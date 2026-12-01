@@ -4,7 +4,6 @@ description: Independent checker of statements against their sources. Takes a br
 tools: Read, Write, Grep, Glob, WebSearch, WebFetch
 model: opus
 skills: agent-base-protocol
-updated: 2026-11-24
 problem: "Statements summarising source material drifted stronger than their sources, and the session that wrote them could not see it."
 related: [adr_reviewer]
 ---

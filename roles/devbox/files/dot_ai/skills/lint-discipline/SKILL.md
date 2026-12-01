@@ -1,7 +1,6 @@
 ---
 name: lint-discipline
 description: Lint discipline rules — agents must fix lint issues, never suppress them with directives like noqa, nolint, or eslint-disable.
-version: 1
 triggers:
   - lint
   - linter
@@ -129,7 +128,7 @@ If you genuinely need dynamic typing (e.g., third-party API returning untyped da
 
 | Blocked | Use Instead |
 |---------|-------------|
-| `interface{}` | `any` (Go 1.18+) for genuine dynamic, or a concrete type/interface |
+| `interface{}` | `any` for genuine dynamic, or a concrete type/interface |
 
 ## Common Fixes (Instead of Suppressing)
 

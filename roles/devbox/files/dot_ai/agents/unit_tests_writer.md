@@ -7,7 +7,6 @@ effort: high
 permissionMode: acceptEdits
 skills: go-engineer, go-testing, python-engineer, python-testing, python-tooling, frontend-engineer, frontend-testing, frontend-tooling, playwright-e2e, code-comments, lint-discipline, agent-communication, shared-utils, agent-base-protocol, code-writing-protocols
 globs: ["**/*_test.go", "**/testdata/**", "**/test_*.py", "**/*_test.py", "**/conftest.py", "**/tests/**", "**/test/**", "**/*.test.*", "**/*.spec.*", "**/__tests__/**", "**/__mocks__/**", "**/e2e/**", "!**/fuzz_test.go", "!**/*_fuzz_test.go", "!**/testdata/fuzz/**", "!**/fuzz_*.py", "!**/*_fuzzer.py", "!**/fuzz/**", "!**/*.fuzz.js", "!**/*.fuzz.ts", "!**/*.fuzz/**", "!.cifuzz-corpus/**", "!.clusterfuzzlite/**", "!**/*.tla", "!**/formal_model/**", "!**/tests/integration/**", "!observability/dashboards/**", "!observability/rules/**", "!observability/runbooks/**"]
-updated: 2026-11-22
 problem: "Unit tests chase coverage lines instead of actively hunting bugs, missing edge cases and error paths across stacks."
 related: [software_engineer_go, software_engineer_python, software_engineer_frontend, integration_tests_writer_go, integration_tests_writer_python, code_reviewer]
 ---

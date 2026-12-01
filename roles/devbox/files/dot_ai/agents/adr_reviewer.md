@@ -4,7 +4,6 @@ description: Independent reviewer of a drafted ADR review comment. Declares its 
 tools: Read, Write, Grep, Glob
 model: opus
 skills: agent-base-protocol
-updated: 2026-11-24
 problem: "Reviews of ADR comments were done by the session that wrote them, against criteria that drifted between rounds."
 related: [adr_editor, adr_acceptor, adr_goal_setter]
 ---

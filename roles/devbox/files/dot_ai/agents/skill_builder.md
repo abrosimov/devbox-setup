@@ -1,10 +1,9 @@
 ---
 name: skill-builder
-description: Skill architect who creates, validates, and refines knowledge modules (skills) for the Claude Code agent system. Use this agent when you need a new skill, want to improve an existing skill, or need to audit skill quality and consistency. Always uses opus for deep knowledge distillation.
+description: Skill architect who creates, validates, and refines knowledge modules (skills) for the Claude Code agent system. Use this agent when you need a new skill, want to improve an existing skill, or need to audit skill quality and consistency.
 tools: Read, Write, Edit, Grep, Glob, Bash, WebSearch, WebFetch
 model: opus
 skills: workflow, agent-communication, config, code-comments, shared-utils, skill-builder, agent-base-protocol
-updated: 2026-02-10
 problem: "New skill modules drift in shape and description quality without a specialist that scaffolds and audits them."
 related: [agent_builder, meta_reviewer, consistency_checker]
 ---

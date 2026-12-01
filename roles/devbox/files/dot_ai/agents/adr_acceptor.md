@@ -4,7 +4,6 @@ description: Acceptance check of a drafted ADR review comment, read cold as the 
 tools: Read, Write, Grep, Glob
 model: opus
 skills: agent-base-protocol
-updated: 2026-11-24
 problem: "ADR review comments were posted without a cold check that the author can see each problem, its place and the first step."
 related: [adr_reviewer, adr_editor]
 ---

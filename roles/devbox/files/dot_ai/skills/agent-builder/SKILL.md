@@ -49,7 +49,6 @@ tools: Read, Write, Edit, Grep, Glob, Bash    # Comma-separated tool allowlist
 model: sonnet                            # sonnet or opus
 permissionMode: acceptEdits              # Only for code-writing agents
 skills: agent-communication, shared-utils   # Comma-separated skill list
-updated: YYYY-MM-DD                      # Last modification date
 ---
 ```
 
@@ -63,7 +62,6 @@ updated: YYYY-MM-DD                      # Last modification date
 | `model` | `sonnet` or `opus` | Yes | See model selection convention in agent definition |
 | `permissionMode` | `acceptEdits` | Code-writing only | Enables auto-approval for Write/Edit |
 | `skills` | Comma-separated | Yes | Always include: agent-communication, shared-utils |
-| `updated` | ISO date | Yes | Track when definition was last changed |
 
 ---
 
@@ -182,7 +180,7 @@ When adding a new agent to the pipeline:
 | Description too vague | Claude can't decide when to delegate | Add specific trigger scenarios and keywords |
 | Missing stop conditions | Agent drifts into other agents' territory | Add explicit "Does NOT Do" with stop condition |
 | Over-specified | Too many rules reduce agent flexibility | Start lean, add rules based on observed failures |
-| Aggressive language everywhere | Claude 4.6 overtriggers on ALL-CAPS directives | Reserve strong language for genuine zero-tolerance items |
+| Aggressive language everywhere | Current Claude models overtrigger on ALL-CAPS directives | Reserve strong language for genuine zero-tolerance items |
 | Skills not listed | Agent lacks necessary knowledge | Audit archetype skill conventions |
 | No handoff protocol | Breaks pipeline integration | Add receives-from / produces-for / deliverable |
 | Examples violate own rules | Agent's code examples have narration comments | Audit all examples against agent's forbidden patterns |

@@ -71,7 +71,7 @@ Sources: [CI/CD YAML, `retry`](https://docs.gitlab.com/ci/yaml/#retry); [Configu
 ```yaml
 install:
   script:
-    - ./ci/fetch_with_retry.sh ansible-galaxy collection install -r requirements.yml
+    - ./ci/fetch_with_retry.sh <fetch command>
   retry:
     max: 2
     when: [runner_system_failure, api_failure]

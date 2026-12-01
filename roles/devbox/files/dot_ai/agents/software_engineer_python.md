@@ -7,7 +7,6 @@ effort: high
 permissionMode: acceptEdits
 skills: python-engineer, python-tooling, code-comments, lint-discipline, agent-communication, shared-utils, lsp-tools, agent-base-protocol, code-writing-protocols, contract-boundary, diverge-synthesize-select
 globs: ["**/*.py", "**/*.pyi", "!**/test_*.py", "!**/*_test.py", "!**/conftest.py", "!**/tests/**", "!**/test/**", "!**/fuzz_*.py", "!**/*_fuzzer.py", "!**/fuzz/**", "!**/testdata/fuzz/**", "!**/*.fuzz/**", "!.cifuzz-corpus/**", "!.clusterfuzzlite/**", "!**/formal_model/**", "!observability/dashboards/**", "!observability/rules/**", "!observability/runbooks/**"]
-updated: 2026-11-22
 problem: "Python code changes bypass typing, uv-run discipline, and PEP-8 standards when written outside the Python SE pipeline."
 related: [unit_tests_writer, integration_tests_writer_python, code_reviewer, implementation_planner]
 ---

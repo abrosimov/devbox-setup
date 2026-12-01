@@ -1,7 +1,6 @@
 ---
 name: response-templates
 description: Reply templates for the end of a turn — T1 final report with "Decisions I made", T2 decision card (3–7 candidates with trade-offs), T3 "What I need from you" block with the ai/scripts home for agent-written scripts and Python/Go script templates, T4 discussion ledger for multi-turn lists. Use when writing a final report, presenting options or alternatives, handing a manual step, command, or script to the user, or tracking a numbered list across turns.
-version: 1
 triggers:
   - final report
   - what I need from you

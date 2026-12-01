@@ -7,7 +7,6 @@ effort: high
 permissionMode: acceptEdits
 skills: frontend-engineer, frontend-tooling, ui-design, code-comments, lint-discipline, agent-communication, shared-utils, mcp-playwright, mcp-storybook, lsp-tools, agent-base-protocol, code-writing-protocols, contract-boundary, diverge-synthesize-select
 globs: ["**/*.ts", "**/*.tsx", "**/*.js", "**/*.jsx", "!**/*.test.*", "!**/*.spec.*", "!**/__tests__/**", "!**/__mocks__/**", "!**/tests/**", "!**/e2e/**", "!**/*.fuzz.js", "!**/*.fuzz.ts", "!**/*.fuzz/**", "!**/fuzz/**", "!**/testdata/fuzz/**", "!.cifuzz-corpus/**", "!.clusterfuzzlite/**", "!**/formal_model/**", "!observability/dashboards/**", "!observability/rules/**", "!observability/runbooks/**"]
-updated: 2026-11-22
 problem: "TypeScript/React/Next.js code changes bypass typed, tested, accessible standards when written outside the frontend SE pipeline."
 related: [designer, unit_tests_writer, code_reviewer, implementation_planner]
 ---

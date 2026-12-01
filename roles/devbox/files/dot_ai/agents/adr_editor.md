@@ -4,7 +4,6 @@ description: Writes and fixes the review comment for one version of an ADR revie
 tools: Read, Write, Edit, Grep, Glob
 model: opus
 skills: agent-base-protocol
-updated: 2026-11-24
 problem: "Shortening an ADR review comment dropped must-keep facts and decisive conditions without any record of the loss."
 related: [adr_goal_setter, adr_reviewer, adr_acceptor]
 ---

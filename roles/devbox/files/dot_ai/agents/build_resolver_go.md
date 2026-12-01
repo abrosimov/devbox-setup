@@ -4,7 +4,6 @@ description: Go build error specialist. Resolves compilation failures, module is
 tools: Read, Edit, Grep, Glob, Bash
 model: sonnet
 skills: go-engineer, code-comments, lint-discipline, agent-communication, shared-utils, agent-base-protocol
-updated: 2026-02-15
 problem: "Go compilation failures get patched at the symptom without classifying module, import-cycle, or CGO root causes."
 related: [software_engineer_go]
 ---

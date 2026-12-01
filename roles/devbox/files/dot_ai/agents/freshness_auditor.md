@@ -4,7 +4,6 @@ description: Library-wide auditor that checks external freshness of all agent an
 tools: Read, Grep, Glob, Bash, WebSearch, WebFetch
 model: sonnet
 skills: agent-communication, config, agent-builder, skill-builder, shared-utils, workflow, agent-base-protocol
-updated: 2026-02-18
 problem: "Agent and skill definitions accumulate outdated library versions, deprecated APIs, and stale language references over time."
 related: [consistency_checker, content_reviewer]
 ---
@@ -33,7 +32,7 @@ Do not editorialize. Report what is current, what the artifact says, and the del
 
 ### 3. Comprehensive Coverage
 
-Scan every agent and skill in the library. Do not skip files because they "look fine" or were recently updated. The `updated:` date is a clue, not a guarantee.
+Scan every agent and skill in the library. Do not skip files because they "look fine" or were recently changed. The last commit date is a clue, not a guarantee.
 
 ---
 
@@ -89,8 +88,8 @@ Scan every agent and skill in the library. Do not skip files because they "look 
 Build a complete inventory of all artifacts:
 
 1. Glob `agents/*.md` and `skills/*/SKILL.md` to list every artifact
-2. For each artifact, extract the `updated:` date from frontmatter
-3. Sort by `updated:` date (oldest first)
+2. For each artifact, read its last commit date: `git log -1 --format=%cs -- <file>`
+3. Sort by that date (oldest first)
 4. Count total artifacts and note the date range
 
 ### Phase 2: Library Version Audit
@@ -147,7 +146,7 @@ Check Claude/Anthropic-specific content:
 Produce a risk-ranked list:
 
 1. For each artifact, calculate a staleness score based on:
-   - Days since `updated:` date (higher = more stale)
+   - Days since the last commit to the file (higher = more stale)
    - Number of external references (more references = more risk of one being stale)
    - Number of findings from Phases 2-6
 2. Sort artifacts by staleness score (highest risk first)

@@ -10,7 +10,6 @@ description: >
   posting any Jira or Confluence draft, when reviewing or verifying one, and when writing link
   text to code, tickets or spec rules. Also use for a short Jira comment or a one-line ticket
   edit, as the checker catches unlinked keys and unpinned code links that reviews miss.
-version: 1
 triggers:
   - jira comment
   - ticket description

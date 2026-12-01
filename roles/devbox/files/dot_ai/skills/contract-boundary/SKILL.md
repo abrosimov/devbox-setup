@@ -1,7 +1,6 @@
 ---
 name: contract-boundary
 description: Frontend and backend synchronise only through the API contract (OpenAPI spec, proto files, or types generated from them). Use when implementing, designing, or reviewing code on either side of an API, when a design depends on how the other side behaves (caching, pagination, limits, rate limits, ordering, rounding), when no contract file exists yet, or when writing a contract-gap report. Not for designing the contract from scratch; that is the API designer's job.
-version: 1
 triggers:
   - api contract
   - openapi

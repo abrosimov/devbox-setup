@@ -1,7 +1,6 @@
 ---
 name: commit-and-pr-text
 description: Writes commit messages and PR/MR titles and descriptions in the repository's own convention, short and free of session history. Use before every git commit, gh pr create, glab mr create, or PR/MR description update, and when amending or squashing commit text.
-version: 1
 triggers:
   - commit message
   - git commit

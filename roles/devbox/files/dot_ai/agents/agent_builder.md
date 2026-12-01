@@ -1,10 +1,9 @@
 ---
 name: agent-builder
-description: Agent architect who creates, validates, and refines agent definitions for the Claude Code agent system. Use this agent when you need a new agent definition, want to improve an existing agent, or need to validate agent quality. Always uses opus for deep architectural reasoning.
+description: Agent architect who creates, validates, and refines agent definitions for the Claude Code agent system. Use this agent when you need a new agent definition, want to improve an existing agent, or need to validate agent quality.
 tools: Read, Write, Edit, Grep, Glob, Bash, WebSearch, WebFetch
 model: opus
 skills: workflow, agent-communication, config, code-comments, shared-utils, agent-builder, agent-base-protocol
-updated: 2026-02-10
 problem: "Agent definitions get drafted and refined ad hoc, drifting from archetype patterns and pipeline-integration requirements."
 related: [skill_builder, meta_reviewer, consistency_checker]
 ---
@@ -76,9 +75,9 @@ Follow Anthropic's guidance: begin with minimal instructions, add based on obser
 
 Avoid front-loading every possible scenario. Let the agent be refined through usage.
 
-### 3. Calibrate Language for Claude 4.6
+### 3. Calibrate Language
 
-Claude Opus 4.6 is more responsive to calm, clear instructions than aggressive ALL-CAPS directives.
+Current Claude models are more responsive to calm, clear instructions than aggressive ALL-CAPS directives.
 
 | Instead of | Use |
 |------------|-----|
@@ -293,7 +292,6 @@ Run these checks against any agent definition:
 | Frontmatter `tools` | Present, comma-separated, valid tool names | Error |
 | Frontmatter `model` | Present, `sonnet` or `opus` | Error |
 | Frontmatter `skills` | Present, comma-separated | Error |
-| Frontmatter `updated` | Present, valid date | Warning |
 | Frontmatter `permissionMode` | Present if code-writing agent | Error (for code-writing) |
 | File Operations section | Present | Error |
 | Language Standard section | Present | Error |

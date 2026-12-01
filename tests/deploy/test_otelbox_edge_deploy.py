@@ -185,19 +185,19 @@ def test_storage_cap_is_at_least_one_and_a_half_queues(source) -> None:
     assert 2 * storage >= 3 * queue
 
 
-@pytest.mark.parametrize("hours", [36, 72])
+@pytest.mark.parametrize("hours", [28, 72])
 def test_queue_and_storage_caps_agree_between_launch_agent_and_validate(hours: int) -> None:
     validate = _validate_environment(hours)
 
     assert _caps(_render_plist("zstd", outage_hours=hours)) == _caps(validate)
 
 
-@pytest.mark.parametrize(("profile", "hours"), [(None, 72), ("personal", 72), ("work", 36)])
+@pytest.mark.parametrize(("profile", "hours"), [(None, 72), ("personal", 72), ("work", 28)])
 def test_each_profile_sizes_the_edge_for_its_outage(profile: str | None, hours: int) -> None:
     assert _outage_hours(profile) == hours
 
 
-@pytest.mark.parametrize("hours", [36, 72])
+@pytest.mark.parametrize("hours", [28, 72])
 def test_launch_agent_queue_holds_the_outage_at_2_gib_per_hour(hours: int) -> None:
     storage, queue = _caps(_render_plist("zstd", outage_hours=hours))
 

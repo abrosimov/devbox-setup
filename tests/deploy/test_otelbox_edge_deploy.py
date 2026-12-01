@@ -25,6 +25,8 @@ EDGE_YAML = ROLE / "files/.config/otelbox/edge/edge.yaml"
 TASKS = ROLE / "tasks/darwin/install_otelbox_edge.yml"
 PLIST_TEMPLATE = ROLE / "templates/darwin/Library/LaunchAgents/local.otelbox-edge.plist.j2"
 PACKAGES = ROLE / "defaults/main/packages.yml"
+CORE = ROLE / "defaults/main/core.yml"
+PROFILES_DIR = REPO_ROOT / "profiles"
 CERT_CHECKER = REPO_ROOT / "scripts/otelbox-edge-cert-check.py"
 HOOK_EXPORTER = ROLE / "files/dot_claude/bin/vendor/durable_otel_exporter.py"
 
@@ -43,6 +45,24 @@ _GATEWAY_TLS: dict[str, Any] = _edge["exporters"]["otlp_grpc/gateway"]["tls"]
 
 def _task(name_suffix: str) -> dict[str, Any]:
     return next(t for t in _tasks if t["name"].endswith(name_suffix))
+
+
+def _validate_environment(outage_hours: int = 72) -> dict[str, str]:
+    environment = _task("validate the pinned profile before cleanup")["environment"]
+    return {
+        key: Template(str(value), undefined=StrictUndefined).render(
+            devbox_otelbox_edge_outage_hours=outage_hours, devbox_langfuse_user_id="someone"
+        )
+        for key, value in environment.items()
+    }
+
+
+def _outage_hours(profile: str | None) -> int:
+    hours = yaml.safe_load(CORE.read_text(encoding="utf-8"))["devbox_otelbox_edge_outage_hours"]
+    if profile is not None:
+        overrides = yaml.safe_load((PROFILES_DIR / f"{profile}.yml").read_text(encoding="utf-8"))
+        hours = overrides.get("devbox_otelbox_edge_outage_hours", hours)
+    return int(hours)
 
 
 @pytest.mark.parametrize(
@@ -155,10 +175,7 @@ def _profile_default_caps() -> dict[str, str]:
     "source",
     [
         pytest.param(lambda: _render_plist("zstd"), id="launch-agent"),
-        pytest.param(
-            lambda: _task("validate the pinned profile before cleanup")["environment"],
-            id="validate",
-        ),
+        pytest.param(_validate_environment, id="validate"),
         pytest.param(_profile_default_caps, id="profile-default"),
     ],
 )
@@ -168,16 +185,24 @@ def test_storage_cap_is_at_least_one_and_a_half_queues(source) -> None:
     assert 2 * storage >= 3 * queue
 
 
-def test_queue_and_storage_caps_agree_between_launch_agent_and_validate() -> None:
-    validate = _task("validate the pinned profile before cleanup")["environment"]
+@pytest.mark.parametrize("hours", [28, 72])
+def test_queue_and_storage_caps_agree_between_launch_agent_and_validate(hours: int) -> None:
+    validate = _validate_environment(hours)
 
-    assert _caps(_render_plist("zstd")) == _caps(validate)
+    assert _caps(_render_plist("zstd", outage_hours=hours)) == _caps(validate)
 
 
-def test_launch_agent_queue_holds_a_72_hour_outage_at_2_gib_per_hour() -> None:
-    _storage, queue = _caps(_render_plist("zstd"))
+@pytest.mark.parametrize(("profile", "hours"), [(None, 72), ("personal", 72), ("work", 28)])
+def test_each_profile_sizes_the_edge_for_its_outage(profile: str | None, hours: int) -> None:
+    assert _outage_hours(profile) == hours
 
-    assert queue >= 72 * 2 * 1024 * MIB
+
+@pytest.mark.parametrize("hours", [28, 72])
+def test_launch_agent_queue_holds_the_outage_at_2_gib_per_hour(hours: int) -> None:
+    storage, queue = _caps(_render_plist("zstd", outage_hours=hours))
+
+    assert queue == hours * 2 * 1024 * MIB
+    assert storage == queue * 3 // 2
 
 
 def test_exporter_timeout_lets_the_largest_compressed_batch_cross_the_slowest_uplink() -> None:
@@ -440,7 +465,9 @@ def test_profile_validate_environment(key: str, expected: str) -> None:
     assert environment[key] == expected
 
 
-def _render_plist(compression: str, user_id: str = "someone@example.com") -> dict[str, Any]:
+def _render_plist(
+    compression: str, user_id: str = "someone@example.com", outage_hours: int = 72
+) -> dict[str, Any]:
     rendered = Template(
         PLIST_TEMPLATE.read_text(encoding="utf-8"), undefined=StrictUndefined
     ).render(
@@ -448,6 +475,7 @@ def _render_plist(compression: str, user_id: str = "someone@example.com") -> dic
         devbox_packages={"otelbox_edge": {"upstream_compression": compression}},
         devbox_active_profile="personal",
         devbox_langfuse_user_id=user_id,
+        devbox_otelbox_edge_outage_hours=outage_hours,
     )
     return plistlib.loads(rendered.encode("utf-8"))["EnvironmentVariables"]
 

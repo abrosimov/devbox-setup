@@ -313,8 +313,9 @@
     OTELBOX_MEMORY_LIMIT_MIB: "2048"
     OTELBOX_MEMORY_SPIKE_LIMIT_MIB: "512"
     OTELBOX_EXPORTER_CONSUMERS: "2"
-    OTELBOX_STORAGE_MAX_SIZE_BYTES: "231928233984"
-    OTELBOX_QUEUE_SIZE_BYTES: "154618822656"
+    # The caps local.otelbox-edge.plist.j2 renders from the same variable.
+    OTELBOX_STORAGE_MAX_SIZE_BYTES: "{{ (devbox_otelbox_edge_outage_hours | int) * 2 * 1073741824 * 3 // 2 }}"
+    OTELBOX_QUEUE_SIZE_BYTES: "{{ (devbox_otelbox_edge_outage_hours | int) * 2 * 1073741824 }}"
     # The value the LaunchAgent passes, so validation does not lean on the
     # profile's `unknown` default.
     OTELBOX_LANGFUSE_USER_ID: "{{ devbox_langfuse_user_id }}"

@@ -289,6 +289,21 @@ class TestConfigTemplate:
     def test_zen_is_placed_on_the_first_workspace_and_focused(self) -> None:
         rules = _config()["virtual_workspaces"]["app_rules"]
 
+        assert rules[0] == {"app_id": "app.zen-browser.zen", "workspace": 0, "focus": True}
+
+    def test_each_floating_app_gets_one_floating_rule_after_zen(self) -> None:
+        rules = _config()["virtual_workspaces"]["app_rules"]
+
+        assert rules[1:] == [
+            {"app_id": "com.apple.AboutThisMacLauncher", "floating": True},
+            {"app_id": "com.apple.systempreferences", "floating": True},
+            {"app_id": "com.amazonaws.acvc.osx", "floating": True},
+        ]
+        assert [r["app_id"] for r in rules[1:]] == _DEFAULTS["devbox_rift_floating_apps"]
+
+    def test_an_empty_floating_list_leaves_only_the_zen_rule(self) -> None:
+        rules = _config(devbox_rift_floating_apps=[])["virtual_workspaces"]["app_rules"]
+
         assert rules == [{"app_id": "app.zen-browser.zen", "workspace": 0, "focus": True}]
 
     def test_super_shift_b_launches_zen_through_open_with_safe_mode_key_disabled(self) -> None:

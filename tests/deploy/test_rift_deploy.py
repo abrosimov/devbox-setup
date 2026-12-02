@@ -59,7 +59,7 @@ start-at-login = true
 
 default-root-container-layout = 'tiles'
 """
-NEW_KITTY_WINDOW_BINDING: Final = "Meta + Enter"
+NEW_KITTY_WINDOW_BINDING: Final = "Meta + Shift + Enter"
 KITTY_EXECUTABLE: Final = "/Applications/kitty.app/Contents/MacOS/kitty"
 ZEN_BINDING: Final = "super + Shift + B"
 _SIDE: Final = r"(?:l|r|left|right)?"
@@ -340,7 +340,7 @@ class TestConfigTemplate:
         assert argv[argv.index("-a") + 1] == "Zen"
         assert "--args" not in argv
 
-    def test_cmd_enter_opens_a_new_kitty_os_window_in_the_single_instance(self) -> None:
+    def test_cmd_shift_enter_opens_a_new_kitty_os_window_in_the_single_instance(self) -> None:
         keys = _config()["keys"]
 
         assert keys[NEW_KITTY_WINDOW_BINDING] == {
@@ -348,7 +348,9 @@ class TestConfigTemplate:
         }
 
     @pytest.mark.parametrize("home", ["/Users/tester", "/Users/Test User", "/Users/Zoë Müller"])
-    def test_cmd_enter_starts_kitty_in_the_rendered_home_as_one_argument(self, home: str) -> None:
+    def test_cmd_shift_enter_starts_kitty_in_the_rendered_home_as_one_argument(
+        self, home: str
+    ) -> None:
         argv = _config(ansible_facts={"env": {"HOME": home}})["keys"][NEW_KITTY_WINDOW_BINDING][
             "exec"
         ]
@@ -358,7 +360,7 @@ class TestConfigTemplate:
         assert "--single-instance" in argv
         assert len(argv) == 4
 
-    def test_cmd_enter_is_defined_among_the_keys_ahead_of_the_binding_modes(self) -> None:
+    def test_cmd_shift_enter_is_defined_among_the_keys_ahead_of_the_binding_modes(self) -> None:
         text = _render_config()
         header = text.index("[binding_modes.")
 
@@ -383,7 +385,9 @@ class TestConfigTemplate:
         assert _profile_vars(profile)["devbox_rift_super"] == "Ctrl + Alt"
 
     @pytest.mark.parametrize("profile", PROFILE_NAMES)
-    def test_every_keys_binding_starts_with_super_except_cmd_enter(self, profile: str) -> None:
+    def test_every_keys_binding_starts_with_super_except_cmd_shift_enter(
+        self, profile: str
+    ) -> None:
         offenders = [
             binding for binding in _config(profile)["keys"] if _modifiers(binding)[:1] != ["super"]
         ]
@@ -512,14 +516,14 @@ class TestConfigTemplate:
         assert sorted(collisions) == sorted([*joins, f"[keys] {NEW_KITTY_WINDOW_BINDING}"])
 
     @pytest.mark.parametrize("super_", ["Meta + Alt", "Cmd + Alt", "Command + Ctrl", "LCmd + Alt"])
-    def test_cmd_enter_collides_with_a_super_that_holds_meta_in_any_spelling(
+    def test_cmd_shift_enter_collides_with_a_super_that_holds_meta_in_any_spelling(
         self, super_: str
     ) -> None:
         collisions = _super_collisions(_config(devbox_rift_super=super_))
 
         assert f"[keys] {NEW_KITTY_WINDOW_BINDING}" in collisions
 
-    def test_cmd_enter_does_not_collide_with_the_default_super(self) -> None:
+    def test_cmd_shift_enter_does_not_collide_with_the_default_super(self) -> None:
         assert _super_collisions(_config()) == []
 
     def test_the_collision_rule_follows_the_super_variable_onto_the_move_layer(self) -> None:

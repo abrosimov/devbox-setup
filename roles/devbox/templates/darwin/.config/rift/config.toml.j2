@@ -139,7 +139,7 @@ super = "{{ devbox_rift_super }}"
 # A new kitty OS window in the running instance: kitty's own
 # macos-launch-services-cmdline puts the Dock-started instance in the same
 # single-instance group. Rift runs with / as its directory, hence --directory.
-"Meta + Enter" = { exec = ["/Applications/kitty.app/Contents/MacOS/kitty", "--single-instance", "--directory", "{{ ansible_facts['env']['HOME'] }}"] }
+"Meta + Shift + Enter" = { exec = ["/Applications/kitty.app/Contents/MacOS/kitty", "--single-instance", "--directory", "{{ ansible_facts['env']['HOME'] }}"] }
 
 # Binding modes come after every [keys] entry: a table header scopes the keys
 # that follow it.

@@ -58,7 +58,7 @@ to verify nothing regressed.
 | `Cmd+Shift+S` | Horizontal split (top/bottom) |
 | `Ctrl+Shift+R` | Resize the active split |
 | `Cmd+Opt+←/→/↑/↓` | Move focus between splits |
-| `Cmd+Shift+Enter` | Zoom active split fullscreen (toggle layout stack); press again to revert |
+| `Cmd+Shift+Z` | Zoom active split fullscreen (toggle layout stack); press again to revert |
 
 ## Clipboard
 

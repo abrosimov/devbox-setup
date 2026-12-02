@@ -146,7 +146,7 @@ manager, installed and run by
   and 6–9 on the side one (`devbox_rift_display_main` / `_side`), every binding
   on one Super modifier (`devbox_rift_super`, default Ctrl+Opt, which
   Caps Lock sends through the Karabiner rule "Caps Lock → Control+Option"),
-  except Cmd+Enter, which opens a new kitty window in the running instance
+  except Cmd+Shift+Enter, which opens a new kitty window in the running instance
   (`--single-instance`, also set for Dock launches by kitty's
   `macos-launch-services-cmdline`). Super+Shift+B starts Zen with
   `MOZ_DISABLE_SAFE_MODE_KEY=1`, because the Option that Super holds would

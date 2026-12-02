@@ -161,8 +161,7 @@ devbox_brew_secondary_casks:
   - keepassxc             # KeePass password manager; can unlock a database with a YubiKey
   - goreleaser/tap/goreleaser-pro  # Go release automation (Pro edition, cask); replaces goreleaser formula
   # Window management / awesome-wm-on-mac stack (configured separately).
-  - raycast                    # App launcher with script-commands (rofi replacement)
-  - hammerspoon                # Lua scripting bridge to macOS (cursor/window/USB events)
+  - hammerspoon                # Lua scripting bridge to macOS; also the launcher (Seal Spoon)
   - karabiner-elements         # Key remap for built-in laptop kb (Kinesis has its own ZMK)
   - betterdisplay              # HiDPI for external monitors (replaces one-key-hidpi note)
   - tomobar                    # Pomodoro menu bar timer (TomatoBar fork; tap ArtemYurov/tomobar)

@@ -40,3 +40,18 @@
   changed_when: devbox_login_item_result.rc == 0
   failed_when: false
   tags: [macos, loginitems]
+
+# The registration above only adds, so the entry of an app the role no longer
+# starts is removed here; its cask is removed with the other retired packages.
+- name: "Remove login items of retired apps"
+  ansible.builtin.command: >-
+    osascript -e 'tell application "System Events" to delete login item "{{ item }}"'
+  loop:
+    - Raycast
+  loop_control:
+    label: "{{ item }}"
+  when: item in (devbox_login_items_current.stdout | default(''))
+  register: devbox_login_item_removal
+  changed_when: devbox_login_item_removal.rc == 0
+  failed_when: false
+  tags: [macos, loginitems]

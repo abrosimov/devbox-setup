@@ -9,6 +9,13 @@ spoon.SpoonInstall:andUse("EmmyLua")
 spoon.SpoonInstall:andUse("KSheet", { hotkeys = { toggle = { { "ctrl", "alt" }, "/" } } })
 spoon.SpoonInstall:andUse("RecursiveBinder")
 spoon.SpoonInstall:andUse("Cherry")
+spoon.SpoonInstall:andUse("Seal", {
+	fn = function(seal)
+		seal:loadPlugins({ "apps", "calc", "pasteboard", "useractions" })
+	end,
+	hotkeys = { toggle = { { "cmd" }, "space" } },
+	start = true,
+})
 spoon.SpoonInstall:andUse("ReloadConfiguration")
 
 local ok, err = xpcall(function()

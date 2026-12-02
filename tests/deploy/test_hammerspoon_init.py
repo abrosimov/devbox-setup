@@ -63,11 +63,24 @@ hs = {
 dofile(DATA.init)
 
 local ksheet = installs.KSheet
+local seal = installs.Seal
+local seal_loads = {}
+local fake_seal
+fake_seal = {
+  loadPlugins = function(self, plugins)
+    seal_loads[#seal_loads + 1] = { receiver_is_seal = self == fake_seal, plugins = plugins }
+  end,
+}
+if seal and seal.fn then seal.fn(fake_seal) end
+
 io.write(encode({
   events = events,
   errors = errors,
   sync_at_first_install = sync_at_first_install,
   ksheet_toggle = ksheet and ksheet.hotkeys and ksheet.hotkeys.toggle or nil,
+  seal_toggle = seal and seal.hotkeys and seal.hotkeys.toggle or nil,
+  seal_start = seal and seal.start or nil,
+  seal_loads = seal_loads,
   options_of = {
     EmmyLua = installs.EmmyLua,
     RecursiveBinder = installs.RecursiveBinder,
@@ -114,7 +127,7 @@ io.write(encode({
 }))
 """
 
-SPOONS: Final = ["EmmyLua", "KSheet", "RecursiveBinder", "Cherry", "ReloadConfiguration"]
+SPOONS: Final = ["EmmyLua", "KSheet", "RecursiveBinder", "Cherry", "Seal", "ReloadConfiguration"]
 MAIN_FAILURES: Final = ["require_error", "start_error", "missing"]
 
 
@@ -168,6 +181,35 @@ class TestInitLoader:
         result = _load(run_lua)
 
         assert result["ksheet_toggle"] == [["ctrl", "alt"], "/"]
+
+    def test_seal_is_installed_between_cherry_and_reload_configuration(
+        self, run_lua: RunLua
+    ) -> None:
+        installs = [event for event in _events(_load(run_lua)) if event.startswith("andUse:")]
+
+        assert installs[-3:] == ["andUse:Cherry", "andUse:Seal", "andUse:ReloadConfiguration"]
+
+    def test_seal_loads_exactly_the_apps_calc_pasteboard_and_useractions_plugins_once(
+        self, run_lua: RunLua
+    ) -> None:
+        loads = cast("list[Doc]", _load(run_lua)["seal_loads"])
+
+        assert loads == [
+            {
+                "receiver_is_seal": True,
+                "plugins": ["apps", "calc", "pasteboard", "useractions"],
+            }
+        ]
+
+    def test_seal_is_toggled_by_cmd_space(self, run_lua: RunLua) -> None:
+        result = _load(run_lua)
+
+        assert result.get("seal_toggle") == [["cmd"], "space"]
+
+    def test_seal_is_started_so_its_hotkey_is_bound(self, run_lua: RunLua) -> None:
+        result = _load(run_lua)
+
+        assert result.get("seal_start") is True
 
     def test_every_other_spoon_is_installed_with_its_defaults(self, run_lua: RunLua) -> None:
         options = cast("Doc", _load(run_lua)["options_of"])

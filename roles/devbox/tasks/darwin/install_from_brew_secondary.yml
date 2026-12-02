@@ -71,6 +71,13 @@
     name: goreleaser
     state: absent
 
+# Migration cleanup: the launcher is now the Seal Spoon in Hammerspoon, so
+# Raycast goes; `state: present` never removes a dropped cask. No-op once removed.
+- name: "Remove the Raycast cask (replaced by the Seal Spoon)"
+  community.general.homebrew_cask:
+    name: raycast
+    state: absent
+
 # Migration cleanup: OpenAI discontinued the standalone Codex desktop app and
 # folded it into the unified ChatGPT desktop app (`chatgpt` cask). Homebrew
 # deprecated the cask on 2026-07-12 and disables it on 2027-07-12, at which

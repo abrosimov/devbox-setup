@@ -371,10 +371,122 @@
     # into a single `.config/karabiner` copy (that regressed in 64abc86, which
     # also silently stopped deploying this assets/ tree).
     - .config/karabiner/assets
-    - .hammerspoon
   loop_control:
     label: "{{ item }}/"
   tags: [configs, dotfiles]
+
+# Hammerspoon reloads on any change under ~/.hammerspoon (ReloadConfiguration),
+# so a deploy may change only one entry there at a time. The modules are copied
+# into a release directory outside it, named by their content hash, and
+# ~/.hammerspoon/modules is a symlink swapped onto it by a single rename. The
+# link is staged outside ~/.hammerspoon, so the swap is the only event Hammerspoon sees.
+- name: Deploy the Hammerspoon configuration
+  when: ansible_facts['os_family'] == 'Darwin'
+  tags: [configs, dotfiles]
+  vars:
+    devbox_hammerspoon_dir: "{{ devbox_paths.dotfiles_root_dir }}/.hammerspoon"
+    devbox_hammerspoon_modules_link: "{{ devbox_hammerspoon_dir }}/modules"
+    # Absolute, because the link target is compared with what the link holds.
+    devbox_hammerspoon_share_dir: >-
+      {{ (devbox_paths.dotfiles_root_dir | expanduser | realpath) ~ '/.local/share/hammerspoon' }}
+    devbox_hammerspoon_releases_dir: "{{ devbox_hammerspoon_share_dir }}/modules"
+    devbox_hammerspoon_next_link: "{{ devbox_hammerspoon_share_dir }}/modules.next"
+    devbox_hammerspoon_spoon_install: "{{ devbox_packages.hammerspoon_spoon_install }}"
+  block:
+    - name: Ensure the Hammerspoon directories exist
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        mode: "0755"
+      loop:
+        - "{{ devbox_hammerspoon_dir }}/Spoons/SpoonInstall.spoon"
+        - "{{ devbox_hammerspoon_releases_dir }}"
+
+    - name: Install SpoonInstall from the pinned commit
+      ansible.builtin.get_url:
+        url: >-
+          {{ 'https://raw.githubusercontent.com/' ~ devbox_hammerspoon_spoon_install.repository
+          ~ '/' ~ devbox_hammerspoon_spoon_install.commit ~ '/Source/SpoonInstall.spoon/init.lua' }}
+        dest: "{{ devbox_hammerspoon_dir }}/Spoons/SpoonInstall.spoon/init.lua"
+        checksum: "sha256:{{ devbox_hammerspoon_spoon_install.sha256 }}"
+        mode: "0644"
+
+    - name: Name the modules release by the content of its files
+      ansible.builtin.set_fact:
+        devbox_hammerspoon_release_dir: >-
+          {{ devbox_hammerspoon_releases_dir }}/{{
+          (devbox_hammerspoon_module_files | map(attribute='path')
+          | zip(query('ansible.builtin.file', *(devbox_hammerspoon_module_files | map(attribute='src')), rstrip=false))
+          | list | to_json | hash('sha256'))[:16] }}
+      vars:
+        # The whole tree the copy below takes, nested and hidden files included.
+        devbox_hammerspoon_module_files: >-
+          {{ query('community.general.filetree', role_path ~ '/files/.hammerspoon/modules')
+          | selectattr('state', 'equalto', 'file') | sort(attribute='path') }}
+
+    - name: Copy the modules into their release directory
+      ansible.builtin.copy:
+        src: "{{ role_path }}/files/.hammerspoon/modules/"
+        dest: "{{ devbox_hammerspoon_release_dir }}/"
+        mode: "0644"
+        directory_mode: "0755"
+
+    - name: Read the live modules entry
+      ansible.builtin.stat:
+        path: "{{ devbox_hammerspoon_modules_link }}"
+      register: devbox_hammerspoon_modules_live
+
+    # A deploy before releases copied the modules into a real directory, which
+    # a rename cannot replace.
+    - name: Remove the copied modules directory of the earlier deploy
+      ansible.builtin.file:
+        path: "{{ devbox_hammerspoon_modules_link }}"
+        state: absent
+      when:
+        - devbox_hammerspoon_modules_live.stat.exists
+        - not devbox_hammerspoon_modules_live.stat.islnk
+
+    - name: Swap the live modules link onto the release
+      when: >-
+        not (devbox_hammerspoon_modules_live.stat.islnk | default(false))
+        or devbox_hammerspoon_modules_live.stat.lnk_target != devbox_hammerspoon_release_dir
+      block:
+        - name: Stage the next modules link
+          ansible.builtin.file:
+            src: "{{ devbox_hammerspoon_release_dir }}"
+            dest: "{{ devbox_hammerspoon_next_link }}"
+            state: link
+            force: true
+
+        # -h renames the link itself instead of moving it into the directory
+        # the current link points at.
+        - name: Rename the staged link over the live one
+          ansible.builtin.command:
+            argv: [/bin/mv, -h, "{{ devbox_hammerspoon_next_link }}", "{{ devbox_hammerspoon_modules_link }}"]
+          changed_when: true
+
+    - name: Find modules releases
+      ansible.builtin.find:
+        paths: "{{ devbox_hammerspoon_releases_dir }}"
+        file_type: directory
+      register: devbox_hammerspoon_releases
+
+    - name: Remove superseded modules releases
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        state: absent
+      loop: >-
+        {{ devbox_hammerspoon_releases.files
+        | rejectattr('path', 'equalto', devbox_hammerspoon_release_dir) | list }}
+      loop_control:
+        label: "{{ item.path | basename }}"
+
+    # Last, so that the modules it loads are already in place on the first run.
+    - name: Deploy the Hammerspoon init.lua
+      ansible.builtin.copy:
+        src: "{{ role_path }}/files/.hammerspoon/init.lua"
+        dest: "{{ devbox_hammerspoon_dir }}/init.lua"
+        mode: "0644"
 
 # kitty.conf's listen_on binds its remote-control socket here, and kitty does not
 # create the directory. Mode 0700 keeps every other user off the socket.

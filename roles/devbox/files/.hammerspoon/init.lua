@@ -1,28 +1,25 @@
--- The reload watcher starts first and every other module is isolated, so a
--- module that fails to load (a deploy still writing files, a bug) neither
--- stops the others nor the reload that picks up the fix.
-require("modules.reload_watcher").start()
+-- A stable loader: the deploy swaps ~/.hammerspoon/modules in one rename, so
+-- whatever changes between deploys belongs in modules/main.lua, not here.
+hs.loadSpoon("SpoonInstall")
+spoon.SpoonInstall.use_syncinstall = true
 
--- A failure is still reported the way an uncaught error is (notification,
--- Console, traceback); only the other modules carry on.
-local function start(name)
-	local ok, result = xpcall(function()
-		local module = require(name)
-		module.start()
-		return module
-	end, debug.traceback)
-	if not ok then
-		hs.showError("init.lua: " .. name .. " failed to start: " .. tostring(result))
-		return nil
-	end
-	return result
+-- Generate API annotations before starting filesystem watchers.
+spoon.SpoonInstall:andUse("EmmyLua")
+
+spoon.SpoonInstall:andUse("KSheet", { hotkeys = { toggle = { { "ctrl", "alt" }, "/" } } })
+spoon.SpoonInstall:andUse("RecursiveBinder")
+spoon.SpoonInstall:andUse("Cherry")
+spoon.SpoonInstall:andUse("ReloadConfiguration")
+
+local ok, err = xpcall(function()
+	require("modules.main").start()
+end, debug.traceback)
+if not ok then
+	hs.showError("init.lua: modules.main failed to start: " .. tostring(err))
 end
 
-start("modules.input_source")
-
--- start("modules.hyper")
-
-local bar = start("modules.bar")
-if bar ~= nil then
-	hs.shutdownCallback = bar.stop
+-- Last, so that the installs above do not trigger a reload, and whatever
+-- modules.main did, so that a fix to it is picked up.
+if spoon.ReloadConfiguration then
+	spoon.ReloadConfiguration:start()
 end

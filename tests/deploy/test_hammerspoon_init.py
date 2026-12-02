@@ -1,8 +1,8 @@
-"""Hammerspoon start-up after a deploy: the reload watcher and the isolated module start.
+"""Hammerspoon start-up after a deploy: the stable init.lua loader and modules/main.lua.
 
-Ansible copies ~/.hammerspoon one file per second. A reload on the first changed .lua file
-loaded an init.lua whose modules were not there yet, and the failed `require` stopped the
-watcher from ever restarting. Both files run here against a fake `hs` table.
+Hammerspoon reloads on any change under ~/.hammerspoon (the ReloadConfiguration Spoon), so the
+deploy swaps `modules` in one rename and init.lua stays a loader that rarely changes. Both files
+run here against a fake `hs` and `spoon`.
 """
 
 from __future__ import annotations
@@ -19,63 +19,72 @@ type RunLua = Callable[..., object]
 type Doc = dict[str, object]
 
 HAMMERSPOON: Final = Path(__file__).resolve().parents[2] / "roles/devbox/files/.hammerspoon"
-WATCHER: Final = str(HAMMERSPOON / "modules/reload_watcher.lua")
+MAIN: Final = str(HAMMERSPOON / "modules/main.lua")
 INIT: Final = str(HAMMERSPOON / "init.lua")
 
-WATCHER_SCRIPT: Final = """
-local calls = { reload = 0, timers = {}, watchers = {} }
-local function reload() calls.reload = calls.reload + 1 end
-hs = {
-  configdir = "/cfg",
-  reload = reload,
-  timer = { delayed = { new = function(delay, fn)
-    local timer = { delay = delay, fn = fn, started = 0 }
-    function timer:start() self.started = self.started + 1; return self end
-    calls.timers[#calls.timers + 1] = timer
-    return timer
-  end } },
-  pathwatcher = { new = function(path, callback)
-    local watcher = { path = path, callback = callback, started = false }
-    function watcher:start() self.started = true; return self end
-    calls.watchers[#calls.watchers + 1] = watcher
-    return watcher
-  end },
-}
-local module = dofile(DATA.module)
-module.start()
+INIT_SCRIPT: Final = """
+package.path = ""
+package.cpath = ""
+local events, errors, installs = {}, {}, {}
+local function log(event) events[#events + 1] = event end
 
-local function snapshot()
-  local timer = calls.timers[1]
-  return { timers = #calls.timers, started = timer and timer.started or 0, reload = calls.reload }
-end
-
-local trace = { snapshot() }
-for _, step in ipairs(DATA.steps) do
-  if step.expire then
-    calls.timers[1].fn()
-  else
-    calls.watchers[1].callback(step.files)
+local mode = DATA.main
+if mode ~= "missing" then
+  package.preload["modules.main"] = function()
+    log("require:modules.main")
+    if mode == "require_error" then error("boom in main require", 0) end
+    return { start = function()
+      log("start:modules.main")
+      if mode == "start_error" then error("boom in main start", 0) end
+    end }
   end
-  trace[#trace + 1] = snapshot()
 end
-print(encode({
-  trace = trace,
-  delay = calls.timers[1].delay,
-  fn_is_reload = calls.timers[1].fn == reload,
-  watchers = #calls.watchers,
-  watcher_path = calls.watchers[1].path,
-  watcher_started = calls.watchers[1].started,
+
+local sync_at_first_install
+local install_manager = { use_syncinstall = false }
+function install_manager:andUse(name, args)
+  if sync_at_first_install == nil then sync_at_first_install = self.use_syncinstall end
+  log("andUse:" .. name)
+  installs[name] = args or false
+  if name == "ReloadConfiguration" and not DATA.reload_absent then
+    spoon.ReloadConfiguration = { start = function() log("reload:start") end }
+  end
+end
+
+spoon = {}
+hs = {
+  loadSpoon = function(name)
+    log("loadSpoon:" .. name)
+    spoon[name] = install_manager
+  end,
+  showError = function(message) errors[#errors + 1] = message end,
+}
+
+dofile(DATA.init)
+
+local ksheet = installs.KSheet
+io.write(encode({
+  events = events,
+  errors = errors,
+  sync_at_first_install = sync_at_first_install,
+  ksheet_toggle = ksheet and ksheet.hotkeys and ksheet.hotkeys.toggle or nil,
+  options_of = {
+    EmmyLua = installs.EmmyLua,
+    RecursiveBinder = installs.RecursiveBinder,
+    Cherry = installs.Cherry,
+    ReloadConfiguration = installs.ReloadConfiguration,
+  },
 }))
 """
 
-INIT_SCRIPT: Final = """
+MAIN_SCRIPT: Final = """
 package.path = ""
 package.cpath = ""
 local events, errors, stops = {}, {}, {}
 local function log(event) events[#events + 1] = event end
 
 local modes = DATA.modes
-for _, name in ipairs({ "reload_watcher", "input_source", "hyper", "bar" }) do
+for _, name in ipairs({ "input_source", "hyper", "bar" }) do
   local mode = modes[name] or "ok"
   if mode ~= "missing" then
     package.preload["modules." .. name] = function()
@@ -95,7 +104,7 @@ end
 
 hs = { showError = function(message) errors[#errors + 1] = message end }
 
-dofile(DATA.init)
+dofile(DATA.main).start()
 
 io.write(encode({
   events = events,
@@ -105,108 +114,17 @@ io.write(encode({
 }))
 """
 
-
-def _watch(run_lua: RunLua, steps: list[Doc]) -> Doc:
-    return cast("Doc", run_lua(WATCHER_SCRIPT, {"module": WATCHER, "steps": steps}))
-
-
-def _touched(*files: str) -> Doc:
-    return {"files": list(files)}
+SPOONS: Final = ["EmmyLua", "KSheet", "RecursiveBinder", "Cherry", "ReloadConfiguration"]
+MAIN_FAILURES: Final = ["require_error", "start_error", "missing"]
 
 
-EXPIRE: Final[Doc] = {"expire": True}
-
-
-def _trace(result: Doc) -> list[dict[str, int]]:
-    return cast("list[dict[str, int]]", result["trace"])
-
-
-class TestReloadWatcher:
-    def test_it_watches_the_config_directory_and_arms_nothing_until_a_file_changes(
-        self, run_lua: RunLua
-    ) -> None:
-        result = _watch(run_lua, [])
-
-        assert result["watchers"] == 1
-        assert result["watcher_path"] == "/cfg"
-        assert result["watcher_started"] is True
-        assert _trace(result) == [{"timers": 1, "started": 0, "reload": 0}]
-
-    def test_the_reload_waits_three_quiet_seconds_and_is_hs_reload_itself(
-        self, run_lua: RunLua
-    ) -> None:
-        result = _watch(run_lua, [])
-
-        assert result["delay"] == 3
-        assert result["fn_is_reload"] is True
-
-    def test_a_lua_change_arms_the_timer_and_does_not_reload_at_once(self, run_lua: RunLua) -> None:
-        result = _watch(run_lua, [_touched("/cfg/init.lua")])
-
-        assert _trace(result)[-1] == {"timers": 1, "started": 1, "reload": 0}
-
-    def test_a_burst_of_changes_restarts_one_timer_and_reloads_only_when_it_fires(
-        self, run_lua: RunLua
-    ) -> None:
-        burst = [
-            _touched("/cfg/init.lua"),
-            _touched("/cfg/modules/bar.lua"),
-            _touched("/cfg/modules/bar_model.lua"),
-            _touched("/cfg/modules/bar_render.lua"),
-        ]
-
-        result = _watch(run_lua, [*burst, EXPIRE])
-
-        trace = _trace(result)
-        assert [step["started"] for step in trace[:-1]] == [0, 1, 2, 3, 4]
-        assert {step["timers"] for step in trace} == {1}
-        assert [step["reload"] for step in trace] == [0, 0, 0, 0, 0, 1]
-
-    def test_several_lua_files_in_one_notification_arm_the_timer_once(
-        self, run_lua: RunLua
-    ) -> None:
-        result = _watch(run_lua, [_touched("/cfg/a.lua", "/cfg/b.lua", "/cfg/c.lua")])
-
-        assert _trace(result)[-1]["started"] == 1
-
-    def test_a_lua_file_after_other_files_in_the_notification_still_arms_it(
-        self, run_lua: RunLua
-    ) -> None:
-        result = _watch(run_lua, [_touched("/cfg/notes.md", "/cfg/.DS_Store", "/cfg/x.lua")])
-
-        assert _trace(result)[-1]["started"] == 1
-
-    @pytest.mark.parametrize(
-        "files",
-        [
-            pytest.param([], id="empty-notification"),
-            pytest.param(["/cfg/README.md"], id="markdown"),
-            pytest.param(["/cfg/.DS_Store"], id="ds-store"),
-            pytest.param(["/cfg/init.lua.bak"], id="lua-in-the-middle"),
-            pytest.param(["/cfg/Spoons/x.luac"], id="luac"),
-            pytest.param(["/cfg/lua"], id="named-lua-without-a-dot"),
-            pytest.param(["/cfg/modules/bar.LUA"], id="uppercase-extension"),
-            pytest.param(["/cfg/a.json", "/cfg/b.txt"], id="several-other-files"),
-        ],
-    )
-    def test_changes_to_files_that_are_not_lua_do_nothing(
-        self, run_lua: RunLua, files: list[str]
-    ) -> None:
-        result = _watch(run_lua, [_touched(*files)])
-
-        assert _trace(result)[-1] == {"timers": 1, "started": 0, "reload": 0}
-
-    def test_a_change_after_the_timer_fired_arms_the_same_timer_again(
-        self, run_lua: RunLua
-    ) -> None:
-        result = _watch(run_lua, [_touched("/cfg/init.lua"), EXPIRE, _touched("/cfg/init.lua")])
-
-        trace = _trace(result)
-        assert trace[-1] == {"timers": 1, "started": 2, "reload": 1}
+def _load(run_lua: RunLua, main: str = "ok", *, reload_absent: bool = False) -> Doc:
+    data = {"init": INIT, "main": main, "reload_absent": reload_absent}
+    return cast("Doc", run_lua(INIT_SCRIPT, data))
 
 
 def _start(run_lua: RunLua, modes: dict[str, str] | None = None) -> Doc:
-    return cast("Doc", run_lua(INIT_SCRIPT, {"init": INIT, "modes": modes or {}}))
+    return cast("Doc", run_lua(MAIN_SCRIPT, {"main": MAIN, "modes": modes or {}}))
 
 
 def _events(result: Doc) -> list[str]:
@@ -217,13 +135,103 @@ def _errors(result: Doc) -> list[str]:
     return cast("list[str]", result["errors"])
 
 
-class TestInit:
-    def test_every_module_loads_and_starts_with_the_watcher_first(self, run_lua: RunLua) -> None:
+class TestInitLoader:
+    def test_it_installs_the_spoons_then_starts_the_modules_and_reloads_last(
+        self, run_lua: RunLua
+    ) -> None:
+        result = _load(run_lua)
+
+        assert _events(result) == [
+            "loadSpoon:SpoonInstall",
+            *[f"andUse:{name}" for name in SPOONS],
+            "require:modules.main",
+            "start:modules.main",
+            "reload:start",
+        ]
+        assert _errors(result) == []
+
+    def test_emmylua_is_the_first_spoon_installed_so_its_annotations_exist_before_the_rest(
+        self, run_lua: RunLua
+    ) -> None:
+        installs = [event for event in _events(_load(run_lua)) if event.startswith("andUse:")]
+
+        assert installs[0] == "andUse:EmmyLua"
+
+    def test_spoons_are_installed_synchronously_because_the_modules_need_them_at_once(
+        self, run_lua: RunLua
+    ) -> None:
+        result = _load(run_lua)
+
+        assert result["sync_at_first_install"] is True
+
+    def test_ksheet_is_toggled_by_ctrl_alt_slash(self, run_lua: RunLua) -> None:
+        result = _load(run_lua)
+
+        assert result["ksheet_toggle"] == [["ctrl", "alt"], "/"]
+
+    def test_every_other_spoon_is_installed_with_its_defaults(self, run_lua: RunLua) -> None:
+        options = cast("Doc", _load(run_lua)["options_of"])
+
+        assert options == dict.fromkeys(
+            ["EmmyLua", "RecursiveBinder", "Cherry", "ReloadConfiguration"], False
+        )
+
+    def test_reload_configuration_is_installed_before_the_modules_but_started_after(
+        self, run_lua: RunLua
+    ) -> None:
+        events = _events(_load(run_lua))
+
+        assert events.index("andUse:ReloadConfiguration") < events.index("require:modules.main")
+        assert events.count("reload:start") == 1
+        assert events[-1] == "reload:start"
+
+    @pytest.mark.parametrize("failure", MAIN_FAILURES)
+    def test_reload_configuration_still_starts_last_when_modules_main_fails(
+        self, run_lua: RunLua, failure: str
+    ) -> None:
+        events = _events(_load(run_lua, failure))
+
+        assert events[-1] == "reload:start"
+        assert events.count("reload:start") == 1
+
+    @pytest.mark.parametrize(
+        ("failure", "message"),
+        [
+            ("require_error", "boom in main require"),
+            ("start_error", "boom in main start"),
+            ("missing", "not found"),
+        ],
+    )
+    def test_a_failing_modules_main_is_shown_once_with_its_cause_and_a_traceback(
+        self, run_lua: RunLua, failure: str, message: str
+    ) -> None:
+        result = _load(run_lua, failure)
+
+        (shown,) = _errors(result)
+        assert shown.startswith("init.lua: modules.main failed to start: ")
+        assert message in shown
+        assert "stack traceback" in shown
+
+    @pytest.mark.parametrize("main", ["ok", *MAIN_FAILURES])
+    def test_without_the_reload_spoon_nothing_is_started_and_no_error_is_added(
+        self, run_lua: RunLua, main: str
+    ) -> None:
+        result = _load(run_lua, main, reload_absent=True)
+
+        assert "reload:start" not in _events(result)
+        assert len(_errors(result)) == (0 if main == "ok" else 1)
+
+    def test_without_the_reload_spoon_the_modules_still_start(self, run_lua: RunLua) -> None:
+        events = _events(_load(run_lua, reload_absent=True))
+
+        assert events[-2:] == ["require:modules.main", "start:modules.main"]
+
+
+class TestMain:
+    def test_every_module_loads_and_starts_in_order(self, run_lua: RunLua) -> None:
         result = _start(run_lua)
 
         assert _events(result) == [
-            "require:reload_watcher",
-            "start:reload_watcher",
             "require:input_source",
             "start:input_source",
             "require:bar",
@@ -239,15 +247,7 @@ class TestInit:
 
         assert result["shutdown_is_bar_stop"] is True
 
-    @pytest.mark.parametrize("failure", ["require_error", "start_error", "missing"])
-    def test_the_watcher_starts_before_any_other_module_is_even_loaded_whatever_fails_later(
-        self, run_lua: RunLua, failure: str
-    ) -> None:
-        result = _start(run_lua, {"input_source": failure, "bar": failure})
-
-        assert _events(result)[:2] == ["require:reload_watcher", "start:reload_watcher"]
-
-    @pytest.mark.parametrize("failure", ["require_error", "start_error", "missing"])
+    @pytest.mark.parametrize("failure", MAIN_FAILURES)
     def test_a_failing_input_source_does_not_stop_the_bar(
         self, run_lua: RunLua, failure: str
     ) -> None:
@@ -258,7 +258,7 @@ class TestInit:
         assert len(_errors(result)) == 1
         assert "modules.input_source" in _errors(result)[0]
 
-    @pytest.mark.parametrize("failure", ["require_error", "start_error", "missing"])
+    @pytest.mark.parametrize("failure", MAIN_FAILURES)
     def test_a_failing_bar_does_not_stop_the_input_source_and_leaves_no_shutdown_callback(
         self, run_lua: RunLua, failure: str
     ) -> None:
@@ -282,7 +282,7 @@ class TestInit:
         result = _start(run_lua, {"bar": failure})
 
         (shown,) = _errors(result)
-        assert shown.startswith("init.lua: modules.bar failed to start: ")
+        assert shown.startswith("modules.main: modules.bar failed to start: ")
         assert message in shown
         assert "stack traceback" in shown
         assert "start:input_source" in _events(result)
@@ -297,12 +297,11 @@ class TestInit:
         assert "not found" in shown
         assert "stack traceback" in shown
 
-    def test_when_every_module_fails_the_watcher_is_still_running_and_each_error_is_shown(
+    def test_when_every_module_fails_each_error_is_shown_and_start_still_returns(
         self, run_lua: RunLua
     ) -> None:
         result = _start(run_lua, {"input_source": "start_error", "bar": "require_error"})
 
-        assert "start:reload_watcher" in _events(result)
         assert len(_errors(result)) == 2
         assert result["shutdown_is_nil"] is True
 

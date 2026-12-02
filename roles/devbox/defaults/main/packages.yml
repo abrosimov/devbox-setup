@@ -161,8 +161,7 @@ devbox_brew_secondary_casks:
   - keepassxc             # KeePass password manager; can unlock a database with a YubiKey
   - goreleaser/tap/goreleaser-pro  # Go release automation (Pro edition, cask); replaces goreleaser formula
   # Window management / awesome-wm-on-mac stack (configured separately).
-  - raycast                    # App launcher with script-commands (rofi replacement)
-  - hammerspoon                # Lua scripting bridge to macOS (cursor/window/USB events)
+  - hammerspoon                # Lua scripting bridge to macOS; also the launcher (Seal Spoon)
   - karabiner-elements         # Key remap for built-in laptop kb (Kinesis has its own ZMK)
   - betterdisplay              # HiDPI for external monitors (replaces one-key-hidpi note)
   - tomobar                    # Pomodoro menu bar timer (TomatoBar fork; tap ArtemYurov/tomobar)
@@ -240,6 +239,14 @@ devbox_packages:
     version: "0.8.8"
     asset: "rift-app-universal-macos-{version}.tar.gz"
     sha256: "c4308e3453d55cff47f609d87f8736c1c735f356c706621c14382da26216bfe5"
+
+  # SpoonInstall — the official Hammerspoon Spoon manager. It installs every
+  # other Spoon that ~/.hammerspoon/init.lua names, but not itself, so the
+  # playbook fetches its single init.lua from this commit of Hammerspoon/Spoons.
+  hammerspoon_spoon_install:
+    repository: "Hammerspoon/Spoons"
+    commit: "5c20bcecc380acff5f0f5df7a718c5679aaaf62a"
+    sha256: "73437f79436a1014ddea780479accb4a64ea486f05c76564953123d50765a22e"
 
   # Tamias — Go module proxy credential helper (`tamias goauth`) for the private
   # Athens gateway. Installed by tasks/darwin/install_tamias.yml from a GitHub

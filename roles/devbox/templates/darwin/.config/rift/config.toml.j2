@@ -11,12 +11,10 @@ default_disable = false
 focus_follows_mouse = false
 mouse_follows_focus = true
 mouse_hides_on_focus = false
-# Activation of these apps never switches the workspace.
-auto_focus_blacklist = [
-{% for bundle_id in devbox_rift_auto_focus_blacklist %}
-  "{{ bundle_id }}",
-{% endfor %}
-]
+# An app activating itself (an update relaunch, a login page, the desktop
+# Rift focuses on an empty workspace) never switches the workspace; only
+# explicit workspace commands do, so no per-app auto_focus_blacklist is needed.
+auto_switch_workspace_on_activation = false
 run_on_start = []
 hot_reload = false
 
@@ -139,7 +137,7 @@ super = "{{ devbox_rift_super }}"
 # A new kitty OS window in the running instance: kitty's own
 # macos-launch-services-cmdline puts the Dock-started instance in the same
 # single-instance group. Rift runs with / as its directory, hence --directory.
-"Meta + Enter" = { exec = ["/Applications/kitty.app/Contents/MacOS/kitty", "--single-instance", "--directory", "{{ ansible_facts['env']['HOME'] }}"] }
+"Meta + Shift + Enter" = { exec = ["/Applications/kitty.app/Contents/MacOS/kitty", "--single-instance", "--directory", "{{ ansible_facts['env']['HOME'] }}"] }
 
 # Binding modes come after every [keys] entry: a table header scopes the keys
 # that follow it.

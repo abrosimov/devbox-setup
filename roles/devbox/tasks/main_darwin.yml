@@ -87,7 +87,7 @@
   # inside keep their own tags, so `--tags defaults` or `--tags nightshift`
   # selects only their part.
   tags: [macos, defaults, nightshift]
-- name: "Configure Spotlight global hotkeys (release Cmd+Space for Raycast)"
+- name: "Configure Spotlight global hotkeys (release Cmd+Space for the Seal launcher)"
   ansible.builtin.include_tasks: darwin/configure_spotlight_hotkeys.yml
   tags: [macos, spotlight]
 - name: "Configure BetterDisplay (import display arrangement from local overlay if present)"

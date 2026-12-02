@@ -138,7 +138,7 @@ else
   VERBOSE :=
 endif
 
-.PHONY: run help init check check-dev validate-claude validate-skills validate-configs eval-skills improve-skills rules-budget \
+.PHONY: run ansible-python-upgrade help init check check-dev validate-claude validate-skills validate-configs eval-skills improve-skills rules-budget \
        work personal dev-work dev-personal check-work check-personal \
        git-identity git-identity-ensure \
        secrets-ready secrets-init sudo-reseed ssh-passphrase-reseed otelbox-edge-config otelbox-edge-test \
@@ -257,7 +257,7 @@ help:
 	@echo "  EXTRA_VARS='-e foo=bar' - pass extra variables"
 	@echo ""
 
-run: test $(COLLECTIONS_SENTINEL) secrets-ready
+run: ansible-python-upgrade test $(COLLECTIONS_SENTINEL) secrets-ready
 ifndef PROFILE
 	$(error PROFILE is required. Use: make personal, make work, make dev-personal, or make dev-work)
 endif
@@ -265,6 +265,15 @@ endif
 	 ANSIBLE_BECOME_PASSWORD_FILE="$(CURDIR)/scripts/keychain-become-pass.sh" \
 	 ./scripts/with_sudo_keepalive.sh \
 	    ansible-playbook $(VERBOSE) $(PROFILE_OPTS) $(EXTRA_VARS) $(PLAYBOOK)
+
+# The playbook upgrades every uv-managed Python minor except the one running
+# ansible-playbook (roles/devbox/tasks/darwin/install_from_uv.yml), because
+# `uv python upgrade` deletes an installation before replacing it. That minor is
+# upgraded here, before the playbook starts; an install-only run just checks
+# that it still runs and that the user owns every file in it. System Python,
+# because the interpreter under check may be the broken one.
+ansible-python-upgrade:
+	@/usr/bin/python3 scripts/ansible-python-upgrade.py $(if $(filter $(addprefix devbox_upgrade_mode=,false False FALSE no No NO 0 off Off),$(EXTRA_VARS)),--no-upgrade)
 
 # secrets-ready is a prerequisite target that ensures both macOS keychain
 # slots (devbox-sudo, devbox-ssh-passphrase) are seeded before any playbook
@@ -388,6 +397,7 @@ PY_PATHS_COMMON := \
   roles/devbox/files/.local/bin/pub-lease.py \
   roles/devbox/files/.config/kitty/kitty_session.py \
   scripts/ai_config_cli.py scripts/ai_config/ \
+  scripts/ansible-python-upgrade.py \
   scripts/otelbox-edge-*.py scripts/otelbox_edge/ \
   scripts/codex-hook-trust.py scripts/codex_hook_trust/ \
   scripts/langfuse-codex-plugin-source.py \
@@ -397,6 +407,7 @@ PY_PATHS_COMMON := \
   scripts/sync-upstream-docs.py \
   tests/live/ \
   tests/scripts/test_ai_config*.py \
+  tests/scripts/test_ansible_python_upgrade.py \
   tests/scripts/test_otelbox_edge_*.py \
   tests/scripts/test_codex_hook_trust*.py \
   tests/scripts/test_langfuse_codex_plugin_source.py \

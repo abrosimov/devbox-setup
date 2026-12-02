@@ -8,11 +8,18 @@ because `brew upgrade` rejects the `--adopt` the install tasks pass.
 
 from __future__ import annotations
 
+import ast
+import json
+import os
 import re
+import subprocess
+import sys
+import warnings
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 import yaml
+from jinja2 import Environment, StrictUndefined, select_autoescape
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -137,6 +144,12 @@ def test_uv_tools_are_installed_in_both_modes() -> None:
 
 UV_FILE = "install_from_uv.yml"
 UV_DIR_TASK = "Locate uv-managed Python installations"
+UV_ANSIBLE_MINOR_TASK = "Identify the uv-managed Python minor version running Ansible"
+UV_LIST_TASK = "List installed uv-managed Python versions"
+UV_SELECT_TASK = "Select uv-managed Python minor versions to upgrade"
+UV_FOREIGN_TASK = "Find uv-managed Python files not owned by the user"
+UV_REFUSE_TASK = "Refuse to upgrade uv-managed Python with files the user cannot delete"
+UPGRADE_MINORS = "devbox_uv_python_upgrade_minors"
 UV_PYTHON_UPGRADE_TASK = "Upgrade uv-managed Python to the latest patch releases"
 UV_HEALTH_TASK = "Check Python tool environments run on uv-managed Python"
 UV_INSTALL_TASK = "Install Python tools via uv"
@@ -201,16 +214,200 @@ def test_uv_tools_run_on_uv_managed_python_only() -> None:
 
 def test_uv_python_patch_upgrade_follows_the_switch_and_reports_from_output() -> None:
     upgrade = _uv_task(UV_PYTHON_UPGRADE_TASK)
-    assert upgrade["ansible.builtin.command"]["cmd"] == "uv python upgrade"
     assert SWITCH in _when(upgrade)
     assert upgrade["changed_when"] is not True
     assert upgrade["register"] in upgrade["changed_when"]
+
+
+def _regex_replace(value: object, pattern: str, replacement: str) -> str:
+    return re.sub(pattern, replacement, f"{value}")
+
+
+def _template_env() -> Environment:
+    env = Environment(
+        undefined=StrictUndefined, autoescape=select_autoescape(default_for_string=False)
+    )
+    env.filters["from_json"] = json.loads
+    env.filters["regex_replace"] = _regex_replace
+    return env
+
+
+def _render(template: str, **variables: object) -> str:
+    with warnings.catch_warnings():
+        # Jinja decodes the `\g<1>` of regex_replace with unicode-escape and warns about `\g`.
+        warnings.simplefilter("ignore", DeprecationWarning)
+        return _template_env().from_string(template).render(**variables)
+
+
+def _uv_python_list(*versions: tuple[str, str]) -> str:
+    return json.dumps([{"implementation": impl, "version": version} for impl, version in versions])
+
+
+def _selected_minors(installed: str, ansible_minor: str) -> list[str]:
+    template = _uv_task(UV_SELECT_TASK)["ansible.builtin.set_fact"][UPGRADE_MINORS]
+    rendered = _render(
+        template,
+        devbox_uv_python_installed={"stdout": installed},
+        devbox_uv_ansible_minor={"stdout": ansible_minor},
+    )
+    selected = ast.literal_eval(rendered)
+    assert isinstance(selected, list)
+    return selected
+
+
+def test_uv_python_upgrade_names_the_selected_minors_and_nothing_else() -> None:
+    upgrade = _uv_task(UV_PYTHON_UPGRADE_TASK)["ansible.builtin.command"]
+    assert "cmd" not in upgrade
+    for minors in ([], ["3.12"], ["3.11", "3.12"]):
+        rendered = _render(upgrade["argv"], **{UPGRADE_MINORS: minors})
+        assert ast.literal_eval(rendered) == ["uv", "python", "upgrade", *minors]
+
+
+def test_uv_python_upgrade_is_skipped_when_no_minor_is_selected() -> None:
+    when = _when(_uv_task(UV_PYTHON_UPGRADE_TASK)).replace(" ", "")
+    assert f"{UPGRADE_MINORS}|length>0" in when
+
+
+def test_selection_leaves_out_the_minor_that_runs_ansible() -> None:
+    installed = _uv_python_list(
+        ("cpython", "3.13.2"), ("cpython", "3.12.9"), ("cpython", "3.11.11")
+    )
+    assert _selected_minors(installed, "3.13") == ["3.11", "3.12"]
+
+
+def test_selection_ignores_whitespace_around_the_ansible_minor() -> None:
+    installed = _uv_python_list(("cpython", "3.13.2"), ("cpython", "3.12.9"))
+    assert _selected_minors(installed, "3.13\n") == ["3.12"]
+
+
+def test_selection_is_everything_when_ansible_runs_on_a_python_uv_does_not_manage() -> None:
+    installed = _uv_python_list(("cpython", "3.13.2"), ("cpython", "3.12.9"))
+    assert _selected_minors(installed, "") == ["3.12", "3.13"]
+
+
+def test_selection_names_each_minor_once_whatever_the_patch_releases() -> None:
+    installed = _uv_python_list(
+        ("cpython", "3.12.9"), ("cpython", "3.12.4"), ("cpython", "3.12.10"), ("cpython", "3.9.6")
+    )
+    assert _selected_minors(installed, "3.13") == ["3.12", "3.9"]
+
+
+def test_selection_compares_whole_minors_not_prefixes() -> None:
+    installed = _uv_python_list(("cpython", "3.1.0"), ("cpython", "3.13.2"), ("cpython", "3.12.9"))
+    assert _selected_minors(installed, "3.13") == ["3.1", "3.12"]
+
+
+def test_selection_leaves_out_other_implementations() -> None:
+    installed = _uv_python_list(("pypy", "3.10.14"), ("cpython", "3.12.9"))
+    assert _selected_minors(installed, "3.13") == ["3.12"]
+
+
+def test_selection_is_empty_when_ansible_python_is_the_only_one() -> None:
+    assert _selected_minors(_uv_python_list(("cpython", "3.13.2")), "3.13") == []
+    assert _selected_minors("[]", "") == []
+
+
+def test_ansible_minor_probe_names_the_minor_only_for_a_python_inside_the_uv_dir() -> None:
+    argv = _uv_task(UV_ANSIBLE_MINOR_TASK)["ansible.builtin.command"]["argv"]
+    assert argv[0] == "{{ ansible_playbook_python }}"
+    assert argv[1] == "-c"
+    base = Path(os.path.realpath(sys.base_prefix))
+    expected = f"{sys.version_info.major}.{sys.version_info.minor}"
+
+    def probe(uv_dir: str) -> str:
+        completed = subprocess.run(
+            [sys.executable, "-c", argv[2], uv_dir],
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=60,
+            env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
+        )
+        return completed.stdout.strip()
+
+    assert probe(str(base.parent)) == expected
+    assert probe(str(base)) == ""
+    assert probe(str(base / "elsewhere")) == ""
+    assert probe(str(base)[:-1]) == ""
+
+
+def test_ansible_minor_probe_receives_the_uv_python_dir() -> None:
+    argv = _uv_task(UV_ANSIBLE_MINOR_TASK)["ansible.builtin.command"]["argv"]
+    dir_register = _uv_task(UV_DIR_TASK)["register"]
+    assert dir_register in argv[3]
+
+
+def test_ansible_minor_probe_never_reports_change() -> None:
+    probe = _uv_task(UV_ANSIBLE_MINOR_TASK)
+    assert probe["changed_when"] is False
+    assert probe["register"] == "devbox_uv_ansible_minor"
+
+
+def test_uv_python_pre_upgrade_tasks_follow_the_switch() -> None:
+    for name in (
+        UV_ANSIBLE_MINOR_TASK,
+        UV_LIST_TASK,
+        UV_SELECT_TASK,
+        UV_FOREIGN_TASK,
+        UV_REFUSE_TASK,
+        UV_PYTHON_UPGRADE_TASK,
+    ):
+        assert SWITCH in _when(_uv_task(name)), name
+
+
+def test_uv_python_lists_only_installed_managed_installations() -> None:
+    cmd = _uv_task(UV_LIST_TASK)["ansible.builtin.command"]["cmd"].split()
+    assert cmd[:3] == ["uv", "python", "list"]
+    assert {"--only-installed", "--managed-python"} <= set(cmd)
+    assert cmd[cmd.index("--output-format") + 1] == "json"
+
+
+def test_uv_python_ownership_check_looks_for_files_of_other_users_under_the_uv_dir() -> None:
+    check = _uv_task(UV_FOREIGN_TASK)
+    argv = check["ansible.builtin.command"]["argv"]
+    assert argv[0] == "find"
+    assert _uv_task(UV_DIR_TASK)["register"] in argv[1]
+    assert argv[2:5] == ["!", "-uid", "{{ ansible_facts['user_uid'] }}"]
+    assert argv[-1] == "-print"
+    assert check["changed_when"] is False
+    assert UPGRADE_MINORS in _when(check)
+
+
+def test_uv_python_refusal_stops_the_run_only_when_foreign_files_exist() -> None:
+    refusal = _uv_task(UV_REFUSE_TASK)
+    assert "ansible.builtin.fail" in refusal
+    when = _when(refusal).replace(" ", "")
+    foreign = _uv_task(UV_FOREIGN_TASK)["register"]
+    assert f"{foreign}.stdout|trim|length>0" in when
+    assert f"{UPGRADE_MINORS}|length>0" in when
+
+
+def test_uv_python_refusal_names_the_count_at_most_five_paths_and_the_fix() -> None:
+    message = _uv_task(UV_REFUSE_TASK)["ansible.builtin.fail"]["msg"]
+    uv_dir = "/Users/u/.local/share/uv/python"
+    lines = [f"{uv_dir}/cpython-3.12.9/lib/f{index}.pyc" for index in range(8)]
+
+    rendered = _render(
+        message,
+        devbox_uv_python_foreign={"stdout_lines": lines},
+        devbox_uv_python_dir={"stdout": uv_dir + "\n"},
+    )
+
+    assert rendered.startswith(f"8 path(s) under {uv_dir} ")
+    assert [line in rendered for line in lines] == [True] * 5 + [False] * 3
+    assert f'sudo chown -R "$(id -un)" "{uv_dir}"' in rendered
+    assert not rendered.endswith("\n")
 
 
 def test_uv_tasks_run_in_dependency_order() -> None:
     names = [task["name"] for task in _tasks(UV_FILE)]
     order = [
         UV_DIR_TASK,
+        UV_ANSIBLE_MINOR_TASK,
+        UV_LIST_TASK,
+        UV_SELECT_TASK,
+        UV_FOREIGN_TASK,
+        UV_REFUSE_TASK,
         UV_PYTHON_UPGRADE_TASK,
         UV_HEALTH_TASK,
         UV_INSTALL_TASK,

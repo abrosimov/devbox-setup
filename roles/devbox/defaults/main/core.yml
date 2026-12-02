@@ -76,11 +76,6 @@ devbox_drive_backup:
 # holds), so either Control or Option alone stays with the apps. Shift and Cmd
 # are left free for Super's two layers (move and join windows).
 devbox_rift_super: "Ctrl + Alt"
-# Apps whose activation never switches the Rift workspace (exact bundle IDs).
-# Add an app only when a real case of an unwanted switch shows up.
-devbox_rift_auto_focus_blacklist:
-  - com.anthropic.claudefordesktop  # Claude desktop
-  - com.openai.codex                # ChatGPT desktop
 # Apps whose windows Rift leaves floating instead of tiling (exact bundle IDs).
 devbox_rift_floating_apps:
   # Owns the Apple menu > About This Mac window; its launcher has none.

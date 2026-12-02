@@ -276,14 +276,8 @@ class TestConfigTemplate:
 
         assert rules[0]["display"] == names
 
-    def test_auto_focus_blacklist_is_the_two_desktop_assistants(self) -> None:
-        blacklist = _config()["settings"]["auto_focus_blacklist"]
-
-        assert blacklist == [
-            "com.anthropic.claudefordesktop",
-            "com.openai.codex",
-        ]
-        assert blacklist == _DEFAULTS["devbox_rift_auto_focus_blacklist"]
+    def test_app_activation_never_switches_the_workspace(self) -> None:
+        assert _config()["settings"]["auto_switch_workspace_on_activation"] is False
 
     def test_zen_is_placed_on_the_first_workspace_and_focused(self) -> None:
         rules = _config()["virtual_workspaces"]["app_rules"]
@@ -369,11 +363,8 @@ class TestConfigTemplate:
             NEW_KITTY_WINDOW_BINDING not in table for table in _config()["binding_modes"].values()
         )
 
-    @pytest.mark.parametrize("blacklist", [[], ["com.example.only"], ["a.b", "c.d", "e.f"]])
-    def test_auto_focus_blacklist_follows_the_variable(self, blacklist: list[str]) -> None:
-        rendered = _config(devbox_rift_auto_focus_blacklist=blacklist)
-
-        assert rendered["settings"]["auto_focus_blacklist"] == blacklist
+    def test_auto_focus_blacklist_is_not_rendered(self) -> None:
+        assert "auto_focus_blacklist" not in _config()["settings"]
 
     def test_default_super_is_control_plus_option(self) -> None:
         assert _DEFAULTS["devbox_rift_super"] == "Ctrl + Alt"

@@ -25,13 +25,88 @@
   register: devbox_uv_python_dir
   changed_when: false
 
+# `uv python upgrade` replaces an installation by deleting it first, so it must
+# never touch the interpreter running this playbook: a failure half-way leaves
+# Ansible without its standard library. That minor version is upgraded by
+# `scripts/ansible-python-upgrade.py` before the playbook starts; here it is
+# only identified (empty when Ansible runs on a Python uv does not manage).
+- name: "Identify the uv-managed Python minor version running Ansible"
+  ansible.builtin.command:
+    argv:
+      - "{{ ansible_playbook_python }}"
+      - "-c"
+      - >-
+        import os, sys;
+        root = os.path.realpath(sys.argv[1]) + os.sep;
+        print('%d.%d' % sys.version_info[:2] if os.path.realpath(sys.base_prefix).startswith(root) else '')
+      - "{{ devbox_uv_python_dir.stdout | trim }}"
+  register: devbox_uv_ansible_minor
+  when: devbox_upgrade_mode | default(true) | bool
+  changed_when: false
+
+- name: "List installed uv-managed Python versions"
+  ansible.builtin.command:
+    cmd: "uv python list --only-installed --managed-python --output-format json"
+  environment:
+    PATH: "/opt/homebrew/bin:{{ lookup('ansible.builtin.env', 'HOME') }}/.local/bin:{{ ansible_facts['env']['PATH'] }}"
+  register: devbox_uv_python_installed
+  when: devbox_upgrade_mode | default(true) | bool
+  changed_when: false
+
+- name: "Select uv-managed Python minor versions to upgrade"
+  ansible.builtin.set_fact:
+    devbox_uv_python_upgrade_minors: >-
+      {{ devbox_uv_python_installed.stdout | from_json
+         | selectattr('implementation', 'equalto', 'cpython')
+         | map(attribute='version')
+         | map('regex_replace', '^([0-9]+[.][0-9]+).*$', '\g<1>')
+         | unique
+         | reject('equalto', devbox_uv_ansible_minor.stdout | trim)
+         | sort
+         | list }}
+  when: devbox_upgrade_mode | default(true) | bool
+
+# A file uv cannot delete (root-owned bytecode left by a sudo run of one of
+# these interpreters) makes the upgrade fail after it has already removed most
+# of the installation. Refuse before anything is deleted.
+- name: "Find uv-managed Python files not owned by the user"
+  ansible.builtin.command:
+    argv:
+      - find
+      - "{{ devbox_uv_python_dir.stdout | trim }}"
+      - "!"
+      - "-uid"
+      - "{{ ansible_facts['user_uid'] }}"
+      - "-print"
+  register: devbox_uv_python_foreign
+  when:
+    - devbox_upgrade_mode | default(true) | bool
+    - devbox_uv_python_upgrade_minors | length > 0
+  changed_when: false
+
+- name: "Refuse to upgrade uv-managed Python with files the user cannot delete"
+  ansible.builtin.fail:
+    msg: |-
+      {{ devbox_uv_python_foreign.stdout_lines | length }} path(s) under {{ devbox_uv_python_dir.stdout | trim }} are
+      not owned by you, so `uv python upgrade` would delete part of an
+      installation and then fail. First of them:
+      {{ devbox_uv_python_foreign.stdout_lines[:5] | join('\n') }}
+      Give them back and re-run:
+        sudo chown -R "$(id -un)" "{{ devbox_uv_python_dir.stdout | trim }}"
+  when:
+    - devbox_upgrade_mode | default(true) | bool
+    - devbox_uv_python_upgrade_minors | length > 0
+    - devbox_uv_python_foreign.stdout | trim | length > 0
+
 - name: "Upgrade uv-managed Python to the latest patch releases"
   ansible.builtin.command:
-    cmd: "uv python upgrade"
+    argv: "{{ ['uv', 'python', 'upgrade'] + devbox_uv_python_upgrade_minors }}"
   environment:
     PATH: "/opt/homebrew/bin:{{ lookup('ansible.builtin.env', 'HOME') }}/.local/bin:{{ ansible_facts['env']['PATH'] }}"
   register: devbox_uv_python_upgrade
-  when: devbox_upgrade_mode | default(true) | bool
+  when:
+    - devbox_upgrade_mode | default(true) | bool
+    - devbox_uv_python_upgrade_minors | length > 0
   changed_when: "'Installed' in devbox_uv_python_upgrade.stderr"
 
 - name: "Check Python tool environments run on uv-managed Python"

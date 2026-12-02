@@ -10,6 +10,11 @@
 - name: Apply macOS settings
   hosts: 127.0.0.1
   connection: local
+  # Modules run on the interpreter that runs Ansible, root ones under become
+  # included; without this, root writes bytecode caches into that interpreter
+  # tree, and a later upgrade of it cannot delete them.
+  environment:
+    PYTHONDONTWRITEBYTECODE: "1"
   # The LaunchAgent tasks read ansible_facts['env'] and ansible_facts['user_uid'].
   gather_facts: true
 

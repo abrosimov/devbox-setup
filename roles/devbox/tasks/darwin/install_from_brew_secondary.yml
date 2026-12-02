@@ -112,6 +112,33 @@
     - devbox_agy_binary.stat.exists | default(false)
     - not devbox_agy_binary.stat.islnk
 
+# Migration cleanup: a global npm install of @anthropic-ai/claude-code places a
+# symlink at /opt/homebrew/bin/claude that points into the npm prefix
+# (../lib/node_modules/…). The claude-code@latest cask installs its own binary
+# at the same path, and brew refuses to overwrite a foreign symlink ("already a
+# Binary at /opt/homebrew/bin/claude"); --adopt only takes an identical install.
+# Because the cask list is installed as a batch, one blocked cask fails every
+# cask after it too. The npm package carries only the binary; configuration
+# lives in ~/.claude and is untouched.
+- name: Check for a Claude Code binary the cask does not own
+  ansible.builtin.command:
+    cmd: npm ls -g --json @anthropic-ai/claude-code
+  register: devbox_claude_npm_check
+  changed_when: false
+  failed_when: false
+  when: "'claude-code@latest' in devbox_brew_secondary_casks"
+
+- name: "Remove the global npm Claude Code package (the cask owns that path)"
+  community.general.npm:
+    name: "@anthropic-ai/claude-code"
+    global: true
+    state: absent
+  when:
+    - "'claude-code@latest' in devbox_brew_secondary_casks"
+    - devbox_claude_npm_check.rc | default(1) == 0
+    - (devbox_claude_npm_check.stdout | default('{}') | from_json).dependencies is defined
+    - "'@anthropic-ai/claude-code' in (devbox_claude_npm_check.stdout | default('{}') | from_json).dependencies"
+
 # No failed_when: the module skips an installed cask itself, and on a failure
 # it stops at that cask with brew's whole stderr as `msg`, so tolerating any
 # phrase in it would leave every later cask in the list silently uninstalled.

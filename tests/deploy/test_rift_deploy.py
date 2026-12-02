@@ -276,13 +276,12 @@ class TestConfigTemplate:
 
         assert rules[0]["display"] == names
 
-    def test_auto_focus_blacklist_is_the_two_desktop_assistants_and_finder(self) -> None:
+    def test_auto_focus_blacklist_is_the_two_desktop_assistants(self) -> None:
         blacklist = _config()["settings"]["auto_focus_blacklist"]
 
         assert blacklist == [
             "com.anthropic.claudefordesktop",
             "com.openai.codex",
-            "com.apple.finder",
         ]
         assert blacklist == _DEFAULTS["devbox_rift_auto_focus_blacklist"]
 

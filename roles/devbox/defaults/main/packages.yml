@@ -237,9 +237,9 @@ devbox_packages:
   # `sha256` is the digest GitHub reports for the asset; bump it with `version`.
   rift:
     repository: "acsandmann/rift"
-    version: "0.8.6"
+    version: "0.8.8"
     asset: "rift-app-universal-macos-{version}.tar.gz"
-    sha256: "f7160c70492c209b4d15f6524c51d5870de6b0f334393d361f546bffe5e5bdb8"
+    sha256: "c4308e3453d55cff47f609d87f8736c1c735f356c706621c14382da26216bfe5"
 
   # Tamias — Go module proxy credential helper (`tamias goauth`) for the private
   # Athens gateway. Installed by tasks/darwin/install_tamias.yml from a GitHub

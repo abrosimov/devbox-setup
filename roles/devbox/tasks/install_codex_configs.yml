@@ -115,7 +115,7 @@
 - name: Inspect managed Codex skill destinations
   ansible.builtin.stat:
     path: "{{ devbox_codex_skills_home }}/{{ item }}"
-  loop: "{{ devbox_codex_shared_skills }}"
+  loop: "{{ devbox_codex_shared_skills | difference((devbox_ai_profile_exclude.skills | default([]))) }}"
   register: devbox_codex_skill_destinations
   loop_control:
     label: "{{ item }}"
@@ -143,7 +143,17 @@
       - "--exclude=__pycache__"
       - "--exclude=.pytest_cache"
   delegate_to: localhost
-  loop: "{{ devbox_codex_shared_skills }}"
+  loop: "{{ devbox_codex_shared_skills | difference((devbox_ai_profile_exclude.skills | default([]))) }}"
+  loop_control:
+    label: "{{ item }}"
+  tags: [configs, ai, codex]
+
+# A skill the profile excludes may still be there from an earlier run.
+- name: Remove shared skills the profile excludes from Codex
+  ansible.builtin.file:
+    path: "{{ devbox_codex_skills_home }}/{{ item }}"
+    state: absent
+  loop: "{{ devbox_codex_shared_skills | intersect((devbox_ai_profile_exclude.skills | default([]))) }}"
   loop_control:
     label: "{{ item }}"
   tags: [configs, ai, codex]

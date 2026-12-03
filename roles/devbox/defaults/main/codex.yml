@@ -32,6 +32,8 @@ devbox_codex_shared_skills:
   - quint
   - response-templates
   - rust-fuzzing
+  - schema-first-protobuf
+  - schema-first-pydantic
   - structured-input-generation
   - tech-due-diligence
   - tla-plus

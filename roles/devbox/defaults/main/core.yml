@@ -199,6 +199,12 @@ devbox_ai_lean_exclude:
     - techne-fewer-permission-prompts
     - tla-plus
     - ui-design
+# Agents and skills a profile never deploys (removed if present), independent of
+# lean mode, e.g. one schema-first skill per profile. Claude Code and Antigravity
+# honour both lists; Codex honours skills only, its agents being separate TOML files.
+devbox_ai_profile_exclude:
+  agents: []
+  skills: []
 # Superpowers (obra/superpowers) plugin. On: settings.json enables it and sets
 # SUPERPOWERS_DISABLE_TELEMETRY (the plugin's own usage ping goes to a third
 # party; the workstation's telemetry goes to the otelbox edge regardless). The

@@ -218,6 +218,7 @@ def post_tool_use_write() -> st.SearchStrategy[dict[str, object]]:
 
 
 _SESSION_ID = st.from_regex(r"sess_[a-z0-9]{8,16}", fullmatch=True)
+_CONVERSATION_ID = st.from_regex(r"conv-[a-z0-9]{8,16}", fullmatch=True)
 _TRANSCRIPT_PATH = st.sampled_from(
     [
         "<HOME>/.claude/sessions/sess_aaaaaaaa/transcript.jsonl",
@@ -236,14 +237,14 @@ _CWD = st.sampled_from(
 
 def stop() -> st.SearchStrategy[dict[str, object]]:
     return st.builds(
-        lambda sid, tpath, cwd, active: {
-            "session_id": sid,
+        lambda cid, tpath, cwd, active: {
+            "conversationId": cid,
             "transcript_path": tpath,
             "cwd": cwd,
             "hook_event_name": "Stop",
-            "stop_hook_active": active,
+            "continuationActive": active,
         },
-        _SESSION_ID,
+        _CONVERSATION_ID,
         _TRANSCRIPT_PATH,
         _CWD,
         st.booleans(),

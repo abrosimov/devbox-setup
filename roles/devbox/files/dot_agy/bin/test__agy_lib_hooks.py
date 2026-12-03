@@ -6,12 +6,20 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from _agy_lib import hooks
 
 if TYPE_CHECKING:
-    import pytest
+    from collections.abc import Callable
+
+
+def _printed(monkeypatch: pytest.MonkeyPatch) -> io.StringIO:
+    out = io.StringIO()
+    monkeypatch.setattr(sys, "stdout", out)
+    return out
 
 
 def test_read_hook_input_parses_valid_json(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -48,6 +56,86 @@ def test_write_additional_context_emits_json(monkeypatch: pytest.MonkeyPatch) ->
     hooks.write_additional_context("hello world")
     payload = json.loads(out.getvalue())
     assert payload == {"additionalContext": "hello world"}
+
+
+def test_write_stop_block_keeps_the_agent_running_with_the_reason(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    out = _printed(monkeypatch)
+    hooks.write_stop_block("fix m.py:3\n- second line → ok")
+    assert json.loads(out.getvalue()) == {
+        "decision": "continue",
+        "reason": "fix m.py:3\n- second line → ok",
+    }
+
+
+def test_write_stop_block_does_not_use_the_claude_block_word_or_the_context_shape(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    out = _printed(monkeypatch)
+    hooks.write_stop_block("reason")
+    payload = json.loads(out.getvalue())
+    assert payload["decision"] != "block"
+    assert "additionalContext" not in payload
+    assert "hookSpecificOutput" not in payload
+
+
+def test_write_stop_allow_lets_the_agent_stop_and_carries_the_reason(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    out = _printed(monkeypatch)
+    hooks.write_stop_allow("2 findings far from your edit")
+    assert json.loads(out.getvalue()) == {
+        "decision": "allow",
+        "reason": "2 findings far from your edit",
+    }
+
+
+def test_write_stop_allow_and_block_differ_only_in_the_decision_word(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    allow_out = _printed(monkeypatch)
+    hooks.write_stop_allow("same")
+    block_out = _printed(monkeypatch)
+    hooks.write_stop_block("same")
+    allow = json.loads(allow_out.getvalue())
+    block = json.loads(block_out.getvalue())
+    assert allow["reason"] == block["reason"]
+    assert allow["decision"] != block["decision"]
+
+
+def test_write_pre_tool_use_allow_emits_an_allow_decision_with_the_reason(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    out = _printed(monkeypatch)
+    hooks.write_pre_tool_use_allow("check this parameter")
+    assert json.loads(out.getvalue()) == {"decision": "allow", "reason": "check this parameter"}
+
+
+def test_write_pre_tool_use_deny_emits_a_deny_decision_with_the_reason(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    out = _printed(monkeypatch)
+    hooks.write_pre_tool_use_deny("BLOCKED: no\nsecond line → ok")
+    assert json.loads(out.getvalue()) == {
+        "decision": "deny",
+        "reason": "BLOCKED: no\nsecond line → ok",
+    }
+
+
+@pytest.mark.parametrize("writer", [hooks.write_pre_tool_use_allow, hooks.write_pre_tool_use_deny])
+def test_pre_tool_use_decisions_use_the_flat_shape_not_the_claude_nested_one(
+    monkeypatch: pytest.MonkeyPatch,
+    writer: Callable[[str], None],
+) -> None:
+    out = _printed(monkeypatch)
+    writer("reason")
+    payload = json.loads(out.getvalue())
+    assert set(payload) == {"decision", "reason"}
+
+
+def test_the_removed_pre_tool_use_context_writer_stays_removed() -> None:
+    assert not hasattr(hooks, "write_pre_tool_use_context")
 
 
 def test_write_decision_allow(monkeypatch: pytest.MonkeyPatch) -> None:

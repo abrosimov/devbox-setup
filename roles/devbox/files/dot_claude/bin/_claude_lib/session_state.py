@@ -8,12 +8,15 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Final
 
+from . import paths
+
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
 SESSION_ID_RE: Final[re.Pattern[str]] = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$")
 EDITED_PATHS_FILE: Final[str] = "edited_paths.jsonl"
 SEEN_KEYS_FILE: Final[str] = "seen_keys.jsonl"
+COUNTERS_FILE: Final[str] = "counters.json"
 RETENTION_SECONDS: Final[int] = 30 * 24 * 60 * 60
 
 
@@ -66,6 +69,38 @@ class SessionState:
 
     def mark_seen(self, keys: Iterable[str]) -> None:
         self.__append(SEEN_KEYS_FILE, list(keys))
+
+    # Unlike the ledgers, counters are rewritten in place: only the Stop hook
+    # uses them, and one session never runs two Stop hooks at once.
+    def counter(self, name: str) -> int:
+        match self.__read_counters().get(name):
+            case int() as value:
+                return value
+            case _:
+                return 0
+
+    def set_counter(self, name: str, value: int) -> None:
+        counters = self.__read_counters()
+        counters[name] = value
+        try:
+            paths.atomic_write(self.directory / COUNTERS_FILE, json.dumps(counters))
+        except OSError:
+            return
+
+    def __read_counters(self) -> dict[str, int]:
+        try:
+            parsed: object = json.loads((self.directory / COUNTERS_FILE).read_text("utf-8"))
+        except (OSError, json.JSONDecodeError):
+            return {}
+        match parsed:
+            case dict():
+                return {
+                    key: value
+                    for key, value in parsed.items()
+                    if isinstance(key, str) and isinstance(value, int)
+                }
+            case _:
+                return {}
 
     def __read(self, name: str) -> list[str]:
         try:

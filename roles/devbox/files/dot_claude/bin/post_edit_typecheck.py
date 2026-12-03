@@ -13,6 +13,12 @@ PY_MARKERS: Final[tuple[str, ...]] = ("pyrefly.toml", "pyproject.toml")
 TS_MARKERS: Final[tuple[str, ...]] = ("tsconfig.json",)
 TYPECHECK_TIMEOUT: Final[int] = 30
 MAX_REPORTED_LINES: Final[int] = 10
+TYPING_DECISION_ORDER: Final[str] = (
+    "Decision order: concrete type → TypedDict/Protocol/type parameter/overload → "
+    "schema-generated type → `match` over a format alias → `object` only for sinks/`__eq__` "
+    "→ `Any`/`cast` only with `# WHY:` on a coded suppression: a `noqa: ANN401` comment "
+    "followed by `# WHY: <reason>` on the same line."
+)
 
 # pyrefly's default `full-text` format spans several lines per diagnostic with a
 # source excerpt; `min-text` is one line per error, which is what a bounded
@@ -65,7 +71,8 @@ def pyrefly_report(file_path: Path) -> str | None:
         f"[typecheck] pyrefly errors in {file_path.name}:\n"
         + "\n".join(shown)
         + suffix
-        + "\nFix type errors — use proper types instead of Any."
+        + "\nFix type errors. "
+        + TYPING_DECISION_ORDER
     )
 
 

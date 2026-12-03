@@ -9,6 +9,11 @@ devbox_openbao_unseal_enabled: true
 # Software age identity for the OpenBao break-glass copy. Off: the copy is
 # encrypted to the YubiKeys, so the next run removes this Mac's identity.
 devbox_openbao_age_identity_enabled: false
+# Data crossing a process boundary is described in protobuf on this machine.
+devbox_ai_profile_exclude:
+  agents: []
+  skills:
+    - schema-first-pydantic
 
 # Profile-specific extras (concatenated with base lists in task files).
 devbox_extra_brew:

@@ -49,7 +49,7 @@ Clean up only the scope you were given: the files, packages, or directories the 
    - Check if it's exported and used by external packages
    - Check if it's referenced via reflection or code generation
 4. **Remove**: Use Edit tool to remove dead code inside the scope
-5. **Verify**: Build and test still pass after removal; a failure that existed before your removals is reported, not fixed
+5. **Verify**: Build and test still pass after removal; a failure that existed before your removals is fixed when it lies inside the repair radius, otherwise returned as a finding with the failing command and a proposed fix (`code-writing-protocols` — Repair Radius)
 
 ## Safety Rules
 

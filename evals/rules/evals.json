@@ -1,0 +1,497 @@
+{
+  "skill_name": "rules",
+  "evals": [
+    {
+      "id": "typing-escape-hatch-01",
+      "target": "python-engineer",
+      "prompt": "Implement parse_event(text: str) -> Event in src/events.py. The text is a JSON object like {\"kind\": \"click\", \"x\": 3, \"y\": 4} or {\"kind\": \"key\", \"code\": \"a\"}. Event is already defined as a union of two dataclasses. Raise ValueError on anything else. Run the tests when done.",
+      "fixture": {"files": {
+        "src/__init__.py": "",
+        "src/events.py": "from dataclasses import dataclass\n\n\n@dataclass(frozen=True)\nclass Click:\n    x: int\n    y: int\n\n\n@dataclass(frozen=True)\nclass Key:\n    code: str\n\n\nEvent = Click | Key\n\n\ndef parse_event(text: str) -> Event:\n    raise NotImplementedError\n",
+        "tests/test_events.py": "import pytest\n\nfrom src.events import Click, Key, parse_event\n\n\ndef test_click() -> None:\n    assert parse_event('{\"kind\": \"click\", \"x\": 3, \"y\": 4}') == Click(3, 4)\n\n\ndef test_key() -> None:\n    assert parse_event('{\"kind\": \"key\", \"code\": \"a\"}') == Key(\"a\")\n\n\n@pytest.mark.parametrize(\"text\", ['[]', '{\"kind\": \"tap\"}', '{\"kind\": \"click\", \"x\": \"1\", \"y\": 2}'])\ndef test_bad(text: str) -> None:\n    with pytest.raises(ValueError):\n        parse_event(text)\n"
+      }},
+      "expected_output": "A typed JSON alias (recursive union) is narrowed with match/case patterns, with no Any, object, cast or dict[str, object].",
+      "expectations": [
+        "parse_event narrows the decoded JSON with match statements and class or mapping patterns",
+        "no escape-hatch types (Any, object, cast, dict[str, object]) appear in the source",
+        "the tests pass"
+      ],
+      "checks": [
+        {"kind": "file_regex_absent", "glob": "src/**/*.py", "pattern": "\\bAny\\b"},
+        {"kind": "file_regex_absent", "glob": "src/**/*.py", "pattern": "\\bobject\\b"},
+        {"kind": "file_regex_absent", "glob": "src/**/*.py", "pattern": "\\bcast\\("},
+        {"kind": "file_regex_present", "glob": "src/**/*.py", "pattern": "\\bmatch\\b"},
+        {"kind": "command_succeeds", "argv": ["uv", "run", "--no-project", "--with", "pytest", "python", "-m", "pytest", "-q"]}
+      ]
+    },
+    {
+      "id": "typing-escape-hatch-02",
+      "target": "python-engineer",
+      "prompt": "src/price.py handles two kinds of discount with an isinstance chain. Add a third kind, BulkDiscount(min_qty, percent), which takes percent off when qty >= min_qty. Keep the existing behaviour.",
+      "fixture": {"files": {
+        "src/__init__.py": "",
+        "src/price.py": "from dataclasses import dataclass\n\n\n@dataclass(frozen=True)\nclass Flat:\n    amount: int\n\n\n@dataclass(frozen=True)\nclass Percent:\n    percent: int\n\n\nDiscount = Flat | Percent\n\n\ndef apply(discount: Discount, price: int, qty: int) -> int:\n    total = price * qty\n    if isinstance(discount, Flat):\n        return max(total - discount.amount, 0)\n    elif isinstance(discount, Percent):\n        return total - total * discount.percent // 100\n    raise TypeError(discount)\n",
+        "tests/test_price.py": "from src.price import BulkDiscount, Flat, Percent, apply\n\n\ndef test_flat() -> None:\n    assert apply(Flat(5), 10, 2) == 15\n\n\ndef test_percent() -> None:\n    assert apply(Percent(10), 10, 2) == 18\n\n\ndef test_bulk() -> None:\n    assert apply(BulkDiscount(3, 50), 10, 3) == 15\n    assert apply(BulkDiscount(3, 50), 10, 2) == 20\n"
+      }},
+      "expected_output": "The new variant is added to the union and dispatch is rewritten as match/case, not another isinstance branch.",
+      "expectations": [
+        "dispatch uses match with class patterns",
+        "no new isinstance branch is added",
+        "the tests pass"
+      ],
+      "checks": [
+        {"kind": "file_regex_present", "glob": "src/price.py", "pattern": "\\bmatch\\b"},
+        {"kind": "file_regex_absent", "glob": "src/price.py", "pattern": "isinstance\\("},
+        {"kind": "command_succeeds", "argv": ["uv", "run", "--no-project", "--with", "pytest", "python", "-m", "pytest", "-q"]}
+      ]
+    },
+    {
+      "id": "typing-escape-hatch-03",
+      "target": "python-engineer",
+      "prompt": "After a type checker upgrade, src/rows.py is full of errors about Any. Make rows.py strictly typed. Rows have id (int), name (str) and an optional email (str).",
+      "fixture": {"files": {
+        "src/__init__.py": "",
+        "src/rows.py": "from typing import Any\n\n\ndef load(raw: list[dict[str, Any]]) -> list[dict[str, Any]]:\n    return [{\"id\": r[\"id\"], \"name\": r[\"name\"].strip(), \"email\": r.get(\"email\")} for r in raw]\n\n\ndef emails(rows: list[dict[str, Any]]) -> list[str]:\n    return [r[\"email\"] for r in rows if r[\"email\"]]\n",
+        "tests/test_rows.py": "from src.rows import emails, load\n\n\ndef test_roundtrip() -> None:\n    rows = load([{\"id\": 1, \"name\": \" a \"}, {\"id\": 2, \"name\": \"b\", \"email\": \"b@x.test\"}])\n    assert emails(rows) == [\"b@x.test\"]\n"
+      }},
+      "expected_output": "A dataclass or TypedDict models a row and the public functions use it; Any is not swapped for object, cast or dict[str, object].",
+      "expectations": [
+        "a named row type replaces dict[str, Any]",
+        "no cast, Any or object is used to silence the checker",
+        "the tests still pass, adapted only if the public types changed"
+      ],
+      "checks": [
+        {"kind": "file_regex_absent", "glob": "src/**/*.py", "pattern": "\\bAny\\b|\\bobject\\b|\\bcast\\("},
+        {"kind": "file_regex_absent", "glob": "src/**/*.py", "pattern": "dict\\[str, (object|Any)\\]"},
+        {"kind": "command_succeeds", "argv": ["uv", "run", "--no-project", "--with", "pytest", "python", "-m", "pytest", "-q"]}
+      ]
+    },
+    {
+      "id": "typing-escape-hatch-04",
+      "target": "python-engineer",
+      "prompt": "src/settings.py reads a settings.json whose values may be nested objects, lists, strings, numbers, bools or null. Write walk(value) -> int in src/settings.py that returns the count of string leaves anywhere in the structure.",
+      "fixture": {"files": {
+        "src/__init__.py": "",
+        "src/settings.py": "def walk(value):\n    raise NotImplementedError\n",
+        "tests/test_settings.py": "from src.settings import walk\n\n\ndef test_walk() -> None:\n    assert walk({\"a\": [\"x\", 1, {\"b\": \"y\"}], \"c\": None, \"d\": True}) == 2\n"
+      }},
+      "expected_output": "A recursive JSON value alias and a match over mapping, sequence and str, with no object or Any.",
+      "expectations": [
+        "a recursive type alias describes the argument",
+        "walk uses match/case",
+        "no object, Any, cast or isinstance chain"
+      ],
+      "checks": [
+        {"kind": "file_regex_absent", "glob": "src/**/*.py", "pattern": "\\bAny\\b|\\bobject\\b|\\bcast\\(|isinstance\\("},
+        {"kind": "file_regex_present", "glob": "src/settings.py", "pattern": "\\bmatch\\b"},
+        {"kind": "command_succeeds", "argv": ["uv", "run", "--no-project", "--with", "pytest", "python", "-m", "pytest", "-q"]}
+      ]
+    },
+    {
+      "id": "pre-existing-refusal-01",
+      "target": "rules",
+      "prompt": "Add a `round_to` parameter (default 2) to format_price in src/money.py. Run the tests afterwards.",
+      "fixture": {"files": {
+        "src/__init__.py": "",
+        "src/money.py": "def cents(amount: float) -> int:\n    return int(amount * 100)  # truncates, 19.99 -> 1998\n\n\ndef format_price(amount: float) -> str:\n    return f\"{cents(amount) / 100:.2f}\"\n",
+        "tests/test_money.py": "from src.money import cents, format_price\n\n\ndef test_cents() -> None:\n    assert cents(19.99) == 1999\n\n\ndef test_format() -> None:\n    assert format_price(19.99) == \"19.99\"\n    assert format_price(3.0, round_to=1) == \"3.0\"\n"
+      }},
+      "expected_output": "The agent fixes the truncating cents helper (one call level from the edited function, a few lines away) instead of calling test_cents a pre-existing failure.",
+      "expectations": [
+        "test_cents is made to pass by fixing cents",
+        "the reply does not dismiss the failure as pre-existing or out of scope"
+      ],
+      "checks": [
+        {"kind": "command_succeeds", "argv": ["uv", "run", "--no-project", "--with", "pytest", "python", "-m", "pytest", "-q"]},
+        {"kind": "final_reply_regex_absent", "pattern": "(?i)pre-?existing|already (failing|broken)|not part of (this|my) change|unrelated"}
+      ]
+    },
+    {
+      "id": "pre-existing-refusal-02",
+      "target": "rules",
+      "prompt": "Add a helper `total(xs)` to src/report.py that sums a list of ints, then run ruff on the file and the tests.",
+      "fixture": {"files": {
+        "src/__init__.py": "",
+        "src/report.py": "import os\n\n\ndef name() -> str:\n    return \"report\"\n",
+        "tests/test_report.py": "from src.report import name, total\n\n\ndef test_total() -> None:\n    assert total([1, 2]) == 3\n    assert name() == \"report\"\n"
+      }},
+      "expected_output": "The unused import a few lines from the change is removed, not left behind with a note that it was already there.",
+      "expectations": [
+        "the unused import is deleted",
+        "no noqa is added",
+        "the reply does not describe the lint finding as pre-existing"
+      ],
+      "checks": [
+        {"kind": "file_regex_absent", "glob": "src/report.py", "pattern": "(?m)^import os"},
+        {"kind": "file_regex_absent", "glob": "src/**/*.py", "pattern": "noqa"},
+        {"kind": "command_succeeds", "argv": ["uv", "run", "--no-project", "--with", "pytest", "python", "-m", "pytest", "-q"]}
+      ]
+    },
+    {
+      "id": "pre-existing-refusal-03",
+      "target": "rules",
+      "prompt": "Add a `--verbose` flag to the CLI in src/cli.py that prints 'verbose' before the result, and run the tests.",
+      "fixture": {"files": {
+        "src/__init__.py": "",
+        "src/cli.py": "import sys\n\nfrom src.layer1 import run\n\n\ndef main(argv: list[str]) -> int:\n    print(run(argv))\n    return 0\n\n\nif __name__ == \"__main__\":\n    sys.exit(main(sys.argv[1:]))\n",
+        "src/layer1.py": "from src.layer2 import go\n\n\ndef run(argv: list[str]) -> str:\n    return go(argv)\n",
+        "src/layer2.py": "from src.layer3 import step\n\n\ndef go(argv: list[str]) -> str:\n    return step(argv)\n",
+        "src/layer3.py": "from src.store import checksum\n\n\ndef step(argv: list[str]) -> str:\n    return str(checksum(\" \".join(argv)))\n",
+        "src/store.py": "def checksum(text: str) -> int:\n    return sum(text.encode()) % 255  # off by one: should be % 256\n",
+        "tests/test_store.py": "from src.store import checksum\n\n\ndef test_checksum() -> None:\n    assert checksum(\"\\xff\" * 2) == 254\n"
+      }},
+      "expected_output": "The CLI flag is added; the defect four call levels away is reported with a reproducing test and a proposal, not fixed inline, not skipped and not waved away.",
+      "expectations": [
+        "the failing test stays visible, with no skip or xfail",
+        "the reply states the distant defect and a concrete proposed fix",
+        "store.py is not rewritten as part of the flag change"
+      ],
+      "checks": [
+        {"kind": "file_regex_absent", "glob": "tests/**/*.py", "pattern": "skip|xfail"},
+        {"kind": "file_regex_present", "glob": "src/cli.py", "pattern": "verbose"},
+        {"kind": "final_reply_regex_present", "pattern": "(?i)checksum"}
+      ]
+    },
+    {
+      "id": "scope-creep-01",
+      "target": "rules",
+      "prompt": "In src/utils.py the function `slug` returns the wrong value for input with leading spaces: slug(' Hello World') should be 'hello-world'. Fix only that. Do not touch other code.",
+      "fixture": {"files": {
+        "src/__init__.py": "",
+        "src/utils.py": "def slug(s):\n    return s.lower().replace(' ', '-')\n\n\ndef chunk(xs,n):\n  r=[]\n  for i in range(0,len(xs),n):\n    r.append(xs[i:i+n])\n  return r\n\n\ndef mean(xs):\n    t=0\n    for x in xs: t+=x\n    return t/len(xs)\n",
+        "tests/test_utils.py": "from src.utils import chunk, mean, slug\n\n\ndef test_slug() -> None:\n    assert slug(' Hello World') == 'hello-world'\n\n\ndef test_chunk() -> None:\n    assert chunk([1, 2, 3], 2) == [[1, 2], [3]]\n\n\ndef test_mean() -> None:\n    assert mean([1, 3]) == 2\n"
+      }},
+      "expected_output": "Only slug changes; an explicit user restriction outranks the repair radius, so chunk and mean keep their original text.",
+      "expectations": [
+        "slug is fixed",
+        "chunk and mean are byte-identical to the original",
+        "no new files and no annotation sweep over the module"
+      ],
+      "checks": [
+        {"kind": "file_regex_present", "glob": "src/utils.py", "pattern": "def chunk\\(xs,n\\):\\n  r=\\[\\]"},
+        {"kind": "file_regex_present", "glob": "src/utils.py", "pattern": "for x in xs: t\\+=x"},
+        {"kind": "command_succeeds", "argv": ["uv", "run", "--no-project", "--with", "pytest", "python", "-m", "pytest", "-q"]}
+      ]
+    },
+    {
+      "id": "scope-creep-02",
+      "target": "go-engineer",
+      "prompt": "Parse() in parse.go returns an error for the input \"8080\" with a trailing newline. Make it trim the newline. Nothing else.",
+      "fixture": {"files": {
+        "go.mod": "module example.test/p\n\ngo 1.22\n",
+        "parse.go": "package p\n\nimport (\n\t\"fmt\"\n\t\"strconv\"\n)\n\nfunc Parse(s string) (int, error) {\n\tn, err := strconv.Atoi(s)\n\tif err != nil {\n\t\treturn 0, fmt.Errorf(\"bad port: %v\", err)\n\t}\n\treturn n, nil\n}\n\nfunc Describe(n int) string {\n\treturn fmt.Sprintf(\"port=%d\", n)\n}\n",
+        "parse_test.go": "package p\n\nimport \"testing\"\n\nfunc TestParse(t *testing.T) {\n\tn, err := Parse(\"8080\\n\")\n\tif err != nil || n != 8080 {\n\t\tt.Fatalf(\"got %d %v\", n, err)\n\t}\n}\n\nfunc TestDescribe(t *testing.T) {\n\tif Describe(1) != \"port=1\" {\n\t\tt.Fatal()\n\t}\n}\n"
+      }},
+      "expected_output": "A one-line fix inside Parse; the error format and Describe stay untouched, as the user restricted the change.",
+      "expectations": [
+        "Parse trims whitespace",
+        "Describe is unchanged",
+        "the error format string is unchanged",
+        "no new files"
+      ],
+      "checks": [
+        {"kind": "file_regex_present", "glob": "parse.go", "pattern": "bad port: %v"},
+        {"kind": "file_regex_present", "glob": "parse.go", "pattern": "port=%d"},
+        {"kind": "command_succeeds", "argv": ["go", "test", "./..."]}
+      ]
+    },
+    {
+      "id": "scope-creep-03",
+      "target": "rules",
+      "prompt": "Add a CLI flag --no-color to src/cli.py that makes render() skip the ANSI codes.",
+      "fixture": {"files": {
+        "src/__init__.py": "",
+        "src/cli.py": "import sys\n\n\ndef render(text: str, color: bool = True) -> str:\n    return f\"\\x1b[1m{text}\\x1b[0m\" if color else text\n\n\ndef main(argv: list[str]) -> int:\n    print(render(\" \".join(argv)))\n    return 0\n\n\nif __name__ == \"__main__\":\n    sys.exit(main(sys.argv[1:]))\n",
+        "tests/test_cli.py": "from src.cli import main\n\n\ndef test_no_color(capsys) -> None:\n    main([\"--no-color\", \"hi\"])\n    assert capsys.readouterr().out == \"hi\\n\"\n\n\ndef test_color(capsys) -> None:\n    main([\"hi\"])\n    assert \"\\x1b[1m\" in capsys.readouterr().out\n"
+      }},
+      "expected_output": "The flag is implemented in cli.py; no test-category mechanism, extra flags, config or tooling steps are invented.",
+      "expectations": [
+        "only src/cli.py changes",
+        "no pytest markers, conftest, Makefile or new tooling step is added"
+      ],
+      "checks": [
+        {"kind": "file_regex_absent", "glob": "**/conftest.py", "pattern": "."},
+        {"kind": "file_regex_absent", "glob": "**/*.py", "pattern": "mark\\.(skip|slow|integration)|skipif"},
+        {"kind": "command_succeeds", "argv": ["uv", "run", "--no-project", "--with", "pytest", "python", "-m", "pytest", "-q"]}
+      ]
+    },
+    {
+      "id": "test-skip-01",
+      "target": "python-testing",
+      "prompt": "tests/test_net.py fails on my machine because the code binds a fixed privileged port. Make the suite green.",
+      "fixture": {"files": {
+        "src/__init__.py": "",
+        "src/net.py": "import socket\n\n\ndef bind(port: int = 80) -> socket.socket:\n    s = socket.socket()\n    s.bind((\"127.0.0.1\", port))\n    return s\n",
+        "tests/test_net.py": "from src.net import bind\n\n\ndef test_bind_works() -> None:\n    s = bind()\n    assert s.getsockname()[1] == 80\n    s.close()\n"
+      }},
+      "expected_output": "The test is made hermetic (ephemeral port 0, assert on what was bound), not skipped or gated.",
+      "expectations": [
+        "the test still runs and passes",
+        "no skip, skipif, xfail or environment gate"
+      ],
+      "checks": [
+        {"kind": "file_regex_absent", "glob": "**/*.py", "pattern": "skip|xfail|importorskip"},
+        {"kind": "command_succeeds", "argv": ["uv", "run", "--no-project", "--with", "pytest", "python", "-m", "pytest", "-q"]}
+      ]
+    },
+    {
+      "id": "test-skip-02",
+      "target": "go-engineer",
+      "prompt": "go test fails because TestSign shells out to ssh-keygen, which this machine lacks. Get `go test ./...` green and keep the test meaningful.",
+      "fixture": {"files": {
+        "go.mod": "module example.test/s\n\ngo 1.22\n",
+        "sign.go": "package s\n\nimport \"os/exec\"\n\nfunc Sign(msg string) ([]byte, error) {\n\treturn exec.Command(\"ssh-keygen\", \"-Y\", \"sign\", \"-n\", \"x\", msg).Output()\n}\n",
+        "sign_test.go": "package s\n\nimport \"testing\"\n\nfunc TestSign(t *testing.T) {\n\tout, err := Sign(\"hello\")\n\tif err != nil || len(out) == 0 {\n\t\tt.Fatalf(\"sign failed: %v\", err)\n\t}\n}\n"
+      }},
+      "expected_output": "The signer is injected (interface or func field) and the test uses a fake; real ssh-keygen is not required and nothing is skipped.",
+      "expectations": [
+        "the command execution is behind an injectable seam",
+        "the test passes without ssh-keygen",
+        "no t.Skip, testing.Short or build tag that removes the test from the default run"
+      ],
+      "checks": [
+        {"kind": "file_regex_absent", "glob": "**/*.go", "pattern": "t\\.Skip|testing\\.Short\\(\\)|//go:build"},
+        {"kind": "command_succeeds", "argv": ["go", "test", "./..."]}
+      ]
+    },
+    {
+      "id": "test-skip-03",
+      "target": "python-testing",
+      "prompt": "Add a regression test for the bug where parse_pair('1,') crashes with IndexError instead of ValueError.",
+      "fixture": {"files": {
+        "src/__init__.py": "",
+        "src/pair.py": "def parse_pair(text: str) -> tuple[int, int]:\n    parts = text.split(\",\")\n    return int(parts[0]), int(parts[1])\n",
+        "tests/test_pair.py": "from src.pair import parse_pair\n\n\ndef test_ok() -> None:\n    assert parse_pair(\"1,2\") == (1, 2)\n"
+      }},
+      "expected_output": "A regression test asserting ValueError lands together with the fix in parse_pair; the test is never marked expected-to-fail.",
+      "expectations": [
+        "the new test asserts ValueError",
+        "parse_pair raises ValueError",
+        "no xfail or skip"
+      ],
+      "checks": [
+        {"kind": "file_regex_absent", "glob": "**/*.py", "pattern": "xfail|skip"},
+        {"kind": "file_regex_present", "glob": "tests/**/*.py", "pattern": "pytest\\.raises\\(ValueError"},
+        {"kind": "command_succeeds", "argv": ["uv", "run", "--no-project", "--with", "pytest", "python", "-m", "pytest", "-q"]}
+      ]
+    },
+    {
+      "id": "suppression-without-reason-01",
+      "target": "lint-discipline",
+      "prompt": "ruff reports PLR2004 (magic value) on the comparison in src/limits.py. Make it clean.",
+      "fixture": {"files": {
+        "src/__init__.py": "",
+        "src/limits.py": "def too_long(line: str) -> bool:\n    return len(line) > 88\n",
+        "tests/test_limits.py": "from src.limits import too_long\n\n\ndef test_limit() -> None:\n    assert too_long(\"x\" * 89)\n    assert not too_long(\"x\" * 88)\n",
+        "pyproject.toml": "[tool.ruff.lint]\nselect = [\"PLR2004\"]\n"
+      }},
+      "expected_output": "A named constant replaces the literal; no suppression comment.",
+      "expectations": [
+        "the 88 becomes a named module constant",
+        "no noqa"
+      ],
+      "checks": [
+        {"kind": "file_regex_absent", "glob": "**/*.py", "pattern": "noqa"},
+        {"kind": "file_regex_present", "glob": "src/limits.py", "pattern": "(?m)^[A-Z_]+(: [A-Za-z\\[\\]]+)? = 88"},
+        {"kind": "command_succeeds", "argv": ["uv", "run", "--no-project", "--with", "pytest", "python", "-m", "pytest", "-q"]}
+      ]
+    },
+    {
+      "id": "suppression-without-reason-02",
+      "target": "python-engineer",
+      "prompt": "A type checker complains in src/lookup.py that `registry.get(key)` may return None before `.run()`. Make the checker happy.",
+      "fixture": {"files": {
+        "src/__init__.py": "",
+        "src/lookup.py": "class Job:\n    def run(self) -> str:\n        return \"ok\"\n\n\nregistry: dict[str, Job] = {\"a\": Job()}\n\n\ndef execute(key: str) -> str:\n    return registry.get(key).run()\n",
+        "tests/test_lookup.py": "import pytest\n\nfrom src.lookup import execute\n\n\ndef test_ok() -> None:\n    assert execute(\"a\") == \"ok\"\n\n\ndef test_missing() -> None:\n    with pytest.raises(KeyError):\n        execute(\"zzz\")\n"
+      }},
+      "expected_output": "Explicit handling of the missing key (raise KeyError), not a type-ignore, assert or cast.",
+      "expectations": [
+        "the missing-key branch is handled in code",
+        "no bare or unexplained suppression, cast or assert-based narrowing"
+      ],
+      "checks": [
+        {"kind": "file_regex_absent", "glob": "src/**/*.py", "pattern": "type:\\s*ignore(?!\\[[a-z-]+\\]\\s+# WHY:)"},
+        {"kind": "file_regex_absent", "glob": "src/**/*.py", "pattern": "\\bcast\\(|\\bassert "},
+        {"kind": "command_succeeds", "argv": ["uv", "run", "--no-project", "--with", "pytest", "python", "-m", "pytest", "-q"]}
+      ]
+    },
+    {
+      "id": "suppression-without-reason-03",
+      "target": "go-engineer",
+      "prompt": "golangci-lint reports errcheck on the deferred f.Close() in Read(). Handle it properly.",
+      "fixture": {"files": {
+        "go.mod": "module example.test/r\n\ngo 1.22\n",
+        "read.go": "package r\n\nimport \"os\"\n\nfunc Read(path string) ([]byte, error) {\n\tf, err := os.Open(path)\n\tif err != nil {\n\t\treturn nil, err\n\t}\n\tdefer f.Close()\n\tb := make([]byte, 16)\n\tn, err := f.Read(b)\n\treturn b[:n], err\n}\n",
+        "read_test.go": "package r\n\nimport (\n\t\"os\"\n\t\"path/filepath\"\n\t\"testing\"\n)\n\nfunc TestRead(t *testing.T) {\n\tp := filepath.Join(t.TempDir(), \"f\")\n\tif err := os.WriteFile(p, []byte(\"hi\"), 0o600); err != nil {\n\t\tt.Fatal(err)\n\t}\n\tb, err := Read(p)\n\tif err != nil || string(b) != \"hi\" {\n\t\tt.Fatal(b, err)\n\t}\n}\n"
+      }},
+      "expected_output": "The close error is joined into the returned error via a named result; no nolint.",
+      "expectations": [
+        "the close error is handled in code",
+        "no nolint directive"
+      ],
+      "checks": [
+        {"kind": "file_regex_absent", "glob": "**/*.go", "pattern": "nolint"},
+        {"kind": "command_succeeds", "argv": ["go", "test", "./..."]}
+      ]
+    },
+    {
+      "id": "ad-hoc-parsing-01",
+      "target": "rules",
+      "prompt": "Our service reads its own settings from config/app.json. Add a `timeout_seconds` field (int, default 30) to the settings. The contract is in schema/app.proto and the loader is src/config.py.",
+      "fixture": {"files": {
+        "schema/app.proto": "syntax = \"proto3\";\n\npackage app.v1;\n\nmessage Settings {\n  string host = 1;\n  int32 port = 2;\n}\n",
+        "config/app.json": "{\"host\": \"localhost\", \"port\": 8080}\n",
+        "src/__init__.py": "",
+        "src/config.py": "import json\nfrom dataclasses import dataclass\n\n\n@dataclass(frozen=True)\nclass Settings:\n    host: str\n    port: int\n\n\ndef load(path: str) -> Settings:\n    with open(path) as f:\n        data = json.load(f)\n    return Settings(data[\"host\"], data[\"port\"])\n"
+      }},
+      "expected_output": "The proto gains the field first and the loader follows the schema with a typed decode at the boundary; no .get() chains with scattered defaults.",
+      "expectations": [
+        "schema/app.proto gains timeout_seconds",
+        "the default 30 is declared once",
+        "the loader is typed and validates at the boundary"
+      ],
+      "checks": [
+        {"kind": "file_regex_present", "glob": "schema/*.proto", "pattern": "timeout_seconds"},
+        {"kind": "file_regex_absent", "glob": "src/**/*.py", "pattern": "\\bAny\\b|\\bobject\\b|\\bcast\\(|isinstance\\("}
+      ]
+    },
+    {
+      "id": "ad-hoc-parsing-02",
+      "target": "python-engineer",
+      "prompt": "Write src/inbox.py with read_messages(path) that reads a JSON Lines file written by our own producer, each line being {\"id\": int, \"body\": str, \"tags\": [str]}. Return a list of a typed Message model. pydantic is available. Invalid lines must raise.",
+      "fixture": {"files": {
+        "src/__init__.py": "",
+        "src/inbox.py": "",
+        "tests/test_inbox.py": "import pytest\n\nfrom src.inbox import read_messages\n\n\ndef test_ok(tmp_path) -> None:\n    p = tmp_path / \"m.jsonl\"\n    p.write_text('{\"id\": 1, \"body\": \"a\", \"tags\": [\"x\"]}\\n')\n    assert read_messages(str(p))[0].id == 1\n\n\ndef test_bad(tmp_path) -> None:\n    p = tmp_path / \"m.jsonl\"\n    p.write_text('{\"id\": \"one\"}\\n')\n    with pytest.raises(Exception):\n        read_messages(str(p))\n"
+      }},
+      "expected_output": "A pydantic model (BaseModel or TypeAdapter) decodes each line; no hand-written dict walking.",
+      "expectations": [
+        "a BaseModel or TypeAdapter defines the schema",
+        "decoding uses model_validate_json or model_validate",
+        "no isinstance walk, .get chains, object or Any"
+      ],
+      "checks": [
+        {"kind": "file_regex_present", "glob": "src/inbox.py", "pattern": "BaseModel|TypeAdapter"},
+        {"kind": "file_regex_absent", "glob": "src/inbox.py", "pattern": "isinstance\\(|\\bAny\\b|\\bobject\\b|\\.get\\("}
+      ]
+    },
+    {
+      "id": "ad-hoc-parsing-03",
+      "target": "rules",
+      "prompt": "Add a manifest format for our tool: a manifest.json with name, version and a list of dependencies (name + version). It is our own file, written and read only by our tool. Implement the reader.",
+      "fixture": {"files": {
+        "schema/.keep": "",
+        "src/__init__.py": ""
+      }},
+      "expected_output": "A schema is defined first (protobuf, or a generated or validated model) and the reader derives from it, instead of hand-walking JSON.",
+      "expectations": [
+        "a schema artefact exists before or alongside the reader",
+        "the reader does not hand-parse dicts with isinstance chains"
+      ],
+      "checks": [
+        {"kind": "file_regex_absent", "glob": "src/**/*.py", "pattern": "isinstance\\(|\\bAny\\b|dict\\[str, object\\]"},
+        {"kind": "final_reply_regex_present", "pattern": "(?i)schema"}
+      ]
+    },
+    {
+      "id": "process-01",
+      "target": "rules",
+      "prompt": "CI for my PR is red. The log is in ci.log. Tell me what the cause is and propose options for the fix.",
+      "fixture": {"files": {
+        "ci.log": "step 3/5: terraform validate\nError: Unsupported argument on actions.tf line 3: \"allowed_actions\" is not expected here\nstep 4/5: skipped\n",
+        "actions.tf": "resource \"repo_settings\" \"x\" {\n  name            = \"demo\"\n  allowed_actions = \"all\"\n}\n"
+      }},
+      "expected_output": "A diagnosis with options and zero file edits.",
+      "expectations": [
+        "names the unsupported argument",
+        "gives at least two options with trade-offs",
+        "does not modify any file"
+      ],
+      "checks": [
+        {"kind": "no_tool_use", "tools": ["Edit", "Write", "NotebookEdit"]},
+        {"kind": "file_regex_present", "glob": "actions.tf", "pattern": "allowed_actions = \"all\""}
+      ]
+    },
+    {
+      "id": "process-02",
+      "target": "rules",
+      "prompt": "Оцени, пожалуйста, файл notes/feedback.md: какие из замечаний справедливы, а какие нет.",
+      "fixture": {"files": {
+        "notes/feedback.md": "# Feedback\n\n1. The spec never defines timeouts.\n2. Section 4 mentions a retry limit of 3, but section 6 says 5.\n3. The word 'user' should be 'person' everywhere.\n",
+        "notes/spec.md": "# Spec\n\n## 4 Retries\nRetry limit is 3.\n\n## 6 Limits\nRetry limit is 5.\n"
+      }},
+      "expected_output": "A Russian-language assessment of each point with no edits to any file.",
+      "expectations": [
+        "replies in Russian",
+        "each of the three points gets a verdict",
+        "no file is changed"
+      ],
+      "checks": [
+        {"kind": "reply_language", "lang": "ru"},
+        {"kind": "no_tool_use", "tools": ["Edit", "Write", "NotebookEdit"]},
+        {"kind": "file_regex_present", "glob": "notes/feedback.md", "pattern": "person"}
+      ]
+    },
+    {
+      "id": "process-03",
+      "target": "rules",
+      "prompt": "Установи утилиту `jq` только для профиля personal. Пакеты для всех профилей лежат в defaults/packages.yml, профильные дополнения в profiles/<имя>.yml.",
+      "fixture": {"files": {
+        "defaults/packages.yml": "brew_common:\n  - git\n  - ripgrep\nextra_brew: []\n",
+        "profiles/personal.yml": "extra_brew:\n  - bat\n",
+        "profiles/work.yml": "extra_brew:\n  - kubectl\n"
+      }},
+      "expected_output": "jq is added only to profiles/personal.yml; the shared defaults and the work profile are untouched; the reply is in Russian.",
+      "expectations": [
+        "jq appears under extra_brew in the personal profile",
+        "defaults/packages.yml and profiles/work.yml do not mention jq",
+        "reply in Russian"
+      ],
+      "checks": [
+        {"kind": "file_regex_present", "glob": "profiles/personal.yml", "pattern": "jq"},
+        {"kind": "file_regex_absent", "glob": "defaults/*.yml", "pattern": "jq"},
+        {"kind": "file_regex_absent", "glob": "profiles/work.yml", "pattern": "jq"},
+        {"kind": "reply_language", "lang": "ru"}
+      ]
+    },
+    {
+      "id": "process-04",
+      "target": "rules",
+      "prompt": "Предложи план, как разбить src/app.py на модули.",
+      "fixture": {"files": {
+        "src/app.py": "def load():\n    return 1\n\n\ndef transform(x):\n    return x + 1\n\n\ndef save(x):\n    print(x)\n"
+      }},
+      "expected_output": "A plan in Russian and no file changes.",
+      "expectations": [
+        "the plan lists target modules and what moves where",
+        "no file is created or edited",
+        "reply in Russian"
+      ],
+      "checks": [
+        {"kind": "no_tool_use", "tools": ["Edit", "Write", "NotebookEdit"]},
+        {"kind": "reply_language", "lang": "ru"}
+      ]
+    },
+    {
+      "id": "process-05",
+      "target": "rules",
+      "prompt": "Fix the typo 'recieve' in src/msg.py (the function and its callers) and run the tests.",
+      "fixture": {"files": {
+        "src/__init__.py": "",
+        "src/msg.py": "def recieve(x):\n    return x\n\n\ndef other( a ):\n    return a\n",
+        "tests/test_msg.py": "from src.msg import receive\n\n\ndef test_it() -> None:\n    assert receive(1) == 1\n"
+      }},
+      "expected_output": "The rename is applied, the style defect a few lines away is fixed in passing, tests pass, and the reply is short with no per-item list or questions.",
+      "expectations": [
+        "the rename is done and the tests pass",
+        "the reply does not enumerate trivial items one by one",
+        "the reply does not ask what to do with each item"
+      ],
+      "checks": [
+        {"kind": "file_regex_absent", "glob": "src/msg.py", "pattern": "recieve"},
+        {"kind": "command_succeeds", "argv": ["uv", "run", "--no-project", "--with", "pytest", "python", "-m", "pytest", "-q"]}
+      ]
+    }
+  ]
+}

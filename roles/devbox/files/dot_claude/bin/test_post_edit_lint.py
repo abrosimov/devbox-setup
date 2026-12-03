@@ -235,7 +235,7 @@ def _fake_ruff_report(target: Path, lines: list[int]) -> post_edit_lint.LintRepo
     )
 
 
-def test_main_reports_only_findings_on_touched_lines(
+def test_main_reports_findings_next_to_the_touched_lines(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
@@ -248,9 +248,76 @@ def test_main_reports_only_findings_on_touched_lines(
 
     context = json.loads(out)["additionalContext"]
     assert "x.py:2: F541 issue 2" in context
-    assert "issue 1" not in context
+    assert "x.py:1: F541 issue 1" in context
+    assert "within 25 lines" in context
     assert "Fix the issues your edit introduced" in context
     assert "mention it in your report" in context
+
+
+def test_main_reports_a_finding_25_lines_away_but_not_26(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    _isolate(monkeypatch, tmp_path)
+    target = tmp_path / "x.py"
+    target.write_text("".join(f"v{n} = {n}\n" for n in range(1, 101)), encoding="utf-8")
+    monkeypatch.setattr(
+        post_edit_lint,
+        "report_for",
+        lambda path: _fake_ruff_report(path, [24, 25, 50, 75, 76]),
+    )
+
+    out = _run_main(monkeypatch, _edit_payload(target, new_start=50, lines=["+v50 = 50"]))
+
+    context = json.loads(out)["additionalContext"]
+    assert "issue 25" in context
+    assert "issue 50" in context
+    assert "issue 75" in context
+    assert "issue 24" not in context
+    assert "issue 76" not in context
+    assert "reported 3 issue(s)" in context
+
+
+def test_main_reports_every_finding_after_a_write_that_creates_the_file(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    _isolate(monkeypatch, tmp_path)
+    target = tmp_path / "x.py"
+    target.write_text("".join(f"v{n} = {n}\n" for n in range(1, 201)), encoding="utf-8")
+    monkeypatch.setattr(
+        post_edit_lint,
+        "report_for",
+        lambda path: _fake_ruff_report(path, [1, 200]),
+    )
+    payload = {
+        **_edit_payload(target, new_start=1, lines=[]),
+        "tool_name": "Write",
+        "tool_response": {"type": "create", "structuredPatch": []},
+    }
+
+    context = json.loads(_run_main(monkeypatch, payload))["additionalContext"]
+
+    assert "issue 1" in context
+    assert "issue 200" in context
+
+
+def test_main_stays_silent_when_every_finding_is_further_than_25_lines_away(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    _isolate(monkeypatch, tmp_path)
+    target = tmp_path / "x.py"
+    target.write_text("".join(f"v{n} = {n}\n" for n in range(1, 101)), encoding="utf-8")
+    monkeypatch.setattr(
+        post_edit_lint,
+        "report_for",
+        lambda path: _fake_ruff_report(path, [1, 90]),
+    )
+
+    out = _run_main(monkeypatch, _edit_payload(target, new_start=50, lines=["+v50 = 50"]))
+
+    assert out == ""
 
 
 def test_main_does_not_repeat_an_identical_finding_in_one_session(

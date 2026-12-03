@@ -145,8 +145,21 @@ target-version = "py3NN"
 src = ["src"]
 
 [tool.ruff.lint]
-select = ["E", "F", "B", "I", "UP", "C4", "SIM"]
+select = ["E", "F", "B", "I", "UP", "C4", "SIM", "ANN", "TID251"]  # ANN includes ANN401
 ignore = ["E501"]  # line length handled by formatter
+
+[tool.ruff.lint.flake8-annotations]
+allow-star-arg-any = false
+suppress-none-returning = true
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"typing.cast".msg = "Use TypeIs, match or a generated type."
+"pytest.skip".msg = "Tests never skip; select environment-dependent tests by marker."
+"pytest.importorskip".msg = "A missing dependency fails the run."
+"pytest.xfail".msg = "Tests never expect failure; land the fix with the test."
+"pytest.mark.skip".msg = "Tests never skip; select environment-dependent tests by marker."
+"pytest.mark.skipif".msg = "Tests never skip; select environment-dependent tests by marker."
+"pytest.mark.xfail".msg = "Tests never expect failure; land the fix with the test."
 
 [tool.ruff.format]
 quote-style = "double"
@@ -162,7 +175,16 @@ disable = ["C0114", "C0115", "C0116"]  # missing docstrings
 python-version = "3.NN"
 preset = "strict"
 
-[[sub-config]]
+[tool.pyrefly.errors]
+explicit-any = true
+explicit-any-use = true
+no-any-return = true
+partially-unknown-type = true
+untyped-function-decorator = true
+redundant-cast = true
+unused-ignore = true
+
+[[tool.pyrefly.sub-config]]
 matches = "tests/**"
 check-unannotated-defs = false
 
@@ -171,3 +193,5 @@ testpaths = ["tests"]
 python_files = ["test_*.py"]
 addopts = "-v --strict-markers"
 ```
+
+Why these settings, and the suppression forms they leave open, are in `lint-discipline` (*Allowed Suppressions*, *Recommended Project-Level Linter Config*). Since pyrefly 1.5 a `[[tool.pyrefly.sub-config]]` may also set `preset`, which replaces the top-level preset for the files it matches. The `typing.cast` ban and the pyrefly `explicit-any` checks presuppose the type order in `python-engineer` (*Typing*); on Python 3.12 add `typing_extensions` for `TypeIs` and `ReadOnly`.

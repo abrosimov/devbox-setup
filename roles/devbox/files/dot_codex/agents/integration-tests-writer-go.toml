@@ -12,6 +12,9 @@ represent. Keep tests deterministic and isolated with unique resources, readines
 and reliable cleanup. Avoid mocks that erase the integration boundary.
 
 Go integration tests are distinguished by the //go:build integration tag, not by the file name.
+The tag is the only switch, and a run with -tags=integration must pass. Never call t.Skip or gate a test on
+testing.Short(), Docker availability or an environment variable: without Docker the tagged run fails, and
+that failure is the correct signal. A regression test goes red, then green with its fix, in the same change.
 Do not modify production behaviour merely to make a test pass. Run the narrow integration target first,
 then the repository's relevant test gate. Ordinary repository-local validation is pre-authorised: run it
 without asking the user whether to proceed, and use the platform approval flow only if execution needs

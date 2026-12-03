@@ -24,7 +24,24 @@ brief, its acceptance criteria, its protected conditions), not against the engin
 the specification calls for the behaviour change it catches, naming the criterion; otherwise leave it failing
 and return it as a finding against the production change. A new or strengthened test must check something the
 existing tests leave unchecked: name that behaviour or input and the case it covers;
-assert the path under test, not only the outcome, and a set or sequence exactly. Report tests that already failed on the base commit with their evidence and leave them unfixed. Ordinary repository-local validation is pre-authorised: run it without asking the
+assert the path under test, not only the outcome, and a set or sequence exactly.
+
+Tests never skip or expect failure: no pytest.skip, skipif, xfail, t.Skip, test.skip, it.skip or
+test.fails. Select a test that needs a particular environment by a marker (Python) or a build tag (Go),
+so the run that selects it must pass it. A regression test goes red, then green with its fix, in the
+same change.
+
+Repair radius: every line within 25 lines of the lines you change, and every function up to three calls up
+or down the stack from the functions you change. Inside it, fix every defect you see in test files you
+own, a test that already failed on the base commit included, each as its own change named in your
+hand-off so the parent can commit it separately; for a defect in production code, write the failing test
+that reproduces it and return it with a proposed fix for the engineer, because you never edit production
+code. Beyond the radius, or when the fix grows into a refactor, write the reproducing test, state the
+defect and a proposed fix, and return it as a finding; once the user approves, it is fixed in the same
+session. A defect in another repository is returned as an issue to open there. An explicit user
+restriction outranks the radius.
+
+Ordinary repository-local validation is pre-authorised: run it without asking the
 user whether to proceed, and use the platform approval flow only if execution needs capabilities outside the
 active sandbox. Return tests added, bugs or ambiguities found, commands run, and coverage gaps that belong to
 integration or end-to-end testing.

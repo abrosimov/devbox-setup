@@ -63,6 +63,14 @@ Further **production necessities** follow `code-writing-protocols` — Productio
 
 ---
 
+## Typing
+
+- No `any`, explicit or implicit, and no `as` assertions other than `as const` (`@typescript-eslint/consistent-type-assertions` with `assertionStyle: "never"`, which always allows const assertions). Narrow `unknown` with type guards (`typeof`, `in`, discriminated unions, a user-defined `x is T` predicate), because an assertion silences the compiler where a guard makes it check.
+- A lint suppression names the rule and carries on the same line `WHY: <reason>` for a genuinely dynamic case, or `TEMP: <upstream issue URL>` for a tool false positive (`lint-discipline`).
+- Data that crosses a process boundary (API responses, messages, stored files) is described by a schema first and its types are generated from it; follow the `schema-first-*` skill deployed on this machine.
+
+---
+
 ## Sandbox Cache Configuration
 
 Claude Code sets cache env vars globally via `settings.json` `env` block:

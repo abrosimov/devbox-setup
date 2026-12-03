@@ -84,6 +84,14 @@ make eval-skills                          # all skills with trigger_evals.json
 make eval-skills SKILL=lint-discipline    # single skill
 make eval-skills MODEL=claude-sonnet-4-6  # override model (default: claude-opus-4-6)
 
+# Behaviour evals: skill evals.json + evals/rules/evals.json run as real claude sessions against the
+# rules of a git ref, in a throwaway home with telemetry stripped; the agent session runs with
+# acceptEdits and an allowed-tools list (opt-in, billed; credential from CLAUDE_CODE_OAUTH_TOKEN or
+# ANTHROPIC_API_KEY, else Keychain item devbox-claude-eval-token, see scripts/behaviour_evals/__init__.py;
+# EVAL_ARGS='--filter X --repeat N'; `scripts/behaviour-evals.py run --list` prints the cases)
+make eval-behaviour EVAL_REF=HEAD          # report in tmp/behaviour-evals/report.json
+make eval-behaviour-compare                # EVAL_BASELINE=master vs EVAL_CANDIDATE=HEAD; fails if a case drops
+
 # Skill description optimization (Anthropic's run_loop.py)
 make improve-skills SKILL=lint-discipline # iterative description improvement (5 rounds)
 
@@ -189,6 +197,7 @@ Current per-profile differences:
 | Langfuse skill access (`devbox_langfuse_host`) | `LANGFUSE_HOST` + Keychain keys + sandbox domains | none |
 | Private Go module proxy (`devbox_tamias_enabled`) | Tamias + client profiles + go env pointing at `go.abrosimov.tech` | off; the go env keys it wrote are removed |
 | OpenBao (`devbox_extra_brew`, `devbox_openbao_unseal_enabled`) | `bao` CLI (formula `openbao`) + unattended unseal LaunchAgent | neither |
+| Excluded agents and skills (`devbox_ai_profile_exclude`) | skill `schema-first-pydantic` (data crossing a process boundary is described in protobuf) | skill `schema-first-protobuf` (described by pydantic models) |
 | Claude Code agent set (`devbox_ai_lean`, `devbox_superpowers_enabled`) | full: every agent, skill, command, the delegation rules and the pipeline hooks | lean: `devbox_ai_lean_exclude` is not deployed, the Superpowers plugin is installed with its telemetry off, `CLAUDE_DELEGATION_LEAN.md` replaces `CLAUDE_DELEGATION.md` and the pipeline hooks are dropped |
 
 ### AI Config (in `roles/devbox/files/dot_claude/`, `dot_codex/`, and `dot_ai/`)
@@ -202,7 +211,8 @@ Current per-profile differences:
 | `dot_agy/GEMINI_ADAPTER.md` | Antigravity adapter: approval, Planning mode, subagents, few-shot examples | Appended to the core (with `trigger: always_on` frontmatter) as `~/.gemini/config/rules/AGENTS.md` |
 | `bin/stop_user_actions_guard.py` | Blocking Stop hook: the "What I need from you" section must be last and hand over scripts, not multi-line shell (a self-contained copy lives in `dot_codex/bin/`) | `~/.claude/bin/`, `~/.codex/bin/` |
 | `bin/pre_edit_repo_boundary.py` | PreToolUse hook on Edit/Write/MultiEdit/NotebookEdit that returns `ask` when the target lies outside the session's project (git root of `CLAUDE_PROJECT_DIR`, else of cwd). **Not registered in `settings.json.j2`**: it ignored `/add-dir` and sibling worktrees, so it prompted on every edit there; Claude Code's own outside-working-directory check covers the case | `~/.claude/bin/` |
-| `bin/post_edit_lint.py`, `bin/stop_quality.py` | Scoped to the session's own edits: `post_edit_lint` records each edited path under `~/.claude/state/sessions/<session_id>/` and reports findings on the lines the edit touched; `stop_quality` lints only the recorded files, formats nothing but their Go (`goimports -local`), and neither repeats a report within a session | `~/.claude/bin/` |
+| `bin/post_edit_lint.py`, `bin/stop_quality.py` | Scoped to the session's own edits: `post_edit_lint` records each edited path under `~/.claude/state/sessions/<session_id>/` and reports findings within 25 lines of the lines the edit touched; `stop_quality` lints only the recorded files and formats nothing but their Go (`goimports -local`). It blocks the end of the turn (`{"decision":"block"}`) while the project's own linters and type checkers report a finding within 25 lines of a line `git diff -U0 HEAD` shows as changed (a session file Git does not track counts as changed throughout in the Claude tree), at most 3 times per change fingerprint and per turn; findings further away are listed as not blocking, and it fails open when Git cannot answer. Neither repeats a report within a session. `dot_agy/bin/stop_quality.py` gates the same way for Antigravity | `~/.claude/bin/` |
+| `bin/pre_edit_lint_guard.py` | PreToolUse hook on Edit, Write, MultiEdit and NotebookEdit that blocks escape-hatch typing (`Any`, `dict`/`Mapping[str, object]`, `-> object`, `cast(`, `**kw: object`/`Any`, `Callable[...,`) and test skip/xfail markers on added lines. A lint suppression passes only with an explicit rule code and a same-line `WHY: <reason>` or `TEMP: <issue URL>` | `~/.claude/bin/` |
 | `bin/local_hooks.py` | Stop/SessionEnd dispatcher for machine-local hook commands listed in `~/.claude/local-hooks.json` (`{"<Event>": [{"command": "...", "timeout": 30}]}`, shipped from the gitignored local overlay); fail-open: always exits 0, no stdout | `~/.claude/bin/` |
 | `settings.json.j2` | Default permissions (allow/deny); Jinja rendered by `scripts/ai-config` | `~/.claude/settings.json` |
 | `settings.json.j2` → `hooks` | Pre/post tool-call hooks, session lifecycle, logging | `~/.claude/settings.json` |
@@ -246,7 +256,7 @@ When working in `roles/devbox/files/dot_claude/` and `dot_ai/` you are editing f
 
 ### Lean AI mode (Claude Code only)
 
-`devbox_ai_lean` (default `false`, `true` in `profiles/work.yml`) deploys a smaller Claude Code set for a machine where the agent pipeline is too slow or too costly. It is read in three places and nowhere else: the `dot_ai` rsync in `install_configs.yml` (adds `--exclude` for each entry of `devbox_ai_lean_exclude` plus `--delete-excluded`, after the overlay protect filters, so an earlier full deploy is cleaned up), the delegation section spliced into `~/.claude/CLAUDE.md`, and the `_when` items of `settings.json.j2` (ownership guard, plan-code guard, completion gate). The repository keeps every agent, skill and command; only deployment differs, and Codex and Antigravity are unaffected. `tests/deploy/test_lean_ai_mode.py` pins all three for both values. Telemetry is not part of the mode: the OTLP and `CC_LANGFUSE_*` wiring to the local otelbox edge is unconditional, and `devbox_langfuse_host` only grants the langfuse skill read access.
+`devbox_ai_lean` (default `false`, `true` in `profiles/work.yml`) deploys a smaller Claude Code set for a machine where the agent pipeline is too slow or too costly. It is read in three places and nowhere else: the `dot_ai` rsync in `install_configs.yml` (adds `--exclude` for each entry of `devbox_ai_lean_exclude` plus `--delete-excluded`, after the overlay protect filters, so an earlier full deploy is cleaned up), the delegation section spliced into `~/.claude/CLAUDE.md`, and the `_when` items of `settings.json.j2` (ownership guard, plan-code guard, completion gate). The repository keeps every agent, skill and command; only deployment differs, and Codex and Antigravity are unaffected. `tests/deploy/test_lean_ai_mode.py` pins all three for both values. Separately from the mode, `devbox_ai_profile_exclude` (`agents` and `skills` lists, default empty in `defaults/main/core.yml`, set per profile) names agents and skills a profile never deploys, lean or not: the Claude `dot_ai` rsync adds an `--exclude` and `--delete-excluded` for them, the Antigravity rsync adds the `--exclude` and a task removes an entry an earlier run deployed, and the Codex skill loop skips the skills and removes a deployed copy. Codex honours skills only, because its agents are separate TOML files. Telemetry is not part of the mode: the OTLP and `CC_LANGFUSE_*` wiring to the local otelbox edge is unconditional, and `devbox_langfuse_host` only grants the langfuse skill read access.
 
 ## Dependencies
 

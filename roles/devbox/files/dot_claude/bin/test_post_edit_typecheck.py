@@ -112,6 +112,78 @@ def test_pyrefly_report_truncates_above_max(
     assert "and 5 more" in report
 
 
+def test_pyrefly_report_ends_with_the_fix_hint_and_the_typing_decision_order(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    (tmp_path / "pyproject.toml").write_text("[project]\nname='x'\n", encoding="utf-8")
+    target = tmp_path / "x.py"
+    target.write_text("x = 1\n", encoding="utf-8")
+    stdout = "ERROR x.py:2:1-5: Could not find name `n` [unknown-name]\n"
+    monkeypatch.setattr(post_edit_typecheck.proc, "run_cmd", lambda *_a, **_k: _fail(stdout))
+
+    report = post_edit_typecheck.pyrefly_report(target)
+
+    assert report is not None
+    assert "\nFix type errors. Decision order: concrete type" in report
+    assert report.endswith(
+        "`Any`/`cast` only with `# WHY:` on a coded suppression: a `noqa: ANN401` comment "
+        "followed by `# WHY: <reason>` on the same line."
+    )
+    assert "object` only for sinks" in report
+    assert report.count("on a coded suppression") == 1
+
+
+def test_pyrefly_report_hint_does_not_tell_the_model_to_reach_for_any(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    (tmp_path / "pyproject.toml").write_text("[project]\nname='x'\n", encoding="utf-8")
+    target = tmp_path / "x.py"
+    target.write_text("x = 1\n", encoding="utf-8")
+    stdout = "ERROR x.py:2:1-5: Could not find name `n` [unknown-name]\n"
+    monkeypatch.setattr(post_edit_typecheck.proc, "run_cmd", lambda *_a, **_k: _fail(stdout))
+
+    report = post_edit_typecheck.pyrefly_report(target)
+
+    assert report is not None
+    assert "instead of Any" not in report
+    assert "use object" not in report.lower()
+
+
+def test_pyrefly_report_keeps_the_hint_after_the_truncation_note(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    (tmp_path / "pyproject.toml").write_text("[project]\nname='x'\n", encoding="utf-8")
+    target = tmp_path / "x.py"
+    target.write_text("x = 1\n", encoding="utf-8")
+    lines = "\n".join(
+        f"ERROR x.py:{i}:1-2: Could not find name `n{i}` [unknown-name]" for i in range(15)
+    )
+    monkeypatch.setattr(post_edit_typecheck.proc, "run_cmd", lambda *_a, **_k: _fail(lines))
+
+    report = post_edit_typecheck.pyrefly_report(target)
+
+    assert report is not None
+    assert report.index("... and 5 more") < report.index("Fix type errors. Decision order:")
+
+
+def test_tsc_report_carries_no_python_typing_hint(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    project = tmp_path / "proj"
+    project.mkdir()
+    (project / "tsconfig.json").write_text("{}", encoding="utf-8")
+    target = project / "src" / "x.ts"
+    target.parent.mkdir()
+    target.write_text("export const x: number = 1;", encoding="utf-8")
+    output = "src/x.ts(2,1): error TS2322: Type bad"
+    monkeypatch.setattr(post_edit_typecheck.proc, "run_cmd", lambda *_a, **_k: _fail(output))
+
+    report = post_edit_typecheck.tsc_report(target)
+
+    assert report is not None
+    assert "Decision order" not in report
+
+
 def test_pyrefly_report_silent_when_only_non_error_output(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:

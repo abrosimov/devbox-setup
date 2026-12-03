@@ -138,7 +138,7 @@ else
   VERBOSE :=
 endif
 
-.PHONY: run ansible-python-upgrade help init check check-dev validate-claude validate-skills validate-configs eval-skills improve-skills rules-budget \
+.PHONY: run ansible-python-upgrade help init check check-dev validate-claude validate-skills validate-configs eval-skills eval-behaviour eval-behaviour-compare improve-skills rules-budget \
        work personal dev-work dev-personal check-work check-personal \
        git-identity git-identity-ensure \
        secrets-ready secrets-init sudo-reseed ssh-passphrase-reseed otelbox-edge-config otelbox-edge-test \
@@ -218,6 +218,8 @@ help:
 	@echo "  make untap-stale     - untap the curated stale-tap list (safe: nothing installed from them)"
 	@echo "  make validate-skills  - validate skill evals (structure, schema, coverage)"
 	@echo "  make eval-skills      - run trigger evals via Anthropic's run_eval.py (slow, needs claude CLI)"
+	@echo "  make eval-behaviour   - run behaviour eval cases against the rules of EVAL_REF (opt-in, real claude sessions)"
+	@echo "  make eval-behaviour-compare - same for EVAL_BASELINE and EVAL_CANDIDATE; fails when a case drops"
 	@echo "  make improve-skills   - optimize skill description for trigger accuracy (run_loop.py)"
 	@echo ""
 	@echo "Maintenance (slim playbooks, no full bootstrap):"
@@ -399,6 +401,7 @@ PY_PATHS_COMMON := \
   scripts/ai_config_cli.py scripts/ai_config/ \
   scripts/ansible-python-upgrade.py \
   scripts/otelbox-edge-*.py scripts/otelbox_edge/ \
+  scripts/behaviour-evals.py scripts/behaviour_evals/ \
   scripts/codex-hook-trust.py scripts/codex_hook_trust/ \
   scripts/langfuse-codex-plugin-source.py \
   scripts/openbao-unseal.py \
@@ -408,6 +411,7 @@ PY_PATHS_COMMON := \
   tests/live/ \
   tests/scripts/test_ai_config*.py \
   tests/scripts/test_ansible_python_upgrade.py \
+  tests/scripts/behaviour_eval_fixtures.py tests/scripts/test_behaviour_evals_*.py \
   tests/scripts/test_otelbox_edge_*.py \
   tests/scripts/test_codex_hook_trust*.py \
   tests/scripts/test_langfuse_codex_plugin_source.py \
@@ -828,6 +832,26 @@ endif
 	echo ""; \
 	echo "  $$pass passed, $$fail failed, $$skip skipped (no trigger_evals.json)"; \
 	[ $$fail -eq 0 ]
+
+# Opt-in, never part of `test` or `qa`: each case is a real, billed Claude Code
+# session in a throwaway home holding the rules of one git ref, graded by checks
+# and a judge session. Authentication: see scripts/behaviour_evals/__init__.py.
+# EVAL_ARGS passes runner flags, e.g. EVAL_ARGS='--filter rules/ --repeat 1 --jobs 4'.
+EVAL_REF        ?= HEAD
+EVAL_BASELINE   ?= master
+EVAL_CANDIDATE  ?= HEAD
+EVAL_OUT_DIR    ?= tmp/behaviour-evals
+EVAL_ARGS       ?=
+BEHAVIOUR_EVALS := $(DEV_BIN)/python scripts/behaviour-evals.py
+
+eval-behaviour: $(DEV_SENTINEL)
+	@$(BEHAVIOUR_EVALS) run --ref $(EVAL_REF) --out $(EVAL_OUT_DIR)/report.json $(EVAL_ARGS)
+
+eval-behaviour-compare: $(DEV_SENTINEL)
+	@$(BEHAVIOUR_EVALS) run --ref $(EVAL_BASELINE) --out $(EVAL_OUT_DIR)/baseline.json $(EVAL_ARGS)
+	@$(BEHAVIOUR_EVALS) run --ref $(EVAL_CANDIDATE) --out $(EVAL_OUT_DIR)/candidate.json $(EVAL_ARGS)
+	@$(BEHAVIOUR_EVALS) compare --baseline $(EVAL_OUT_DIR)/baseline.json \
+	  --candidate $(EVAL_OUT_DIR)/candidate.json
 
 improve-skills:
 ifndef EVAL_SCRIPTS

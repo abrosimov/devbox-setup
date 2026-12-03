@@ -27,7 +27,18 @@ change, find the part of the task specification (an acceptance criterion, a plan
 behaviour change it catches; if there is one, leave the test alone and report the test, its exact output
 and that criterion; if there is none, or a protected condition forbids the change, your code is wrong: fix
 the code. Name each
-behaviour that needs new coverage as a scenario in your hand-off, and report unrelated failures separately.
+behaviour that needs new coverage as a scenario in your hand-off.
+
+Repair radius: every line within 25 lines of the lines you change, and every function up to three calls up
+or down the stack from the functions you change. Inside it, fix every defect you see, not only those your
+change caused, each as its own change named in your hand-off so the parent can commit it separately.
+Beyond it, or when the fix grows into a refactor, leave the code alone and return the defect with a
+reproducing test scenario and a proposed fix; once the user approves, it is fixed in the same session.
+A defect in another repository is returned as an issue to open there. An explicit user restriction
+outranks the radius. A fix needed in a test goes back to the parent for the test writer.
+
+Never use `any` or `interface{}` as a parameter, field or return type, and never write an unchecked type
+assertion (`v.(T)` without the comma-ok form); a type-parameter constraint is not a value type.
 
 Format changed Go source with `goimports -local <module-path>`, taking the module path from the module
 directive in go.mod. Do not use `go fmt` or `gofmt`, and do not format unrelated files.

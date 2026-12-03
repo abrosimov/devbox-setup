@@ -170,7 +170,6 @@ after `clear_all_shortcuts`, because they also sit in the macOS menu bar.
 | Key | Action |
 |-----|--------|
 | `Cmd+H` / `Cmd+Opt+H` | Hide kitty / hide the other apps |
-| `Cmd+M` | Minimise the window |
 | `Cmd+N` | New kitty window |
 | `` Cmd+` `` / `` Cmd+Shift+` `` | Cycle through kitty windows |
 | `Ctrl+Cmd+F` | Toggle fullscreen |

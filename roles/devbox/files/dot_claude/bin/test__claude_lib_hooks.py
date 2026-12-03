@@ -50,6 +50,52 @@ def test_write_additional_context_emits_json(monkeypatch: pytest.MonkeyPatch) ->
     assert payload == {"additionalContext": "hello world"}
 
 
+def test_write_stop_block_emits_a_block_decision_with_the_reason(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    out = io.StringIO()
+    monkeypatch.setattr(sys, "stdout", out)
+    hooks.write_stop_block("fix m.py:3\n- second line → ok")
+    assert json.loads(out.getvalue()) == {
+        "decision": "block",
+        "reason": "fix m.py:3\n- second line → ok",
+    }
+
+
+def test_write_stop_block_is_not_the_additional_context_shape(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    out = io.StringIO()
+    monkeypatch.setattr(sys, "stdout", out)
+    hooks.write_stop_block("reason")
+    assert "additionalContext" not in json.loads(out.getvalue())
+
+
+def test_write_pre_tool_use_context_nests_the_message_under_hook_specific_output(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    out = io.StringIO()
+    monkeypatch.setattr(sys, "stdout", out)
+    hooks.write_pre_tool_use_context("check this parameter")
+    assert json.loads(out.getvalue()) == {
+        "hookSpecificOutput": {
+            "hookEventName": "PreToolUse",
+            "additionalContext": "check this parameter",
+        },
+    }
+
+
+def test_write_pre_tool_use_context_carries_no_permission_decision(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    out = io.StringIO()
+    monkeypatch.setattr(sys, "stdout", out)
+    hooks.write_pre_tool_use_context("check this parameter")
+    hook_specific = json.loads(out.getvalue())["hookSpecificOutput"]
+    assert "permissionDecision" not in hook_specific
+    assert "additionalContext" not in json.loads(out.getvalue())
+
+
 def test_write_decision_allow(monkeypatch: pytest.MonkeyPatch) -> None:
     out = io.StringIO()
     monkeypatch.setattr(sys, "stdout", out)

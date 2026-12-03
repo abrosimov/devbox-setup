@@ -21,7 +21,8 @@ This skill applies when the task itself is to make a suite, build, or service he
 In scope is what the task names: the suite, target, service, or failures the user pointed at.
 Everything else the baseline surfaces is recorded as an out-of-scope row and reported, not
 repaired. When failures turn up while you are doing some other task, this skill does not apply:
-fix what your change touches or breaks, and report the rest.
+the repair radius applies instead (`code-writing-protocols` — Repair Radius): fix every defect
+inside it, and return the rest as findings with a reproducing test and a proposed fix.
 
 ## 1. Define the evaluation
 

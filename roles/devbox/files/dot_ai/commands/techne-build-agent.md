@@ -22,7 +22,7 @@ Check what the user requested:
 
 1. **Builder** → produces agent definition + self-validation + XML artifact block
 2. **GATE 1** → user reviews builder output
-3. **Meta-Reviewer** → adversarial challenge against grounded docs
+3. **Meta-Reviewer** → adversarial challenge against the official prompting guidance of the provider whose model reads the file
 4. **GATE 2** → user approves structural review (say `skip-content` to bypass Gate 3)
 5. **Content Reviewer** → substance audit (code examples, versions, security, redundancy)
 6. **GATE 3** → user approves final artifact
@@ -140,7 +140,7 @@ Task(
 
 This artifact was produced by the Agent Builder. Run the full adversarial review protocol:
 1. Ground yourself: Read skills/agent-builder/references/anthropic-agent-authoring.md and skills/agent-builder/references/anthropic-prompt-engineering.md
-2. Structural challenge: Check frontmatter against Anthropic spec
+2. Structural challenge: Check frontmatter against the official guidance of the provider whose model reads the file (Anthropic's for Claude files)
 3. Discoverability challenge: Simulate positive/negative/confusion triggers
 4. Contradiction check: Cross-reference with existing agents and skills
 5. Boundary stress test: Test stop conditions and scope

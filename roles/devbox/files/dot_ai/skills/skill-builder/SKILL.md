@@ -35,6 +35,18 @@ Cached Anthropic documentation for authoritative guidance:
 
 Read this reference at the START of any build/validate/refine workflow to ground your work in Anthropic's actual specifications.
 
+### Prompt for the model that reads the file
+
+When writing or editing a skill, follow the official prompting guidance of the provider whose model reads it, because each provider tunes its models to its own guide and advice for one can misfire on another:
+
+| File deployed to | Provider | Guide |
+|------------------|----------------|-------|
+| Claude Code (`dot_claude/`, `dot_ai/`) | Anthropic | [Skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices), [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) |
+| Codex (`dot_codex/`) | OpenAI | [Codex Prompting Guide](https://developers.openai.com/cookbook/examples/gpt-5/codex_prompting_guide), [Custom instructions with AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md) |
+| Antigravity (`dot_agy/`) | Google | [Prompt design strategies](https://aistudio.google.com/docs/prompting-strategies) |
+
+Read the current guide before the edit; the cached reference above can lag behind it.
+
 ---
 
 ## Frontmatter Schema

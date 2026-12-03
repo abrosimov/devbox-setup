@@ -25,6 +25,7 @@ ESLINT_MARKERS: Final[tuple[str, ...]] = (
     "eslint.config.ts",
 )
 LINT_TIMEOUT: Final[int] = 30
+TOUCHED_LINES_RADIUS: Final[int] = 25
 
 
 @dataclass(frozen=True)
@@ -217,8 +218,8 @@ def _unseen(
 def render_message(tool: str, file_path: Path, reported: list[findings.Finding]) -> str:
     body = "\n".join(item.render() for item in reported)
     return (
-        f"[lint] {tool} reported {len(reported)} issue(s) on lines your edit touched "
-        f"in {file_path.name}:\n{body}\n"
+        f"[lint] {tool} reported {len(reported)} issue(s) within {TOUCHED_LINES_RADIUS} "
+        f"lines of the lines your edit touched in {file_path.name}:\n{body}\n"
         "Fix the issues your edit introduced. If one was already there before your edit "
         "and lies outside your task, leave it and mention it in your report."
     )
@@ -240,7 +241,11 @@ def main() -> int:
     report = report_for(file_path)
     if report is None:
         return hooks.ALLOW
-    reported = findings.on_lines(report.findings, touched_lines(data))
+    reported = findings.on_lines(
+        report.findings,
+        touched_lines(data),
+        radius=TOUCHED_LINES_RADIUS,
+    )
     if state is not None and reported:
         reported = _unseen(state, report.tool, file_path, reported)
     if not reported:

@@ -18,9 +18,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from _claude_lib import env, findings, hooks, paths, proc, session_state
 
+GIT_TIMEOUT: Final[int] = 10
 FORMAT_TIMEOUT: Final[int] = 15
 CHECK_TIMEOUT: Final[int] = 30
 PIPELINE_TIMEOUT: Final[int] = 50
+
+NEAR_CHANGE_RADIUS: Final[int] = 25
+STOP_BLOCK_LIMIT: Final[int] = 3
+CHAIN_BLOCKS_COUNTER: Final[str] = "stop-chain-blocks"
+CHANGE_BLOCKS_PREFIX: Final[str] = "stop-blocks:"
+MAX_LISTED_FINDINGS: Final[int] = 40
+MAX_UNPLACED_LINES: Final[int] = 20
 
 GO_MARKERS: Final[tuple[str, ...]] = ("go.mod",)
 RUFF_MARKERS: Final[tuple[str, ...]] = (
@@ -55,6 +63,15 @@ PYREFLY_PYPROJECT_RE: Final[re.Pattern[str]] = re.compile(
 # per diagnostic; the stop message is injected into context, so it gets the
 # one-line-per-error form instead.
 PYREFLY_OUTPUT_FORMAT: Final[str] = "min-text"
+PYREFLY_LINE_RE: Final[re.Pattern[str]] = re.compile(
+    r"^(?:ERROR|WARN)\s+(?P<path>.+?):(?P<line>\d+):\d+(?:-\d+(?::\d+)?)?:\s+(?P<message>\S.*)$",
+)
+TSC_LINE_RE: Final[re.Pattern[str]] = re.compile(
+    r"^(?P<path>[^\s(][^(]*)\((?P<line>\d+),\d+\):\s+(?P<message>\S.*)$",
+)
+HUNK_HEADER_RE: Final[re.Pattern[str]] = re.compile(
+    r"^@@ -\d+(?:,\d+)? \+(?P<start>\d+)(?:,(?P<count>\d+))? @@",
+)
 
 
 @dataclass(frozen=True)
@@ -291,33 +308,73 @@ def _combined_output(result: proc.CmdResult) -> str:
     return "\n".join(part for part in (result.stdout.strip(), result.stderr.strip()) if part)
 
 
-def _issue_from_result(label: str, result: proc.CmdResult) -> str | None:
-    if result.success or result.timed_out:
-        return None
-    output = _combined_output(result)
-    if not output:
-        return f"{label}: exited with status {result.returncode}"
-    return f"{label}:\n{output}"
+@dataclass(frozen=True)
+class CheckResult:
+    tool: str
+    root: Path
+    located: tuple[findings.Finding, ...]
+    unplaced: str | None
 
 
-def _filtered_issue(
-    label: str,
-    result: proc.CmdResult,
-    files: tuple[Path, ...],
+def _parse_with(pattern: re.Pattern[str], output: str, cwd: Path) -> list[findings.Finding]:
+    found: list[findings.Finding] = []
+    for line in output.splitlines():
+        match = pattern.match(line.strip())
+        if match is None:
+            continue
+        raw = Path(match.group("path"))
+        found.append(
+            findings.Finding(
+                path=(raw if raw.is_absolute() else cwd / raw).resolve(),
+                line=int(match.group("line")),
+                message=match.group("message").strip(),
+            ),
+        )
+    return found
+
+
+def parse_pyrefly(output: str, cwd: Path) -> list[findings.Finding]:
+    return _parse_with(PYREFLY_LINE_RE, output, cwd)
+
+
+def parse_tsc(output: str, cwd: Path) -> list[findings.Finding]:
+    return _parse_with(TSC_LINE_RE, output, cwd)
+
+
+def _keep_all(found: list[findings.Finding]) -> list[findings.Finding]:
+    return found
+
+
+# Checkers that lint a whole package (golangci-lint, tsc) also report files the
+# session never edited; those findings are dropped. Output that names no line at
+# all (a crashed checker, a broken config) is kept as unplaced. A JSON report is
+# read from stdout alone, because any warning on stderr would make it unparseable.
+def _check_result(
+    tool: str,
+    result: proc.CmdResult | None,
+    *,
     root: Path,
-) -> str | None:
-    if result.success or result.timed_out:
+    files: tuple[Path, ...],
+    parse: Callable[[str, Path], list[findings.Finding]],
+    keep: Callable[[list[findings.Finding]], list[findings.Finding]] = _keep_all,
+    stdout_only: bool = False,
+) -> CheckResult | None:
+    if result is None or result.success or result.timed_out:
         return None
     output = _combined_output(result)
-    needles = {
-        needle
-        for file_path in files
-        for needle in (file_path.name, file_path.relative_to(root).as_posix())
-    }
-    lines = [line for line in output.splitlines() if any(needle in line for needle in needles)]
-    if not lines:
+    reported = parse(result.stdout if stdout_only else output, root)
+    session_files = {file_path.resolve() for file_path in files}
+    kept = keep([item for item in reported if item.path in session_files])
+    if kept:
+        return CheckResult(tool=tool, root=root, located=tuple(kept), unplaced=None)
+    if reported:
         return None
-    return f"{label}:\n" + "\n".join(lines)
+    return CheckResult(
+        tool=tool,
+        root=root,
+        located=(),
+        unplaced=output or f"exited with status {result.returncode}",
+    )
 
 
 def _is_dockerfile(file_path: Path) -> bool:
@@ -332,8 +389,8 @@ def _is_compose_file(file_path: Path) -> bool:
     )
 
 
-def _lint_containers(changes: ChangeSet, pipeline: QualityPipeline) -> list[str]:
-    issues: list[str] = []
+def _lint_containers(changes: ChangeSet, pipeline: QualityPipeline) -> list[CheckResult | None]:
+    results: list[CheckResult | None] = []
     dockerfiles = tuple(file_path for file_path in changes.files if _is_dockerfile(file_path))
     if dockerfiles:
         result = pipeline.run(
@@ -342,23 +399,36 @@ def _lint_containers(changes: ChangeSet, pipeline: QualityPipeline) -> list[str]
             cap=CHECK_TIMEOUT,
             label="hadolint",
         )
-        if result is not None and not result.success and not result.timed_out:
-            kept = findings.drop_hadolint_low_severity_lines(_combined_output(result))
-            if kept:
-                issues.append(f"hadolint:\n{kept}")
+        results.append(
+            _check_result(
+                "hadolint",
+                result,
+                root=changes.root,
+                files=dockerfiles,
+                parse=findings.parse_located_lines,
+                keep=findings.drop_hadolint_low_severity,
+            ),
+        )
 
     compose_files = tuple(file_path for file_path in changes.files if _is_compose_file(file_path))
     if compose_files:
         result = pipeline.run(
-            ["dclint", *(str(file_path) for file_path in compose_files)],
+            ["dclint", "--formatter", "json", *(str(file_path) for file_path in compose_files)],
             cwd=changes.root,
             cap=CHECK_TIMEOUT,
             label="dclint",
         )
-        issue = _issue_from_result("dclint", result) if result is not None else None
-        if issue is not None:
-            issues.append(issue)
-    return issues
+        results.append(
+            _check_result(
+                "dclint",
+                result,
+                root=changes.root,
+                files=compose_files,
+                parse=findings.parse_json_report,
+                stdout_only=True,
+            ),
+        )
+    return results
 
 
 def _go_targets(root: Path, files: tuple[Path, ...]) -> list[str]:
@@ -368,14 +438,16 @@ def _go_targets(root: Path, files: tuple[Path, ...]) -> list[str]:
     return [f"./{relative_dir}/..." for relative_dir in sorted(relative_dirs)]
 
 
-def _lint_go(changes: ChangeSet, pipeline: QualityPipeline) -> list[str]:
-    issues: list[str] = []
+def _lint_go(changes: ChangeSet, pipeline: QualityPipeline) -> list[CheckResult | None]:
+    results: list[CheckResult | None] = []
     for root, files in _go_groups(changes.files).items():
         result = pipeline.run(
             [
                 "golangci-lint",
                 "run",
                 "--fast-only",
+                # Relative paths would be relative to the config file, which may sit above go.mod.
+                "--path-mode=abs",
                 "--output.text.print-issued-lines=false",
                 "--output.text.colors=false",
                 *_go_targets(root, files),
@@ -384,16 +456,20 @@ def _lint_go(changes: ChangeSet, pipeline: QualityPipeline) -> list[str]:
             cap=CHECK_TIMEOUT,
             label=f"golangci-lint ({root})",
         )
-        issue = (
-            _filtered_issue("golangci-lint", result, files, root) if result is not None else None
+        results.append(
+            _check_result(
+                "golangci-lint",
+                result,
+                root=root,
+                files=files,
+                parse=findings.parse_located_lines,
+            ),
         )
-        if issue is not None:
-            issues.append(issue)
-    return issues
+    return results
 
 
-def _lint_python(changes: ChangeSet, pipeline: QualityPipeline) -> list[str]:
-    issues: list[str] = []
+def _lint_python(changes: ChangeSet, pipeline: QualityPipeline) -> list[CheckResult | None]:
+    results: list[CheckResult | None] = []
     groups = _group_by_root(
         changes.files,
         frozenset({".py"}),
@@ -408,9 +484,15 @@ def _lint_python(changes: ChangeSet, pipeline: QualityPipeline) -> list[str]:
             cap=CHECK_TIMEOUT,
             label=f"ruff ({root})",
         )
-        ruff_issue = _issue_from_result("ruff", ruff_result) if ruff_result is not None else None
-        if ruff_issue is not None:
-            issues.append(ruff_issue)
+        results.append(
+            _check_result(
+                "ruff",
+                ruff_result,
+                root=root,
+                files=files,
+                parse=findings.parse_located_lines,
+            ),
+        )
 
     pyrefly_groups = _group_by_finder(
         changes.files,
@@ -433,16 +515,14 @@ def _lint_python(changes: ChangeSet, pipeline: QualityPipeline) -> list[str]:
             cap=CHECK_TIMEOUT,
             label=f"pyrefly ({root})",
         )
-        pyrefly_issue = (
-            _issue_from_result("pyrefly", pyrefly_result) if pyrefly_result is not None else None
+        results.append(
+            _check_result("pyrefly", pyrefly_result, root=root, files=files, parse=parse_pyrefly),
         )
-        if pyrefly_issue is not None:
-            issues.append(pyrefly_issue)
-    return issues
+    return results
 
 
-def _lint_javascript(changes: ChangeSet, pipeline: QualityPipeline) -> list[str]:
-    issues: list[str] = []
+def _lint_javascript(changes: ChangeSet, pipeline: QualityPipeline) -> list[CheckResult | None]:
+    results: list[CheckResult | None] = []
     eslint_groups = _group_by_finder(
         changes.files,
         JAVASCRIPT_EXTENSIONS,
@@ -455,15 +535,24 @@ def _lint_javascript(changes: ChangeSet, pipeline: QualityPipeline) -> list[str]
                 "npx",
                 "eslint",
                 "--no-error-on-unmatched-pattern",
+                "--format",
+                "json",
                 *(str(file_path) for file_path in files),
             ],
             cwd=root,
             cap=CHECK_TIMEOUT,
             label=f"eslint ({root})",
         )
-        issue = _issue_from_result("eslint", result) if result is not None else None
-        if issue is not None:
-            issues.append(issue)
+        results.append(
+            _check_result(
+                "eslint",
+                result,
+                root=root,
+                files=files,
+                parse=findings.parse_json_report,
+                stdout_only=True,
+            ),
+        )
 
     typescript_groups = _group_by_root(
         changes.files,
@@ -478,44 +567,232 @@ def _lint_javascript(changes: ChangeSet, pipeline: QualityPipeline) -> list[str]
             cap=CHECK_TIMEOUT,
             label=f"tsc ({root})",
         )
-        issue = _filtered_issue("tsc", result, files, root) if result is not None else None
-        if issue is not None:
-            issues.append(issue)
-    return issues
+        results.append(_check_result("tsc", result, root=root, files=files, parse=parse_tsc))
+    return results
 
 
 def lint_changes(
     changes: ChangeSet,
     pipeline: QualityPipeline | None = None,
-) -> list[str]:
+) -> list[CheckResult]:
     active_pipeline = pipeline or QualityPipeline.start()
-    return [
+    results = [
         *_lint_containers(changes, active_pipeline),
         *_lint_go(changes, active_pipeline),
         *_lint_python(changes, active_pipeline),
         *_lint_javascript(changes, active_pipeline),
     ]
+    return [result for result in results if result is not None]
 
 
-def render_message(issues: list[str], advisories: list[str]) -> str:
-    sections: list[str] = []
-    if issues:
-        sections.append(
-            f"Quality checks on the files this session edited reported {len(issues)} "
-            "issue group(s).\n\n" + "\n\n".join(issues),
-        )
-    if advisories:
-        sections.append(
-            "Some quality checks did not complete:\n"
-            + "\n".join(f"- {item}" for item in advisories),
-        )
-    return (
-        "[stop-quality] "
-        + "\n\n".join(sections)
-        + "\n\nFix only the issues your change introduced. Issues that were already in "
-        "these files, and checks that did not complete, are outside your task: list them "
-        "in your report instead of fixing them."
+# With -U0 an added line that itself starts with "++ " is printed as "+++ ",
+# so file headers are read only between "diff --git" and the first hunk. Git
+# ends the header with a TAB when the path contains a space.
+def parse_changed_lines(diff_output: str, root: Path) -> dict[Path, frozenset[int]]:
+    collected: dict[Path, set[int]] = {}
+    current: set[int] | None = None
+    in_header = False
+    for line in diff_output.splitlines():
+        if line.startswith("diff --git "):
+            in_header = True
+            current = None
+            continue
+        if in_header and line.startswith("+++ "):
+            target = line.removeprefix("+++ ").removesuffix("\t")
+            if target != "/dev/null":
+                path = (root / target.removeprefix("b/")).resolve()
+                current = collected.setdefault(path, set())
+            continue
+        match = HUNK_HEADER_RE.match(line)
+        if match is None:
+            continue
+        in_header = False
+        if current is None:
+            continue
+        start = int(match.group("start"))
+        count = int(match.group("count") or "1")
+        if count == 0:
+            current.add(max(start, 1))
+        else:
+            current.update(range(start, start + count))
+    return {path: frozenset(lines) for path, lines in collected.items()}
+
+
+# A file Git does not track is changed as a whole (None). A tracked file the
+# diff does not mention has no changed line. None overall: Git could not tell.
+def changed_lines(
+    changes: ChangeSet,
+    pipeline: QualityPipeline,
+) -> dict[Path, frozenset[int] | None] | None:
+    file_args = [str(file_path) for file_path in changes.files]
+    listed = pipeline.run(
+        ["git", "ls-files", "-z", "--", *file_args],
+        cwd=changes.root,
+        cap=GIT_TIMEOUT,
+        label="git ls-files",
     )
+    if listed is None or not listed.success:
+        return None
+    tracked = {(changes.root / name).resolve() for name in listed.stdout.split("\0") if name}
+    result: dict[Path, frozenset[int] | None] = {
+        file_path: None for file_path in changes.files if file_path not in tracked
+    }
+    tracked_files = [file_path for file_path in changes.files if file_path in tracked]
+    if not tracked_files:
+        return result
+    diff = pipeline.run(
+        [
+            "git",
+            "-c",
+            "core.quotePath=false",
+            "diff",
+            "-U0",
+            "--no-color",
+            "--no-ext-diff",
+            "--no-renames",
+            "--src-prefix=a/",
+            "--dst-prefix=b/",
+            "HEAD",
+            "--",
+            *(str(file_path) for file_path in tracked_files),
+        ],
+        cwd=changes.root,
+        cap=GIT_TIMEOUT,
+        label="git diff",
+    )
+    if diff is None or not diff.success:
+        return None
+    hunks = parse_changed_lines(diff.stdout, changes.root)
+    for file_path in tracked_files:
+        result[file_path] = hunks.get(file_path, frozenset())
+    return result
+
+
+@dataclass(frozen=True)
+class GateReport:
+    near: tuple[str, ...]
+    distant: tuple[str, ...]
+    unplaced: tuple[str, ...]
+    advisories: tuple[str, ...]
+    lines_known: bool
+
+    @property
+    def empty(self) -> bool:
+        return not (self.near or self.distant or self.unplaced or self.advisories)
+
+
+def _render_finding(result: CheckResult, item: findings.Finding) -> str:
+    location = (
+        item.path.relative_to(result.root) if item.path.is_relative_to(result.root) else item.path
+    )
+    return f"{result.tool}: {location.as_posix()}:{item.line}: {item.message}"
+
+
+def _truncated_output(text: str) -> str:
+    lines = text.splitlines()
+    if len(lines) <= MAX_UNPLACED_LINES:
+        return text
+    hidden = len(lines) - MAX_UNPLACED_LINES
+    return "\n".join([*lines[:MAX_UNPLACED_LINES], f"... and {hidden} more line(s)"])
+
+
+def classify(
+    results: list[CheckResult],
+    changed: dict[Path, frozenset[int] | None] | None,
+    advisories: list[str],
+) -> GateReport:
+    near: list[str] = []
+    distant: list[str] = []
+    unplaced: list[str] = []
+    for result in results:
+        if result.unplaced is not None:
+            unplaced.append(f"{result.tool}:\n{_truncated_output(result.unplaced)}")
+        for item in result.located:
+            rendered = _render_finding(result, item)
+            lines = changed.get(item.path, frozenset()) if changed is not None else frozenset()
+            if changed is not None and findings.is_near(item.line, lines, NEAR_CHANGE_RADIUS):
+                near.append(rendered)
+            else:
+                distant.append(rendered)
+    return GateReport(
+        near=tuple(near),
+        distant=tuple(distant),
+        unplaced=tuple(unplaced),
+        advisories=tuple(advisories),
+        lines_known=changed is not None,
+    )
+
+
+def _bullets(items: tuple[str, ...]) -> str:
+    shown = [f"- {item}" for item in items[:MAX_LISTED_FINDINGS]]
+    if len(items) > MAX_LISTED_FINDINGS:
+        shown.append(f"- ... and {len(items) - MAX_LISTED_FINDINGS} more")
+    return "\n".join(shown)
+
+
+def _secondary_sections(report: GateReport) -> list[str]:
+    sections: list[str] = []
+    if report.distant:
+        where = (
+            f"further than {NEAR_CHANGE_RADIUS} lines from the lines this session changed"
+            if report.lines_known
+            else "in these files; Git could not say which lines this session changed"
+        )
+        sections.append(
+            f"Findings {where} (not blocking). They are outside your task: list them in "
+            "your report as candidates for a separate defect report.\n" + _bullets(report.distant),
+        )
+    if report.unplaced:
+        sections.append(
+            "Checker output that names no line in these files (not blocking):\n\n"
+            + "\n\n".join(report.unplaced),
+        )
+    if report.advisories:
+        sections.append(
+            "Some quality checks did not complete; list them in your report:\n"
+            + "\n".join(f"- {item}" for item in report.advisories),
+        )
+    return sections
+
+
+def render_block_reason(report: GateReport, attempt: int) -> str:
+    head = (
+        f"[stop-quality] The project's checks report {len(report.near)} finding(s) within "
+        f"{NEAR_CHANGE_RADIUS} lines of lines this session changed. Fix them before you end "
+        f"the turn (block {attempt} of at most {STOP_BLOCK_LIMIT} for this change; after "
+        "that the turn ends with them listed as unresolved).\n" + _bullets(report.near)
+    )
+    return "\n\n".join([head, *_secondary_sections(report)])
+
+
+def render_unresolved_message(report: GateReport) -> str:
+    head = (
+        f"[stop-quality] The stop gate has blocked {STOP_BLOCK_LIMIT} times for this change "
+        f"and now lets the turn end. These findings within {NEAR_CHANGE_RADIUS} lines of "
+        "lines this session changed are unresolved; list them in your report as "
+        "unresolved:\n" + _bullets(report.near)
+    )
+    return "\n\n".join([head, *_secondary_sections(report)])
+
+
+def render_advisory_message(report: GateReport) -> str:
+    head = (
+        f"[stop-quality] No checker finding lies within {NEAR_CHANGE_RADIUS} lines of the "
+        "lines this session changed."
+        if report.lines_known
+        else "[stop-quality] Quality checks on the files this session edited reported:"
+    )
+    return "\n\n".join([head, *_secondary_sections(report)])
+
+
+@dataclass(frozen=True)
+class Block:
+    reason: str
+
+
+@dataclass(frozen=True)
+class Context:
+    message: str
 
 
 def _hook_cwd(data: dict[str, object]) -> Path:
@@ -523,7 +800,28 @@ def _hook_cwd(data: dict[str, object]) -> Path:
     return Path(cwd) if isinstance(cwd, str) and cwd else Path.cwd()
 
 
-def unseen_report(state: session_state.SessionState, cwd: Path) -> str | None:
+def _claim_block(state: session_state.SessionState, fingerprint: str) -> int | None:
+    change_key = CHANGE_BLOCKS_PREFIX + fingerprint
+    change_blocks = state.counter(change_key)
+    chain_blocks = state.counter(CHAIN_BLOCKS_COUNTER)
+    if change_blocks >= STOP_BLOCK_LIMIT or chain_blocks >= STOP_BLOCK_LIMIT:
+        return None
+    state.set_counter(change_key, change_blocks + 1)
+    state.set_counter(CHAIN_BLOCKS_COUNTER, chain_blocks + 1)
+    return max(change_blocks, chain_blocks) + 1
+
+
+# A block makes Claude continue the turn and fire Stop again with
+# stop_hook_active set; the chain counter caps consecutive blocks within one
+# turn even when every attempt edits the files and so changes the fingerprint.
+def evaluate_stop(
+    state: session_state.SessionState,
+    cwd: Path,
+    *,
+    continuing: bool,
+) -> Block | Context | None:
+    if not continuing and state.counter(CHAIN_BLOCKS_COUNTER) != 0:
+        state.set_counter(CHAIN_BLOCKS_COUNTER, 0)
     changes = collect_session_changes(state, cwd)
     if not changes.files:
         return None
@@ -532,31 +830,47 @@ def unseen_report(state: session_state.SessionState, cwd: Path) -> str | None:
         return None
 
     pipeline = format_changes(changes)
-    issues = lint_changes(changes, pipeline)
-    if not pipeline.advisories:
-        state.mark_seen([change_fingerprint(changes)])
-    if not issues and not pipeline.advisories:
-        return None
+    results = lint_changes(changes, pipeline)
+    changed = changed_lines(changes, pipeline) if any(result.located for result in results) else {}
+    report = classify(results, changed, pipeline.advisories)
+    fingerprint = change_fingerprint(changes)
 
-    message = render_message(issues, pipeline.advisories)
+    if report.near:
+        attempt = _claim_block(state, fingerprint)
+        if attempt is not None:
+            return Block(render_block_reason(report, attempt))
+        message = render_unresolved_message(report)
+    elif report.empty:
+        state.mark_seen([fingerprint])
+        return None
+    else:
+        message = render_advisory_message(report)
+
+    if not report.advisories:
+        state.mark_seen([fingerprint])
     report_key = "stop-report:" + hashlib.sha256(message.encode("utf-8")).hexdigest()
     if report_key in seen:
         return None
     state.mark_seen([report_key])
-    return message
+    return Context(message)
 
 
 def main() -> int:
     env.setup()
     data = hooks.read_hook_input()
-    if not data or data.get("stop_hook_active"):
+    if not data:
         return hooks.ALLOW
     state = session_state.SessionState.from_hook_input(data)
     if state is None:
         return hooks.ALLOW
-    message = unseen_report(state, _hook_cwd(data))
-    if message is not None:
-        hooks.write_additional_context(message)
+    outcome = evaluate_stop(state, _hook_cwd(data), continuing=data.get("stop_hook_active") is True)
+    match outcome:
+        case Block(reason=reason):
+            hooks.write_stop_block(reason)
+        case Context(message=message):
+            hooks.write_additional_context(message)
+        case None:
+            pass
     return hooks.ALLOW
 
 

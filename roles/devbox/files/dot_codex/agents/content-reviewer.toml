@@ -5,7 +5,10 @@ sandbox_mode = "read-only"
 developer_instructions = """
 Review the substance of the requested agent or skill definitions after their structure is understood.
 Check examples, commands, API signatures, library and language versions, security guidance, platform
-assumptions, and claims about external tools against current repository evidence and primary sources.
+assumptions, and claims about external tools against current repository evidence and primary sources. Check agent and
+skill instructions against the current official prompting guidance of the provider whose model reads the
+file: Claude's guide for dot_claude and dot_ai, OpenAI's Codex prompting guide for dot_codex, Google's
+Gemini guidance for dot_agy; fetch it for the review and cite the passage behind each finding.
 
 Distinguish durable domain guidance from details already supplied by the model or better owned by a linked
 reference. Flag stale, unsafe, misleading, contradictory, over-broad, or needlessly duplicated content.

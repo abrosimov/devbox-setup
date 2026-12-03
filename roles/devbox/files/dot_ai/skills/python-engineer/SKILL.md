@@ -1,6 +1,6 @@
 ---
 name: python-engineer
-description: Write clean, typed, production-ready Python code with full type hints and modern idioms. Use when implementing Python functions, services, classes, decorators, async code, data models, CLI tools, or API endpoints — enforces project conventions.
+description: Write clean, typed, production-ready Python code with full type hints and modern idioms. Use when implementing Python functions, services, classes, decorators, async code, data models, CLI tools, or API endpoints, and when choosing a type (Protocol, TypedDict, ParamSpec, overloads, object versus Any) or parsing JSON, YAML or TOML — enforces project conventions.
 allowed-tools: Read, Edit, Grep, Glob, Bash
 problem: "Python code drifts from typing, PEP 8, and modern-idiom expectations without an in-repo enforcement layer per project conventions."
 related: [lint-discipline, python-testing, python-tooling, sandbox-toolchain]
@@ -96,6 +96,142 @@ Type hints and clear names are your documentation.
 **If you catch yourself writing a docstring, stop and ask:**
 - "Does this add information beyond the signature?" → If not, delete it
 - "Can I make the code clearer instead?" → If so, do that
+
+---
+
+## Typing
+
+Take the first entry in this order that describes the value. Each step down tells the type checker less, so the errors it could have caught surface at run time instead.
+
+1. **A concrete type.** Parameters take the narrowest abstract type that covers what the function reads: `Sequence`, `Mapping`, `Iterable` from `collections.abc`. They are covariant and read-only, so a caller can pass `list[str]` where `Sequence[str | None]` is declared, and the function cannot mutate the caller's data.
+2. **A typing construct that states the shape:** `TypedDict`, `Protocol` (including callable protocols), PEP 695 type parameters (`def first[T](items: Sequence[T]) -> T`), `ParamSpec`, `@overload`, `Unpack[TypedDict]` for keyword arguments.
+3. **A type generated from a schema**, when the data has one (see the `schema-first-*` skill deployed on this machine).
+4. **Parsing untyped data with `match` over a format alias** (see *Parsing Untyped Data* below).
+5. **`object`**, only where any value is accepted and nothing about it is assumed: a sink that only prints or logs it, the parameter of `__eq__`, `__ne__` or `__contains__`, a callback whose return value is ignored (`Callable[[Event], object]`). If the code then narrows the value, the type was wrong: go back up the list.
+6. **`Any` or `cast`**, only with a `WHY:` suppression of the form in `lint-discipline` (*Allowed Suppressions*).
+
+On Python 3.12, import `TypeIs` and `ReadOnly` from `typing_extensions` (the standard `typing` module has them from 3.13), and write `TypedDict(..., closed=True)` with the `typing_extensions` `TypedDict`.
+
+| Instead of | Write |
+|------------|-------|
+| A decorator typed `Callable[..., Any]` | `ParamSpec` decorator that keeps the signature |
+| `**kwargs: Any` | `**options: Unpack[Options]` with a `TypedDict` |
+| A callback parameter typed `Callable[..., None]` | A callback `Protocol` with named, typed parameters |
+| `cast(list[str], value)` | A `TypeIs` function, or `match` |
+| `-> Any`, or a union return the caller must untangle | `@overload` per argument type |
+| `dict[str, object]` for a record | `TypedDict` or a frozen dataclass |
+
+```python
+def timed[**P, R](func: Callable[P, R]) -> Callable[P, R]:
+    @functools.wraps(func)
+    def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
+        started = time.monotonic()
+        try:
+            return func(*args, **kwargs)
+        finally:
+            logger.info("%s took %.3fs", func.__name__, time.monotonic() - started)
+
+    return wrapper
+
+
+class ConnectOptions(TypedDict, total=False):
+    timeout: float
+    retries: int
+
+
+def connect(host: str, **options: Unpack[ConnectOptions]) -> Connection: ...
+
+
+class OnProgress(Protocol):
+    def __call__(self, done: int, total: int, /) -> None: ...
+
+
+def copy_all(paths: Sequence[Path], on_progress: OnProgress) -> None: ...
+
+
+def is_str_sequence(value: JsonValue) -> TypeIs[Sequence[str]]:
+    match value:
+        case str():
+            return False
+        case [*items]:
+            return all(isinstance(item, str) for item in items)
+        case _:
+            return False
+
+
+@overload
+def first(values: Sequence[str]) -> str: ...
+@overload
+def first(values: Mapping[str, int]) -> int: ...
+def first(values: Sequence[str] | Mapping[str, int]) -> str | int: ...
+```
+
+A `TypeIs` target must be assignable to the parameter type. `TypeIs[list[str]]` on a `list[JsonValue]` parameter is rejected because `list` is invariant (`list[str]` is not a `list[JsonValue]`); narrow to `Sequence[str]`, which is.
+
+### Parsing Untyped Data
+
+Data from `json.loads`, `yaml.safe_load` and `tomllib` arrives untyped. Parse it with `match`, not with chains of `isinstance`: each `case` states a whole shape, binds its parts with their narrowed types, and the fall-through `case _` is where the format error is raised.
+
+The subject is a format alias that mirrors exactly what the loader returns, never `object`: the alias tells the checker which shapes are possible, so patterns narrow correctly.
+
+```python
+type JsonValue = None | bool | int | float | str | Sequence[JsonValue] | Mapping[str, JsonValue]
+
+type YamlScalar = None | bool | int | float | str | bytes | date | datetime
+type YamlValue = (  # bytes from !!binary, sets from !!set, any scalar as a key
+    YamlScalar | Sequence[YamlValue] | Mapping[YamlScalar, YamlValue] | AbstractSet[YamlScalar]
+)
+
+type TomlValue = (  # no None in TOML; keys are always str
+    bool
+    | int
+    | float
+    | str
+    | date
+    | datetime
+    | time
+    | Sequence[TomlValue]
+    | Mapping[str, TomlValue]
+)
+```
+
+| Input | Typed by |
+|-------|----------|
+| `json.loads` | `JsonValue` |
+| `yaml.safe_load` | `YamlValue` |
+| `tomllib.load` / `loads` | `Mapping[str, TomlValue]` |
+| Environment variables, CLI arguments | Read straight into a dataclass; no alias |
+| Subprocess output | Parsed in one wrapper function that returns a typed result |
+
+The alias lives in the module that owns parsing that input. When a second module needs it, that module imports it from the module that owns the parsing; never move it into a shared catch-all such as `utils/` or `common/`.
+
+Handle each nesting level in its own function. pyrefly 1.5 mis-narrows nested patterns: a star capture inside a mapping pattern becomes `list[Never]`, which then accepts anything silently ([pyrefly#5841](https://github.com/pyrefly-org/pyrefly/issues/5841)), and a mapping pattern on an `object` subject reports a false `not-callable` ([pyrefly#5840](https://github.com/pyrefly-org/pyrefly/issues/5840)). One level per function avoids both and keeps each error message specific. Sequence patterns never match `str`, so `case [*items]` needs no string guard.
+
+```python
+def load_items(text: str) -> tuple[Item, ...]:
+    document: JsonValue = json.loads(text)
+    match document:
+        case {"items": items}:
+            return parse_items(items)
+        case _:
+            raise ItemFormatError("expected an object with an 'items' key")
+
+
+def parse_items(value: JsonValue) -> tuple[Item, ...]:
+    match value:
+        case [*items]:
+            return tuple(parse_item(item) for item in items)
+        case _:
+            raise ItemFormatError("expected 'items' to be an array")
+
+
+def parse_item(value: JsonValue) -> Item:
+    match value:
+        case {"name": str(name), "quantity": int(quantity)}:
+            return Item(name=name, quantity=quantity)
+        case _:
+            raise ItemFormatError("expected an item with a string 'name' and an integer 'quantity'")
+```
 
 ---
 

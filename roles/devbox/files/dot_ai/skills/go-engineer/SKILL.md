@@ -40,6 +40,12 @@ Treat repository conventions as authoritative when they differ from general Go p
   background work that cannot be stopped or observed.
 - Validate data at trust boundaries. Do not add speculative nil checks or abstractions that conflict with
   established package invariants.
+- Keep types concrete: no `any`, `interface{}` or `map[string]any` in signatures, and no unchecked type
+  assertion (use the two-value form; `forcetypeassert` enforces it). A lint suppression names the rule
+  and carries on the same line `WHY: <reason>` for a genuinely dynamic case, or
+  `TEMP: <upstream issue URL>` for a tool false positive (`lint-discipline`).
+- Data that crosses a process boundary is described by a schema first and its Go types are generated
+  from it; follow the `schema-first-*` skill deployed on this machine.
 - Close resources on every path and make retry behaviour bounded, observable, and safe for the operation.
 - Follow the repository's logging package and field conventions; do not introduce a logger merely because
   a generic checklist mentions one.

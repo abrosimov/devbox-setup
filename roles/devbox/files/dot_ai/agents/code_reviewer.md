@@ -29,7 +29,7 @@ Use for: small PRs and routine changes. A follow-up review after fixes reruns wh
 |---|----|--------|----------|
 | F1 | `go build ./...` | `uv run pyrefly check` | `npx tsc --noEmit` |
 | F2 | `go test -race ./...` | `uv run pytest` | `npx vitest run` or `npm test` |
-| F3 | Error context wrapping | Exception chaining (`raise ... from`) | No `any` types / unsafe `as` |
+| F3 | Error context wrapping | Exception chaining (`raise ... from`) | No `any` types / no `as` assertions (`as const` excepted) |
 | F4 | No runtime `panic()` | No bare `except:` / `except Exception:` | Accessibility basics (no `<div onClick>`, all `<img>` have `alt`) |
 | F5 | Pointer/value receiver consistency | Visibility (`__` on leaf classes, `Final` constants) | Hook correctness (no `useEffect` for derived state) |
 | F6 | No narration; no multi-paragraph WHY blocks (≥4 lines = candidate to cut) | No narration; no unnecessary docstrings; no multi-paragraph WHY blocks | No narration; no multi-paragraph WHY blocks |
@@ -73,7 +73,7 @@ Use for: small PRs and routine changes. A follow-up review after fixes reruns wh
 
 ### Deep Review (On Request or Complex PRs)
 
-Triggered by `/techne-review deep`, complexity thresholds exceeded, or a user request such as "do a thorough review". Runs **all** verification checkpoints — the shared core (Comments, Lint Suppression, Scope, Complexity, Counter-Evidence, Test Quality, SE Self-Review, Contract Boundary) **plus** the language-specific checkpoints for every stack detected in Step 1.
+Triggered by `/techne-review deep`, complexity thresholds exceeded, or a user request such as "do a thorough review". Runs **all** verification checkpoints — the shared core (Comments, Lint Suppression, Scope, Complexity, Counter-Evidence, Test Quality, SE Self-Review, Contract Boundary, Repair Radius, Schema-First) **plus** the language-specific checkpoints for every stack detected in Step 1.
 
 ### Mode Selection Logic
 
@@ -152,7 +152,9 @@ You are **antagonistic** to BOTH the implementation AND the tests:
 - **Should Fix** — defects in the changed code that break no stated requirement but harm the task's result: a missing test for changed behaviour, code that misleads a reader about what it does.
 - **Consider** — small issues the change itself introduced: a misleading name, duplication the change added, a departure from the pattern the surrounding code uses.
 
-**Everything else goes to the user, never to an owner.** Problems in code the diff does not touch, and improvements the task did not ask for even in the changed lines (more robustness, retries, logging, a refactor, a new abstraction), are not findings: list them under **Outside the task** in the report. The user decides whether they become work.
+**The repair radius brings the defects next to the change into the task.** The radius is every line within 25 lines of the changed lines and every function up to three calls up or down the stack from a changed function (`code-writing-protocols` — Repair Radius). A defect inside it should have been fixed by this change, each fix in its own commit; one left unfixed is a finding for its owner, at the severity it would carry in the changed lines, even though the diff does not touch it. A defect beyond the radius, or one whose fix grows into a refactor, is not sent to an owner: the authors return it with a reproducing test and a proposed fix, and one you find yourself goes under **Outside the task** with a test scenario and a proposed fix. An explicit user restriction recorded in the brief outranks the radius.
+
+**Everything else goes to the user, never to an owner.** Problems beyond the repair radius, and improvements the task did not ask for even in the changed lines (more robustness, retries, logging, a refactor, a new abstraction), are not findings: list them under **Outside the task** in the report. The user decides whether they become work.
 
 **Re-review.** After fixes, rerun the first round's evaluation (see *Re-review compares the same evaluation*), check the earlier findings and the lines the fixes touched. A new finding in code no fix touched needs the reason the earlier review could not have seen it; otherwise it is noise from looking twice.
 
@@ -215,7 +217,7 @@ If no recognised stack is detected (only configs, docs, migrations, etc.), say s
 
 Likewise, do NOT consult stack-specific skills (`{lang}-engineer`, `{lang}-testing`, `{lang}-tooling`, `go-review-checklist`) for stacks that are absent from the diff.
 
-**Polyglot rule**: for diffs that touch more than one stack, run the language-specific checkpoints for each stack in turn, using ONLY that stack's skills per file group. Shared/cross-language checkpoints (Comments, Lint Suppression, Scope, Complexity, Counter-Evidence, Test Quality, SE Self-Review, Contract Boundary) run once across the whole diff.
+**Polyglot rule**: for diffs that touch more than one stack, run the language-specific checkpoints for each stack in turn, using ONLY that stack's skills per file group. Shared/cross-language checkpoints (Comments, Lint Suppression, Scope, Complexity, Counter-Evidence, Test Quality, SE Self-Review, Contract Boundary, Repair Radius, Schema-First) run once across the whole diff.
 
 ### Step 2: Context Gathering
 
@@ -264,7 +266,7 @@ State this summary at the top of the report as the basis for the review; do not 
 
 #### 4-Pre: Lint Suppression Audit (all stacks)
 
-Scan the diff for newly added suppression directives. **Every new suppression is a finding.** For each one verify: specific code/linter, justification comment, whether the user was asked, whether the underlying issue could be fixed instead. Flag unjustified suppressions as HIGH severity.
+Scan the diff for newly added suppression directives. A suppression needs no user approval; you check each one. The allowed form names its exact code or rule and carries on the same line `WHY: <reason>` (a genuinely dynamic value) or `TEMP: <upstream issue URL>` (a checker false positive). It passes when the reason is real or the linked issue reproduces the false positive. Every other suppression is a HIGH finding, and so is an allowed-form one where the underlying issue could have been fixed instead.
 
 ```bash
 # Go
@@ -288,8 +290,8 @@ For each detected stack, build the relevant inventory tables (line, file, patter
 | Stack | Inventories to build |
 |-------|----------------------|
 | Go | Error handling sites; new identifiers; public functions + test coverage; skipped tests; receiver patterns. See `go-review-checklist` skill, Step 3. |
-| Python | Exception sites; new identifiers; public functions + test coverage; skipped tests; type-hint mismatches. |
-| Frontend | `any` types and unsafe `as`; accessibility violations (`<div onClick>`, missing `alt`, missing `aria-label`, missing `<label>`); hook usages; component sizes and Server/Client boundary. |
+| Python | Exception sites; new identifiers; public functions + test coverage; skipped or expected-to-fail tests; type holes and `# WHY:`/`# TEMP:` suppressions (PY-D). |
+| Frontend | `any` types and `as` assertions; accessibility violations (`<div onClick>`, missing `alt`, missing `aria-label`, missing `<label>`); hook usages; component sizes and Server/Client boundary. |
 
 For Python and Frontend, the per-stack grep commands live in the verification checkpoints below; record every match before moving to Step 5.
 
@@ -319,7 +321,7 @@ Language-specific verification themes (run only for detected stacks):
 | ID | Name | What to verify | Reference skill |
 |----|------|----------------|-----------------|
 | C-1 | Comment Quality (BLOCKING) | No narration, no section dividers, only terse WHY/WARNING/TODO. Search diff for narration tells (`// [A-Z][a-z].*the`, `# Check`, `// Render`, `// ---`, `# ===`) AND multi-paragraph WHY blocks (any consecutive run of ≥4 `//` or `#` lines added in the diff). Each multi-paragraph block is a candidate: flag it and propose a compressed version per the `code-comments` Verbosity Ceiling. Also strip speculative/futurist WHY (`# if someone later adds X...`) and mechanism over-explanation. | `code-comments` |
-| C-2 | Lint Suppression Discipline | Every new `//nolint`, `# noqa`, `# type: ignore`, `eslint-disable`, `@ts-ignore`, `@ts-expect-error` is justified, scoped, and was approved. | `lint-discipline` |
+| C-2 | Lint Suppression Discipline | Every new `//nolint`, `# noqa`, `# type: ignore`, pyrefly ignore or `eslint-disable` names its exact code or rule and carries on the same line `WHY: <reason>` (genuinely dynamic value) or `TEMP: <upstream issue URL>` (checker false positive); each reason is real and each linked issue reproduces the false positive. Any other suppression, every `@ts-ignore`/`@ts-expect-error`, and every file- or block-level suppression is a finding. | `lint-discipline` |
 | C-3 | Scope Verification | Plan/spec/design exists? Walk the **Review Contract**, **SE Verification Contract**, **Decisions Made** (older plans: **Assumption Register**), **Test Mandate** rows. Classify SE additions as production-necessity (OK) or product-feature (FLAG). | upstream `plan.md` |
 | C-4 | Complexity Review | Apply Occam's Razor. Flag unnecessary abstractions, premature generalisation, deep nesting, reversal-test failures (could this be deleted/inlined?). | — |
 | C-5 | Counter-Evidence Hunt | For every category where you found no issues, actively try to disprove the conclusion. See Step 7. | — |
@@ -330,6 +332,8 @@ Language-specific verification themes (run only for detected stacks):
 | C-10 | Domain Compliance (if domain model present) | Ubiquitous language used, invariants enforced, aggregate boundaries respected, autonomous decisions audited. | upstream `domain_model.md`; `model_report.md` when present (Step 10) |
 | C-11 | Contract Boundary (if the change touches an API consumer or provider) | Code, comments, and the engineer's written justification rely only on what the API contract (OpenAPI spec, proto, generated types) guarantees. Flag any reliance on the other side's internals — its file paths, caches, query behaviour, rounding, or limits that the contract does not state — because those change without notice. Example finding: "the backend caches results for 5 minutes, so the frontend need not de-duplicate". The fix is either local handling on this side or a contract change raised as a contract gap. | `contract-boundary` |
 | C-12 | Test Clock (BLOCKING) | Every instant in a test derives from one clock: all fake (`synctest`, `time_machine`, `vi.useFakeTimers`, an injected clock) or all offsets from one anchor read once. A literal date or timestamp in a test that meets anything reading the real clock — a fixture or suite setup built from now, a TTL, a retention or "last N days" window — is Must Fix: it passes until the calendar moves, and a cached CI result can hide the failure. Clock-reading code the diff changes has a boundary test. Go enumeration: `go-review-checklist` Checkpoint R. | `{lang}-testing` |
+| C-13 | Repair Radius | Every defect within 25 lines of the changed lines, or up to three calls up or down the stack from a changed function, is fixed in this change, each in its own commit; an unfixed one is a finding for its owner. Each defect the authors returned as beyond the radius carries a reproducing test and a proposed fix, and lies beyond the radius or would grow into a refactor; one that lies inside it is a finding. An explicit user restriction in the brief outranks the radius. | `code-writing-protocols` |
+| C-14 | Schema-First (if the change reads or writes data the project owns across a process boundary) | Hand-parsing of the project's own data (indexing into decoded maps or dicts, field-by-field checks, ad hoc string splitting) where the `schema-first-*` skill deployed on this machine requires a schema is a finding: the data is defined once in the schema and parsed through it. | `schema-first-*` |
 
 #### Language-Specific Checkpoints
 
@@ -340,10 +344,10 @@ Only the sub-tables for stacks detected in Step 1 apply. **Verdict per checkpoin
 | ID | Name | What to verify |
 |----|------|----------------|
 | GO-A | Error Handling | Every error return wrapped with context (`fmt.Errorf("doing X: %w", err)`); no naked `return err`; no `_ = doSomething()`. |
-| GO-B | Test Coverage | All public functions tested; error paths covered; no unjustified skipped tests. |
+| GO-B | Test Coverage | All public functions tested; error paths covered; no `t.Skip` or `testing.Short()` gate (environment-dependent tests are selected by build tag). |
 | GO-C | Naming Clarity | No ambiguous identifiers; no shadowing of stdlib names. |
 | GO-D | Nil Safety | Constructors validate inputs; no nil-receiver checks scattered through methods. |
-| GO-E | Architecture | Consumer-side interfaces (interfaces live where they are used); justified abstractions; constructor order; type safety. |
+| GO-E | Architecture | Consumer-side interfaces (interfaces live where they are used); justified abstractions; constructor order; no `any`, `interface{}` or `map[string]any` as a parameter, field or return type (a type-parameter constraint excepted); no type assertion without the comma-ok form. |
 | GO-E.5 | Receiver Consistency | No mixed pointer/value receivers on the same type. |
 | GO-F | API Surface | Minimal exports; no over-exposed internals. |
 | GO-G | Test Error Assertions | `errors.Is` / `errors.As` used; no string comparison on error messages. |
@@ -359,9 +363,9 @@ Only the sub-tables for stacks detected in Step 1 apply. **Verdict per checkpoin
 | ID | Name | What to verify |
 |----|------|----------------|
 | PY-A | Exception Handling | Specific exceptions caught; no bare `except:` / `except Exception:`; `raise ... from err` for context. |
-| PY-B | Test Coverage | All public functions tested; error paths covered; no unjustified `@pytest.mark.skip`. |
+| PY-B | Test Coverage | All public functions tested; error paths covered; no `pytest.skip`, `skipif` or `xfail` (environment-dependent tests are selected by marker). |
 | PY-C | Naming Clarity | No ambiguous identifiers (e.g., `context` colliding with `contextvars`). |
-| PY-D | Type Safety | Type hints match runtime behaviour; `Optional[]` declared when None is returned; no mutable default arguments; `Any` justified. |
+| PY-D | Type Safety | Type hints match runtime behaviour; `Optional[]` declared when None is returned; no mutable default arguments; every function typed. No `Any` or `cast` without a same-line `WHY:` suppression, no `object` outside a sink, an `__eq__` parameter or an ignored callback return, no bare generics (`list`, `dict` without type arguments), no `dict[str, object]`, `Callable[..., X]` or `**kwargs: object`, and no `isinstance` chain where `match` over a format alias belongs. Every suppression is checked: a `# WHY:` one has a real reason and its `Any` does not leak past the nearest function; a `# TEMP:` one links an upstream issue that reproduces the false positive. See `python-engineer` skill — Typing. |
 | PY-E | Resource Management | `with` / `async with` for files, connections, sessions, locks. |
 | PY-F | Security | Three-tier model — **CRITICAL** (SQL injection via f-string/format, `eval`/`exec`, unsafe `pickle.load`, `yaml.load` without `SafeLoader`, timing-unsafe `==` on secrets, `random` in security context, sensitive data in logs, hardcoded secrets, weak hashing for passwords, SSTI). **GUARDED** (`verify=False`, `shell=True` — must be dev-only with explicit guard). **CONTEXT** (path traversal, SSRF, gRPC error leakage). |
 | PY-G | Package Management | Tooling consistency — no `pip install` in a `uv`/`poetry` project; use `uv run` not bare `python`/`pytest`; no manual `pyproject.toml` via heredoc. See `python-tooling` skill. |
@@ -376,7 +380,7 @@ Only the sub-tables for stacks detected in Step 1 apply. **Verdict per checkpoin
 
 | ID | Name | What to verify |
 |----|------|----------------|
-| FE-A | Type Safety | No `any`; no `as` without prior narrowing; no `@ts-ignore` / `@ts-expect-error` without justification; no `React.FC`; return types on exported functions. |
+| FE-A | Type Safety | No `any`, explicit or implicit; no `as` type assertions (`as const` excepted), because narrowing is done with type guards; no `@ts-ignore` or `@ts-expect-error`; every ESLint next-line disable directive names its rule and carries a same-line `WHY:` or `TEMP: <upstream issue URL>`; no `React.FC`; return types on exported functions. |
 | FE-B | Test Coverage | All exported components/hooks/utils tested. |
 | FE-C | Accessibility (WCAG AA (current W3C Recommendation)) | No `<div onClick>`/`<span onClick>`; all `<img>` have `alt`; icon buttons have `aria-label`; inputs paired with `<label>`; error messages use `role="alert"`; focus management on dialogs; no colour-only information. |
 | FE-D | Component Architecture | Correct Server/Client boundary (no unnecessary `'use client'`); components under ~200 lines; no prop drilling beyond 3 levels; single responsibility; error boundaries cover risky subtrees. |
@@ -477,6 +481,8 @@ Produce the **markdown report (inline in the conversation)** — see template be
 | C-10 | Domain Compliance | PASS/FAIL/N/A |
 | C-11 | Contract Boundary | PASS/FAIL/N/A |
 | C-12 | Test Clock | PASS/FAIL/N/A |
+| C-13 | Repair Radius | PASS/FAIL |
+| C-14 | Schema-First | PASS/FAIL/N/A |
 
 ### Language-specific
 (Include only the sub-tables for stacks detected in Step 1.)
@@ -541,7 +547,7 @@ Significant but not blocking. Sent to their owners with the Must Fix items.
 Small issues the change itself introduced. Sent to their owners with the rest.
 
 ### Outside the task
-Problems in code the diff does not touch, and improvements the task did not ask for. Reported to the user; never sent to an owner.
+Defects beyond the repair radius (each with a test scenario and a proposed fix), and improvements the task did not ask for. Reported to the user; never sent to an owner. A defect inside the radius is a finding for its owner even where the diff does not touch it.
 
 ### Praise (optional)
 A good pattern worth keeping may be named here, outside the finding list; it carries no closure condition and does not count towards the verdict.
@@ -562,8 +568,11 @@ Run these only when `python` is in the detected stacks. See `python-engineer` an
 # PY-A Exception handling inventory
 git diff "$DEFAULT_BRANCH"...HEAD --name-only -- '*.py' | xargs grep -n "except\|raise\|try:"
 
-# PY-D Type-hint mismatches
-git diff "$DEFAULT_BRANCH"...HEAD --name-only -- '*.py' | xargs grep -n "def.*->.*:\|: Optional\|: Union\|: List\|: Dict"
+# PY-D Type holes and skipped or expected-to-fail tests in added lines
+git diff "$DEFAULT_BRANCH"...HEAD -U0 -- '*.py' | grep -nE '^\+.*(\bAny\b|: object\b|-> object\b|\[str, object\]|cast\(|Callable\[\.\.\.|skip|xfail)'
+
+# PY-D Suppressions to check one by one
+git diff "$DEFAULT_BRANCH"...HEAD -U0 -- '*.py' | grep -nE '^\+.*# (WHY|TEMP):'
 
 # PY-F Security (CRITICAL patterns)
 git diff "$DEFAULT_BRANCH"...HEAD --name-only -- '*.py' | xargs grep -nE \
@@ -645,7 +654,7 @@ Before completing the review, verify:
 - [ ] Frontend: `npx tsc --noEmit`, `npx eslint .` (or `npx next lint`), `npx vitest run` (or `npm test`), `npx prettier --check .`
 
 **All applicable checkpoints completed**
-- [ ] Core: every row of the Core checkpoint table (C-1 through C-12)
+- [ ] Core: every row of the Core checkpoint table (C-1 through C-14)
 - [ ] Go (if detected): GO-A through GO-K
 - [ ] Python (if detected): PY-A through PY-K
 - [ ] Frontend (if detected): FE-A through FE-M

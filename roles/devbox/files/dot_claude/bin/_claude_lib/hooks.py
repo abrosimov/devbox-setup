@@ -36,6 +36,23 @@ def write_additional_context(message: str) -> None:
     sys.stdout.flush()
 
 
+def write_pre_tool_use_context(message: str) -> None:
+    payload = {
+        "hookSpecificOutput": {
+            "hookEventName": "PreToolUse",
+            "additionalContext": message,
+        },
+    }
+    sys.stdout.write(json.dumps(payload))
+    sys.stdout.flush()
+
+
+def write_stop_block(reason: str) -> None:
+    payload = {"decision": "block", "reason": reason}
+    sys.stdout.write(json.dumps(payload))
+    sys.stdout.flush()
+
+
 def write_decision(
     behavior: Literal["allow", "deny", "ask", "defer"],
     reason: str | None = None,

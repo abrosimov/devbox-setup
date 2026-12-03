@@ -36,6 +36,34 @@ def write_additional_context(message: str) -> None:
     sys.stdout.flush()
 
 
+def write_pre_tool_use_allow(reason: str) -> None:
+    payload = {"decision": "allow", "reason": reason}
+    sys.stdout.write(json.dumps(payload))
+    sys.stdout.flush()
+
+
+def write_pre_tool_use_deny(reason: str) -> None:
+    payload = {"decision": "deny", "reason": reason}
+    sys.stdout.write(json.dumps(payload))
+    sys.stdout.flush()
+
+
+# Antigravity keeps the agent running only on "continue"; its reason is
+# injected as a system message.
+def write_stop_block(reason: str) -> None:
+    payload = {"decision": "continue", "reason": reason}
+    sys.stdout.write(json.dumps(payload))
+    sys.stdout.flush()
+
+
+# Any decision other than "continue" lets the agent stop; Antigravity injects
+# the reason only on "continue", so this message does not reach the agent.
+def write_stop_allow(reason: str) -> None:
+    payload = {"decision": "allow", "reason": reason}
+    sys.stdout.write(json.dumps(payload))
+    sys.stdout.flush()
+
+
 def write_decision(
     behavior: Literal["allow", "deny", "ask", "defer"],
     reason: str | None = None,

@@ -14,7 +14,7 @@ LOCATED_LINE_RE: Final[re.Pattern[str]] = re.compile(
     r"^(?P<path>[^\s:][^:]*):(?P<line>\d+)(?::\d+)?:?\s+(?P<message>\S.*)$",
 )
 HADOLINT_LOW_SEVERITY_RE: Final[re.Pattern[str]] = re.compile(r"^\S+ (?:info|style): ")
-JSON_SEVERITY_NAMES: Final[dict[object, str]] = {1: "warning", 2: "error"}
+JSON_SEVERITY_NAMES: Final[dict[int, str]] = {1: "warning", 2: "error"}
 
 
 @dataclass(frozen=True)
@@ -56,6 +56,12 @@ def parse_located_lines(output: str, cwd: Path) -> list[Finding]:
     return found
 
 
+def _severity(name: str | None, level: int | None) -> str:
+    if name:
+        return name
+    return JSON_SEVERITY_NAMES.get(level, "") if level is not None else ""
+
+
 def parse_json_report(output: str, cwd: Path) -> list[Finding]:
     try:
         data: object = json.loads(output)
@@ -67,22 +73,33 @@ def parse_json_report(output: str, cwd: Path) -> list[Finding]:
     for file_entry in data:
         if not isinstance(file_entry, dict):
             continue
-        raw_path = file_entry.get("filePath")
-        messages = file_entry.get("messages")
-        if not isinstance(raw_path, str) or not isinstance(messages, list):
-            continue
-        path = _resolve(raw_path, cwd)
+        match file_entry.get("filePath"), file_entry.get("messages"):
+            case str() as raw_path, list() as messages:
+                path = _resolve(raw_path, cwd)
+            case _:
+                continue
         for message in messages:
             if not isinstance(message, dict):
                 continue
-            line = message.get("line")
-            text = message.get("message")
-            if not isinstance(line, int) or not isinstance(text, str):
-                continue
-            severity = message.get("type") or JSON_SEVERITY_NAMES.get(message.get("severity"))
+            match message.get("line"), message.get("message"):
+                case int() as line, str() as text:
+                    pass
+                case _:
+                    continue
+            name = message.get("type")
+            level = message.get("severity")
             rule = message.get("ruleId") or message.get("rule")
-            parts = [str(severity) if severity else "", text, f"({rule})" if rule else ""]
-            found.append(Finding(path=path, line=line, message=" ".join(p for p in parts if p)))
+            parts = [
+                _severity(
+                    name if isinstance(name, str) else None,
+                    level if isinstance(level, int) else None,
+                ),
+                text,
+                f"({rule})" if isinstance(rule, str) else "",
+            ]
+            found.append(
+                Finding(path=path, line=line, message=" ".join(part for part in parts if part)),
+            )
     return found
 
 
@@ -105,7 +122,16 @@ def for_file(findings: Iterable[Finding], target: Path) -> list[Finding]:
     return [item for item in findings if item.path == resolved]
 
 
-def on_lines(findings: Iterable[Finding], lines: frozenset[int] | None) -> list[Finding]:
+def is_near(line: int, lines: frozenset[int] | None, radius: int) -> bool:
     if lines is None:
-        return list(findings)
-    return [item for item in findings if item.line in lines]
+        return True
+    return any(abs(line - changed) <= radius for changed in lines)
+
+
+def on_lines(
+    findings: Iterable[Finding],
+    lines: frozenset[int] | None,
+    *,
+    radius: int = 0,
+) -> list[Finding]:
+    return [item for item in findings if is_near(item.line, lines, radius)]

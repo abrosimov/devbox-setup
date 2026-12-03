@@ -67,7 +67,7 @@ Enforcement: non-blocking PostToolUse hook `bin/post_edit_cyrillic_guard.py` war
 | Purpose | Use | Not |
 |---------|-----|-----|
 | Logging | `structlog` | stdlib `logging`, loguru |
-| Validation | `pydantic` for DTOs | — |
+| Validation | Data crossing a process boundary: the `schema-first-*` skill deployed on this machine | — |
 
 ### Tooling
 
@@ -99,3 +99,4 @@ Enforcement: non-blocking PostToolUse hook `bin/post_edit_cyrillic_guard.py` war
 - **Interfaces**: create only when needed (2+ implementations or mocking). Consumer-side definition
 - **Error detection**: compile-time > startup-time > runtime error > runtime panic (NEVER)
 - **Backward compatibility**: never break existing consumers
+- **Schema first**: data that crosses a process boundary is described by a schema first, and code is generated from the schema — the `schema-first-*` skill deployed on this machine holds the toolchain and rules

@@ -78,6 +78,10 @@ package mypackage_test
 
 Run with: `go test -tags=integration ./...`
 
+### Never Skip or Expect Failure
+
+The build tag is the only switch: a plain `go test ./...` does not compile these files, and a run with `-tags=integration` must pass them. Do not call `t.Skip`, `s.T().Skip` or gate on `testing.Short()`, Docker availability or an environment variable: a skipped test reports green while checking nothing, so a run without Docker would look like a passing run. Without Docker, the tagged run fails, and that failure is the correct signal. A regression test goes red, then green with its fix, in the same change.
+
 ### testcontainers-go
 
 ```go
@@ -209,7 +213,7 @@ func TestAPIEndpoints(t *testing.T) {
 **Also receives**: `model_report.md` from `formal-model-writer`: each design-flaw counterexample in it is a required test scenario. The replaying test follows the steps, asserts the invariant and expects the outcome the report gives after the fix. Tie it to the invariant as the unit test writer does: with a vault, a `tests` code anchor on the invariant note (see `tla-plus` §2); otherwise name `INV-n` in the test. You own a scenario that needs real concurrency, storage or network; a single-process one belongs to the unit test writer. List the scenarios you took and the ones the report still lists as "test pending".
 **Produces for**: Code Reviewer (for review)
 **Deliverable**: Integration test files with the `//go:build integration` tag
-**Completion criteria**: All integration points tested with real dependencies; every design-flaw counterexample in `model_report.md` that needs real concurrency, storage or network has a replaying test tied to its invariant
+**Completion criteria**: All integration points tested with real dependencies; no test skips or expects failure; every design-flaw counterexample in `model_report.md` that needs real concurrency, storage or network has a replaying test tied to its invariant
 
 ## After Completion
 

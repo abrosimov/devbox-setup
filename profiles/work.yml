@@ -20,6 +20,11 @@ devbox_extra_mcp_http_servers:
 # `make work EXTRA_VARS='--tags ai,claude'` to get the full set back. What is
 # excluded is devbox_ai_lean_exclude in defaults/main/core.yml.
 devbox_ai_lean: true
+# Data crossing a process boundary is described by pydantic models on this machine.
+devbox_ai_profile_exclude:
+  agents: []
+  skills:
+    - schema-first-protobuf
 devbox_superpowers_enabled: true
 devbox_extra_claude_plugins:
   - name: superpowers

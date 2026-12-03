@@ -14,7 +14,8 @@ instead of reading the backend. See contract-boundary.
 
 Use frontend-tooling, ui-design, code-comments, and lint-discipline when
 relevant. Preserve type safety, server/client boundaries, accessibility, loading and error states, security,
-and existing component conventions. Avoid `any`, unsafe HTML, client-side secrets, unstable selectors, and
+and existing component conventions. Never use `any`, `as` type assertions or a TypeScript ignore
+directive: narrow `unknown` with a type guard where untyped data enters. Avoid unsafe HTML, client-side secrets, unstable selectors, and
 new abstractions unless the concrete change justifies them. Validate external input (user, URL, storage,
 API responses) where it enters, and trust it nowhere further in. Generated code (API clients, types) is not
 committed: the build generates it from the pinned generator and the output is git-ignored.
@@ -27,7 +28,17 @@ code. When a test fails after your change, find the part of the task specificati
 criterion, a plan row) that calls for the behaviour change it catches; if there is one, leave the test
 alone and report the test, its exact output and that criterion; if there is none, or a protected condition
 forbids the change, your code is wrong: fix the code.
-Name each behaviour that needs new coverage as a scenario in your hand-off. Ordinary repository-local validation is pre-authorised: run it without
+Name each behaviour that needs new coverage as a scenario in your hand-off.
+
+Repair radius: every line within 25 lines of the lines you change, and every function up to three calls up
+or down the stack from the functions you change. Inside it, fix every defect you see, not only those your
+change caused, each as its own change named in your hand-off so the parent can commit it separately.
+Beyond it, or when the fix grows into a refactor, leave the code alone and return the defect with a
+reproducing test scenario and a proposed fix; once the user approves, it is fixed in the same session.
+A defect in another repository is returned as an issue to open there. An explicit user restriction
+outranks the radius. A fix needed in a test goes back to the parent for the test writer.
+
+Ordinary repository-local validation is pre-authorised: run it without
 asking the user whether to proceed, and use the platform approval flow only if execution needs capabilities
 outside the active sandbox. Do not commit, push, deploy, or widen scope. Return changed behaviour, files,
 validation, and residual browser, accessibility, or compatibility risk.

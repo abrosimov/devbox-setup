@@ -194,18 +194,22 @@
     delete: true
     recursive: true
     perms: true
-    # Protect rules come first (rsync takes the first matching filter), then, in lean
-    # mode only, the excludes of this subdir. `--delete-excluded` is what removes an
-    # entry an earlier full run deployed; without it an exclude merely stops the sync
-    # from touching the file and the stale copy stays loaded.
+    # Protect rules come first (rsync takes the first matching filter), then the
+    # excludes of this subdir: the lean ones in lean mode, and the profile's own.
+    # `--delete-excluded` is what removes an entry an earlier run deployed; without it
+    # an exclude merely stops the sync from touching the file and the stale copy
+    # stays loaded.
     rsync_opts: >-
       {{ (query('community.general.filetree', role_path ~ '/local/.claude/' ~ item)
           | map(attribute='path') | reject('search', '/')
           | map('regex_replace', '^(.*)$', '--filter=P_/\1') | list)
-         + ((devbox_ai_lean_exclude[item] | default([]))
+         + (((devbox_ai_lean_exclude[item] | default([]) if devbox_ai_lean else [])
+             + ((devbox_ai_profile_exclude | default({}))[item] | default([])))
             | map('regex_replace', '^(.*)$', '--exclude=/\1' ~ ('/' if item == 'skills' else '.md'))
             | list
-            + ['--delete-excluded'] if devbox_ai_lean else []) }}
+            + ['--delete-excluded']
+            if devbox_ai_lean or ((devbox_ai_profile_exclude | default({}))[item] | default([]))
+            else []) }}
   delegate_to: localhost
   loop: "{{ devbox_ai_managed_dirs }}"
   tags: [configs, ai, claude]
@@ -216,14 +220,27 @@
     dest: "{{ devbox_paths.dotfiles_root_dir }}/.gemini/config/{{ item }}/"
     recursive: true
     perms: true
-    rsync_opts:
-      - "--exclude=.DS_Store"
-      - "--exclude=__pycache__"
-      - "--exclude=.venv"
-      - "--exclude=.hypothesis"
-      - "--exclude=.pytest_cache"
+    rsync_opts: >-
+      {{ ['--exclude=.DS_Store', '--exclude=__pycache__', '--exclude=.venv',
+          '--exclude=.hypothesis', '--exclude=.pytest_cache']
+         + (devbox_ai_profile_exclude[item] | default([])
+            | map('regex_replace', '^(.*)$', '--exclude=/\1' ~ ('/' if item == 'skills' else '.md'))
+            | list) }}
   delegate_to: localhost
   loop: "{{ devbox_ai_managed_dirs }}"
+  tags: [configs, ai, agy]
+
+# This sync runs without --delete, so an entry the profile excludes and an earlier
+# run deployed is removed here.
+- name: Remove agents and skills the profile excludes from Antigravity
+  ansible.builtin.file:
+    path: >-
+      {{ devbox_paths.dotfiles_root_dir }}/.gemini/config/{{ item.0.key }}/{{ item.1
+         ~ ('' if item.0.key == 'skills' else '.md') }}
+    state: absent
+  loop: "{{ devbox_ai_profile_exclude | dict2items | subelements('value') }}"
+  loop_control:
+    label: "{{ item.0.key }}/{{ item.1 }}"
   tags: [configs, ai, agy]
 
 - name: Translate Claude agent frontmatter for Antigravity

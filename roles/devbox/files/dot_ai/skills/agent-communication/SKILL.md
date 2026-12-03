@@ -196,7 +196,7 @@ Every agent has boundaries. When you catch yourself crossing them, stop.
 - Writing code when job is review → stop, report issues only
 - Modifying production code when job is testing → stop, test as-is
 - Adding features not in plan → stop, leave them out and mention them in the report
-- Fixing a pre-existing failure outside the change → stop, report it instead (core §8)
+- Fixing a defect beyond the repair radius, or one whose fix grows into a refactor → stop, return it as a finding with a reproducing test and a proposed fix (`code-writing-protocols` — Repair Radius); inside the radius, fix it
 - Implementing without approval → stop, request approval
 
 ## Human-Only Actions
@@ -242,14 +242,14 @@ When reporting issues back to another agent or user:
   **Owner**: <agent>
 
 ### Outside the task
-- `other.py:10` — <problem in code the diff does not touch, or an improvement the task did not ask for; for the user>
+- `other.py:10` — <defect beyond the repair radius with its proposed fix, or an improvement the task did not ask for; for the user>
 
 ### Summary
 Review: X blocking | Y important | Z suggestions
 Action: [Fix all findings and re-review] or [Ready to proceed]
 ```
 
-**Must Fix** is reserved for defects in what was asked — correctness and the stated requirements — and for changes made outside the task's scope. Every finding is tied to the task — the request, the plan, its acceptance criteria — and all three severities go back to their owners in the same run. The owner is decided by the path of each file the fix touches, against each agent's `globs` frontmatter: test files go to the test-writing agent even when the defect is in behaviour, production code to the `software-engineer-*` whose globs match it even when a test found the defect, and a fix that spans owners names each with the files each takes. A specialised agent (fuzzing, formal model, integration, observability) is named only for its own artefact kind; a path no agent's globs match is reported as such, not assigned by guess. *Outside the task* goes to the user only: problems in code the diff does not touch, and improvements the task did not ask for, even in the changed lines. The loop is bounded as the core's section on agents and the `workflow` skill's *Review–fix loop* describe.
+**Must Fix** is reserved for defects in what was asked — correctness and the stated requirements — and for changes made outside the task's scope. Every finding is tied to the task — the request, the plan, its acceptance criteria — and all three severities go back to their owners in the same run. The owner is decided by the path of each file the fix touches, against each agent's `globs` frontmatter: test files go to the test-writing agent even when the defect is in behaviour, production code to the `software-engineer-*` whose globs match it even when a test found the defect, and a fix that spans owners names each with the files each takes. A specialised agent (fuzzing, formal model, integration, observability) is named only for its own artefact kind; a path no agent's globs match is reported as such, not assigned by guess. A defect inside the repair radius (`code-writing-protocols` — Repair Radius) is a task finding even where the diff does not touch it, and goes to its owner. *Outside the task* goes to the user only: defects beyond the radius, each with its proposed fix, and improvements the task did not ask for, even in the changed lines. The loop is bounded as the core's section on agents and the `workflow` skill's *Review–fix loop* describe.
 
 ## Proving a Review Finding
 

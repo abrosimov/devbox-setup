@@ -52,6 +52,51 @@
   when: not ansible_check_mode
   tags: [macos, defaults]
 
+# NSUserKeyEquivalents is a dict, which osx_defaults cannot write. `-dict-add`
+# keeps entries this repo does not own. `defaults read` prints the dict as an
+# old-style plist, where `@~^$m` appears quoted and so does a title with anything
+# but letters, digits and `_`: compare on `<title> = "<keys>";`.
+- name: "Read macOS menu key equivalents"
+  ansible.builtin.command: defaults read -g NSUserKeyEquivalents
+  register: devbox_menu_keys_before
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  tags: [macos, defaults]
+
+- name: "Set macOS menu key equivalents"
+  ansible.builtin.command:
+    argv: >-
+      {{ ['defaults', 'write', '-g', 'NSUserKeyEquivalents', '-dict-add']
+         + (devbox_macos_menu_key_equivalents.keys()
+            | zip(devbox_macos_menu_key_equivalents.values()) | flatten) }}
+  vars:
+    _devbox_menu_key_lines: >-
+      {{ devbox_macos_menu_key_equivalents.keys() | map('regex_replace', '^(.*[^A-Za-z0-9_].*)$', '"\1"')
+         | zip(devbox_macos_menu_key_equivalents.values())
+         | map('join', ' = "') | map('regex_replace', '$', '";') | list }}
+  when: >-
+    _devbox_menu_key_lines
+    | reject('in', devbox_menu_keys_before.stdout | default(''))
+    | list | length > 0
+  changed_when: true
+  tags: [macos, defaults]
+
+- name: "Verify macOS menu key equivalents read back as written"
+  ansible.builtin.command: defaults read -g NSUserKeyEquivalents
+  vars:
+    _devbox_menu_key_lines: >-
+      {{ devbox_macos_menu_key_equivalents.keys() | map('regex_replace', '^(.*[^A-Za-z0-9_].*)$', '"\1"')
+         | zip(devbox_macos_menu_key_equivalents.values())
+         | map('join', ' = "') | map('regex_replace', '$', '";') | list }}
+  register: devbox_menu_keys_check
+  changed_when: false
+  failed_when: >-
+    devbox_menu_keys_check.rc != 0
+    or (_devbox_menu_key_lines | reject('in', devbox_menu_keys_check.stdout) | list | length > 0)
+  when: not ansible_check_mode
+  tags: [macos, defaults]
+
 # NOTE: devbox_macos_defaults_result feeds the re-login gate in main.yml. Most
 # defaults here apply via the killall handlers above or take effect immediately,
 # so they never need a fresh login. The exception is login-cached NSGlobalDomain

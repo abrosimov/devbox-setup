@@ -855,9 +855,7 @@ def _nested_substitutions(word_node: object) -> Iterator[object]:
 
 def _resolve_cwd_shift(current: Path, target_str: str) -> Path:
     """Compute new effective_cwd after `cd <target_str>`."""
-    if target_str.startswith("~"):
-        target_str = str(Path(target_str).expanduser())
-    p = Path(target_str)
+    p = Path(_expand_user_arg(target_str))
     if p.is_absolute():
         return p
     return (current / p).resolve()
@@ -1064,9 +1062,12 @@ def check_shell_inline_exec(
 
 
 def _expand_user_arg(arg: str) -> str:
-    if arg.startswith("~"):
+    if not arg.startswith("~"):
+        return arg
+    try:
         return str(Path(arg).expanduser())
-    return arg
+    except RuntimeError:  # ~<unknown user>: keep the literal so it is still checked
+        return arg
 
 
 def check_secret_path(argv: list[str]) -> Decision | None:

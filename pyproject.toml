@@ -364,6 +364,22 @@ unbound-name = true
 missing-override-decorator = true
 unused-ignore = true
 
+# The behaviour-eval runner parses its JSON inputs once, into typed values; the
+# same strict rule set keeps an implicit Any from reaching past that boundary.
+[[tool.pyrefly.sub-config]]
+matches = "scripts/behaviour_evals/**"
+check-unannotated-defs = true
+infer-return-types = "checked"
+strict-callable-subtyping = true
+[tool.pyrefly.sub-config.errors]
+implicit-any = true
+implicit-any-parameter = true
+unannotated-return = true
+bad-override = true
+unbound-name = true
+missing-override-decorator = true
+unused-ignore = true
+
 # Phase 2 migration: the same strict rules apply to the new Python hook scripts
 # that replace the Node.js ones. Tests live alongside but follow the looser
 # bin/test_*.py per-file-ignore set from ruff (no return-type/annotation needed).

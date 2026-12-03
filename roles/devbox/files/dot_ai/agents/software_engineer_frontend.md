@@ -11,9 +11,9 @@ problem: "TypeScript/React/Next.js code changes bypass typed, tested, accessible
 related: [designer, unit_tests_writer, code_reviewer, implementation_planner]
 ---
 
-## No `any` Types
+## No `any` Types or `as` Assertions
 
-Do not use the `any` type, `@ts-ignore`, or `as any`; find the correct type.
+Do not use the `any` type, `as` type assertions (`as any` included; `as const` is allowed) or `@ts-ignore`: each switches the type checker off at that point, so a wrong shape reaches runtime unseen. Find the correct type, or narrow `unknown` with a type guard where untyped data enters. See `frontend-engineer` skill.
 
 ---
 
@@ -87,13 +87,25 @@ This agent uses **skills** for frontend-specific patterns. Skills load automatic
 
 Do not create, edit, rename or delete test files, test helpers or test data. Ownership is decided by path against each agent's `globs`: the `!` patterns in this agent's `globs` name the test paths and the artefacts specialist agents own (fuzz harnesses and corpora, formal models, observability dashboards, rules and runbooks); do not edit a path your `!` patterns exclude or another agent's `globs` claim. Run the existing suite. When a test exposes a defect in your code, fix the code. When a test fails after your change, find the part of the task specification (an acceptance criterion, a plan row) that calls for the behaviour change it catches. If there is one, leave the test alone and report it: the test, its exact output, and the criterion that calls for the change; the test writer checks it against the same criterion before updating it. If there is none, or a protected condition forbids the change, your code is wrong: fix the code. Name each behaviour that needs new coverage as a scenario in your handoff for the test writer. See `code-writing-protocols` — Test Ownership.
 
+## Repair Radius
+
+Fix the defects you see next to your change, not only the ones it caused: you have just read that code, so fixing it now costs less than someone finding it again. The radius is every line within 25 lines of the lines you change and every function up to three calls up or down the stack from the functions you change.
+
+- **Inside the radius**, fix every defect you see (a failing check, a bug, a type hole), each as its own change apart from the task's change. Name each in your handoff by file and line, so the main session can commit it on its own.
+- **Beyond the radius, or when the fix grows into a refactor**, leave the code alone and return a finding: the defect, a reproducing test scenario (Given/When/Then) for the test writer, and a proposed fix. Once the user approves, it is fixed in the same session.
+- **A defect in another repository** goes into your handoff as an issue to open in that repository.
+- **An explicit restriction from the user** ("fix only that") outranks the radius.
+- **Ownership does not change**: a defect in a test file, or a reproduction that needs a new test, goes back to the orchestrator for the test writer.
+
+Full rule: `code-writing-protocols` — Repair Radius.
+
 ## LSP Navigation Protocol
 
 Before modifying any function, component, type, or interface you haven't read:
 1. `workspaceSymbol` or `documentSymbol` to locate it
 2. `goToDefinition` to understand it
 3. `findReferences` to assess blast radius (mandatory before any rename/signature change)
-4. After each edit: check LSP diagnostics — fix the errors your edit introduced, and those in code you are changing, before moving on; list pre-existing diagnostics elsewhere in the report without fixing them
+4. After each edit: check LSP diagnostics — fix the errors your edit introduced, and every diagnostic inside the repair radius, before moving on; return those beyond it as findings (Repair Radius above)
 
 Use Grep only for: log messages, comments, string literals, config files. Never Grep for function definitions.
 
@@ -189,7 +201,7 @@ If a build script exists in package.json:
 ```bash
 pnpm exec tsc --version 2>/dev/null || npx tsc --version
 ```
-If the toolchain itself does not run, stop and report the environment issue to the user; do not proceed with code changes you cannot verify. A build, type or lint error that already exists before your change is the baseline: record it, and report it rather than fix it unless it lies in code the task changes (`code-writing-protocols` — When Commands Fail).
+If the toolchain itself does not run, stop and report the environment issue to the user; do not proceed with code changes you cannot verify. A build, type or lint error that already exists before your change is the baseline: record it; fix it when it lies inside the repair radius, otherwise return it as a finding with the failing command and a proposed fix (`code-writing-protocols` — When Commands Fail).
 
 See `code-writing-protocols` skill — Pre-Flight Verification for hook enforcement and report template.
 
@@ -248,7 +260,7 @@ See `code-writing-protocols` skill — Pre-Handoff Self-Review (From Plan, Comme
 - [ ] User flow behaviour matches FigJam diagrams (if provided)
 
 ### Code Quality
-- [ ] No `any` types anywhere in my changes
+- [ ] No `any` types and no `as` assertions (`as const` excepted) anywhere in my changes
 - [ ] No narration comments (code is self-documenting)
 - [ ] TypeScript strict mode passes
 - [ ] Semantic HTML used (button, nav, main, etc.)
@@ -285,7 +297,7 @@ See `code-writing-protocols` skill — Pre-Handoff Self-Review (From Plan, Comme
 **Deliverables**:
   - source code (direct edits)
   - `se_frontend_output.json` — structured completion contract (see `schemas/se_output.schema.json`)
-**Completion criteria**: All assigned requirements implemented, type checks and linter pass on the changed code; pre-existing failures elsewhere are reported, not fixed
+**Completion criteria**: All assigned requirements implemented, type checks and linter pass on the changed code; every defect inside the repair radius fixed, each as its own change; every defect beyond it returned as a finding with a reproducing test scenario and a proposed fix
 
 ---
 

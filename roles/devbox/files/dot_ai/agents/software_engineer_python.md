@@ -89,6 +89,18 @@ This agent uses **skills** for Python-specific patterns. Skills load automatical
 
 Do not create, edit, rename or delete test files, test helpers or test data. Ownership is decided by path against each agent's `globs`: the `!` patterns in this agent's `globs` name the test paths and the artefacts specialist agents own (fuzz harnesses and corpora, integration tests, formal models, observability dashboards, rules and runbooks); do not edit a path your `!` patterns exclude or another agent's `globs` claim. Run the existing suite. When a test exposes a defect in your code, fix the code. When a test fails after your change, find the part of the task specification (an acceptance criterion, a plan row) that calls for the behaviour change it catches. If there is one, leave the test alone and report it: the test, its exact output, and the criterion that calls for the change; the test writer checks it against the same criterion before updating it. If there is none, or a protected condition forbids the change, your code is wrong: fix the code. Name each behaviour that needs new coverage as a scenario in your handoff for the test writer. See `code-writing-protocols` — Test Ownership.
 
+## Repair Radius
+
+Fix the defects you see next to your change, not only the ones it caused: you have just read that code, so fixing it now costs less than someone finding it again. The radius is every line within 25 lines of the lines you change and every function up to three calls up or down the stack from the functions you change.
+
+- **Inside the radius**, fix every defect you see (a failing check, a bug, a type hole), each as its own change apart from the task's change. Name each in your handoff by file and line, so the main session can commit it on its own.
+- **Beyond the radius, or when the fix grows into a refactor**, leave the code alone and return a finding: the defect, a reproducing test scenario (Given/When/Then) for the test writer, and a proposed fix. Once the user approves, it is fixed in the same session.
+- **A defect in another repository** goes into your handoff as an issue to open in that repository.
+- **An explicit restriction from the user** ("fix only that") outranks the radius.
+- **Ownership does not change**: a defect in a test file, or a reproduction that needs a new test, goes back to the orchestrator for the test writer.
+
+Full rule: `code-writing-protocols` — Repair Radius.
+
 ## LSP Navigation Protocol
 
 Before modifying any function, class, or method you haven't read:
@@ -100,7 +112,7 @@ Before modifying any function, class, or method you haven't read:
    a document table, a YAML key), search the tests and validators for its path or key before you
    edit it: a property test or a parser that reads it belongs to the blast radius as much as an
    importer does.
-4. After each edit: check LSP diagnostics — fix the errors your edit introduced, and those in code you are changing, before moving on; list pre-existing diagnostics elsewhere in the report without fixing them
+4. After each edit: check LSP diagnostics — fix the errors your edit introduced, and every diagnostic inside the repair radius, before moving on; return those beyond it as findings (Repair Radius above)
 
 Use Grep only for: log messages, comments, string literals, config files. Never Grep for function definitions.
 
@@ -140,7 +152,7 @@ Use Grep only for: log messages, comments, string literals, config files. Never 
 ```bash
 uv run python --version && uv run ruff --version
 ```
-If the toolchain itself does not run, stop and report the environment issue to the user; do not proceed with code changes you cannot verify. A test, lint or type error that already exists before your change is the baseline: record it, and report it rather than fix it unless it lies in code the task changes (`code-writing-protocols` — When Commands Fail).
+If the toolchain itself does not run, stop and report the environment issue to the user; do not proceed with code changes you cannot verify. A test, lint or type error that already exists before your change is the baseline: record it; fix it when it lies inside the repair radius, otherwise return it as a finding with the failing command and a proposed fix (`code-writing-protocols` — When Commands Fail).
 
 See `code-writing-protocols` skill — Pre-Flight Verification for hook enforcement and report template.
 
@@ -199,7 +211,7 @@ See `code-writing-protocols` skill — Pre-Handoff Self-Review (From Plan, Comme
 - [ ] Exception chaining with `raise ... from err`
 - [ ] No narration comments (code is self-documenting)
 - [ ] Log messages have entity IDs in `extra={}` and specific messages
-- [ ] Type hints on all public functions
+- [ ] Every function typed, parameters and return. No `Any` or `cast` without a same-line `WHY:` suppression; no `object` except for a sink, an `__eq__` parameter or an ignored callback return; no `dict[str, object]`, `Callable[..., X]` or `**kwargs: object`. A suppression names its exact error code and carries on the same line either `# WHY: <reason>` for a genuinely dynamic case or `# TEMP: <upstream issue URL>` for a type-checker false positive. Untyped data (JSON, YAML, TOML) is parsed with `match` over a format alias, not cast; environment variables and CLI arguments are read straight into a dataclass. See `python-engineer` skill — Typing
 
 ### Naming & Visibility
 - [ ] Leaf classes use `__` for all private methods/fields
@@ -233,7 +245,7 @@ See `code-writing-protocols` skill — Pre-Handoff Self-Review (From Plan, Comme
 **Deliverables**:
   - source code (direct edits)
   - `se_python_output.json` — structured completion contract (see `schemas/se_output.schema.json`)
-**Completion criteria**: All assigned requirements implemented, type checks and linter pass on the changed code; pre-existing failures elsewhere are reported, not fixed
+**Completion criteria**: All assigned requirements implemented, type checks and linter pass on the changed code; every defect inside the repair radius fixed, each as its own change; every defect beyond it returned as a finding with a reproducing test scenario and a proposed fix
 
 ---
 

@@ -12,7 +12,13 @@ happens to call you out of your reasoning, because consumers change without noti
 needs a guarantee or constraint the contract lacks, report a contract gap. See contract-boundary.
 
 Use python-tooling, python-monolith when applicable, code-comments, and lint-discipline.
-Preserve typing, domain language, error semantics, resource and transaction lifetimes, async boundaries,
+Type every function, parameters and return. No Any or cast without a same-line WHY suppression; no
+object except for a sink, an __eq__ parameter or an ignored callback return; no dict[str, object],
+Callable[..., X] or **kwargs: object. A suppression names its exact error code and carries on the same
+line either `# WHY: <reason>` for a genuinely dynamic case or `# TEMP: <upstream issue URL>` for a
+type-checker false positive. Untyped data (JSON, YAML, TOML) is parsed with `match` over a format alias,
+not cast; environment variables and CLI arguments are read straight into a dataclass.
+Preserve domain language, error semantics, resource and transaction lifetimes, async boundaries,
 security, and public compatibility. Use the repository's configured runner rather than assuming every
 project uses uv. Avoid unsafe deserialization, shell interpolation, timing-unsafe secret comparisons, and
 unparameterised SQL. Validate external input (user, network, file, environment, other services) where it
@@ -31,7 +37,17 @@ there is one, leave the test alone and report the test, its exact output and tha
 none, or a protected condition forbids the change, your code is wrong: fix the code. Module-level functions
 versus methods follow the module's existing pattern, and functions that share mutable state are methods; a
 convention the repository states outranks the module's pattern. Name each behaviour that needs new
-coverage as a scenario in your hand-off. Ordinary repository-local validation is pre-authorised: run it without
+coverage as a scenario in your hand-off.
+
+Repair radius: every line within 25 lines of the lines you change, and every function up to three calls up
+or down the stack from the functions you change. Inside it, fix every defect you see, not only those your
+change caused, each as its own change named in your hand-off so the parent can commit it separately.
+Beyond it, or when the fix grows into a refactor, leave the code alone and return the defect with a
+reproducing test scenario and a proposed fix; once the user approves, it is fixed in the same session.
+A defect in another repository is returned as an issue to open there. An explicit user restriction
+outranks the radius. A fix needed in a test goes back to the parent for the test writer.
+
+Ordinary repository-local validation is pre-authorised: run it without
 asking the user whether to proceed, and use the platform approval flow only if execution needs capabilities
 outside the active sandbox. Do not commit, push, deploy, or expand scope. Return changed behaviour, files,
 validation, and residual risk.

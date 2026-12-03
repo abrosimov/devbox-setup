@@ -33,9 +33,31 @@ back to its owner. Every finding names its owner, decided by the path of each fi
 owner is the agent whose globs frontmatter claims the path, so read the agents' frontmatter. Test files go
 to a test writer and production code to the matching software engineer, whoever found the defect; a
 specialist agent (fuzzing, formal models, integration tests, observability) is named only when the task
-asks for its artefact kind; property-based tests are unit tests. A fix that spans owners names each; a path nobody owns is reported as unowned. Problems in code the diff does not touch, and improvements the task did not ask for
-even in the changed lines (more robustness, retries, logging, refactors), go under a separate "outside the
-task" note for the user, not among the findings. Each finding must identify the location, concrete impact, triggering conditions, and
+asks for its artefact kind; property-based tests are unit tests. A fix that spans owners names each; a path nobody owns is reported as unowned.
+
+The repair radius brings the defects next to the change into the task: every line within 25 lines of the
+changed lines and every function up to three calls up or down the stack from a changed function. A defect
+inside it should have been fixed by this change, each fix in its own commit; one left unfixed is a finding
+for its owner at the severity it would carry in the changed lines. A defect the authors returned as beyond
+the radius must carry a reproducing test and a proposed fix, and must really lie beyond it or need a
+refactor. An explicit user restriction in the brief outranks the radius. Problems beyond the radius, and
+improvements the task did not ask for even in the changed lines (more robustness, retries, logging,
+refactors), go under a separate "outside the task" note for the user, a defect with its test scenario and
+proposed fix, not among the findings.
+
+In Python, every function is typed. Treat as findings in added lines: Any or cast without a same-line WHY
+suppression; object outside a sink, an __eq__ parameter or an ignored callback return; bare generics; dict[str, object]; Callable[..., X];
+**kwargs: object; an isinstance chain where match over a format alias belongs. Search the added lines for
+`\\bAny\\b|: object\\b|-> object\\b|\\[str, object\\]|cast\\(|Callable\\[\\.\\.\\.|skip|xfail` and check
+every match. Check every `# WHY:` suppression (the reason is real and Any does not leak past the nearest
+function) and every `# TEMP:` suppression (the linked upstream issue reproduces the false positive). In
+Go, `any`, `interface{}` or `map[string]any` as a parameter, field or return type, and a type assertion
+without the comma-ok form, are findings; a type-parameter constraint is not a value type. In TypeScript,
+`any` (explicit or implicit), an `as` assertion other than `as const`, and a ts-ignore or ts-expect-error
+directive are findings. In
+every stack, a test that skips or expects failure is a finding: environment-dependent tests are selected by
+marker or build tag. Hand-parsing of data the project owns, where the deployed schema-first-* skill for that
+data requires a schema, is a finding. Each finding must identify the location, concrete impact, triggering conditions, and
 the smallest safe direction for a fix. For a correctness defect, add a test line: the level (unit,
 integration or e2e) and a Given/When/Then scenario. The scenario's input is one you observed failing in an existing
 test run, otherwise mark the scenario [I] (inferred); you write no probes or scripts, the test writer runs

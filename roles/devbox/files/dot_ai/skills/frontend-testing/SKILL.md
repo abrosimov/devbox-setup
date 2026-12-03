@@ -11,6 +11,17 @@ Test behaviour visible to users, not implementation details. Prefer integration 
 
 Co-locate test files next to source: `user-card.tsx` / `user-card.test.tsx`.
 
+## Tests Never Skip or Expect Failure
+
+A skipped test reports green while proving nothing, and an expected failure hides the day the
+behaviour changes. So no `test.skip`, `it.skip`, `describe.skip` or `test.fails`, and no Playwright
+`test.skip()` or `test.fixme()`. A test that needs an
+environment (a real backend, a browser channel) lives in a file or project the runner selects by
+configuration or tag (a Vitest project, a Playwright `--grep @tag`), where it must pass; it never
+skips itself at run time. A regression test goes red then green with its fix, in the same change.
+ESLint `vitest/no-disabled-tests` and `playwright/no-skipped-test` reject these, and the pre-edit
+hook rejects them before they are written.
+
 ---
 
 ## Unit / Integration Tests (React Testing Library + Vitest)

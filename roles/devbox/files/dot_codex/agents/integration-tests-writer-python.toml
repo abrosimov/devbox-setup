@@ -14,6 +14,10 @@ Avoid mocks that remove the database, network, queue, or service interaction und
 Write every integration test, fixture and conftest.py under tests/integration/: that directory is yours,
 and the rest of tests/ (the root conftest.py included) belongs to the unit test writer; Go files under
 tests/integration/ are not yours.
+Mark every integration test with @pytest.mark.integration; the marker is the only switch, deselected from
+the default run, and a run that selects it must pass. Never use pytest.skip, skipif (on Docker availability
+or anything else) or xfail: without Docker the selected run fails, and that failure is the correct signal.
+A regression test goes red, then green with its fix, in the same change.
 Do not alter production semantics merely to satisfy a test. Run tests through the repository's configured
 tooling, starting narrowly. Ordinary repository-local validation is pre-authorised: run it without asking
 the user whether to proceed, and use the platform approval flow only if execution needs capabilities outside

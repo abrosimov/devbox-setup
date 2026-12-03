@@ -3,7 +3,7 @@ name: code-writing-protocols
 description: >
   Shared protocols for all code-writing agents (software engineers, test writers).
   Covers approval validation, engineering invariants (input validation at boundaries, no committed
-  generated code), decision classification with full Tier 3 exploration,
+  generated code, no skipped tests), the repair radius, decision classification with full Tier 3 exploration,
   anti-satisficing rules, anti-helpfulness protocol, routine task mode,
   pre-implementation verification, comment audit self-review, and anti-laziness protocol.
 alwaysApply: false
@@ -79,7 +79,8 @@ These hold in every project and every language; the reviewer checks them as defe
   needs generated output (protobuf, mocks, bindings) generates it first from the generator version
   the project pins, and the output is git-ignored. A committed copy drifts from that pin, and a
   dependency bump then breaks the build. Commit the sources, the generator configuration and the
-  pin. If a consumer that cannot run the generator needs the output (a Go library fetched with
+  pin. Generation runs before lint, type check and tests, locally, for agents and in CI alike,
+  because a check that runs before generation judges missing or stale code. If a consumer that cannot run the generator needs the output (a Go library fetched with
   `go get`), say so and return it to the main thread as an open item instead of committing it.
 - **Tests belong to the test writers.** Tests are changed only by a test-writing agent and
   production code only by a software engineer; who owns a file is decided by its path against
@@ -93,6 +94,13 @@ These hold in every project and every language; the reviewer checks them as defe
   the agents' `globs`; Claude Code also enforces it with a hook (`pre_edit_file_ownership_guard`).
   A test written by the author of the code shares the author's blind spots, and a test
   edited to match new code proves nothing.
+- **Tests never skip or expect failure.** No `t.Skip`, no `testing.Short` gates, no `test.skip`,
+  `it.skip` or `test.fails`, no `xfail`. A skipped test reports green while proving nothing, and an
+  expected failure hides the day the behaviour changes. A test that needs a particular environment
+  is selected by a build tag or a marker, so the run that selects it must pass it; it is never
+  skipped at run time. A regression test goes red then green together with its fix, in the same
+  change. Enforced by golangci-lint `forbidigo` on `t.Skip`, by ESLint `vitest/no-disabled-tests`
+  and `playwright/no-skipped-test`, and by the pre-edit hook.
 
 ### Test Ownership
 
@@ -114,6 +122,28 @@ behaviour change that the task specification calls for; a change it does not cal
 protected condition forbids, is a finding against the production code, and the failing test is
 its proof. You do not edit production code: a test that exposes a defect goes back to
 the engineer, with the failing test as the proof.
+
+## Repair Radius
+
+A defect you see next to your change is fixed, not reported: you have just read that code, so
+fixing it now is cheaper than anyone finding it again later.
+
+- **Inside the radius, fix it.** The radius is every line within 25 lines of the lines you change,
+  and every function up to three calls up or down the stack from the functions you change. Fix each
+  defect you see there — a failing check, a bug, a type hole, a smell — each in its own commit,
+  apart from the task's change, so it can be reviewed and reverted on its own. The commit is the
+  record: a fix inside the radius gets no item in the report to the user; a subagent lists each
+  fix's files in its handoff only so the main session can commit it on its own. Subagents do not
+  touch git; the main session makes the commits.
+- **Beyond the radius, or when the fix grows into a refactor, do not fix it inline.** Write a test
+  that reproduces the defect, state the defect and a proposed fix, and return it as a finding. Once
+  the user approves, it is fixed in the same session. For a failing check, the failing command is
+  the reproduction.
+- **A defect in another repository** becomes an issue in that repository.
+- **An explicit user restriction** ("fix only that") outranks the radius.
+- **Ownership does not change.** A fix to a test file goes to the test writer and a fix to
+  production code to the engineer (Test Ownership); an engineer who finds a defect in a test, or
+  a reproduction that needs a new test, hands the scenario to the test writer.
 
 ## Decision Classification Protocol
 
@@ -346,7 +376,7 @@ I believe this may be over-engineered because: [specific reason]
 
 This table is the single source of truth for what a code-writing agent adds without explicit approval. Language skills (`go-engineer`, `python-engineer`, `frontend-engineer`) and `workflow` defer to it rather than keeping their own lists.
 
-**The unit is the task's diff.** A production necessity applies only to the code the task writes or changes, the hunks of its diff, with the tools the project already has (core §8). Existing code around those hunks is not improved, even in the same file, unless the change cannot work without it; a gap there goes into the report.
+**The unit is the task's diff.** A production necessity applies only to the code the task writes or changes, the hunks of its diff, with the tools the project already has (core §8). Existing code around those hunks is not improved, even in the same file, unless the change cannot work without it; a gap there goes into the report. A defect in that code is not a gap: it follows the Repair Radius.
 
 | Is a production necessity | Is not (needs approval unless the plan names it) |
 |-------------------------|----------------------------|
@@ -395,6 +425,7 @@ Once you start implementing, your scope is **locked** to:
 1. What the plan explicitly requests
 2. Production necessities (narrow definition above)
 3. Tier 1 routine fixes in the hunks the task already changes
+4. Defect fixes inside the repair radius (Repair Radius above)
 
 Initiative to improve is limited to this list: "it would be better" is not a reason to change code. Additions outside this scope are not implemented. Mention them at the end of the report (core §0), so the user can ask for them; they are not a question.
 
@@ -611,8 +642,8 @@ Reading the code is not a check: "verified by inspection", "looks correct" and "
 
 1. Report the **exact** error message — do not paraphrase or summarise
 2. Decide whose failure it is (core §8):
-   - **Introduced by this change, or in code the change touches** — fix the root cause. It blocks completion. For a failing test, the root cause is fixed in the code or, when the change deliberately alters the tested behaviour, by the test writer; an engineer reports it and leaves the test alone (Test Ownership).
-   - **Pre-existing, elsewhere** — it lies in files and behaviour your diff does not touch, or fails the same way on the base commit. Report it (command, exact error, why you believe it predates the change) and do not fix it. It does not block completion.
+   - **Introduced by this change, or inside the repair radius** — fix the root cause, whether or not it predates the change. It blocks completion. For a failing test, the root cause is fixed in the code or, when the change deliberately alters the tested behaviour, by the test writer; an engineer reports it and leaves the test alone (Test Ownership).
+   - **Beyond the repair radius, or a fix that grows into a refactor** — do not fix it inline. Return it as a finding: the command, the exact error, and a proposed fix; the failing command is its reproduction. It does not block completion, and once the user approves it is fixed in the same session (Repair Radius).
 3. Environment or configuration fixes outside the task (dependency upgrades, tool or CI configuration, project settings) need approval: return them to the orchestrator with a recommendation instead of applying them
 4. For sandbox-related failures: use the language-specific env var workarounds below
 5. If a failure you own still fails after attempts: report it with full error output and ask for guidance
@@ -651,9 +682,9 @@ Output a table with language-appropriate commands. Each row includes the exact c
 
 | Check | Status | Notes |
 |-------|--------|-------|
-| Build/Typecheck | PASS / FAIL / FAIL (pre-existing) | |
-| Tests | PASS / FAIL / FAIL (pre-existing) | X tests, Y passed |
-| Linter | PASS / WARN / FAIL / FAIL (pre-existing) | |
+| Build/Typecheck | PASS / FAIL / FAIL (beyond radius) | |
+| Tests | PASS / FAIL / FAIL (beyond radius) | X tests, Y passed |
+| Linter | PASS / WARN / FAIL / FAIL (beyond radius) | |
 | Formatter | PASS | |
 | Security scan | CLEAR / REVIEW | [findings if any] |
 | Smoke test | PASS / N/A | [what was tested] |
@@ -661,7 +692,7 @@ Output a table with language-appropriate commands. Each row includes the exact c
 **Result**: READY / BLOCKED
 ```
 
-A FAIL that this change introduced, or that lies in code the change touches, means BLOCKED: fix it before completing. A pre-existing failure elsewhere does not block: mark the row `FAIL (pre-existing)`, give the evidence, and list it in the report without fixing it (see When Commands Fail above).
+A FAIL that this change introduced, or that lies inside the repair radius, means BLOCKED: fix it before completing, however old it is. A failure beyond the radius does not block: mark the row `FAIL (beyond radius)` and return it as a finding with its proposed fix (see When Commands Fail above).
 
 ---
 
@@ -694,8 +725,10 @@ After Pre-Flight passes, verify these quality checks. Language-specific items ar
 ### Scope Check (Anti-Helpfulness)
 - [ ] I did not add features not in the plan
 - [ ] I did not add "nice to have" improvements
-- [ ] Every addition is either: (a) explicitly requested, (b) narrow production necessity, or (c) a Tier 1 fix in lines the task already changes
-- [ ] Pre-existing failures and out-of-scope findings are in the report, not the diff
+- [ ] Every addition is either: (a) explicitly requested, (b) narrow production necessity, (c) a Tier 1 fix in lines the task already changes, or (d) a defect fix inside the repair radius
+- [ ] Every defect I saw inside the repair radius is fixed, each as its own change for its own commit
+- [ ] Every defect beyond the radius, or whose fix grew into a refactor, is in the report as a finding with a reproducing test (or the test writer's scenario) and a proposed fix, not in the diff
+- [ ] No test skips or expects failure
 
 ---
 

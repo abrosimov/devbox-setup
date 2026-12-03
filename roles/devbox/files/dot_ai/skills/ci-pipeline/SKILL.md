@@ -224,6 +224,11 @@ Run through it before the push that will start the confirmation run.
 
 ## 5. Job graph and ordering
 
+- **Code generation comes before lint, type check and tests** in every job that runs them, from the
+  generator versions the project pins. Generated code is not committed (`code-writing-protocols`),
+  so a check that runs before generation judges missing or stale code. CI runs the same generation
+  step that developers and agents run locally.
+
 - **Order by cost and failure risk: cheap failure-prone jobs first, independent heavy jobs in
   parallel.** Use an explicit, measurable tier rule taken from recorded runs, for example "p90 of
   successful durations ≤ 10 min and no VM guest means light". A heavy job waits only for what

@@ -24,13 +24,12 @@ The Checkpoints below are the evaluation set of a review. A re-review reruns the
 git diff $DEFAULT_BRANCH...HEAD -U0 -- '*.go' | grep -n '^\+.*nolint'
 ```
 
-**Every new suppression is a finding.** For each one:
-- Does it have a specific linter name? (`//nolint:errcheck` not `//nolint`)
-- Does it have a justification comment?
-- Was the user asked before adding it?
-- Can the underlying issue be fixed instead?
+A suppression needs no user approval; you check each new one:
+- It names the linter (`//nolint:errcheck`, never bare `//nolint`).
+- It carries on the same line `WHY: <reason>` or `TEMP: <upstream issue URL>`, and the reason holds (for `TEMP:`, the linked issue reproduces the false positive).
+- The underlying issue could not have been fixed instead.
 
-Flag unjustified suppressions as **HIGH severity**.
+A suppression that fails any check is a **HIGH severity** finding.
 
 ### 3A: Error Handling Inventory
 

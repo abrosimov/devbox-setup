@@ -3,7 +3,8 @@ name: python-testing
 description: >
   Python testing patterns with pytest, fixtures, mocking, and parametrised tests.
   Use when writing or reviewing Python tests, creating fixtures, setting up mocks,
-  or structuring parametrised test cases.
+  or structuring parametrised test cases. Also use when a test seems to need
+  skip, skipif or xfail, or when typing test doubles and fixtures.
 problem: "Python tests target private methods, string-match exceptions, or duplicate cases instead of parametrising through public API."
 related: [python-engineer]
 ---
@@ -25,6 +26,22 @@ Idiomatic Python testing with pytest, fixtures, and mocking.
   the source), not only the outcome, or change the fixture so only that path can produce it.
 - Each reject case in a parametrised set differs from an accepted input in exactly the one key or
   value its id names; a case that changes two things passes a check that tests only one.
+
+## Tests Never Skip or Expect Failure
+
+A skipped or expected-to-fail test reports green while checking nothing, so the defect it was written for ships unnoticed.
+
+- No `pytest.skip`, `pytest.mark.skip`, `pytest.mark.skipif`, `pytest.mark.xfail`, `pytest.xfail` or `pytest.importorskip`. A missing dependency fails the run.
+- A test that needs an environment (a database, a network service, a GPU) carries a registered marker and is selected by it (`pytest -m integration`); it is never skipped at run time because the environment is absent.
+- A regression test lands together with its fix in the same change: red before the fix, green after it. Never commit it marked as an expected failure to fix later.
+
+## Typed Test Doubles and Fixtures
+
+A test double is typed like what it replaces, so the type checker catches a double that has drifted from the real interface.
+
+- A fake that only raises is annotated `-> NoReturn`.
+- Use `create_autospec(real)` rather than a bare `MagicMock`: calls with a wrong signature, and attributes the real object lacks, then fail.
+- Fixtures return a `TypedDict` or a dataclass, not `dict[str, object]`.
 
 ## What NOT to Test
 
@@ -84,6 +101,8 @@ Detect and use correct runner:
 - [ ] Async code tested with `@pytest.mark.asyncio`
 - [ ] No tests for type system guarantees
 - [ ] Exception types tested, not string messages
+- [ ] No skip, skipif, xfail or importorskip; environment-dependent tests are selected by marker
+- [ ] Test doubles typed like what they replace (`create_autospec`, `-> NoReturn` for raising fakes); fixtures return TypedDicts or dataclasses
 - [ ] One clock per test: no literal date next to fixtures, TTLs or windows that read the real clock; time-relative behaviour has a boundary case
 - [ ] Tests pass: `[uv run] pytest`
 - [ ] Coverage checked: `[uv run] pytest --cov=src`

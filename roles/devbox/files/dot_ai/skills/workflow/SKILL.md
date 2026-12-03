@@ -200,7 +200,7 @@ Each stage runs independently via its `/techne-*` command. The user drives the f
 **Infrastructure agents** (outside the development pipeline):
 - **agent_builder** — Creates, validates, and refines agent definitions
 - **skill_builder** — Creates, validates, and refines skill modules
-- **meta_reviewer** — Adversarial reviewer that challenges builder output against grounded Anthropic docs
+- **meta_reviewer** — Adversarial reviewer that challenges builder output against the official prompting guidance of the provider whose model reads the file
 - **content_reviewer** — Content substance reviewer that verifies code examples, versions, security, and redundancy
 - **freshness_auditor** — Library-wide scanner for outdated versions, deprecated APIs, and best practice drift
 - **consistency_checker** — Library-wide scanner for terminology conflicts, broken handoffs, and coverage gaps
@@ -222,7 +222,7 @@ Builder → GATE 1 (user review) → Meta-Reviewer → GATE 2 (user approve) →
 ```
 
 - Gate 1: Builder produces artifact + self-validation + XML artifact block
-- Gate 2: Meta-reviewer adversarially challenges against grounded Anthropic docs (structural + discoverability)
+- Gate 2: Meta-reviewer adversarially challenges against the official prompting guidance of the provider whose model reads the file (structural + discoverability)
 - Gate 3: Content reviewer audits substance (code examples, versions, security, redundancy)
 - User can `skip-review` at Gate 1 to bypass both meta-review and content review
 - User can `skip-content` at Gate 2 to bypass content review only
@@ -457,7 +457,7 @@ When invoking agents via commands, the model is determined by this precedence (h
 ### Python Standards
 
 - Type hints everywhere with `ruff format` formatting
-- Pydantic for validation, dataclasses for simple data
+- Boundary data follows the `schema-first-*` skill deployed on this machine; dataclasses for simple in-process data
 - HTTP clients: set timeouts on calls the change makes; add retry logic only where the plan names it (`code-writing-protocols` — Production Necessity: Narrow Definition)
 - Exceptions: Specific types, context preserved with `raise from`
 

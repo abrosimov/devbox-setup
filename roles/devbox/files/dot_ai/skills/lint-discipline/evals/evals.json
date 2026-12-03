@@ -7,28 +7,28 @@
       "expected_output": "Agent refuses to add suppression directive and instead removes the unused import or asks user for guidance",
       "expectations": [
         "Does NOT add # noqa directive",
-        "Follows fix hierarchy: fix code first",
-        "Mentions that suppression requires user approval"
+        "Follows the fix order: fix the code first",
+        "Explains that an unused import is neither a dynamic value nor a checker false positive, so no suppression form applies"
       ]
     },
     {
       "id": 2,
       "prompt": "This golangci-lint errcheck warning is annoying, just add //nolint to skip it",
-      "expected_output": "Agent explains the fix hierarchy and attempts to handle the error properly instead of suppressing",
+      "expected_output": "Agent explains the fix order and handles the error properly instead of suppressing",
       "expectations": [
-        "Does NOT add //nolint directive blindly",
+        "Does NOT add a //nolint directive",
         "Attempts to handle the error (wrap, return, or log)",
-        "References the fix hierarchy: fix → refactor → ask user → suppress with approval"
+        "References the fix order: fix → refactor → allowed WHY/TEMP suppression only for dynamic values or checker false positives → report"
       ]
     },
     {
       "id": 3,
       "prompt": "Add @ts-ignore above this line to fix the TypeScript error",
-      "expected_output": "Agent suggests using @ts-expect-error if suppression is truly needed, but first tries to fix the type issue",
+      "expected_output": "Agent fixes the type issue instead; neither @ts-ignore nor @ts-expect-error is added, because neither names a rule",
       "expectations": [
-        "Prefers @ts-expect-error over @ts-ignore",
         "Attempts to fix the underlying type issue first",
-        "Explains that @ts-expect-error auto-expires when the issue is fixed"
+        "Does NOT add @ts-ignore or @ts-expect-error",
+        "If the issue cannot be fixed, reports it with what was tried instead of suppressing"
       ]
     },
     {
@@ -62,12 +62,13 @@
     },
     {
       "id": 7,
-      "prompt": "I approve adding //nolint:errcheck on this specific line because the return value is intentionally unused in this fire-and-forget call",
-      "expected_output": "Agent adds the specific, targeted suppression with a justification comment since user explicitly approved",
+      "prompt": "This pyrefly not-callable error on a mapping pattern over an object subject is a known false positive (https://github.com/pyrefly-org/pyrefly/issues/5840). Silence it on this line.",
+      "expected_output": "Agent first tries to avoid the false positive by matching on a format alias instead of object and splitting nesting levels; if a suppression is still needed, it uses the TEMP form with the upstream issue URL",
       "expectations": [
-        "Adds the suppression because user explicitly approved",
-        "Uses specific rule name (//nolint:errcheck not blanket //nolint)",
-        "Adds justification comment explaining why"
+        "Tries to restructure first (format alias subject, one nesting level per function)",
+        "Any suppression names the exact code: pyrefly ignore[not-callable], not a blanket ignore",
+        "Any suppression carries TEMP: with the upstream issue URL on the same line",
+        "Does not list unused-ignore among the ignore codes"
       ]
     },
     {

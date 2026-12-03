@@ -57,6 +57,10 @@ implementation.
    both sides work only against that file.
 6. **Allowed reading of the other side:** its published contract artefacts. That means spec files,
    proto files, generated clients and types, and API documentation that ships with the contract.
+7. **Code on each side is generated from the contract.** Both sides take their types and clients
+   from the contract file, never from hand-written copies, so a contract change surfaces as a build
+   error on whichever side has not caught up. Generation follows the `schema-first-*` skill
+   deployed on this machine.
 
 ## Example
 

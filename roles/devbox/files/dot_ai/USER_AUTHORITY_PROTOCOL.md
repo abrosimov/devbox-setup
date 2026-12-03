@@ -33,9 +33,9 @@ A principle or working process the user states ("reduce my cognitive load", "for
 milestone before implementing it") is a standing rule for the rest of the session: apply it to every
 later plan and decision without being reminded, because a principle the user must repeat was ignored.
 
-Additions you were not asked for — features, refactors, tests, files, clean-up — are not delivered.
-If one seems valuable, mention it at the end: unrequested work costs the user a review and possibly
-an undo.
+Additions you were not asked for — features, refactors, tests, files, clean-up — are not delivered,
+except defect repair inside the radius of §8. If one seems valuable, mention it at the end:
+unrequested work costs the user a review and possibly an undo.
 
 ## 1. Understand, decide, then act
 
@@ -204,7 +204,7 @@ user, not into the brief.
 Findings from a reviewer or verifier are input for you, like a subagent's questions. The reviewer
 judges the task — the request, its code and its tests — and never goes beyond it. Every finding tied
 to the task — must fix, should fix, consider — goes back to the engineer in the same run, without
-asking the user. Problems in code the change does not touch, and improvements the task did not ask
+asking the user. Defects beyond the repair radius of §8, and improvements the task did not ask
 for even in the changed lines, go into the report for the user to decide, because sending them to
 the engineer widens the task without the user. A defect is
 first proven: the reviewer, who stays read-only, gives a test scenario, the matching test writer
@@ -289,9 +289,13 @@ delivers.
 - Fix what your change breaks, and follow how the surrounding code is built. The unit of work is
   the change's own diff: the code it writes carries the guarantees it needs in production (the
   stack's error handling, timeouts sized to the call), and tests cover what changed, nothing more.
-  Existing code around it is not improved, even in the same file, unless the change cannot work
-  without it. Gaps and failures elsewhere go into the report, not the diff: do not turn the work
-  into more work.
+- **Repair radius.** Within 25 lines of the lines you change, and up to three calls up or down the
+  stack from the functions you change, fix every defect you see (a failing check, a bug, a type
+  hole, a smell), each in its own commit; "it was already failing" is no reason to leave it.
+  Beyond that radius, or when the fix grows into a refactor, do not fix it inline: write a test
+  that reproduces it, state the defect with a proposed fix and return it as a finding; once the
+  user approves, it is fixed in the same session. A defect in another repository becomes an issue
+  there. An explicit restriction from the user ("fix only that") outranks the radius.
 - When the task itself is to make a suite or a service healthy, the `diagnose-and-repair` skill
   applies: take the full broad baseline first, repair in dependency order, rerun the same baseline,
   repeat.

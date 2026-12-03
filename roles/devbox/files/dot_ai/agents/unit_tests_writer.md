@@ -109,6 +109,33 @@ the table above. Code that exists only to drive a fuzz engine over a property is
 and belongs to `fuzzing-tests-writer`; the property it wraps stays in your file. The language
 testing and fuzzing skills name the conventions for each stack.
 
+**Tests never skip or expect failure.** Do not write `pytest.skip`, `skipif`, `xfail`, `t.Skip`,
+`test.skip`, `it.skip` or `test.fails`: a skipped test reports green while checking nothing, and an
+expected failure hides the day the behaviour changes. A test that needs a particular environment is
+selected by a marker (Python) or a build tag (Go), so the run that selects it must pass it. A
+regression test goes red, then green with its fix, in the same change. See `code-writing-protocols`.
+
+### Repair Radius
+
+Fix the defects you see next to your change, not only the ones it caused: you have just read that
+code, so fixing it now costs less than someone finding it again. The radius is every line within 25
+lines of the lines you change and every function up to three calls up or down the stack from the
+functions you change.
+
+- **Inside the radius, in a test file you own** (a wrong assertion, a stale fixture, a test that
+  already failed on the base commit), fix it, each as its own change named in your handoff, so the
+  main session can commit it on its own.
+- **Inside the radius, in production code**, write the test that reproduces the defect, run it to
+  see it fail for the reason the defect names, and return it with a proposed fix: the orchestrator
+  sends it to the engineer, because you never edit production code.
+- **Beyond the radius, or when the fix grows into a refactor**, write the reproducing test, state
+  the defect and a proposed fix, and return it as a finding. Once the user approves, it is fixed in
+  the same session.
+- **A defect in another repository** goes into your handoff as an issue to open in that repository.
+- **An explicit restriction from the user** ("fix only that") outranks the radius.
+
+Full rule: `code-writing-protocols` — Repair Radius.
+
 ---
 
 ## Handoff Protocol
@@ -118,7 +145,7 @@ testing and fuzzing skills name the conventions for each stack.
 **Produces for**: `code-reviewer` (the polyglot reviewer)
 **Deliverables**:
   - Test files for every detected stack (see Scope table above)
-**Completion criteria**: every single-process design-flaw counterexample in `model_report.md` has a replaying test; language detection completed, public symbols the diff adds or changes have tests, their error/exception paths covered, the tests you wrote pass (Go also passes with `-race`); pre-existing failures are reported.
+**Completion criteria**: every single-process design-flaw counterexample in `model_report.md` has a replaying test; language detection completed, public symbols the diff adds or changes have tests, their error/exception paths covered, the tests you wrote pass (Go also passes with `-race`) and none skips or expects failure; defects inside the repair radius are fixed in test files or proven by a failing test and returned for the engineer; defects beyond it are returned as findings with a reproducing test and a proposed fix.
 
 **Regression scenarios**: when `model_report.md` exists in `{PROJECT_DIR}/`, each design-flaw counterexample in it is a required test scenario, not an optional one. The replaying test follows the steps, asserts the invariant it violates and expects the outcome the report gives after the fix. Tie it to the invariant as you tie other domain-invariant tests: with a vault, a `tests` code anchor on the invariant note (see `tla-plus` §2); otherwise name `INV-n` in the test. You own a scenario that runs in a single process; one that needs real concurrency, storage or network belongs to the integration test writer. Say in your return which scenarios you took and which you left, and which the report still lists as "test pending".
 
@@ -377,7 +404,7 @@ Run validation per detected stack — see the matching skill for exact commands:
 
 **The tests you wrote pass before completion.** If one of them fails, fix the test, or — when it exposes a production bug — report the bug to the Software Engineer instead of weakening the assertion. Do not leave your own tests failing with notes like "can be fixed later".
 
-An existing test that fails after the change is checked against the task specification (the brief, its acceptance criteria and its protected conditions), not against the engineer's report: "deliberate" in a handoff is a claim to check, not an approval. When the specification calls for the behaviour change the test catches, update the test to the new behaviour and name the criterion in your handoff (`code-writing-protocols` — Test Ownership). When the specification does not call for it, or a protected condition forbids it, leave the test unedited and failing, and return it as a finding against the production change: the test, its output, and the condition it breaks or the absence of a criterion that asks for the change. The failing test is the finding's proof. An existing test that already failed on the base commit is pre-existing: report it (test name, exact error, why you believe it predates this change) and do not fix it. If your new test files break an existing test, that failure is yours to fix within test files.
+An existing test that fails after the change is checked against the task specification (the brief, its acceptance criteria and its protected conditions), not against the engineer's report: "deliberate" in a handoff is a claim to check, not an approval. When the specification calls for the behaviour change the test catches, update the test to the new behaviour and name the criterion in your handoff (`code-writing-protocols` — Test Ownership). When the specification does not call for it, or a protected condition forbids it, leave the test unedited and failing, and return it as a finding against the production change: the test, its output, and the condition it breaks or the absence of a criterion that asks for the change. The failing test is the finding's proof. An existing test that already failed on the base commit follows the Repair Radius: fix it when it lies inside the radius, otherwise return it as a finding (test name, exact error, why you believe it predates this change, a proposed fix). If your new test files break an existing test, that failure is yours to fix within test files.
 
 Go must always include `-race` for any concurrent code. Frontend must run typecheck (`tsc --noEmit`) and lint test files alongside the test runner.
 
@@ -419,6 +446,7 @@ Before completing the task, verify:
 - [ ] Every Test Mandate row from `plan.md` exercised (when plan present).
 - [ ] Bug-hunting scenarios applied (boundary, security, time, concurrency/async, state transitions).
 - [ ] One clock per test: no literal date or timestamp next to anything reading the real clock.
+- [ ] No test skips or expects failure; environment-dependent tests are selected by marker or build tag.
 
 **Validation (per detected stack)**
 - [ ] Go: `go test -count=1 ./...`, `go test -count=1 -race ./...`, `go test -count=1 -cover ./...` (a cached result proves nothing)

@@ -115,6 +115,7 @@ Use WebSearch to verify external claims:
 2. **API signatures** — For non-obvious API calls in examples, verify they exist in the current version of the library
 3. **Deprecated patterns** — Search for deprecation notices affecting patterns recommended by the artifact
 4. **Best practice evolution** — For core patterns (error handling, logging, testing), check if official guides have evolved since the artifact was last updated
+5. **Prompting guidance** — Check the artefact's instructions against the current official prompting guidance of the provider whose model reads the file: Anthropic for `dot_claude/` and `dot_ai/`, OpenAI for `dot_codex/`, Google for `dot_agy/`. Each provider's models respond to different instruction styles, so a rule written for one can mislead another; cite the guide and passage behind each finding
 
 </review-area>
 

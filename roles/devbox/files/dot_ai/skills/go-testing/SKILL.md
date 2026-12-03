@@ -12,6 +12,15 @@ related: [go-engineer]
 
 Write idiomatic Go tests using testify suites, table-driven tests, and mockery mocks. You already know these tools -- this skill defines the agent-system expectations.
 
+## Tests Never Skip
+
+A skipped test reports `ok` while proving nothing, so no test calls `t.Skip`, `t.SkipNow` or
+`t.Skipf`, and none is gated on `testing.Short()`. A test that needs an environment (a database, a
+network, a binary) carries a build tag (`//go:build integration`) and runs only in the job that
+passes `-tags integration`, where it must pass; it never decides at run time to skip itself. A
+regression test goes red then green with its fix, in the same change. golangci-lint `forbidigo`
+rejects `t.Skip`, and the pre-edit hook rejects it before it is written.
+
 ## Property-Based Tests (rapid)
 
 A rule that must hold for every input of a shape (a round trip, an invariant) is tested as a
@@ -67,5 +76,6 @@ go test -count=1 -race ./...
 - [ ] Error assertions use `require.ErrorIs`/`require.ErrorAs`, not string comparison
 - [ ] One clock per test: no literal date or timestamp next to anything reading the real clock (fixtures, TTLs, windows); clock-reading code tested in `synctest` or against an injected clock
 - [ ] Time-relative behaviour has a boundary case (just inside / just outside the window or TTL)
+- [ ] No `t.Skip*` and no `testing.Short()` gate; environment-dependent tests sit behind a build tag
 - [ ] Tests pass: `go test -count=1 ./...`
 - [ ] Race detector passes: `go test -count=1 -race ./...`

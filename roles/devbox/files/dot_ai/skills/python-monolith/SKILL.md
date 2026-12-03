@@ -39,7 +39,7 @@ app/
 │   │   ├── service.py        # Business logic
 │   │   ├── repository.py     # Data access
 │   │   ├── models.py         # SQLAlchemy models
-│   │   ├── schemas.py        # Pydantic request/response schemas
+│   │   ├── schemas.py        # Request/response schemas (schema-first-* skill)
 │   │   └── providers.py      # DI provider functions
 │   └── orders/
 │       └── ...

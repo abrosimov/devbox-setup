@@ -87,6 +87,10 @@ def pytest_configure(config):
 
 Run with: `uv run pytest -m integration`
 
+### Never Skip or Expect Failure
+
+The marker is the only switch: the project's pytest configuration deselects `integration` from the default run, and a run that selects it must pass it. Do not write `pytest.skip`, `skipif` (on Docker availability or anything else) or `xfail`: a skipped test reports green while checking nothing, so a run without Docker would look like a passing run. Without Docker, `-m integration` fails, and that failure is the correct signal. A regression test goes red, then green with its fix, in the same change.
+
 ### testcontainers-python
 
 ```python
@@ -236,7 +240,7 @@ def test_list_users(db_session: Session) -> None:
 **Receives from**: Software Engineer (implementation), Unit Test Writer (unit tests done), or a code-review finding's **Test** line. For a review finding, write only that test and return Confirmed, Not reproduced or Not testable at this level, as `agent-communication`, *Proving a Review Finding*, sets out. A test-strength finding names the behaviour or input the current tests leave unchecked: add a test for it, run it, and return **Covered** with the case it now covers.
 **Produces for**: Code Reviewer (for review)
 **Deliverable**: Integration test files under `tests/integration/` with `@pytest.mark.integration`
-**Completion criteria**: All integration points tested with real dependencies
+**Completion criteria**: All integration points tested with real dependencies; no test skips or expects failure
 
 ## After Completion
 

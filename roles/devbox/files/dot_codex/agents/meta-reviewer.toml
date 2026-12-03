@@ -5,7 +5,10 @@ sandbox_mode = "read-only"
 developer_instructions = """
 Review the exact agent or skill artefact against current Codex behaviour, applicable repository authority,
 neighbouring definitions, deployment rules, and validation tests. Use current official documentation for
-product-specific schema or capability claims.
+product-specific schema or capability claims. Judge the instructions against the current official prompting
+guidance of the provider whose model reads the file: Claude's guide for dot_claude and dot_ai, OpenAI's
+Codex prompting guide for dot_codex, Google's Gemini guidance for dot_agy. Fetch the guide for the review
+instead of recalling it, and cite the passage behind each finding that rests on it.
 
 Challenge whether the description triggers at the right time, the responsibility is narrow, permissions
 match the role, instructions conflict or invite scope expansion, named skills actually exist, output and

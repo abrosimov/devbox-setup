@@ -33,6 +33,7 @@ A profile is mandatory: bare `make run` / `make check` fail with `PROFILE is req
 | `make lint` | Syntax-check + ansible-lint + semantics + typecheck |
 | `make lint-ansible-semantics` | Static catch for set_fact intra-task self-references |
 | `make validate-claude` | Validate agent/skill cross-references |
+| `make eval-behaviour-compare` | Run the skill and rules behaviour eval cases as real Claude Code sessions against the rules of `EVAL_BASELINE` (`master`) and `EVAL_CANDIDATE` (`HEAD`), and fail when a case's pass rate drops; `make eval-behaviour EVAL_REF=<ref>` runs one ref. Opt-in; each case runs in a throwaway home with telemetry stripped, the agent under `acceptEdits` with an allowed-tools list. The credential is `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY`, else the Keychain item `devbox-claude-eval-token` (see `scripts/behaviour_evals/__init__.py`); `scripts/behaviour-evals.py run --list` prints the cases |
 | `make sync-upstream-docs` | Refresh the [FPF, Narrative and Engineering DPF bundle](roles/devbox/files/dot_ai/skills/fpf-thinking/references/bundle-index.md) from one upstream commit; use `ARGS='--check'` for a read-only comparison |
 | `make otelbox-edge-config` | Set the edge collector's remote endpoint + ingestion token (`ONLY=endpoint\|token`) |
 | `make otelbox-edge-test` | Liveness + delivery smoke for the edge collector (also runs after `make personal`/`work`) |
@@ -83,6 +84,9 @@ Current per-profile differences:
 | Container runtime | `docker-desktop` | `orbstack` |
 | Extra MCP servers | `clickstack` (HTTP, `https://clickstack.abrosimov.tech/api/mcp`; Pocket token from `tamias mcp-headers`) | `atlassian` (HTTP) |
 | Langfuse skill access | `LANGFUSE_HOST`, Keychain API keys, sandbox domains for `langfuse.abrosimov.tech` and `langfuse.com` | none |
+| Skills not deployed (`devbox_ai_profile_exclude`) | `schema-first-pydantic` | `schema-first-protobuf` |
+
+`devbox_ai_profile_exclude` (`agents` and `skills` lists) names agents and skills a profile never deploys, independent of lean mode; Claude Code and Antigravity honour both lists, Codex skills only.
 
 ### System-Level macOS Tweaks
 
@@ -93,6 +97,8 @@ On Darwin, the playbook also codifies the manual steps previously kept in person
 - `DevToolsSecurity --enable` — no password prompt when attaching a debugger
 
 HiDPI for external displays is handled by installing [BetterDisplay](https://github.com/waydabber/BetterDisplay) as a Homebrew cask.
+
+`tasks/darwin/configure_macos_defaults.yml` also moves the global menu shortcut for Minimise (`Minimize` and `Minimise`, `devbox_macos_menu_key_equivalents`) from `Cmd+M` to `Ctrl+Opt+Shift+Cmd+M`, so `Cmd+M` is free for apps. It writes `NSUserKeyEquivalents` with `defaults write -g … -dict-add`, keeping entries the repo does not own, and reads the value back; running apps pick it up when restarted. kitty no longer maps `Cmd+M`.
 
 ### Local Overlay
 

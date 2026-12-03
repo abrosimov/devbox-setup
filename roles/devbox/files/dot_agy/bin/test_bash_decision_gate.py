@@ -935,3 +935,118 @@ def test_walk_commands_cd_shift_applies_to_next_command() -> None:
     _rm_node, rm_cwd = segs[1]
     assert str(cd_cwd) == "/start"
     assert str(rm_cwd) == "/opt"
+
+
+# ============================================================
+# ~<unknown user> arguments
+# ============================================================
+
+UNKNOWN_USER_ARGS = ["~0", "~nosuchuser-zz9", "~nosuchuser-zz9/sub/file"]
+
+
+def _run_hook_command(
+    monkeypatch: pytest.MonkeyPatch,
+    command: str,
+) -> tuple[int, str, str]:
+    monkeypatch.setattr(bdg, "_load_bash_allow_patterns", lambda: DEFAULT_ALLOW)
+    monkeypatch.setattr(bdg, "_load_allowed_dirs", list)
+    return _run_main(
+        monkeypatch,
+        {"tool_name": "Bash", "tool_input": {"command": command}, "cwd": TEST_CWD},
+    )
+
+
+@pytest.mark.parametrize("arg", UNKNOWN_USER_ARGS)
+def test_unknown_user_tilde_is_rejected_by_expanduser(arg: str) -> None:
+    with pytest.raises(RuntimeError):
+        Path(arg).expanduser()
+
+
+@pytest.mark.parametrize("arg", UNKNOWN_USER_ARGS)
+def test_expand_user_arg_unknown_user_returns_arg_unchanged(arg: str) -> None:
+    assert bdg._expand_user_arg(arg) == arg
+
+
+@pytest.mark.parametrize(
+    ("arg", "relative"),
+    [("~", ""), ("~/", ""), ("~/foo", "foo"), ("~/foo/bar.txt", "foo/bar.txt")],
+)
+def test_expand_user_arg_home_prefix_expands_under_home(
+    arg: str,
+    relative: str,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("HOME", str(tmp_path))
+    assert bdg._expand_user_arg(arg) == str(tmp_path / relative)
+
+
+@pytest.mark.parametrize("arg", ["foo", "/abs/~0", "./~0", "", "a~b"])
+def test_expand_user_arg_without_leading_tilde_returns_arg_unchanged(arg: str) -> None:
+    assert bdg._expand_user_arg(arg) == arg
+
+
+@pytest.mark.parametrize("target", UNKNOWN_USER_ARGS)
+def test_resolve_cwd_shift_unknown_user_stays_relative_to_cwd(target: str) -> None:
+    assert bdg._resolve_cwd_shift(Path("/x"), target) == (Path("/x") / target).resolve()
+
+
+def test_resolve_cwd_shift_unknown_user_zero_resolves_below_cwd() -> None:
+    assert str(bdg._resolve_cwd_shift(Path("/x"), "~0")) == "/x/~0"
+
+
+def test_resolve_cwd_shift_home_prefix_resolves_to_home(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("HOME", str(tmp_path))
+    assert bdg._resolve_cwd_shift(Path("/x"), "~/sub") == tmp_path / "sub"
+
+
+@pytest.mark.parametrize("arg", UNKNOWN_USER_ARGS)
+def test_hook_echo_unknown_user_tilde_allows_without_traceback(
+    arg: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    rc, stdout, stderr = _run_hook_command(monkeypatch, f"echo {arg}")
+    assert rc == hooks.ALLOW
+    assert "Traceback" not in stderr
+    assert json.loads(stdout)["hookSpecificOutput"]["permissionDecision"] == "allow"
+
+
+def test_hook_cd_unknown_user_tilde_allows_without_traceback(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    rc, stdout, stderr = _run_hook_command(monkeypatch, "cd ~0 && ls")
+    assert rc == hooks.ALLOW
+    assert "Traceback" not in stderr
+    assert json.loads(stdout)["hookSpecificOutput"]["permissionDecision"] == "allow"
+
+
+def test_hook_git_dash_c_unknown_user_tilde_allows_without_traceback(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    rc, stdout, stderr = _run_hook_command(monkeypatch, "git -C ~0 status")
+    assert rc == hooks.ALLOW
+    assert "Traceback" not in stderr
+    assert json.loads(stdout)["hookSpecificOutput"]["permissionDecision"] == "allow"
+
+
+def test_hook_unknown_user_tilde_secret_file_still_denies(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    rc, stdout, stderr = _run_hook_command(monkeypatch, "cat ~nosuchuser-zz9/server.pem")
+    assert rc == hooks.BLOCK
+    assert "Traceback" not in stderr
+    assert "BLOCKED [secret-path]" in stderr
+    assert json.loads(stdout)["hookSpecificOutput"]["permissionDecision"] == "deny"
+
+
+def test_cd_unknown_user_tilde_keeps_writes_inside_the_literal_directory() -> None:
+    assert _eval("cd ~0 && rm file.txt").behavior == "allow"
+
+
+def test_cd_unknown_user_tilde_relative_escape_denies_write() -> None:
+    d = _eval("cd ~0 && rm ../../outside")
+    assert d.behavior == "deny"
+    assert d.rule == "write-escape"

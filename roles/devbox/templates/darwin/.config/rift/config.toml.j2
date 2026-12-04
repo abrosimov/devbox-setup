@@ -66,6 +66,10 @@ workspace_rules = [
 
 app_rules = [
   { app_id = "app.zen-browser.zen", workspace = 0, focus = true },
+{# The variable names workspaces as the bar shows them (1-9); Rift counts from 0. #}
+{% for app in devbox_rift_app_workspaces %}
+  { app_id = {{ app.app_id | tojson }}, workspace = {{ app.workspace | int - 1 }} },
+{% endfor %}
 {% for bundle_id in devbox_rift_floating_apps %}
   { app_id = "{{ bundle_id }}", floating = true },
 {% endfor %}

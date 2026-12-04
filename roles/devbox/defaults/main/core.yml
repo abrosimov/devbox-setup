@@ -76,6 +76,11 @@ devbox_drive_backup:
 # holds), so either Control or Option alone stays with the apps. Shift and Cmd
 # are left free for Super's two layers (move and join windows).
 devbox_rift_super: "Ctrl + Alt"
+# Apps whose windows Rift always places on one workspace, without focusing it:
+# the exact bundle ID plus the workspace as the bar names it (1-9). A window an
+# app opens after relaunching itself (a background update) lands there too,
+# not on the active workspace. Set per profile.
+devbox_rift_app_workspaces: []
 # Apps whose windows Rift leaves floating instead of tiling (exact bundle IDs).
 devbox_rift_floating_apps:
   # Owns the Apple menu > About This Mac window; its launcher has none.

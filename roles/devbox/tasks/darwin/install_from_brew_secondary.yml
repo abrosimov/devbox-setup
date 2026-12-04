@@ -56,6 +56,21 @@
     name: "{{ devbox_brew_always_latest }}"
     state: latest
 
+# The list tasks above run `brew upgrade <listed formulae>`, which also upgrades
+# their outdated dependencies, but Homebrew looks for outdated or broken
+# dependents only of the formulae it was given, and its linkage check skips
+# homebrew-core formulae altogether. A dependency that changes its library
+# soname (llhttp 9.4 -> 9.5 under node) then leaves an unlisted dependent
+# (libgit2, and eza through it) linked against a file that no longer exists.
+# homebrew-core ships such dependents rebuilt alongside the dependency, so
+# upgrading every outdated formula, as a bare `brew upgrade` does, keeps the
+# installation consistent. Casks keep their dedicated non-greedy upgrade tasks.
+- name: "Upgrade every outdated Homebrew formula"
+  community.general.homebrew:
+    upgrade_all: true
+    upgrade_options: [formula]
+  when: devbox_upgrade_mode | default(true) | bool
+
 # Migration cleanup: goreleaser moved to the `goreleaser-pro` cask, which ships
 # the same `goreleaser` binary. Homebrew refuses to install it while the old
 # `goreleaser` formula/cask still owns /opt/homebrew/bin/goreleaser, and

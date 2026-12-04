@@ -422,6 +422,40 @@ def _command_task(name: str) -> Doc:
     return tasks[0]
 
 
+FORMULA = "community.general.homebrew"
+FORMULA_LIST_TASKS = ("Install Homebrew apps", "Install Homebrew apps kept at latest")
+
+
+def _formula_upgrade_all_tasks() -> list[Doc]:
+    return [
+        task
+        for task in _tasks("install_from_brew_secondary.yml")
+        if FORMULA in task and task[FORMULA].get("upgrade_all")
+    ]
+
+
+def test_one_task_upgrades_every_formula_and_only_formulae() -> None:
+    (task,) = _formula_upgrade_all_tasks()
+    module = task[FORMULA]
+    assert module["upgrade_all"] is True
+    assert module["upgrade_options"] == ["formula"]
+    assert "name" not in module
+    assert "state" not in module
+
+
+def test_full_formula_upgrade_follows_the_switch() -> None:
+    (task,) = _formula_upgrade_all_tasks()
+    assert SWITCH in _when(task)
+
+
+def test_full_formula_upgrade_runs_after_both_formula_list_tasks() -> None:
+    (upgrade,) = _formula_upgrade_all_tasks()
+    names = [task["name"] for task in _tasks("install_from_brew_secondary.yml")]
+    for listed in FORMULA_LIST_TASKS:
+        assert names.count(listed) == 1, listed
+        assert names.index(listed) < names.index(upgrade["name"]), listed
+
+
 TOOLCHAIN_UPGRADES = {
     # task name -> (path it must already exist at, text in changed_when)
     "Update Rust toolchains": (".cargo/bin/rustc", "(updated|installed) - "),

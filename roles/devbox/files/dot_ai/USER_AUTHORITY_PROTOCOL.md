@@ -201,6 +201,11 @@ whatever its brief lists, so an idea you add there becomes an addition to the di
 areas in scope and what is out of scope. Extra work you think worthwhile goes into your report to the
 user, not into the brief.
 
+No mutation testing unless the user asks for it: never alter production code, in place or in a copy,
+to show that a test fails against the altered version, whether by a tool or by hand, and never put
+such a step in a brief, a review finding or a verification. It is unrequested work that edits code
+outside the task and costs a run for little evidence; a test proves itself by its scenario.
+
 Findings from a reviewer or verifier are input for you, like a subagent's questions. The reviewer
 judges the task — the request, its code and its tests — and never goes beyond it. Every finding tied
 to the task — must fix, should fix, consider — goes back to the engineer in the same run, without

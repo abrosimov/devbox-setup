@@ -284,8 +284,79 @@ class TestConfigTemplate:
 
         assert rules[0] == {"app_id": "app.zen-browser.zen", "workspace": 0, "focus": True}
 
+    @pytest.mark.parametrize(
+        ("profile", "expected"),
+        [
+            (
+                "personal",
+                [
+                    {"app_id": "com.anthropic.claudefordesktop", "workspace": 3},
+                    {"app_id": "com.openai.codex", "workspace": 4},
+                ],
+            ),
+            (
+                "work",
+                [
+                    {"app_id": "com.anthropic.claudefordesktop", "workspace": 5},
+                    {"app_id": "com.openai.codex", "workspace": 6},
+                ],
+            ),
+        ],
+    )
+    def test_each_profile_pins_the_ai_desktop_apps_without_focus_or_floating(
+        self, profile: str, expected: list[Doc]
+    ) -> None:
+        rules = _config(profile)["virtual_workspaces"]["app_rules"]
+
+        assert rules[1 : 1 + len(expected)] == expected
+
+    @pytest.mark.parametrize("profile", PROFILE_NAMES)
+    def test_pinned_rules_sit_between_the_zen_rule_and_the_floating_rules(
+        self, profile: str
+    ) -> None:
+        variables = _profile_vars(profile)
+        pinned = variables["devbox_rift_app_workspaces"]
+        floating_apps = variables["devbox_rift_floating_apps"]
+        rules = _config(profile)["virtual_workspaces"]["app_rules"]
+        after_pins = 1 + len(pinned)
+
+        assert len(pinned) == 2
+        assert rules[0] == {"app_id": "app.zen-browser.zen", "workspace": 0, "focus": True}
+        assert [r["app_id"] for r in rules[1:after_pins]] == [p["app_id"] for p in pinned]
+        assert [r["app_id"] for r in rules[after_pins : after_pins + len(floating_apps)]] == (
+            floating_apps
+        )
+        assert all(r.get("floating") is True for r in rules[after_pins:])
+        assert all("floating" not in r and "focus" not in r for r in rules[1:after_pins])
+
+    @pytest.mark.parametrize(("bar_workspace", "rift_workspace"), [(1, 0), (2, 1), (5, 4), (9, 8)])
+    def test_the_bar_workspace_number_is_converted_to_rifts_zero_based_index(
+        self, bar_workspace: int, rift_workspace: int
+    ) -> None:
+        pins = [{"app_id": "app.example", "workspace": bar_workspace}]
+        rules = _config(devbox_rift_app_workspaces=pins)["virtual_workspaces"]["app_rules"]
+
+        assert rules[1] == {"app_id": "app.example", "workspace": rift_workspace}
+
+    def test_an_app_id_with_quotes_and_backslashes_survives_rendering(self) -> None:
+        app_id = 'com.example."quoted"\\app'
+        pins = [{"app_id": app_id, "workspace": 2}]
+        rules = _config(devbox_rift_app_workspaces=pins)["virtual_workspaces"]["app_rules"]
+
+        assert rules[1] == {"app_id": app_id, "workspace": 1}
+
+    def test_no_pinned_apps_add_no_rules(self) -> None:
+        rules = _config(devbox_rift_app_workspaces=[])["virtual_workspaces"]["app_rules"]
+
+        assert rules[1]["app_id"] == _DEFAULTS["devbox_rift_floating_apps"][0]
+        assert len(rules) == (
+            1
+            + len(_DEFAULTS["devbox_rift_floating_apps"])
+            + len(_DEFAULTS["devbox_rift_floating_windows"])
+        )
+
     def test_each_floating_app_gets_one_floating_rule_after_zen(self) -> None:
-        rules = _config()["virtual_workspaces"]["app_rules"]
+        rules = _config(devbox_rift_app_workspaces=[])["virtual_workspaces"]["app_rules"]
 
         assert rules[1:4] == [
             {"app_id": "com.apple.SystemProfiler", "floating": True},
@@ -295,7 +366,7 @@ class TestConfigTemplate:
         assert [r["app_id"] for r in rules[1:4]] == _DEFAULTS["devbox_rift_floating_apps"]
 
     def test_the_zen_settings_window_floats_by_its_exact_title(self) -> None:
-        rules = _config()["virtual_workspaces"]["app_rules"]
+        rules = _config(devbox_rift_app_workspaces=[])["virtual_workspaces"]["app_rules"]
 
         assert rules[4:] == [
             {"app_id": "app.zen-browser.zen", "title_regex": "^Settings$", "floating": True},
@@ -311,10 +382,23 @@ class TestConfigTemplate:
 
         assert rules[-1] == {"app_id": "app.example", "title_regex": pattern, "floating": True}
 
-    def test_empty_floating_lists_leave_only_the_zen_rule(self) -> None:
+    def test_empty_floating_lists_leave_only_the_zen_and_pinned_rules(self) -> None:
         rules = _config(devbox_rift_floating_apps=[], devbox_rift_floating_windows=[])[
             "virtual_workspaces"
         ]["app_rules"]
+
+        assert rules == [
+            {"app_id": "app.zen-browser.zen", "workspace": 0, "focus": True},
+            {"app_id": "com.anthropic.claudefordesktop", "workspace": 3},
+            {"app_id": "com.openai.codex", "workspace": 4},
+        ]
+
+    def test_empty_pinned_and_floating_lists_leave_only_the_zen_rule(self) -> None:
+        rules = _config(
+            devbox_rift_app_workspaces=[],
+            devbox_rift_floating_apps=[],
+            devbox_rift_floating_windows=[],
+        )["virtual_workspaces"]["app_rules"]
 
         assert rules == [{"app_id": "app.zen-browser.zen", "workspace": 0, "focus": True}]
 

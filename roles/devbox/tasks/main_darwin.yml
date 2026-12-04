@@ -65,7 +65,7 @@
   ansible.builtin.include_tasks: darwin/install_tlaplus.yml
 - name: "Configure macOS basics (Touch ID for sudo, clamshell, dev mode)"
   ansible.builtin.include_tasks: darwin/configure_macos_basics.yml
-- name: "Configure Docker Desktop UDP networking for WARP"
+- name: "Configure Docker Desktop settings (WARP UDP, no window at start)"
   ansible.builtin.include_tasks: darwin/configure_docker_desktop.yml
   when: >-
     'docker-desktop' in

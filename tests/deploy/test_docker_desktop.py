@@ -99,6 +99,7 @@ class TestDockerDesktopSettings:
         assert result.returncode == 0, result.stdout + result.stderr
         assert json.loads(settings.read_text()) == {
             "KernelForUDP": False,
+            "OpenUIOnStartupDisabled": True,
             "private": "secret-fixture",
             "savedDuringShutdown": {"keep": True},
         }
@@ -176,9 +177,111 @@ class TestDockerDesktopSettings:
         settings.unlink()
         result = self.run_playbook(fixture)
         assert result.returncode == 0, result.stdout + result.stderr
-        assert "KernelForUDP has not been configured" in result.stdout
+        assert "KernelForUDP, OpenUIOnStartupDisabled have not been configured" in result.stdout
         assert not settings.exists()
         assert not commands.exists()
+
+    @pytest.mark.parametrize(
+        "stale",
+        [
+            pytest.param({"OpenUIOnStartupDisabled": False}, id="ui-false"),
+            pytest.param({}, id="ui-absent"),
+            pytest.param({"OpenUIOnStartupDisabled": 0}, id="ui-zero"),
+            pytest.param({"OpenUIOnStartupDisabled": "true"}, id="ui-string"),
+        ],
+    )
+    def test_only_the_startup_window_setting_being_wrong_restarts_a_running_desktop(
+        self, fixture, stale
+    ):
+        _, _, settings, commands, _ = fixture
+        settings.write_text(
+            json.dumps({"KernelForUDP": False, "private": "secret-fixture", **stale})
+        )
+        result = self.run_playbook(fixture)
+        assert result.returncode == 0, result.stdout + result.stderr
+        final = json.loads(settings.read_text())
+        assert final["OpenUIOnStartupDisabled"] is True
+        assert final["KernelForUDP"] is False
+        assert final["private"] == "secret-fixture"
+        assert [json.loads(line) for line in commands.read_text().splitlines()] == [
+            ["fixture", "processes"],
+            ["desktop", "stop", "--timeout", "60"],
+            ["desktop", "start", "--timeout", "60"],
+        ]
+
+    @pytest.mark.parametrize("kernel", [0, "false", None, "true", 1])
+    def test_a_non_boolean_kernel_for_udp_still_counts_as_a_change(self, fixture, kernel):
+        _, _, settings, commands, _ = fixture
+        settings.write_text(
+            json.dumps(
+                {
+                    "KernelForUDP": kernel,
+                    "OpenUIOnStartupDisabled": True,
+                    "private": "secret-fixture",
+                }
+            )
+        )
+        result = self.run_playbook(fixture)
+        assert result.returncode == 0, result.stdout + result.stderr
+        final = json.loads(settings.read_text())
+        assert final["KernelForUDP"] is False
+        assert final["OpenUIOnStartupDisabled"] is True
+        assert [json.loads(line) for line in commands.read_text().splitlines()][1:] == [
+            ["desktop", "stop", "--timeout", "60"],
+            ["desktop", "start", "--timeout", "60"],
+        ]
+
+    def test_both_managed_settings_already_correct_is_idle(self, fixture):
+        _, _, settings, commands, _ = fixture
+        settings.write_text(
+            json.dumps(
+                {
+                    "KernelForUDP": False,
+                    "OpenUIOnStartupDisabled": True,
+                    "private": "secret-fixture",
+                }
+            )
+        )
+        before = settings.read_bytes(), settings.stat().st_mtime_ns
+        result = self.run_playbook(fixture)
+        assert result.returncode == 0, result.stdout + result.stderr
+        assert before == (settings.read_bytes(), settings.stat().st_mtime_ns)
+        assert not commands.exists()
+
+    def test_check_mode_is_idle_when_both_managed_settings_are_correct(self, fixture):
+        _, _, settings, commands, _ = fixture
+        settings.write_text(json.dumps({"KernelForUDP": False, "OpenUIOnStartupDisabled": True}))
+        result = self.run_playbook(fixture, check=True)
+        assert result.returncode == 0, result.stdout + result.stderr
+        assert "changed=0" in result.stdout
+        assert not commands.exists()
+
+    def test_check_mode_reports_a_change_for_the_startup_window_setting_alone(self, fixture):
+        _, _, settings, commands, _ = fixture
+        settings.write_text(json.dumps({"KernelForUDP": False}))
+        before = settings.read_bytes(), settings.stat().st_mtime_ns
+        result = self.run_playbook(fixture, check=True)
+        assert result.returncode == 0, result.stdout + result.stderr
+        assert "changed=1" in result.stdout
+        assert before == (settings.read_bytes(), settings.stat().st_mtime_ns)
+        assert not commands.exists()
+
+    def test_unmanaged_keys_of_every_shape_are_preserved(self, fixture):
+        _, _, settings, _, _ = fixture
+        others = {
+            "private": "secret-fixture",
+            "memoryMiB": 8192,
+            "nested": {"KernelForUDP": True, "list": [1, {"a": None}]},
+            "OpenUIOnStartupDisabledX": False,
+        }
+        settings.write_text(json.dumps({"KernelForUDP": True, **others}))
+        result = self.run_playbook(fixture)
+        assert result.returncode == 0, result.stdout + result.stderr
+        final = json.loads(settings.read_text())
+        assert {key: final[key] for key in others} == others
+        assert final["KernelForUDP"] is False
+        assert final["OpenUIOnStartupDisabled"] is True
+        assert final["savedDuringShutdown"] == {"keep": True}
 
 
 class TestDockerDesktopProfile:

@@ -9,6 +9,7 @@ tests/deploy/test_upgrade_mode.py.
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -72,6 +73,47 @@ def test_every_play_keeps_python_from_writing_bytecode(path: Path) -> None:
         environment = play.get("environment")
         assert isinstance(environment, dict), (path.name, play.get("name"))
         assert environment.get("PYTHONDONTWRITEBYTECODE") == "1", (path.name, play.get("name"))
+
+
+@pytest.mark.parametrize("path", PLAYBOOKS, ids=lambda path: path.name)
+def test_every_play_defers_homebrew_cleanup_until_ansible_exits(path: Path) -> None:
+    plays = _plays(path)
+    assert plays
+    for play in plays:
+        environment = play.get("environment")
+        assert isinstance(environment, dict), (path.name, play.get("name"))
+        assert environment.get("HOMEBREW_NO_INSTALL_CLEANUP") == "1", (path.name, play.get("name"))
+
+
+def _recipe(target: str) -> list[str]:
+    lines = _logical_lines()
+    start = next(i for i, line in enumerate(lines) if line.startswith(f"{target}:"))
+    conditionals = ("ifndef", "ifdef", "ifeq", "ifneq", "else", "endif")
+    recipe: list[str] = []
+    for line in lines[start + 1 :]:
+        if line.strip() and not line.startswith("\t") and not line.startswith(conditionals):
+            break
+        command = line.strip().lstrip("@").strip()
+        if line.startswith("\t") and command and not command.startswith("#"):
+            recipe.append(command)
+    return recipe
+
+
+def _recipe_index(recipe: list[str], needle: str) -> int:
+    return next(i for i, command in enumerate(recipe) if needle in command)
+
+
+def test_run_cleans_homebrew_after_ansible_playbook() -> None:
+    recipe = _recipe("run")
+
+    assert _recipe_index(recipe, "brew cleanup") > _recipe_index(recipe, "ansible-playbook")
+
+
+def test_run_cleanup_failure_cannot_fail_the_target() -> None:
+    recipe = _recipe("run")
+
+    command = recipe[_recipe_index(recipe, "brew cleanup")]
+    assert re.search(r"brew cleanup\s*\|\|", command), command
 
 
 def test_target_is_phony_so_it_runs_on_every_invocation() -> None:

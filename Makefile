@@ -267,6 +267,11 @@ endif
 	 ANSIBLE_BECOME_PASSWORD_FILE="$(CURDIR)/scripts/keychain-become-pass.sh" \
 	 ./scripts/with_sudo_keepalive.sh \
 	    ansible-playbook $(VERBOSE) $(PROFILE_OPTS) $(EXTRA_VARS) $(PLAYBOOK)
+	@# The plays set HOMEBREW_NO_INSTALL_CLEANUP so an upgrade never deletes the
+	@# Homebrew Python running Ansible; old versions are removed here, after exit.
+	@if command -v brew >/dev/null 2>&1; then \
+	   brew cleanup || echo "WARNING: brew cleanup failed; old Homebrew versions stay on disk" >&2; \
+	 fi
 
 # The playbook upgrades every uv-managed Python minor except the one running
 # ansible-playbook (roles/devbox/tasks/darwin/install_from_uv.yml), because

@@ -6,6 +6,11 @@
   # tree, and a later upgrade of it cannot delete them.
   environment:
     PYTHONDONTWRITEBYTECODE: "1"
+    # Ansible may run on a Homebrew Python (scripts/init.sh installs it with
+    # pipx, which uses one). Homebrew deletes a formula's old version as soon as
+    # it upgrades it, pulling that interpreter out from under the running
+    # controller; `make run` runs `brew cleanup` once the playbook has exited.
+    HOMEBREW_NO_INSTALL_CLEANUP: "1"
 
   # Sudo password flows from the macOS login keychain slot `devbox-sudo` via
   # `become_password_file = scripts/keychain-become-pass.sh` (see ansible.cfg

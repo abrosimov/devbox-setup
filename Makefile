@@ -368,7 +368,7 @@ dev-bootstrap: $(DEV_SENTINEL)
 # (see roles/devbox/defaults/main/core.yml + ansible.cfg become_password_file).
 lint-ansible: $(DEV_SENTINEL) $(COLLECTIONS_SENTINEL)
 	@$(DEV_BIN)/ansible-playbook --syntax-check $(PLAYBOOK)
-	@$(DEV_BIN)/ansible-lint $(PLAYBOOK)
+	@$(DEV_BIN)/ansible-lint playbooks/
 
 # Static catch for runtime-only Ansible footguns (currently: a set_fact key that
 # references a sibling key in the same task — undefined at run time, invisible to

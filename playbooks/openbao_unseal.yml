@@ -21,14 +21,16 @@
 
   tasks:
     - name: Apply local overlay tasks
-      ansible.builtin.import_tasks: "../roles/devbox/tasks/install_configs.yml"
-      vars:
-        role_path: "{{ playbook_dir }}/../roles/devbox"
+      ansible.builtin.import_role:
+        name: devbox
+        tasks_from: install_configs.yml
 
     - name: Configure OpenBao unattended unseal
-      ansible.builtin.import_tasks: "../roles/devbox/tasks/darwin/configure_openbao_unseal.yml"
-      vars:
-        role_path: "{{ playbook_dir }}/../roles/devbox"
+      ansible.builtin.import_role:
+        name: devbox
+        tasks_from: darwin/configure_openbao_unseal.yml
 
     - name: Configure the OpenBao break-glass age identity
-      ansible.builtin.import_tasks: "../roles/devbox/tasks/darwin/configure_openbao_age_identity.yml"
+      ansible.builtin.import_role:
+        name: devbox
+        tasks_from: darwin/configure_openbao_age_identity.yml

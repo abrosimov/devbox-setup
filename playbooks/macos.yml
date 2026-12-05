@@ -30,13 +30,12 @@
     - "../roles/devbox/defaults/main/macos_defaults.yml"
 
   tasks:
+    # import_role sets role_path and loads the role handlers the defaults tasks notify.
     - name: Apply macOS configuration tasks
-      ansible.builtin.import_tasks: "../roles/devbox/tasks/darwin/configure_macos_basics.yml"
-      vars:
-        role_path: "{{ playbook_dir }}/../roles/devbox"
+      ansible.builtin.import_role:
+        name: devbox
+        tasks_from: darwin/configure_macos_basics.yml
     - name: Apply macOS user defaults and Night Shift
-      ansible.builtin.import_tasks: "../roles/devbox/tasks/darwin/configure_macos_defaults.yml"
-
-  handlers:
-    - name: Load the role handlers the defaults tasks notify
-      ansible.builtin.import_tasks: "../roles/devbox/handlers/main.yml"
+      ansible.builtin.import_role:
+        name: devbox
+        tasks_from: darwin/configure_macos_defaults.yml

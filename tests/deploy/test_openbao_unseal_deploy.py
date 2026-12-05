@@ -191,9 +191,10 @@ def test_wired_into_darwin_flow_outside_dev_mode() -> None:
 
 def test_fast_path_playbook_deploys_the_overlay_first() -> None:
     (play,) = _load(PLAYBOOK)
-    imports = [task["ansible.builtin.import_tasks"] for task in _mappings(play["tasks"])]
-    assert imports == [
-        "../roles/devbox/tasks/install_configs.yml",
-        "../roles/devbox/tasks/darwin/configure_openbao_unseal.yml",
-        "../roles/devbox/tasks/darwin/configure_openbao_age_identity.yml",
+    imports = [_mapping(task["ansible.builtin.import_role"]) for task in _mappings(play["tasks"])]
+    assert {str(entry["name"]) for entry in imports} == {"devbox"}
+    assert [entry["tasks_from"] for entry in imports] == [
+        "install_configs.yml",
+        "darwin/configure_openbao_unseal.yml",
+        "darwin/configure_openbao_age_identity.yml",
     ]

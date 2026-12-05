@@ -312,9 +312,11 @@ def test_identity_is_generated_after_age_is_installed() -> None:
 
 def test_fast_path_playbook_imports_the_identity_once_after_the_unseal_tasks() -> None:
     (play,) = _load(PLAYBOOK)
-    imports = [str(t["ansible.builtin.import_tasks"]) for t in _mappings(play["tasks"])]
-    identity = "../roles/devbox/tasks/darwin/configure_openbao_age_identity.yml"
-    unseal = "../roles/devbox/tasks/darwin/configure_openbao_unseal.yml"
+    roles = [_mapping(t["ansible.builtin.import_role"]) for t in _mappings(play["tasks"])]
+    assert {str(r["name"]) for r in roles} == {"devbox"}
+    imports = [str(r["tasks_from"]) for r in roles]
+    identity = "darwin/configure_openbao_age_identity.yml"
+    unseal = "darwin/configure_openbao_unseal.yml"
     assert imports.count(identity) == 1
     assert imports.index(identity) > imports.index(unseal)
 

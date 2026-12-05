@@ -27,6 +27,6 @@
 
   tasks:
     - name: Apply fish + tide + font-cache tasks
-      ansible.builtin.import_tasks: "../roles/devbox/tasks/apply_configs.yml"
-      vars:
-        role_path: "{{ playbook_dir }}/../roles/devbox"
+      ansible.builtin.import_role:
+        name: devbox
+        tasks_from: apply_configs.yml

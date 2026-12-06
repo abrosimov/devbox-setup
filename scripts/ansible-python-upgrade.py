@@ -1,11 +1,13 @@
 #!/usr/bin/python3
-"""Upgrade the uv-managed Python that runs ansible-playbook, before the playbook starts.
+"""Upgrade Ansible and the uv-managed Python that runs it, before the playbook starts.
 
 `uv python upgrade` deletes an installation before replacing it, so the playbook
 never upgrades the minor version it runs on. This pre-flight does it instead,
 after checking that the interpreter still runs and that the user owns every file
-uv would delete. Run by `make run` with the system Python, because the
-interpreter under check may be the broken one.
+uv would delete. For the same reason it then upgrades Ansible with `uv tool
+upgrade` when Ansible is the uv tool `ansible`: the playbook would otherwise
+replace its own controller's files while it runs. Run by `make run` with the
+system Python, because the interpreter under check may be the broken one.
 """
 
 from __future__ import annotations
@@ -18,13 +20,20 @@ import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+from types import MappingProxyType
 from typing import TYPE_CHECKING, Protocol, TextIO
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Sequence
+    from collections.abc import Callable, Mapping, Sequence
 
 PROG = "ansible-python-upgrade"
 ANSIBLE_PLAYBOOK = "ansible-playbook"
+ANSIBLE_TOOL = "ansible"
+ANSIBLE_TOOL_REINSTALL = (
+    "UV_PYTHON_PREFERENCE=only-managed "
+    "uv tool install --force --with-executables-from ansible-core ansible"
+)
+MANAGED_PYTHON_ENV = MappingProxyType({"UV_PYTHON_PREFERENCE": "only-managed"})
 UV = "uv"
 EXIT_OK = 0
 EXIT_FAILED = 1
@@ -51,7 +60,7 @@ class Runner(Protocol):
         self, argv: Sequence[str], *, timeout: float
     ) -> subprocess.CompletedProcess[str]: ...
 
-    def stream(self, argv: Sequence[str]) -> int: ...
+    def stream(self, argv: Sequence[str], *, extra_env: Mapping[str, str] | None = None) -> int: ...
 
 
 class SubprocessRunner:
@@ -65,10 +74,11 @@ class SubprocessRunner:
             check=False,
         )
 
-    def stream(self, argv: Sequence[str]) -> int:
+    def stream(self, argv: Sequence[str], *, extra_env: Mapping[str, str] | None = None) -> int:
+        env = None if extra_env is None else {**os.environ, **extra_env}
         # No timeout: killing uv mid-upgrade leaves the half-deleted installation
         # this script exists to prevent; uv bounds its own network reads.
-        return subprocess.run(list(argv), stdin=subprocess.DEVNULL, check=False).returncode
+        return subprocess.run(list(argv), stdin=subprocess.DEVNULL, env=env, check=False).returncode
 
 
 def parse_shebang(line: str) -> str:
@@ -144,18 +154,26 @@ def read_shebang(script: Path) -> str:
     return first_line.decode("utf-8", errors="replace").rstrip("\r\n")
 
 
-def uv_python_dir(runner: Runner, uv: str) -> Path:
+def _uv_dir(runner: Runner, uv: str, kind: str) -> Path:
     try:
-        completed = runner.capture([uv, "python", "dir"], timeout=CHECK_TIMEOUT_SECONDS)
+        completed = runner.capture([uv, kind, "dir"], timeout=CHECK_TIMEOUT_SECONDS)
     except (OSError, subprocess.TimeoutExpired) as error:
-        msg = f"`uv python dir` did not run: {error}"
+        msg = f"`uv {kind} dir` did not run: {error}"
         raise PreflightError(msg) from error
     directory = completed.stdout.strip()
     if completed.returncode != 0 or not directory:
         detail = completed.stderr.strip() or f"exit {completed.returncode}"
-        msg = f"`uv python dir` failed: {detail}"
+        msg = f"`uv {kind} dir` failed: {detail}"
         raise PreflightError(msg)
     return Path(directory)
+
+
+def uv_python_dir(runner: Runner, uv: str) -> Path:
+    return _uv_dir(runner, uv, "python")
+
+
+def uv_tool_dir(runner: Runner, uv: str) -> Path:
+    return _uv_dir(runner, uv, "tool")
 
 
 def interpreter_runs(runner: Runner, interpreter: str) -> bool:
@@ -174,6 +192,32 @@ def foreign_paths_message(root: Path, foreign: Sequence[Path]) -> str:
         f"Give them back and re-run:\n"
         f'  sudo chown -R "$(id -un)" "{root}"'
     )
+
+
+def runs_from_ansible_tool(runner: Runner, uv: str, interpreter: str) -> bool:
+    # Unresolved on purpose: the realpath of a uv tool's Python lies in `uv python dir`.
+    interpreter_path = Path(interpreter).absolute()
+    if ANSIBLE_TOOL not in interpreter_path.parent.parts:
+        return False
+    environment = uv_tool_dir(runner, uv).absolute() / ANSIBLE_TOOL
+    return environment in interpreter_path.parents
+
+
+def upgrade_ansible_tool(runner: Runner, uv: str, interpreter: str, stdout: TextIO) -> None:
+    if not runs_from_ansible_tool(runner, uv, interpreter):
+        print(
+            f"{PROG}: Ansible upgrade skipped: it is not the uv tool `{ANSIBLE_TOOL}`",
+            file=stdout,
+        )
+        return
+    returncode = runner.stream([uv, "tool", "upgrade", ANSIBLE_TOOL], extra_env=MANAGED_PYTHON_ENV)
+    if returncode != 0:
+        msg = (
+            f"`uv tool upgrade {ANSIBLE_TOOL}` failed (exit {returncode}). "
+            f"If Ansible no longer starts, reinstall it:\n"
+            f"  {ANSIBLE_TOOL_REINSTALL}"
+        )
+        raise PreflightError(msg)
 
 
 def preflight(
@@ -226,6 +270,7 @@ def preflight(
             f"  uv python install --reinstall {installation.minor}"
         )
         raise PreflightError(msg)
+    upgrade_ansible_tool(runner, uv, interpreter, stdout)
 
 
 def _parse_arguments(argv: Sequence[str] | None) -> argparse.Namespace:

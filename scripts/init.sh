@@ -27,12 +27,16 @@ pipx ensurepath
 # the playbook then finds it already present and upgrades it to latest.
 brew install uv
 
-# Install Ansible and tools. Only `ansible` needs --include-deps: its commands
-# (ansible-playbook, ansible-galaxy, ...) come from the ansible-core dependency.
-# On ansible-navigator the flag also exposes its dependencies' commands
-# (ansible-lint, yamllint, black, ...) in ~/.local/bin, shadowing the copies the
-# playbook manages with uv.
-pipx install --include-deps ansible
+# Ansible is a uv tool on uv-managed Python, which `make run` upgrades, with
+# Ansible itself, before the playbook starts (scripts/ansible-python-upgrade.py).
+# Its commands (ansible-playbook, ansible-galaxy, ...) come from the ansible-core
+# dependency, hence --with-executables-from.
+UV_PYTHON_PREFERENCE=only-managed uv tool install --with-executables-from ansible-core ansible
+uv tool update-shell
+
+# Without --include-deps: on ansible-navigator the flag would also expose its
+# dependencies' commands (ansible-playbook, ansible-lint, yamllint, black, ...)
+# in ~/.local/bin, shadowing the uv-managed copies.
 pipx install ansible-navigator
 pipx install ansible-builder
 pipx install pipreqs

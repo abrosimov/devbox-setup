@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Mapping, Sequence
     from types import ModuleType
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -49,8 +49,11 @@ class FakeRunner:
     interpreter_returncode: int = 0
     interpreter_error: BaseException | None = None
     stream_returncode: int = 0
+    tool_dir: Path | None = None
+    stream_returncodes: dict[tuple[str, ...], int] = field(default_factory=dict)
     captured: list[list[str]] = field(default_factory=list)
     streamed: list[list[str]] = field(default_factory=list)
+    streamed_env: list[Mapping[str, str] | None] = field(default_factory=list)
 
     def capture(self, argv: Sequence[str], *, timeout: float) -> subprocess.CompletedProcess[str]:
         assert timeout > 0
@@ -62,13 +65,17 @@ class FakeRunner:
                 return self.dir_result
             assert self.python_dir is not None
             return _done(0, f"{self.python_dir}\n")
+        if list(argv[1:]) == ["tool", "dir"]:
+            assert self.tool_dir is not None
+            return _done(0, f"{self.tool_dir}\n")
         if self.interpreter_error is not None:
             raise self.interpreter_error
         return _done(self.interpreter_returncode)
 
-    def stream(self, argv: Sequence[str]) -> int:
+    def stream(self, argv: Sequence[str], *, extra_env: Mapping[str, str] | None = None) -> int:
         self.streamed.append(list(argv))
-        return self.stream_returncode
+        self.streamed_env.append(extra_env)
+        return self.stream_returncodes.get(tuple(argv), self.stream_returncode)
 
 
 def _done(returncode: int, stdout: str = "", stderr: str = "") -> subprocess.CompletedProcess[str]:
@@ -399,6 +406,38 @@ class TestSubprocessRunner:
     def test_stream_returns_the_exit_code(self) -> None:
         assert upgrade.SubprocessRunner().stream([sys.executable, "-c", "raise SystemExit(3)"]) == 3
 
+    def test_stream_passes_extra_env_to_the_child_on_top_of_the_inherited_environment(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setenv("DEVBOX_TEST_INHERITED", "kept")
+        monkeypatch.setenv("DEVBOX_TEST_OVERRIDDEN", "old")
+        child = (
+            "import os, sys; "
+            "sys.exit(0 if (os.environ.get('DEVBOX_TEST_ADDED'), "
+            "os.environ.get('DEVBOX_TEST_OVERRIDDEN'), "
+            "os.environ.get('DEVBOX_TEST_INHERITED')) == ('added', 'new', 'kept') else 3)"
+        )
+
+        returncode = upgrade.SubprocessRunner().stream(
+            [sys.executable, "-c", child],
+            extra_env={"DEVBOX_TEST_ADDED": "added", "DEVBOX_TEST_OVERRIDDEN": "new"},
+        )
+
+        assert returncode == 0
+
+    def test_stream_without_extra_env_leaves_the_environment_untouched(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setenv("DEVBOX_TEST_INHERITED", "kept")
+        monkeypatch.delenv("DEVBOX_TEST_ADDED", raising=False)
+        child = (
+            "import os, sys; "
+            "sys.exit(0 if (os.environ.get('DEVBOX_TEST_ADDED'), "
+            "os.environ.get('DEVBOX_TEST_INHERITED')) == (None, 'kept') else 3)"
+        )
+
+        assert upgrade.SubprocessRunner().stream([sys.executable, "-c", child]) == 0
+
 
 class TestMainEnvironment:
     def test_missing_ansible_playbook_asks_for_make_init(self, world: World) -> None:
@@ -671,9 +710,11 @@ class TestMainUpgrade:
                 events.append("capture")
                 return super().capture(argv, timeout=timeout)
 
-            def stream(self, argv: Sequence[str]) -> int:
+            def stream(
+                self, argv: Sequence[str], *, extra_env: Mapping[str, str] | None = None
+            ) -> int:
                 events.append("stream")
-                return super().stream(argv)
+                return super().stream(argv, extra_env=extra_env)
 
         _main(world, Recording(python_dir=world.python_dir))
 
@@ -703,6 +744,87 @@ class TestMainUpgrade:
         with pytest.raises(SystemExit) as raised:
             _main(world, FakeRunner(python_dir=world.python_dir), "--force")
         assert raised.value.code == 2
+
+
+TOOL_UPGRADE = [UV_PATH, "tool", "upgrade", "ansible"]
+PYTHON_UPGRADE = [UV_PATH, "python", "upgrade", MINOR]
+TOOL_REINSTALL = "uv tool install --force --with-executables-from ansible-core ansible"
+
+
+def _link_interpreter(world: World, link: Path) -> Path:
+    link.parent.mkdir(parents=True)
+    link.symlink_to(world.interpreter)
+    world.playbook.write_text(f"#!{link}\n", encoding="utf-8")
+    return link
+
+
+@pytest.fixture
+def tool_dir(world: World) -> Path:
+    return world.root / "uv" / "tools"
+
+
+class TestMainAnsibleUvTool:
+    def test_upgrade_mode_upgrades_the_tool_after_the_python_with_managed_python_only(
+        self, world: World, tool_dir: Path
+    ) -> None:
+        _link_interpreter(world, tool_dir / "ansible" / "bin" / "python")
+        runner = FakeRunner(python_dir=world.python_dir, tool_dir=tool_dir)
+
+        code, _, err = _main(world, runner)
+
+        assert code == 0
+        assert err == ""
+        assert runner.streamed == [PYTHON_UPGRADE, TOOL_UPGRADE]
+        assert runner.streamed_env[-1] == {"UV_PYTHON_PREFERENCE": "only-managed"}
+
+    def test_failed_tool_upgrade_exits_one_with_its_exit_code_and_the_reinstall_command(
+        self, world: World, tool_dir: Path
+    ) -> None:
+        _link_interpreter(world, tool_dir / "ansible" / "bin" / "python")
+        runner = FakeRunner(
+            python_dir=world.python_dir,
+            tool_dir=tool_dir,
+            stream_returncodes={tuple(TOOL_UPGRADE): 5},
+        )
+
+        code, _, err = _main(world, runner)
+
+        assert code == 1
+        assert "`uv tool upgrade ansible` failed (exit 5)" in err
+        assert TOOL_REINSTALL in err
+        assert runner.streamed == [PYTHON_UPGRADE, TOOL_UPGRADE]
+
+    def test_no_upgrade_streams_nothing(self, world: World, tool_dir: Path) -> None:
+        _link_interpreter(world, tool_dir / "ansible" / "bin" / "python")
+        runner = FakeRunner(python_dir=world.python_dir, tool_dir=tool_dir)
+
+        code, _, err = _main(world, runner, "--no-upgrade")
+
+        assert code == 0
+        assert err == ""
+        assert runner.streamed == []
+
+    @pytest.mark.parametrize(
+        "relative",
+        [
+            "pipx/venvs/ansible/bin/python",
+            "uv/tools/ansible-lint/bin/python",
+            "uv/tools/nested/ansible/bin/python",
+        ],
+        ids=["pipx-venv", "other-uv-tool", "ansible-nested-below-the-tool-dir"],
+    )
+    def test_an_interpreter_that_is_not_the_uv_tool_ansible_is_skipped_with_a_notice(
+        self, world: World, tool_dir: Path, relative: str
+    ) -> None:
+        _link_interpreter(world, world.root / relative)
+        runner = FakeRunner(python_dir=world.python_dir, tool_dir=tool_dir)
+
+        code, out, err = _main(world, runner)
+
+        assert code == 0
+        assert err == ""
+        assert "Ansible upgrade skipped: it is not the uv tool `ansible`" in out
+        assert runner.streamed == [PYTHON_UPGRADE]
 
 
 class TestPythonCompatibility:

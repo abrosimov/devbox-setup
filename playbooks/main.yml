@@ -6,8 +6,9 @@
   # tree, and a later upgrade of it cannot delete them.
   environment:
     PYTHONDONTWRITEBYTECODE: "1"
-    # Ansible may run on a Homebrew Python (scripts/init.sh installs it with
-    # pipx, which uses one). Homebrew deletes a formula's old version as soon as
+    # Ansible may still run on a Homebrew Python: a machine set up with the
+    # earlier pipx install does until install_from_uv.yml has moved it to a uv
+    # tool, and the run that moves it runs on that Python. Homebrew deletes a formula's old version as soon as
     # it upgrades it, pulling that interpreter out from under the running
     # controller; `make run` runs `brew cleanup` once the playbook has exited.
     HOMEBREW_NO_INSTALL_CLEANUP: "1"

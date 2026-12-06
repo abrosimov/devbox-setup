@@ -44,9 +44,10 @@ directory.
 | `work` | a child name, or the file is missing | error: on a work machine the vault lives outside the repository |
 | unset | anything | error: `make personal` / `make work` render the variable into the shell rc |
 
-The vault is a kadmos vault: `.vault-profile` inside it, kadmos's own folders (`decisions/`,
-`open_questions/`, `standards/`, `templates/`, ...) and the delivery-unit homes below. The repository
-binds to it through `.vault-root` only; the materialiser never writes that file.
+The vault is a kadmos vault: the root `.vault-spec.txtpb` that Lynkeus reads, kadmos's own folders
+(`decisions/`, `open_questions/`, `standards/`, `templates/`, ...) and the delivery-unit homes below.
+`resolve_context.py` refuses a vault whose root holds no `.vault-spec.txtpb`. The repository binds
+to it through `.vault-root` only; the materialiser never writes that file.
 
 When invoking agents via the Task tool, include in the prompt:
 ```
@@ -86,6 +87,33 @@ Code and specs point back at notes with kadmos code anchors, one comment line:
 
 Structured outputs that are not notes (`se_<lang>_output.json`, rendered dashboards, migrations)
 stay where their tool expects them in the repository, named in the work stream that produced them.
+
+## Agent Working Records
+
+A record another agent or a later session must find is a note in `VAULT`, never a file under
+`.hermetic/` or `$TMPDIR`: both lie outside Git, and nothing recovers them once they are gone. Two
+records qualify: the decision log of an autonomous run, the review–fix loop (`workflow` skill) and
+the agents' feedback on each other's work (`agent-communication`, *Feedback on Upstream Work*). The
+loop is iterative, so each round is a note of its own: a later round links to the earlier one and
+never rewrites it.
+
+| Field | Value |
+|-------|-------|
+| Path | Review round: `{VAULT}/agent_artifacts/<yyyy>/<mm>/review-<slug>-r<N>.md`, `<N>` the round from 1. Decision log: `{VAULT}/agent_artifacts/<yyyy>/<mm>/decisions-<slug>.md`, one per run. Feedback: `{VAULT}/agent_artifacts/<yyyy>/<mm>/feedback-<slug>-<agent>-<n>.md`, one per agent run that gave any, `<n>` counting that agent's runs on the branch from 1. `<slug>` is the branch with `/` written as `-`, or the job name the user gave |
+| Frontmatter | `note_id` (the creation time as 14 digits, `yyyymmddHHMMSS`, quoted), `created` (`yyyy-mm-dd`), `type: note`, `subtype: agent-artifact`, `language: en`, `authorship: agent`, `branch`, `issue` when `JIRA_ISSUE` is set, and `run`, the id of the agent run whose commit carries the note (`commit-and-pr-text`, *Agent trailers*). A review round adds `round: <N>`, `reviewed_runs` (the runs it reviewed: every run on the branch in round 1, the runs since the previous round afterwards), `commit` (the head it reviewed, a hint only: a rebase or a fast-forward merge changes it) and, from round 2, `follows: "<note_id of round N-1>"`. A feedback note adds `from_agent`, `about` (the agents or artefacts its items concern) and `round` inside a review–fix loop. Link to commits through run ids, never through commit ids alone |
+| Body | British English, whatever language the conversation is in; the sections the `workflow` skill names for the record. A round lists every finding still open, with the round that raised it, so the latest round alone gives the state. A finding keeps the id `R<round>-F<n>` of the round that raised it for its whole life; commits name it in the `findings` field of their `Agent-Run` trailer. A feedback note is the agent's section verbatim |
+| Lifecycle | Immutability starts when the note lands on the default branch (`main`/`master`); until then the body may be corrected. A round is not edited to record the next one: the next round is a new note. After landing, a correction is a successor note with `supersedes: "<note_id>"` |
+
+- Before the first write, the context must have resolved: when `resolve_context.py` exits 1, relay
+  its stderr and stop. Do not fall back to `.hermetic/`.
+- On a personal machine the vault is inside the repository, so the note is committed with the
+  branch's other changes. On a work machine the vault is a separate directory: say in the report
+  that the note was written there, and leave its commit to the owner of that vault.
+- `agent-artifact` is a kind every kadmos vault admits without a contract. This layout is interim
+  until kadmos states one: kadmos `requests/2026/12/06/devbox-setup/CAD-FR-34-agent-working-records-have-a-home-and-a-format.md`.
+  When it lands, its home and format replace this table.
+- The conversation ledger (`response-templates`, T4) stays in `.hermetic/state/`: it tracks one
+  conversation, and kadmos records no conversations.
 
 ## Settings Hierarchy
 

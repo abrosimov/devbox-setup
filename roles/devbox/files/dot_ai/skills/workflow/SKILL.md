@@ -50,7 +50,6 @@ Commands do not auto-commit. The main session commits, pushes and opens a PR/MR 
 │   ├── techne-audit.md
 │   ├── techne-build-agent.md
 │   ├── techne-build-skill.md
-│   ├── techne-decision.md
 │   ├── techne-design.md
 │   ├── techne-devcontainer.md
 │   ├── techne-domain-analysis.md
@@ -58,7 +57,6 @@ Commands do not auto-commit. The main session commits, pushes and opens a PR/MR 
 │   ├── techne-guide.md
 │   ├── techne-implement.md
 │   ├── techne-learn.md
-│   ├── techne-log.md
 │   ├── techne-next.md
 │   ├── techne-options.md
 │   ├── techne-plan.md
@@ -133,7 +131,7 @@ formalise, build, and verify separately catch more than one agent that does all 
    settles it, records the inference; otherwise (b) generates the candidates, weighs pros and cons
    and synergies, and picks (`diverge-synthesize-select` in its own reasoning); (c) appends an
    entry — step, problem, candidates with pros and cons, comparison, choice, reason — to a decision
-   log at `.hermetic/state/decisions-<job>.md` in the current worktree or the path the user named. For a question that passes
+   log, a `decisions` working record in the vault (`config` skill, *Agent Working Records*). For a question that passes
    the core's stop list, or an approval-class action the hand-over did not cover, finish every step
    and part that does not depend on it, then stop and raise it.
 4. **Report once at the end** (core §6): outcome per step, review verdicts, checks run, the decision
@@ -169,11 +167,11 @@ out. These rules make it work in practice.
   (scope, a changed requirement, a trade-off between two findings), or two agents undoing each
   other's work, goes to the user with both positions, their evidence, what was tried, and a
   recommended choice. Work that does not depend on the answer continues.
-- **Leave a record another session can resume from.** After each round, update the run's decision
-  log (or `.hermetic/state/review-<branch>.md` outside an autonomous run; never `$TMPDIR`, which
-  the OS may purge) with the acceptance criteria,
-  the round number, the commit reviewed, each finding with its status and closing test, and the
-  next action. A resuming session checks the record against the current tree before trusting it.
+- **Leave a record another session can resume from.** After each round, write that round's note in
+  the vault (`config` skill, *Agent Working Records*), linked to the previous round's: the
+  acceptance criteria, the round number, the commit reviewed, each finding still open or closed in
+  this round with its status, owner and closing test, and the next action. A resuming session checks
+  the record against the current tree before trusting it.
 
 ## Agent Roster
 
@@ -303,9 +301,10 @@ Each feature branch is independent. No local merge — integration happens via P
 
 1. Command creates feature branch from its base — the default branch or a release branch such as `release-1.18.0` (or uses current)
 2. SE agent implements on feature branch (agent never touches git)
-3. When the task is finished and its checks pass, the main session commits (commands do not auto-commit; use `git-safe-commit` for branch-protection + secret detection), unless the user said they will commit themselves
-4. The main session then pushes the feature branch and opens the PR/MR against its base, ready for review, or updates the existing one
-5. Merge happens in GitHub/GitLab (not locally)
+3. After each agent run that changed files, and after each review round's note, the main session commits that run alone with the `Agent-Run` trailer (`commit-and-pr-text`) and pushes the feature branch, unless the user said they will commit themselves
+4. When the review–fix loop ends, the main session opens the PR/MR against its base, ready for review (or marks the draft ready, where the repository asks for one)
+5. Merge, auto-merge included, belongs to CI and the user; the agent never merges or enables auto-merge
+6. The merge must keep the branch's commits, because their `Agent-Run` trailers are mined for agent evals. On GitLab, turn squash off on the MR the agent opens, since a project that encourages squash ticks it by default: `glab api -X PUT "projects/:id/merge_requests/<iid>" -f squash=false`, then read back `glab api "projects/:id/merge_requests/<iid>" | jq .squash`, which must print `false`. Read the project's merge method too, `glab api "projects/:id" | jq -r .merge_method`: anything but `merge` (`rebase_merge`, `ff`) rewrites the branch's commit ids on merge. Say so in the report and the MR description; the vault notes still find their commits through the run ids of the `Agent-Run` trailers, but a commit id written anywhere else will not resolve on the default branch. Do not change the project's settings: they belong to its maintainers. When the project requires squash (`glab api "projects/:id" | jq -r .squash_option` prints `always`), the setting cannot be changed from the MR: say in the report that the trailers will not reach the default branch. On GitHub the repository settings allow merge commits only, so there is nothing to set on the PR
 
 ### Multi-Branch Per Ticket
 
@@ -324,7 +323,6 @@ Backend and frontend both follow the contract rather than each other, because th
 | Script | Purpose | Called By |
 |--------|---------|----------|
 | `.claude/bin/git-default-branch` | Detect project's default branch | Commands, `proj wt` |
-| `.claude/bin/git_safe_commit.py` | Commit with branch protection + secret detection | Commands |
 | `.claude/bin/git_safe_merge.py` | ff-only merge with dependency check (opt-in integration branch) | User (manual) |
 
 ### Separation of Concerns
@@ -332,10 +330,10 @@ Backend and frontend both follow the contract rather than each other, because th
 | Actor | Git Operations |
 |-------|---------------|
 | **Commands** | Branch creation |
-| **Main session** | Stage, commit, push, PR/MR creation and update |
+| **Main session** | A commit and a push per agent run; the PR/MR at the end of the review–fix loop |
 | **SE Agents** | None (code only) |
 | **Review Agents** | Read-only (diff, log) |
-| **User** | Merge (via GitHub/GitLab) |
+| **CI and user** | Merge and auto-merge |
 
 ### Commit and PR text
 

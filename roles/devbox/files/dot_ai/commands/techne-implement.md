@@ -193,16 +193,19 @@ engineer with the defect, then rerun the test writer on the fix. This is the rev
 If the engineer's run produced no behaviour change (a rename, a comment, a config value), skip this
 step and say so in one line.
 
-### 8. Show Changes
+### 8. Commit Each Agent Run
 
-After the agents complete successfully, show the user the changed files:
+After each agent that changed files — every engineer, then the test writer — commit that agent's
+files alone and push the feature branch (core §7), with the `Agent-Run` trailer of the
+`commit-and-pr-text` skill. When an agent's handoff carries a **Feedback** section, write it to the
+vault first and commit it with that run (`agent-communication`, *Feedback on Upstream Work*).
+Do not open the PR/MR yet: it is opened once, when `/techne-review` ends its loop.
+
+Show the user the result:
 
 ```bash
-git status --short
+git log --oneline "$DEFAULT_BRANCH"..HEAD
 ```
-
-Commit, push and the PR/MR follow the core's §7 git delivery; write their text with the
-`commit-and-pr-text` skill.
 
 ### 9. After Completion
 

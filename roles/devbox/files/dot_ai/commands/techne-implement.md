@@ -196,7 +196,7 @@ step and say so in one line.
 ### 8. Commit Each Agent Run
 
 After each agent that changed files — every engineer, then the test writer — commit that agent's
-files alone and push the feature branch (core §7), with the agent trailers of the
+files alone and push the feature branch (core §7), with the `Agent-Run` trailer of the
 `commit-and-pr-text` skill. When an agent's handoff carries a **Feedback** section, write it to the
 vault first and commit it with that run (`agent-communication`, *Feedback on Upstream Work*).
 Do not open the PR/MR yet: it is opened once, when `/techne-review` ends its loop.

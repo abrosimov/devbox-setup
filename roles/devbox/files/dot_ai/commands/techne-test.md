@@ -111,8 +111,8 @@ The agent will:
 
 ### 5. Commit the Run
 
-Commit the test writer's files alone and push the feature branch (core §7), with the agent
-trailers of the `commit-and-pr-text` skill; a **Feedback** section in its handoff goes to the vault
+Commit the test writer's files alone and push the feature branch (core §7), with the
+`Agent-Run` trailer of the `commit-and-pr-text` skill; a **Feedback** section in its handoff goes to the vault
 first (`agent-communication`, *Feedback on Upstream Work*). The PR/MR is opened when
 `/techne-review` ends its loop, not here.
 

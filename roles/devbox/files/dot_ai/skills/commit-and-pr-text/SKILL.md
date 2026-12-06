@@ -50,27 +50,29 @@ core.hooksPath` and `.git/hooks/`). When one does, do not add the key yourself.
 ## 3. Agent trailers
 
 In a run with agents, the main session commits after each agent run (core §7). Each such commit ends
-with git trailers, after a blank line and before any co-author lines, so that the history can be
-mined for agent evals (`git log --format='%(trailers:key=Agent,valueonly)'`):
+with one git trailer, `Agent-Run`, whose value is a JSON object on a single line, after a blank line
+and before any co-author lines. A trailer is a `Key: value` line git itself parses, so the history
+can be mined for agent evals without parsing prose:
 
 ```text
-Agent: software-engineer-go
-Agent-Step: review-fix
-Review-Round: 2
-Findings: R1-F3, R2-F1
-Vault-Note: agent_artifacts/2026/12/review-adhoc_export_retry-r2.md
+Agent-Run: {"agent":"software-engineer-go","step":"review-fix","round":2,"findings":["R1-F3","R2-F1"],"vault_note":"agent_artifacts/2026/12/review-adhoc_export_retry-r2.md"}
 ```
 
-| Trailer | Value | When |
-|---------|-------|------|
-| `Agent` | the agent's `name`, or `main-session` for its own change | always |
-| `Agent-Step` | `implement`, `test`, `review`, `review-fix`, `prove-finding` | always |
-| `Review-Round` | the round number | inside a review–fix loop |
-| `Findings` | the ids of the findings the commit proves or closes | when it proves or closes any |
-| `Vault-Note` | the vault-relative path of the note the commit adds or acts on | when there is one |
+```bash
+git log --format='%H %(trailers:key=Agent-Run,valueonly,separator=)' | jq -R 'split(" ") | {commit: .[0], run: (.[1:] | join(" ") | fromjson?)}'
+```
 
-Trailers name roles and vault notes, not the conversation, so they are not session history. The
-subject and body follow the rest of this skill.
+| Field | Value | When |
+|-------|-------|------|
+| `agent` | the agent's `name`, or `main-session` for its own change | always |
+| `step` | `implement`, `test`, `review`, `review-fix`, `prove-finding` | always |
+| `round` | the round number, an integer | inside a review–fix loop |
+| `findings` | the ids of the findings the commit proves or closes, an array | when it proves or closes any |
+| `vault_note` | the vault-relative path of the note the commit adds or acts on | when there is one |
+
+Leave a field out rather than write `null`. Write compact JSON with no line break: git ends a
+trailer value at the line end. The trailer names roles and vault notes, not the conversation, so it
+is not session history. The subject and body follow the rest of this skill.
 
 ## 4. PR/MR
 

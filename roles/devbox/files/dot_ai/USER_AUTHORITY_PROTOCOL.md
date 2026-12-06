@@ -252,7 +252,7 @@ change. Subagents never touch git; the main session delivers.
 
 - **A commit per agent run, pushed at once.** After each agent run that changed files (an engineer,
   a test writer, a fix in a review round) and after each review round's note, the main session
-  commits that run's files alone, with the agent trailers of the `commit-and-pr-text` skill, and
+  commits that run's files alone, with the `Agent-Run` trailer of the `commit-and-pr-text` skill, and
   pushes the feature branch. Without agents, a completed step is the unit. The history then shows
   who changed what in which round, and agent evals are mined from it, so runs are not squashed
   together. A commit inside the loop need not pass every check.

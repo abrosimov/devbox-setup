@@ -301,7 +301,7 @@ Each feature branch is independent. No local merge — integration happens via P
 
 1. Command creates feature branch from its base — the default branch or a release branch such as `release-1.18.0` (or uses current)
 2. SE agent implements on feature branch (agent never touches git)
-3. After each agent run that changed files, and after each review round's note, the main session commits that run alone with the agent trailers (`commit-and-pr-text`) and pushes the feature branch, unless the user said they will commit themselves
+3. After each agent run that changed files, and after each review round's note, the main session commits that run alone with the `Agent-Run` trailer (`commit-and-pr-text`) and pushes the feature branch, unless the user said they will commit themselves
 4. When the review–fix loop ends, the main session opens the PR/MR against its base, ready for review (or marks the draft ready, where the repository asks for one)
 5. Merge, auto-merge included, belongs to CI and the user; the agent never merges or enables auto-merge
 

@@ -86,7 +86,7 @@ The reviewer reports only; the main session delivers (core §7):
 
 - After each round, write the round's note to the vault (`config` skill, *Agent Working Records*),
   with the reviewer's **Feedback** section, and commit it with the `Agent-Run` trailer
-  `{"agent":"code-reviewer","step":"review","round":<N>,"vault_note":"<path>"}`.
+  `{"run":"<slug>/<n>","agent":"code-reviewer","step":"review","round":<N>,"vault_note":"<path>"}`.
 - Each test writer and engineer run inside the loop is committed on its own, naming the findings
   it closes in the trailer's `findings`, and pushed.
 - When the loop ends — no open finding, or a stop condition of the `workflow` skill — open the

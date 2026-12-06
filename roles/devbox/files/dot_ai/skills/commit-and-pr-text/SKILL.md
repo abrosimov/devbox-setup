@@ -55,15 +55,35 @@ and before any co-author lines. A trailer is a `Key: value` line git itself pars
 can be mined for agent evals without parsing prose:
 
 ```text
-Agent-Run: {"agent":"software-engineer-go","step":"review-fix","round":2,"findings":["R1-F3","R2-F1"],"vault_note":"agent_artifacts/2026/12/review-adhoc_export_retry-r2.md"}
+Agent-Run: {"run":"adhoc_export_retry/7","agent":"software-engineer-go","step":"review-fix","round":2,"findings":["R1-F3","R2-F1"],"vault_note":"agent_artifacts/2026/12/review-adhoc_export_retry-r2.md"}
 ```
 
 ```bash
-git log --format='%H %(trailers:key=Agent-Run,valueonly,separator=)' | jq -R 'split(" ") | {commit: .[0], run: (.[1:] | join(" ") | fromjson?)}'
+git log --format='%H %(trailers:key=Agent-Run,valueonly,separator=)' | jq -R 'split(" ") | {commit: .[0], trailer: (.[1:] | join(" ") | fromjson?)}'
 ```
+
+The `run` id names the agent run, not a commit, and it is fixed before the commit is made, so the
+vault notes in that same commit can carry it. A rebase, a fast-forward or a semi-linear merge
+changes every commit id but no commit message, so a note that names a run still finds its commit
+afterwards; only a squash loses it, which is why delivery turns squash off. Find a run's commits
+with:
+
+```bash
+git log --format='%H %(trailers:key=Agent-Run,valueonly,separator=)' | grep -F '"run":"adhoc_export_retry/7"'
+```
+
+The id is `<slug>/<n>`: `<slug>` as in the vault records (`config` skill, *Agent Working
+Records*), `<n>` one more than the number of distinct runs already on the branch:
+
+```bash
+git log "$DEFAULT_BRANCH"..HEAD --format='%(trailers:key=Agent-Run,valueonly,separator=)' | jq -R 'fromjson? | .run' | sort -u | wc -l
+```
+
+A run that needs a second commit (a correction before the next agent starts) reuses its id.
 
 | Field | Value | When |
 |-------|-------|------|
+| `run` | the run id, `<slug>/<n>` | always |
 | `agent` | the agent's `name`, or `main-session` for its own change | always |
 | `step` | `implement`, `test`, `review`, `review-fix`, `prove-finding` | always |
 | `round` | the round number, an integer | inside a review–fix loop |

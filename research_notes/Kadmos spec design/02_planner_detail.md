@@ -10,8 +10,9 @@ names (`product-shaping`, `spec_auditor`, `bounded-context`) are the planners'; 
 are the parents of KN, NE, CP, and D1, D2, D3 of planner D carry the posture, steward and analyst
 arrangements (`03_design_space.md § 2`). Marks as in the header of `01_goals.md`; also `[U]`
 unverified premise, `[M]` measured by the planner, `[G]` the goals file, `K/` a path in kadmos,
-`BIN/` `roles/devbox/files/dot_claude/bin/`. The planner files are removed from the tree; each
-section names its source lines in `git show 6800482:"research_notes/Kadmos spec design/<file>"`,
+`BIN/` `roles/devbox/files/dot_claude/bin/`. The planner files are superseded by this file and stay
+in the tree until the owner approves their removal; each section names its source lines, which are
+the same in the tree and in `git show 6800482:"research_notes/Kadmos spec design/<file>"`,
 with B = `02_planner_B_prose_first.md`, C = `02_planner_C_meaning_first.md`,
 D = `02_planner_D_agents_first.md`.
 

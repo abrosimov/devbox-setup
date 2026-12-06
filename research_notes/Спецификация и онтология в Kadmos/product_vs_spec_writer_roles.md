@@ -105,7 +105,7 @@ Cells join a [search] quotation with [recall] detail; the last column says which
 ### Inferences
 - The cost side attaches to **authority**, not to typing: sources criticise a writer who relays or decides by proxy, not a team member who writes down what the accountable person decided. A split in which the product role keeps the decision and a second party only applies form is the delegation Scrum explicitly permits; a split in which the writer also interviews the user is the proxy pattern the sources criticise.
 - The benefit side attaches to **one gate or one maintainer**, not to one author: Volere's gateway, IREB's glossary owner, OBO editors all leave authoring distributed. That maps onto "many writers + one steward/validator" rather than "one writer".
-- Kadmos's immutability rule (a note body is frozen once landed, changes are successor notes — sibling note `kadmos_entity_model.md:186-187`) reduces what a steward can do: it cannot fix a note in place, only raise successors or findings. Curation there is closer to auditing than to editing (inference).
+- Kadmos's immutability rule (a note body is frozen once landed, changes are successor notes — sibling note `kadmos_entity_model.md § 5`) reduces what a steward can do: it cannot fix a note in place, only raise successors or findings. Curation there is closer to auditing than to editing (inference).
 
 ### Gaps
 - No empirical study was found (or searched for) comparing defect or rework rates with and without a separate requirements author.
@@ -163,7 +163,7 @@ Applying the published criteria (descriptive, not a recommendation):
 | Same procedure needed by several agents? | Yes — at least six writers (§ A2) | No — one stance |
 | Published category it resembles | "Procedural knowledge … any agent can apply" → skill | "Specialized assistant" → agent or persona; with BMAD v7 as a precedent for persona-as-skill |
 
-- Cross-note **validation** (ids resolve, links exist, kinds match the contract) is a third thing: deterministic, so by "Building effective agents" ("simplest solution possible") it fits a script or validator before either an agent or a skill. The sibling note records that kadmos delegates validation to a separate tool, Lynkeus (`kadmos_entity_model.md:288`) [read, local].
+- Cross-note **validation** (ids resolve, links exist, kinds match the contract) is a third thing: deterministic, so by "Building effective agents" ("simplest solution possible") it fits a script or validator before either an agent or a skill. The sibling note records that kadmos delegates validation to a separate tool, Lynkeus (`kadmos_entity_model.md § 7`) [read, local].
 - Cross-note **curation that needs judgement** (duplicate requirements, contradictory decisions, glossary drift) resembles the evaluator half of evaluator-optimizer and the local `consistency_checker` pattern: read-only, independent context, reports findings.
 
 ### Gaps
@@ -193,7 +193,7 @@ Candidate note kinds a wider PM scope would need, with their linking chain (infe
 | Requirement, scenario, decision, open question | — | chain ends here | TPM / planner / several | Yes |
 
 - A requirement would then carry one upward link ("serves" a goal or opportunity) — the local template already has `**Goal served**:` per FR (`AG/technical_product_manager.md:367`), which is that link in prose form.
-- Kadmos decision D-007 ("3–5 cases before abstraction", sibling note `kadmos_entity_model.md:229`) cuts against introducing eight new kinds at once; the count of new kinds is itself a cost of option (c) in its wide form.
+- Kadmos decision D-007 ("3–5 cases before abstraction", sibling note `kadmos_entity_model.md § 6`) cuts against introducing eight new kinds at once; the count of new kinds is itself a cost of option (c) in its wide form.
 
 ### Gaps
 - Whether the owner wants strategy/roadmap artefacts in the vault at all is not stated in any file read.

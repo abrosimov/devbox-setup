@@ -196,7 +196,9 @@ findable; a new session must be able to resume from the corpus alone.
 ## 9. Why the design run repeated itself, and the rule for the next run
 
 Kind: the orchestrator's account of its prompts (causes 1–6) and the trim planner's additions (7–9);
-a rule is a recommendation, not an owner statement. Cluster ids are the trim run's. H =
+a rule is a recommendation, not an owner statement. Cluster ids (DR-, DU-, DD-) are rows of the
+trim run's review maps; the maps were scaffolding and are not in the corpus, so the ids resolve
+nowhere here and show only how many clusters a cause produced. H =
 `git show 6800482:"research_notes/Kadmos spec design/01_goals.md"` lines 397–447.
 
 | # | Cause | Clause | Clusters | Rule for the next run |

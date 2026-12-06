@@ -1,0 +1,173 @@
+# Owner brief and shared handoff (read first, every agent)
+
+This file is the handoff carrier for a multi-agent design study (FPF A.15.10: it holds the question,
+the governing method, what is established, the material, and the next operation). It is written by
+the orchestrator from the owner's own messages. Owner statements are quoted in Russian and are
+authoritative; the English glosses are the orchestrator's reading and are marked where uncertain.
+
+## 1. The question
+
+Design *options* (not an implementation) for how a software project's specification is kept in a
+kadmos vault and how three agents write it:
+
+- changes to **kadmos itself** (new or reworked note kinds, relations, identifiers, lifecycle rules) —
+  made directly in kadmos, **not** filed as feature requests ("не как fr");
+- changes to the **agents** in devbox-setup: `technical_product_manager`, `domain_expert`,
+  `domain_modeller` (and whatever consumes their output).
+
+The specification may span several domains; it is kept as short notes; it links to existing kadmos
+entities (decisions, open questions, ...); it has a glossary and an ontology that develop over time;
+the requirement entity may be reworked. The deliverable of the whole study is a **top-3 of whole
+options with their advantages and drawbacks** for the owner to choose from. Nothing is implemented.
+
+## 2. Owner statements (verbatim, authoritative)
+
+Original task:
+> Их артефакты нужно завязать на cadmos. Для этого нам нужно продумать изменения в них и новые
+> сущности в kadmos, для того, чтобы была возможность вести спецификацию проекта (мульти домен
+> возможен) в формате коротких заметок, связать их с уже существующими сущностями в cadmos
+> (decisions, open questions, etc), потенциально переработать сущность requirements, если таковая
+> есть. Нотация спецификации, построение глоссария и онтологии, её развитие во времени, и пр. За
+> основу можно взять req42 и альтернативы.
+
+On keys:
+> Особенно интересно как давать ключи, возможно схема cadmos должна быть расширена — термы со
+> счётчиками недостаточны/неудобны.
+
+On the TPM role:
+> возможно ли что нам нужно заменить tpm на более общего агента или же выкинуть и сделать spec
+> writer. Хотя агент product manager всё равно будет нужен для формулирования требований,
+> стратегии, метрик и пр.
+
+After the research report (the constraints for THIS study):
+> D-015 и D-033 мы можем пересмотреть и расширить. Числовые номера у DECISION/INV/etc могут быть
+> оправданы в части случаев, но лишни в другой. Соответственно мы можем думать в сторону составных
+> Id (например как в том же fpf), которые в т.ч. могут быть развёрнуты в путь до файла в kadmos.
+> Счётчики будут выдаваться автоматикой, когда lynkeus будет внедрён сюда на постоянной основе.
+> По поводу B.5.WN: тут есть нюанс в том, что мы работаем в obsidian, и заметка — это единица
+> смысла, да. Но читать это будут не только люди, но и агенты + kadmos, не забываем, является
+> obsidian vault, поэтому и связывать заметки мы можем и должны через obsidian links внутри одного
+> инстанса kadmos, сохраняя связность текста. Сейчас часто ссылки идут в тексте в скобках после
+> объяснения.
+> Предлагаю принять это во внимание и потом подумать над вариантами изменения как в kadmos (не как
+> fr), так и в агентов, чтобы найти хорошее решение.
+
+## 3. Orchestrator's reading of those constraints
+
+1. **Identifier rules are open.** D-015's clause "one primary-key timestamp, typed handle in
+   `aliases`, no letter sub-ids" may be revised and extended. Numeric counters may stay where they
+   earn their place (e.g. decisions) and be dropped where they add nothing. **Composite ids in the
+   manner of FPF pattern ids** (`A.15.10`, `C.32.ADR`, `GOALS.7`, `PSDA.1`) are an explicitly
+   invited direction, including ids that **expand deterministically into a file path** in the vault.
+2. **Counters will be minted by automation** (Lynkeus, once adopted permanently). Do not optimise a
+   design around manual `max+1` minting or branch collisions as if they were permanent; do say what
+   each option requires of Lynkeus.
+3. **D-033** (body immutability is the only mutation mode; buried, superseded by D-064 which keeps
+   the rule) is named by the owner as revisable. UNCERTAIN: the orchestrator's previous message cited
+   "D-015 and D-003", so the owner may have meant D-003 (no numeric directory prefixes). Treat both
+   readings as live: a candidate MAY propose a bounded extension of mutation modes (e.g. for a
+   glossary) if it argues why, and MUST say which of its features depend on that; a candidate that
+   keeps D-064 intact must say what that costs. Never rely silently on either reading.
+4. **Notes are Obsidian notes and units of meaning, read by humans and by agents.** Within one
+   kadmos instance, notes are connected by Obsidian links (wikilinks) **woven into the prose so the
+   text stays coherent**. The owner observes that links today often trail in parentheses after an
+   explanation; the orchestrator reads this as a defect to design away (link in the sentence where the
+   thing is named), not as a convention to keep. FPF B.5.WN ("Develop Lines of Thought with Notes",
+   FPF-Spec.md line ≈48961) applies with this nuance. Cross-vault and code-to-note links remain
+   `kadmos://` links / `ariadne-kadmou[...]` per accepted kadmos D-065.
+5. **A product-manager capability stays** (requirements formulation, strategy, metrics). Whether it
+   is the current TPM agent, a broader agent, a skill, or a main-session posture is open; a pure
+   "spec writer" without authority over content was the worst-supported option in the research.
+
+## 4. Established material (read what your task needs; do not re-research)
+
+- Research report (Russian, ~140 KB): `/home/user/devbox-setup/reports/Спецификация и онтология в Kadmos.md`
+- Research notes, one file per strand, with read/search/recall tags:
+  `/home/user/devbox-setup/research_notes/Спецификация и онтология в Kadmos/`
+  (`kadmos_entity_model.md`, `current_agents_and_artifacts.md`, `fpf_patterns.md`,
+  `req42_and_requirements_templates.md`, `requirements_as_linked_notes.md`,
+  `glossary_ontology_evolution.md`, `identifier_schemes.md`, `product_vs_spec_writer_roles.md`)
+- kadmos repository (read-only): `/home/user/kadmos` — `.vault-spec.txtpb`, `standards/`,
+  `decisions/`, `graveyard/`, `roadmaps/note-kinds/`, `roadmaps/identifiers/`, `requests/`,
+  `templates/`, `vocabulary/`. Accepted decisions that shape the design: D-007 (3–5 concrete cases
+  before an abstraction), D-042 (identity and paths permanent), D-043/D-056 (one home per kind),
+  D-054/D-064 (landed body immutable, change by successor, burial), D-065 (links: wikilinks inside a
+  vault, `kadmos://` by path across vaults, `ariadne-kadmou[<kadmos-link>]` from code; cross-vault
+  term registry rejected), D-020 (no manual indexes), D-061 (no tags), D-006/D-013 (Latin aliases,
+  English documents), D-015 (see above). The descendant vaults daidalos, apme, nomos are NOT
+  available here.
+- devbox-setup repository (read-only): `/home/user/devbox-setup` — agents in
+  `roles/devbox/files/dot_ai/agents/`, skills in `roles/devbox/files/dot_ai/skills/`
+  (`config/SKILL.md` holds the delivery-unit table, stale against D-065).
+- FPF (vendored edition; cite ITS ids, several popular FPF terms are retired in it):
+  `/home/user/devbox-setup/roles/devbox/files/dot_ai/skills/fpf-thinking/references/`
+  - Core: `FPF-Spec.md` (142k lines; lines are long). Never load it whole. Find a pattern with
+    `grep -n -E '^## <ID> ' FPF-Spec.md`, list its `###` headings, read Problem frame, Solution and
+    Conformance Checklist up to the `<ID>:End` heading. Line numbers in this edition:
+    A.1.STM 4203 · A.7 26512 (one-page review at 26850) · A.15.10 33900 · B.5.WN 48961 ·
+    B.5.2 52018 (B.5.2.1 NQD 52568) · C.28.CM 72028 · C.32 80231 (C.32.PAD 84139, C.32.ADR 84507) ·
+    C.38 87146 · C.39 87367 · C.40 89855 · E.23 123234 · F.9 / F.13 / F.17 / F.18 (term work).
+  - DPFs: `DPFs/DECISION-DESIGN-PRINCIPLES-FRAMEWORK.md` (PSDA.*; PSDA.1 at line 462),
+    `DPFs/Management DPF Suite/GOAL-CONSTRUCTION-AND-REGULATION-PRINCIPLES-FRAMEWORK.md`
+    (GOALS.7 at line 868), `DPFs/Management DPF Suite/STRATEGY-PRINCIPLES-FRAMEWORK.md`
+    (STR.18 at line 354).
+  - Reading rules: `USING-FPF.md` and `../SKILL.md`.
+
+## 5. Governing method (set by the owner)
+
+Orchestration follows A.15.10 (every handoff carries the question, the method, what is established
+vs tentative, the material and the next operation). **A.7 is mandatory for every agent**: keep
+description / method / capability / work, role / holder, episteme / carrier, and — for this subject —
+note (carrier) / statement (claim) / concept / term (designation) / identifier / path distinct, and
+run the A.7 one-page review on your own result before returning it.
+
+1. Goals and their justification — GOALS.7, A.1.STM, C.28.CM.
+2. Planning — PSDA, B.5.2, C.40, C.32, C.39, C.38; search for synergy between options so that each
+   point yields more advantage and the drawbacks are closed.
+3. Candidate review — A.7, STR.18, E.23.
+4. Acceptance — A.7, STR.18.
+
+Then the orchestrator presents the top 3 options with advantages and drawbacks to the owner.
+
+## 6. Rules for every agent
+
+- Read-only everywhere except your own output file in
+  `/home/user/devbox-setup/research_notes/Kadmos spec design/`. No commits, no edits to kadmos or
+  devbox-setup, no installs, no make targets.
+- Network reaches only github.com, raw.githubusercontent.com and web search; the research is done —
+  work from the material above.
+- Apply an FPF pattern by reading its Solution and checklist in the vendored file; cite the id and
+  say in one line what it changed in your result. Do not decorate with FPF vocabulary; write the
+  result in plain English about kadmos and the agents.
+- Mark every statement as fact (with path), research finding (with its read/search/recall tag), or
+  your inference. Do not present an inference as settled.
+- Show concrete examples: a real-looking note with frontmatter and prose with woven wikilinks, an
+  id and the path it expands to, a supersession, a cross-domain homonym.
+- Final message to the orchestrator: where the file is, a summary a decision-maker can use, what is
+  tentative, what you could not do.
+
+## 7. Owner ruling received after stage 1 (supersedes point 3 of section 3)
+
+Owner, verbatim:
+> Неизменяемость остаётся, меняться могут только ссылки на другие заметки для актуализации и
+> принятия решения о том, а валидна ли заметка в новом контексте. Т.к. если у нас есть 3 связанные
+> заметки, и две из них мы пересмотрели, похоронив старые и создав новые, то встаёт вопрос об
+> актуальности третьей заметки.
+
+Reading (orchestrator):
+- **Body immutability stays** (D-054/D-064). No candidate may rely on in-place edits of a landed
+  statement, append-only sections, or version bumps. The earlier uncertainty about D-033 is closed
+  in this sense; only the identifier rules (D-015) remain open for extension.
+- **The one admitted change to a landed note is its links to other notes**: a link may be updated to
+  point at the successor of a note that was superseded and buried. This is an extension of today's
+  rule (kadmos does not repoint links in landed bodies; they resolve as `stale`).
+- **Repointing is not mechanical — it is the occasion of a judgement**: when notes a third note
+  depends on have been revised, someone must decide whether the third note is still valid in the new
+  context. The owner's case: three linked notes, two are revised (old ones buried, new ones created);
+  the question of the third note's currency arises. Every candidate must design this explicitly:
+  how the affected dependents are found, who decides (role), what the outcomes are (still valid →
+  links repointed, with what trace; no longer valid → successor written; undecided → what state it is
+  in meanwhile and how a reader sees it), how the decision is recorded without editing the statement,
+  what distinguishes a link in prose from a relation in frontmatter for this purpose, and what
+  Lynkeus must detect and enforce (e.g. a landed body diff that touches anything but link targets).
+- Treat this as reference scenario **S9** in addition to S1–S8.

@@ -1,9 +1,11 @@
 # Owner brief and shared handoff (read first, every agent)
 
-This file is the handoff carrier for a multi-agent design study (FPF A.15.10: it holds the question,
-the governing method, what is established, the material, and the next operation). It is written by
-the orchestrator from the owner's own messages. Owner statements are quoted in Russian and are
-authoritative; the English glosses are the orchestrator's reading and are marked where uncertain.
+Answers: what the owner asked and ruled, in his words, and how the design run and the trim run were
+set up (uses: resuming the work; checking a claim against the owner's words; setting up the next run).
+
+Kind: owner statements — the Russian quotations in § 2, § 7 and § 8, which are authoritative; every
+other sentence is the orchestrator's reading or the run's method, written by the orchestrator from
+the owner's messages for a multi-agent design study (FPF A.15.10), and is marked where uncertain.
 
 ## 1. The question
 
@@ -62,12 +64,8 @@ After the research report (the constraints for THIS study):
 2. **Counters will be minted by automation** (Lynkeus, once adopted permanently). Do not optimise a
    design around manual `max+1` minting or branch collisions as if they were permanent; do say what
    each option requires of Lynkeus.
-3. **D-033** (body immutability is the only mutation mode; buried, superseded by D-064 which keeps
-   the rule) is named by the owner as revisable. UNCERTAIN: the orchestrator's previous message cited
-   "D-015 and D-003", so the owner may have meant D-003 (no numeric directory prefixes). Treat both
-   readings as live: a candidate MAY propose a bounded extension of mutation modes (e.g. for a
-   glossary) if it argues why, and MUST say which of its features depend on that; a candidate that
-   keeps D-064 intact must say what that costs. Never rely silently on either reading.
+3. **D-033 / D-003: which rule the owner reopened.** Closed by § 7: body immutability stays; only
+   D-015's identifier clause is open.
 4. **Notes are Obsidian notes and units of meaning, read by humans and by agents.** Within one
    kadmos instance, notes are connected by Obsidian links (wikilinks) **woven into the prose so the
    text stays coherent**. The owner observes that links today often trail in parentheses after an
@@ -81,7 +79,8 @@ After the research report (the constraints for THIS study):
 
 ## 4. Established material (read what your task needs; do not re-research)
 
-- Research report (Russian, ~140 KB): `/home/user/devbox-setup/reports/Спецификация и онтология в Kadmos.md`
+- Research report (Russian, ~140 KB at commit `6800482`, which is what the design run read; since the
+  trim run the file is an index of the notes): `/home/user/devbox-setup/reports/Спецификация и онтология в Kadmos.md`
 - Research notes, one file per strand, with read/search/recall tags:
   `/home/user/devbox-setup/research_notes/Спецификация и онтология в Kadmos/`
   (`kadmos_entity_model.md`, `current_agents_and_artifacts.md`, `fpf_patterns.md`,
@@ -171,3 +170,48 @@ Reading (orchestrator):
   what distinguishes a link in prose from a relation in frontmatter for this purpose, and what
   Lynkeus must detect and enforce (e.g. a landed body diff that touches anything but link targets).
 - Treat this as reference scenario **S9** in addition to S1–S8.
+
+## 8. Owner statements on the trim run (after the design run)
+
+Owner, verbatim; the two words in square brackets are the orchestrator's reading of typos, not the
+owner's spelling:
+
+> "он заложен в устройство прогона" где? Я хочу его искоренить.
+> Ну давай запустим агентов по текущим документам по известному алгоритму только [ревью] сначала, а
+> потом уже урезание известным PSDA, B.5.2, C.40, C.32, C.39 и C.38 из fpf-thinking.
+> И про F.19, C.11.DUA, C.39.QR, A.15.10, A.6.3.CSC и [NSTD] не забудь при урезании текстов.
+
+Orchestrator's reading (two words were typos and are read as marked): review the current documents
+first; then cut. Planning of the cut uses PSDA, B.5.2, C.40, C.32, C.39, C.38; the cutting of texts
+uses F.19, C.11.DUA, C.39.QR, A.15.10, A.6.3.CSC and NSTD. "The known algorithm" is: goals with
+justification (GOALS.7, A.1.STM, C.28.CM) → planning → review (A.7, STR.18, E.23) → acceptance
+(A.7, STR.18); A.7 is mandatory for every agent; orchestration follows A.15.10.
+
+Earlier owner statements that still bind, in the orchestrator's paraphrase (not quotations): no
+artefact may be lost — Git history at commit `6800482` satisfies this, so removed text is not
+copied; the owner is partway through `06_acceptance.md` and will send questions later, so that
+document's content, the questions В1–В6 and his reading position (`../README.md`) must stay
+findable; a new session must be able to resume from the corpus alone.
+
+## 9. Why the design run repeated itself, and the rule for the next run
+
+Kind: the orchestrator's account of its prompts (causes 1–6) and the trim planner's additions (7–9);
+a rule is a recommendation, not an owner statement. Cluster ids are the trim run's. H =
+`git show 6800482:"research_notes/Kadmos spec design/01_goals.md"` lines 397–447.
+
+| # | Cause | Clause | Clusters | Rule for the next run |
+|---|---|---|---|---|
+| 1 | each planner candidate had to be whole; the shared base retold twelve times | H 403–418 | DU-1…31, 33…36, 38, 39; DD-4…9, 11, 14 | the shared base is written once, before the planners; a candidate states its differences |
+| 2 | scenarios walked per candidate | H 413–414; § 6 | DU-15, 37; DD-6 | one walk per value of the axis the outcome depends on |
+| 3 | the synthesis re-described five candidates | not in the corpus | DU-8…32, 34…38; DD-12, 14, 22 | a synthesis writes axes, lineage and combinations, and links the rest |
+| 4 | the revision was a new self-contained file | not in the corpus | DU-1, 8, 10…17, 19…27, 29, 34…37, 39; DD-1…3, 11…13, 15…19 | a later stage edits the earlier file; Git keeps the old one |
+| 5 | reviews quoted; the revision restated every finding | not in the corpus | DU-6; DD-1…5, 10, 21…24 | a review cites `file § heading`; a finding is one ledger row |
+| 6 | acceptance file and README self-contained; hand-backs were summaries | § 6, last rule | DU-2, 7, 11, 14, 15, 17, 21, 24, 29, 34…36; DD-2…22, 25…28 | entry files route; a hand-back is a path and five lines |
+| 7 | research: a report over the notes, a takeaway per section | not in the corpus | DR-24, 25, 28, 29 | notes and an index only |
+| 8 | parallel agents re-read the same repositories | § 4 | DR-1…23; DU-6 | each repository fact gets one home file before parallel work |
+| 9 | each agent carried its own legend, pattern trail, self-review, unverified list | § 5; § 6 rules 3, 4; H 418 | DR-26, 27; DU-1, 5, 34, 35, 39; DD-20, 25…27 | one legend and one unverified list per run; one kind line per file |
+
+The reviewers on the set-up:
+
+- Review 1: "No STR.18 or E.23 judgement — the second reviewer's lens."
+- Review 2: "Review 1's findings were not available to me, so overlaps and contradictions with them are unresolved."

@@ -2,22 +2,21 @@
 
 Source: local repository `/home/user/kadmos` (shallow clone, HEAD `408316f` "CAD-FR-34: one note per review round"), 309 tracked files. All paths below are relative to that repository. "Adopted" = stated in a live `.vault-spec.txtpb`, an `active` standard or an `accepted` decision. "Planned" = a `roadmap-item` with `status: planned`/`spike` or a request with `status: proposed`. "Buried" = lies under `graveyard/`.
 
-## 1. What note kinds/subtypes exist today
+Kind: research finding — a reading of the kadmos repository at the commit above; nothing here is an owner decision. It answers "what does kadmos hold and what has it decided today" for whoever implements the chosen option or checks a claim about kadmos. Shortened; the fuller text is `git show 6800482:"research_notes/Спецификация и онтология в Kadmos/kadmos_entity_model.md"`.
 
-### Takeaway
-Kadmos registers 17 kind names in the root specification; 15 have a contract in a home directory, `agent-artifact` has a name and templates but no contract or home, and `term` has a contract but zero notes. There is **no** kind for a specification, an internal requirement, an invariant, a scenario, a work item, a research note, an ADR or a glossary; the only "requirement" is the cross-repository feature request (`external-feature-requirement`, ids `CAD-FR-NN`).
+## 1. What note kinds/subtypes exist today
 
 ### Cited Findings
 
 **Schema carrier and universal frontmatter**
 - The schema is stated once, in `.vault-spec.txtpb` files in the Lynkeus language `vault.v0`: a root `RootSpec` plus per-directory `DirectorySpec` deltas; a kind contract is declared in the directory that holds notes of the kind, never at the root, and a kind has one home directory — `.vault-spec.txtpb` lines 1-4; `decisions/2026/10/D-051-kadmos-states-its-schema-in-the-vault-package.md`; `decisions/2026/10/D-043-a-subtype-has-one-home-directory.md`.
-- Registry (`admits`) of kind names: `decision`, `open-question`, `deliberation`, `position`, `objection`, `standard`, `interaction-rule`, `principle`, `changelog-entry`, `roadmap-item`, `state-snapshot`, `harvest-candidate`, `katoptron-case`, `katoptron-behaviour-case`, `external-feature-requirement`, `term`, `agent-artifact` — `.vault-spec.txtpb` lines 5-25.
+- Registry (`admits`): the 17 kind names of the table below — `.vault-spec.txtpb` lines 5-25.
 - Roles: identity = `note_id`; kind claim = `subtype`; typed id = `aliases` — `.vault-spec.txtpb` `roles {}`.
 - Baseline every note carries: `note_id` (required, unique vault-wide, quoted string of 14 or 17 ASCII digits), `type` (required, non-empty; values in use are `meta` and `note`), `subtype` (required), `created` (required date), `language` (required, `ru`|`en` in the source vault; `en` only in the descendant spec), `gov_self_evolvement` (required boolean), `aliases` (optional), `retention` (optional), `retained_from` (optional) — `.vault-spec.txtpb` `baseline {}`; `distribution/vault_spec.txtpb` line 55.
 - Root field set is OPEN, each kind narrows to a CLOSED field set; property names must be lower snake_case — `.vault-spec.txtpb` (`FIELD_SET_POLICY_OPEN`, `PROPERTY_NAME_POLICY_LOWER_SNAKE_CASE`) and every directory spec (`FIELD_SET_POLICY_CLOSED`).
 - "Lynkeus has no two-level kind (gap G-1): the kind is `subtype`; what the two levels mean is the ontology work" — comment in `.vault-spec.txtpb` lines 50-51; `roadmaps/lynkeus-schema-migration/09-type-and-subtype.md`.
 - `tags` is removed and not declared — `decisions/2026/11/D-061-no-tags-no-lynkeus-pin-and-pinax-accepted.md`. (`templates/note_template.md` still carries `tags: []` — stale.)
-- `note_id` allocation: creation timestamp `yyyymmddHHMMSS`, plus a three-digit suffix if claimed; typed handle = highest existing number of that prefix + 1 counted across live dir, `archive/` and `graveyard/`, never reused — `.agents/skills/write-decision-or-open-question/SKILL.md` § Allocate identity.
+- `note_id` and typed-handle allocation, widths and the identifier census: `identifier_schemes.md § A1`.
 - Every note has a kind; an undeclared kind is an error, not an exemption — `decisions/2026/10/D-056-every-note-has-a-kind.md`.
 
 **Kind-by-kind table** (home, id, fields beyond baseline, status values, body, census at HEAD)
@@ -42,7 +41,7 @@ Kadmos registers 17 kind names in the root specification; 15 have a contract in 
 | `term` | `vocabulary/` | `TERM`, width 3 | `bounded_context` (required, untyped) — nothing else | none declared | none; no template | **0** |
 | `agent-artifact` | no home; "placed by the adopting project" | none | no contract; templates carry `note_role`, `artifact_kind` (`research`\|`proposal`\|`review`\|`retrospective`), `publication_status`, `status`, `authorship: agent`, `assistant`, `source_refs`, `related` | (templates: `active`) | Templates: Objective / Output / Sources And Limits | 0 |
 
-Sources for the table: `decisions/.vault-spec.txtpb`, `open_questions/.vault-spec.txtpb`, `deliberations/.vault-spec.txtpb`, `standards/.vault-spec.txtpb`, `interaction/.vault-spec.txtpb`, `changelog/.vault-spec.txtpb`, `roadmaps/.vault-spec.txtpb`, `state/.vault-spec.txtpb`, `harvest_insights/.vault-spec.txtpb`, `katoptron/.vault-spec.txtpb`, `requests/.vault-spec.txtpb`, `vocabulary/.vault-spec.txtpb`, root `.vault-spec.txtpb` lines 26-29; `templates/*.md`; `standards/deliberation.md`; `standards/changelog-imprint.md`; `standards/agent-contributions.md`. Census: counted from `type:`/`subtype:` frontmatter of all tracked `.md` notes at HEAD.
+Sources for the table: the `.vault-spec.txtpb` of each home directory named in it and of the root (lines 26-29); `templates/*.md`; `standards/deliberation.md`; `standards/changelog-imprint.md`; `standards/agent-contributions.md`. Census: counted from `type:`/`subtype:` frontmatter of all tracked `.md` notes at HEAD.
 
 - A 16th in-use subtype `plan` (one note, `roadmaps/cadmus-iwe-split/plan.md`) is declared nowhere and is a known finding — `roadmaps/.vault-spec.txtpb` comment; D-048 clause 8.
 - Subtypes `rule` and `moc` are removed, with all index notes; kadmos gets no index notes, Maps of Content, `rule` notes or state snapshots — D-051 clause 3; `AGENTS.md` § Notes; `decisions/2026/08/D-020-state-and-manual-index-retirement.md`.
@@ -59,7 +58,6 @@ Sources for the table: `decisions/.vault-spec.txtpb`, `open_questions/.vault-spe
 - In a deliberation each move has one author; only a human raises `move_budget`; an agent does not paraphrase a human move — `standards/deliberation.md` §§ The root note, Authorship.
 - Agents do not author human assessment or rewrite human prose; placement of agent artefacts is owned by the adopting project — `standards/agent-contributions.md`.
 - Katoptron retention is initiated only by the observer, never by an agent — `decisions/2026/10/D-044-katoptron-retention-is-initiated-by-its-observer.md`.
-- Changelog entries are generated by an external tool, not hand-written — `standards/changelog-imprint.md`.
 
 ### Inferences
 - The `type` values `meta` vs `note` split the kinds into "the vault's own governance" (decision, standard, roadmap-item, changelog-entry, principle…) and "content" (open-question, deliberation, request, katoptron). The split is declared-but-undefined ("ontology work"), so a new specification/term kind has no rule telling it which `type` to take. (`templates/decision_template.md` uses `meta`; `templates/open_question_template.md` uses `note`.)
@@ -72,16 +70,13 @@ Sources for the table: `decisions/.vault-spec.txtpb`, `open_questions/.vault-spe
 
 ## 2. What link/relation types exist
 
-### Takeaway
-There are three link mechanisms: Wikilinks inside one vault, `kadmos://<authority>/<path>[#fragment]` links across vaults / from outside a note body, and `ariadne-kadmou[<kadmos-link>]` comments from code to a note. Relations are **frontmatter edge fields with fixed names per kind**; there is no general typed-relation vocabulary, the earlier `implements|tests|evidences` relations and `anchored_by` were removed by D-065, and notes never link into code.
-
 ### Cited Findings
 - Wikilinks stay the form between notes of one vault; the kadmos link is used from one vault into another, into the referring vault from outside a note body, and from code — `standards/kadmos-links.md` intro; `decisions/2026/11/D-065-one-kadmos-link-format-and-code-links-without-slugs.md` clause 1.
 - Grammar `kadmos://<authority>/<path>[#<fragment>]`; authority = `oikos` (reserved for the referring vault; for code, the vault of the code's own repository) or the local name of a **direct** dependency from the vault's Pinax manifest; path = target's active path relative to vault root with `.md`, never a retention root; fragment = `#<heading>` or `#^<block-id>`; line numbers are not addresses — `standards/kadmos-links.md` § Grammar.
 - In a note body it is a Markdown link with free text; in frontmatter a plain string (declared as string until `vault.v0` has a field kind that checks the grammar) — `standards/kadmos-links.md` § Where a link stands in a note.
 - Code link: a comment `ariadne-kadmou[<kadmos-link>]`, e.g. `// ariadne-kadmou[kadmos://oikos/decisions/2026/11/x.md#Decision]`; "The link carries no slug and no relation… A note does not link into code" — `standards/kadmos-links.md` § Links from code; D-065 clause 5 ("slugs and relations carry no meaning… `anchored_by` does not return").
 - Resolution outcomes: `resolved` (passes), `stale` (target under `archive/`/`graveyard/`; reported, does not fail), `renamed` (reported), `missing` (fails), `not a direct dependency` (fails) — `standards/kadmos-links.md` § Resolution; enum `ResolutionOutcome` in `proto/cadmus/v1/conformance.proto`; vectors in `standards/kadmos_links_vectors.txtpb` (which use the example `kadmos://nomos/invariants/INV-00007-single-writer.md#Statement` and `#^single-writer`).
-- A link to a buried/archived note stays valid and is expected; a link in a landed body is not edited to follow a *replaced* target (only a *moved* one) — `standards/kadmos-links.md` § Resolution; `decisions/2026/11/D-062-links-in-a-landed-body-follow-a-moved-target.md`.
+- A link to a buried/archived note stays valid and is expected; a link in a landed body is not edited to follow a *replaced* target (only a *moved* one) — `standards/kadmos-links.md` § Resolution; `decisions/2026/11/D-062-links-in-a-landed-body-follow-a-moved-target.md`. This is kadmos's rule today; the owner has since ruled that links to other notes may change (`../Kadmos spec design/00_owner_brief.md § 7`), and the candidate rule that would replace it is `../Kadmos spec design/05_revised_candidates.md § 2.2`.
 - Dependencies: declared by hand in the Pinax manifest; lock = OCI index; "Pinax moves bytes and Lynkeus judges state"; a vault with no manifest links only to `oikos` — `standards/kadmos-links.md` § Dependencies.
 - Frontmatter edge fields in force (all `target_kinds {}` empty, i.e. untyped targets; `must_resolve: true` unless noted): `supersedes`/`superseded_by` (decision, declared as inverses; also position, deliberation, standard, interaction-rule, principle, open-question, katoptron-behaviour-case), `resolved_by` (open-question, deliberation), `blocks` (open-question), `about`, `interim_rule`, `escalated_to` (deliberation), `deliberation`, `eliminated_by`, `adopted_by` (position), `against`, `cites`, `overruled_by`, `gap_question` (objection), `origin` (principle), `related`, `evolved_from`, `source_refs` (katoptron), `previous_snapshot` (state-snapshot), `conversation` (historical, `must_resolve: false`) — the directory `.vault-spec.txtpb` files listed in §1.
 - On `external-feature-requirement`, `resolved_by`, `supersedes`, `blocked_by`, `co_requesters` are plain strings/lists, not edges (values in use: `"D-065"`, `"[[D-064-...]]"`, `[J-4]`, `[OQ-001]`) — `requests/.vault-spec.txtpb`; e.g. `requests/2026/09/26/nomos/CAD-FR-05-typed-relation-kind.md`, `CAD-FR-03-...md`.
@@ -103,14 +98,11 @@ There are three link mechanisms: Wikilinks inside one vault, `kadmos://<authorit
 
 ## 3. Does a "requirement" entity exist, and in what form
 
-### Takeaway
-Only as `external-feature-requirement` (a cross-repo request, `CAD-FR-01`…`CAD-FR-34`, living in `requests/`). Internal requirements, invariants, scenarios, work streams, specifications, ADRs and research notes exist **only as planned roadmap items and proposed requests**; none is adopted, and the key request (CAD-FR-19) was explicitly left to "a decision of its own" after D-065 removed the relations it relied on.
-
 ### Cited Findings
 - `external-feature-requirement`: path `requests/<yyyy>/<mm>/<dd>/<from>/<requirement_id>-<slug>.md`; sections Need ("what the requester cannot do today"), Requirement ("One testable statement of the capability"), Acceptance (observable checks), Anchors (path or id in the receiving repository) — `requests/.vault-spec.txtpb`; `templates/external_feature_requirement_template.md` (which still says `to: cadmus`).
 - Its lifecycle: `proposed|accepted|deferred|rejected|done|superseded`; a superseded one is buried but, unlike other kinds, "the requirement kind has no such field [`superseded_by`] and is buried only" — `.vault-spec.txtpb` comment before `implications` and the second `implications` block.
 - Requesters seen in `requests/`: `nomos`, `agents-hooks-guard`, `warp-and-weft`, `apme`, `daidalos`, `devbox-setup`. Status census: CAD-FR-03 `rejected` (by D-064), CAD-FR-05 `accepted` (D-065), CAD-FR-14 `rejected` (D-065); all other 31 `proposed`.
-- `REQ-`, `SC-`, `WS-` ids appear nowhere as kadmos notes; `INV-`/`SC-` appear only as examples from other repositories (`nomos` vector `INV-00007-single-writer`; daidalos `INV-00017`, `INV-00035`, `SC-00014`…`SC-00052`) — `standards/kadmos_links_vectors.txtpb`; `requests/2026/11/29/daidalos/CAD-FR-32-...md`. So descendants (daidalos, nomos) already keep invariant/scenario notes with 5-digit handles under their own schemas.
+- `REQ-`, `SC-`, `WS-` ids appear nowhere as kadmos notes; `INV-`/`SC-` appear only as examples from other repositories (`nomos` vector `INV-00007-single-writer`; daidalos `INV-00017`, `INV-00035`, `SC-00014`…`SC-00052`) — `standards/kadmos_links_vectors.txtpb`; `requests/2026/11/29/daidalos/CAD-FR-32-...md`. Inference: daidalos keeps invariant and scenario notes with 5-digit handles (its own request says so); the `nomos` identifier is an illustration in a conformance-vector file, not an observation of that vault (`../Kadmos spec design/06_acceptance.md § 1.3`).
 
 **Planned roadmap items (`roadmaps/note-kinds/`, all `status: planned`, `priority: medium`, created 2026-10-04 except frontmatter-trim)**
 - `requirement-and-adr-subtypes.md`: "Composite subtypes for functional requirements, non-functional requirements and architecture decision records, each a dated directory of notes, for example `functional-requirements/YYYY/MM/<slug>/`." Open: relation of an ADR to `decision`; shared structure with the specification subtype.
@@ -148,16 +140,12 @@ Only as `external-feature-requirement` (a cross-repo request, `CAD-FR-01`…`CAD
 ### Inferences
 - The two requests the owner singled out bracket the design space: CAD-FR-19 asks for atomic typed delivery units linked by frontmatter edges; CAD-FR-24 asks for a specification *structure*; `specification-subtype.md` says "a directory that is the specification". These are compatible (directory = spec, atomic notes inside) but nobody has decided it; the stated open point is precisely "lifecycle of the whole versus its parts".
 - "Rework the requirement entity": the existing `external-feature-requirement` shape (Need / Requirement / Acceptance / Anchors) is what CAD-FR-19 proposes to generalise ("the requirement subtype generalises its shape"). `frontmatter-trim.md` already flags `requirement_id`, `from`, `to` as redundant, so a rework has prior owner-side intent behind it.
-- Descendants have run ahead of kadmos: daidalos has `INV-`/`SC-` notes with supersession chains, apme has a `glossary.md` and `docs/concepts/…` notes, nomos has claim atoms and a versioned spec family. These are the "3–5 concrete cases" D-007 demands before synthesis; but their schemas are not in this repo.
+- Inferred from the requests of daidalos and apme and from illustrative link vectors, not from the descendants' vaults (`../Kadmos spec design/06_acceptance.md § 1.3`): descendants appear to have run ahead of kadmos — daidalos has `INV-`/`SC-` notes with supersession chains, apme has a `glossary.md` and `docs/concepts/…` notes, nomos has claim atoms and a versioned spec family. These are the "3–5 concrete cases" D-007 demands before synthesis; but their schemas are not in this repo.
 
 ### Gaps
-- The bodies of descendant schemas (daidalos invariants/scenarios, apme glossary/concepts, nomos spec family) are outside `/home/user/kadmos` and were not inspected.
 - No decision answers CAD-FR-19, -24, -25, -27, -31, -34; no deliberation exists on them (the only deliberation is `DELIBERATION-001-agent-cross-review-carrier`).
 
 ## 4. What is in `vocabulary/` and what rules govern it
-
-### Takeaway
-`vocabulary/` holds nothing but its declaration: a `term` kind with handle `TERM-NNN` and one required untyped field `bounded_context`. There is no term note, no template, no standard, no definition format, no status/versioning/deprecation rule; the migration item is still `planned`, the cross-vault term registry was rejected, and "ontology" in kadmos currently means the vocabulary of *note kinds*, not a domain ontology.
 
 ### Cited Findings
 - `vocabulary/.vault-spec.txtpb` (27 lines, the only file in the directory): "Vocabulary terms, one atomic note per term (D-005, D-043). Not yet materialised: the directory holds only this declaration… No term note exists yet (pending adopt-vocabulary-directory); the declaration lets the first one validate without a schema edit." Kind `term`, `canonical_prefix: "TERM"`, `decimal_width: 3`, closed field set with the single field `bounded_context` (required, no pattern/membership).
@@ -182,9 +170,6 @@ Only as `external-feature-requirement` (a cross-repo request, `CAD-FR-01`…`CAD
 - FPF F.17 and W&W norms referenced by the term-registry item are outside this repository.
 
 ## 5. Mutation / retention / lifecycle rules for landed notes
-
-### Takeaway
-A body is frozen the moment it lands on the default branch; the only way content changes is a **successor note** with the predecessor marked `superseded`, linked both ways, and moved to `graveyard/`. There are no append-only sections, no in-place fact corrections, no version bumps; frontmatter and retention location stay editable. Any "specification that evolves" must therefore evolve as a chain of small successor notes or through frontmatter.
 
 ### Cited Findings
 - Immutability starts at first landing on the default branch; on the authoring branch the note changes freely — `standards/landed-note-lifecycle.md` § When a body becomes immutable.
@@ -215,24 +200,20 @@ A body is frozen the moment it lands on the default branch; the only way content
 
 ### Inferences
 - "Evolves over time" under kadmos rules means: (1) atomic notes so that a change replaces one small note, not a document; (2) supersession chains (`supersedes`/`superseded_by`) as the version history; (3) the current state = the set of live (non-buried) notes; (4) history = `graveyard/` + changelog + Git. No "edition"/"valid_from" field exists; time is carried by `created`, the dated directory, and the changelog entry date.
-- Burial cost scales with churn: every redefinition of a term or requirement costs a new id, a new file, a frontmatter edit and a move of the old file, plus a stale-link report for every referrer (links in landed bodies are *not* repointed to the successor — D-062 clause 3). High-churn glossary/requirement notes will accumulate `stale` links by design; CAD-FR-32 documents that this is already a pain point for invariants and scenarios in daidalos.
+- Burial cost scales with churn: every redefinition of a term or requirement costs a new id, a new file, a frontmatter edit and a move of the old file, plus a stale-link report for every referrer (today links in landed bodies are *not* repointed to the successor — D-062 clause 3; the owner's later ruling admits changing them, `../Kadmos spec design/00_owner_brief.md § 7`; the candidate rule is `../Kadmos spec design/05_revised_candidates.md § 2.2`). Under today's rule high-churn glossary/requirement notes accumulate `stale` links; CAD-FR-32 documents that this is already a pain point for invariants and scenarios in daidalos.
 - Mutable state has exactly one sanctioned home: frontmatter. Status, links (`superseded_by`, `resolved_by`, edge lists) and retention can change without a successor. A design may therefore keep slow-changing prose in the body and fast-changing relations/status in frontmatter.
 - A composite "specification" root note that enumerates its parts in its body would be frozen at landing; D-020 (no manual indexes) and D-057 (reachability) push toward derived views and frontmatter/backlink-based membership instead.
 
 ### Gaps
-- Whether a descendant may grant itself a weaker mutation mode is contradictory across D-040/standard vs D-064/distribution comment (above); no decision resolves it.
 - No rule says what happens to notes of a kind when the kind's schema changes (asked by CAD-FR-31, unanswered).
 
 ## 6. Decisions and open questions that constrain a specification / glossary / ontology design
-
-### Takeaway
-About 30 accepted decisions bear directly on the design; the heaviest are D-064/D-054 (immutability + supersession), D-043/D-056 (one home per kind, every note has a kind), D-042 (permanent ids/paths), D-065 (one link format, no relation words on links, no cross-vault term registry), D-007 (3–5 cases before abstraction), D-022 (no conversation logs), D-020 (no indexes/state) and D-050 (no versioning machinery).
 
 ### Cited Findings (one-line gist each; path under `decisions/` unless noted)
 - D-001 `2026/06/D-001-…` (accepted): kadmos is a template repo for project specs/docs used by humans and agents equally; deterministic machine validation is the priority; lists "Vocabulary directory for bounded-context dictionaries" among its content.
 - D-002 `2026/06/D-002-…` (accepted): frontmatter is the truth of what a note is, folder is routing — re-read by D-043: the directory's spec defines what a note may carry.
 - D-003 (accepted): no numeric directory prefixes. `AGENTS.md`: never PARA; forbidden directories `Inbox/`, `Daily/`, `Projects/`, `Notes/`, `Ideas/`, `Work/`, `Dashboards/`…
-- D-005 (accepted): `vocabulary/`, one atomic note per term, `bounded_context`.
+- D-005 (accepted): § 4.
 - D-006 (accepted): Latin only in `aliases` (Cyrillic ban on ids/aliases).
 - D-007 (accepted) + `interaction/three-to-five-rule.md` (active): no universal abstraction before 3–5 concrete use cases; "attempt" at synthesis only after; applied explicitly to frontmatter schema, lifecycle and validators.
 - D-009 (accepted) + `interaction/principles/witness-discrepancy-before-repair.md` (active, successor of PRINCIPLE-001): pin a discrepancy as a visible finding before fixing it.
@@ -240,25 +221,19 @@ About 30 accepted decisions bear directly on the design; the heaviest are D-064/
 - D-012 (accepted): two-level typed id (`note_id` + handle in `aliases`), distributed schema with per-folder deltas, mirrored from Praetor's vault pattern.
 - D-013 (accepted): documents English only (written artefacts British English per `AGENTS.md`).
 - D-014 (accepted): frontmatter keys are proto identifiers (underscore, no hyphens); identifier field `note_id`; a bare `id` key is banned; descendants extend, never override.
-- D-020 (accepted): no state snapshots, no manual indexes/MoCs, no hot pointers.
+- Gist given where the decision is used: D-020, D-044, D-051, D-056, D-061 (§ 1); D-057 (§ 2); D-048 (§ 4); D-028, D-034, D-050, D-058 (§ 5).
 - D-022 (accepted): no session/conversation logs and no "hand-authored retelling of a session"; authority lives in decisions; CAD-FR-34 and D-035 both restate this line ("the moves are recorded, the conversation is not").
-- D-028 (accepted): no generic `stage`; `status` is owned by the subtype; retention is separate.
 - D-031 (accepted): open question as a typed subtype `OQ` (its "append-only `Answered so far`" clause is overridden by D-054).
 - D-032 (accepted via D-061): kadmos ships as two OCI artefacts through Pinax — `kadmos` (dependency whose notes a project may reference) and a template unpacked once into `docs/` or the repo root and then owned; template handles are five-digit (`roadmaps/identifiers/handle-width-migration.md`, planned: migrate kadmos's own three-digit handles, old form kept as legacy).
-- D-034 (accepted): OQ path layout; resolved → archived, superseded → buried; `authorship` on decisions.
 - D-035 (**status: proposed**, though the directory, spec, standard and one deliberation exist): deliberations/positions/objections; introduced "ahead of the three to five cases… on the owner's direction".
 - D-039 (**status: proposed**): validator is `lynkeus-kadmou` (Lynkeus); Obsidian companion is `ariadne-kadmou`.
 - D-040, D-041, D-042, D-046, D-047, D-054, D-055, D-059, D-062, D-064 (accepted): see §5.
 - D-043 (accepted): one home directory per kind; a directory declares which kinds it admits; multi-kind directories only until separated ("ontology work"). Note `deliberations/` (3 kinds), `interaction/` (2) and `katoptron/` (2) are multi-kind today.
-- D-044 (accepted): Katoptron retention only by its observer.
-- D-048 (accepted): kind names follow their home directory (`standard`, `interaction-rule`), `term` in `vocabulary/`; governed by D-051 where they conflict.
-- D-050 (accepted): everything v0, no versioning/deprecation/extension-contract machinery.
-- D-051 (accepted): schema stated once in `vault.v0`; `cadmus.v1` removed. (Residue: `proto/cadmus/v1/conformance.proto` remains and the link vectors use `cadmus.v1.ConformanceVectors` — `standards/kadmos-links.md` § Conformance vectors.)
+- D-051 residue: `proto/cadmus/v1/conformance.proto` remains and the link vectors use `cadmus.v1.ConformanceVectors` — `standards/kadmos-links.md` § Conformance vectors.
 - D-052 (accepted): entry names permissive printable; a descendant may narrow. D-053 (accepted): `AGENTS.md`, `CLAUDE.md`, `PROJECT_AGENTS.md`, `README.md` and dot entries are a closed non-note population.
-- D-056 (accepted): every note has a kind. D-057 (accepted): no live note unreachable. D-058 (accepted): empty value = absent key. D-060 (accepted): Obsidian `%%` comments unchecked for now (owner ruling: forbidden outside code, not enforced).
-- D-061 (accepted): no `tags`; Lynkeus not pinned; Pinax accepted.
+- D-060 (accepted): Obsidian `%%` comments unchecked for now (owner ruling: forbidden outside code, not enforced).
 - D-063 (accepted): kadmos moves into a monorepo `kadmos-system` with Lynkeus, the Obsidian plugins, proto definitions and integration tests; a project's own kadmos instance lives in its `docs/` and belongs to the project; Pinax carries read-only dependencies only. Stages in `roadmaps/kadmos-system-move/01…06` (planned).
-- D-065 (accepted): one link format; `oikos`; no slugs/relations on code links; no cross-vault term registry; CAD-FR-19 to get its own decision.
+- D-065 (accepted): § 2 (one link format, `oikos`, no slugs or relations on code links), § 4 (no cross-vault term registry); CAD-FR-19 to get its own decision.
 - Buried and therefore not in force: `graveyard/2026/11/D-033-…` (→ D-064), `graveyard/2026/10/D-045-…` (→ D-053), `graveyard/2026/10/D-049-…` (→ D-051), `graveyard/2026/12/D-036/037/038-…` (→ D-065).
 
 **Open questions**
@@ -284,51 +259,42 @@ About 30 accepted decisions bear directly on the design; the heaviest are D-064/
 
 ## 7. What kadmos explicitly does NOT do / defers
 
-### Takeaway
-Kadmos is declarations only: it ships no validator, generator, tests, toolchain or CI check of notes; validation is Lynkeus's job, byte transport is Pinax's, link navigation is ariadne-kadmou's. Validation proves structure and declared relationships, never the truth or quality of prose.
-
 ### Cited Findings
 - "Kadmos contains no validator, materialiser, generator, installer, language toolchain, implementation tests, or CI wrapper… Missing executable checks are reported as implementation gaps, not prototyped here" — `README.md` § Tooling boundary; `AGENTS.md` § Validation; `standards/tooling-boundary.md`.
 - CI in this repo runs only `actionlint` on workflows — `.github/workflows/ci.yml`. (D-032 says CI "builds, checks and publishes both" artefacts — not implemented at HEAD; `roadmaps/distribution/pinax-adoption.md` planned.)
 - Lynkeus is external, unreleased, not pinned; inspect/change its repo only when the user puts it in scope — `AGENTS.md`; D-061.
-- Division of labour: Lynkeus validates (and never fetches); Pinax resolves/fetches/materialises/publishes (and never judges); ariadne-kadmou does reference connectivity and path search — `standards/kadmos-links.md` § Dependencies; `roadmaps/tooling/ariadne-kadmou-connectivity-tool.md` (planned); `roadmaps/tooling/lynkeus-resolves-and-checks-code-links.md` (planned).
-- "Validation reports structure and consistency, not the truth of prose claims" — `distribution/AGENTS.md`; "Machine validation proves structure and declared relationships, not the truth or quality of prose" — `standards/agent-contributions.md`. "A claim that cannot be checked deterministically remains prose or a separately labelled advisory"; cross-note prose similarity/copy detection are "future surfaces" with no hard gate — `standards/validation.md`.
+- Division of labour between Lynkeus, Pinax and ariadne-kadmou: § 2 "Dependencies"; the connectivity tool and the code-link check are planned — `roadmaps/tooling/ariadne-kadmou-connectivity-tool.md`, `roadmaps/tooling/lynkeus-resolves-and-checks-code-links.md`.
+- "Machine validation proves structure and declared relationships, not the truth or quality of prose" — `standards/agent-contributions.md`; the same in `distribution/AGENTS.md`. "A claim that cannot be checked deterministically remains prose or a separately labelled advisory"; cross-note prose similarity/copy detection are "future surfaces" with no hard gate — `standards/validation.md`.
 - What the language cannot state today (listed gaps): two-level kind (G-1); for Katoptron: numbered elements and counts, parent headings, labelled fields, local links, non-empty bodies, path pattern (`katoptron/.vault-spec.txtpb` comment; `roadmaps/lynkeus-schema-migration/13-…md`); `null` against a required edge (G-13); a field kind that checks the kadmos-link grammar (`standards/kadmos-links.md`); cross-note rules of deliberations (converged root with open objection, budget overrun…) "reported as implementation gaps until the validator checks them" (`standards/deliberation.md` § Validation).
-- Not done / refused: no `init` command (`README.md`); no personal-life entities; no Obsidian application/Node/TypeScript layer; no community-plugin list (`AGENTS.md`; `standards/distribution.md`); no session logs (D-022); no state/index notes (D-020); no tags (D-061); no cross-vault term registry (D-065); no notes linking into code (D-065); no per-kind mutation policy (D-064); no versioning machinery (D-050); no unified evidence carrier yet (OQ-001); non-note artefacts ungoverned (`artifacts/` and `templates/` excluded from the note population — `.vault-spec.txtpb` `excluded_entries`; CAD-FR-06/-33 proposed).
-- Publication gate: the repository must not be made public before the history rewrite — `README.md`, `AGENTS.md` § Publication gate.
+- Not done / refused, beyond the decisions listed in § 6: no `init` command (`README.md`); no personal-life entities; no Obsidian application/Node/TypeScript layer; no community-plugin list (`AGENTS.md`; `standards/distribution.md`); non-note artefacts ungoverned (`artifacts/` and `templates/` excluded from the note population — `.vault-spec.txtpb` `excluded_entries`; CAD-FR-06/-33 proposed).
 
 ### Inferences
 - Any spec/glossary/ontology feature has two halves: declarations that belong in kadmos (kind specs, standards, templates, skills) and checks that must be requested from Lynkeus (e.g. typed edge targets, "a term used but not defined", derived coverage views). Derived views (coverage tables, glossary index, ontology graph) have no home in kadmos: hand-written ones are disfavoured (D-020), generated ones are tooling.
 
-### Gaps
-- Whether Lynkeus already supports `target_kinds` on edges, `entry_notes`, or computed views cannot be verified here (its repository is out of scope).
-
 ## 8. Gaps for the intended extension
-
-### Takeaway
-None of the five target capabilities exists as an adopted mechanism. The closest building blocks are: the `term` declaration (stub), the `external-feature-requirement` shape, the composite-directory precedent of `deliberations/`, frontmatter edge fields, heading/block fragments, and supersession chains.
 
 ### Cited Findings and Inferences (each gap: fact, then inference)
 
+The inferences are research-stage; the design run's answers are `../Kadmos spec design/05_revised_candidates.md § 2` and `../Kadmos spec design/06_acceptance.md § 2`.
+
 **(a) Atomic specification notes**
-- Fact: no specification kind, home, template, standard or skill (`templates/`; `roadmaps/note-kinds/specification-subtype.md` planned; CAD-FR-24, CAD-FR-02 proposed). No kind other than Katoptron declares machine-checked `sections`. No prose-budget mechanism (CAD-FR-10 proposed). No inline-link form standard (CAD-FR-21 proposed). Descendants receive only 4 kinds (`distribution/vault_spec.txtpb`).
-- Fact: the chapter-spec genre was deliberately dissolved in kadmos itself in favour of atomic norm notes + machine contracts (`roadmaps/kadmus-reframing/layer-2/dissolve-specs.md`).
+- Fact: § 1 (no specification kind, home, template, standard or skill; only Katoptron declares machine-checked `sections`; descendants receive 4 kinds), § 3 (CAD-FR-02, -10, -21, -24 proposed), § 4 (the chapter-spec genre was dissolved in kadmos itself).
 - Inference: missing decisions — what the atom is (requirement / invariant / scenario / concept / rule?), the composite root ("directory that is the specification") and its lifecycle vs its parts, id scheme (width 3 in kadmos vs 5 in template), `type` value, link fields to `decision`/`open-question`, and how a spec note differs from a `standard` and from a `decision` (a decision "records a change of rule, vocabulary, boundary, name or schema" — skill § Choose the record — which overlaps with spec/glossary content).
 
 **(b) Glossary terms with definitions per domain / bounded context**
-- Fact: `term` has only `bounded_context` (free string); no notes, template, body contract, status, supersession fields, synonym/alias rule (aliases must be Latin, D-006), or standard; `adopt-vocabulary-directory` planned with body format explicitly left un-normed.
+- Fact: § 4 — `term` has only `bounded_context` (free string); no notes, template, body contract, status, supersession fields or synonym rule; `adopt-vocabulary-directory` is planned with the body format left un-normed. D-006 constrains the `aliases` field only (§ 4; `../Kadmos spec design/04_review_1_distinctions_and_facts.md § 1` E7), so it settles nothing about a label or synonym held in another field.
 - Inference: missing — a context/domain entity or closed vocabulary; definition body contract (a stable `#Definition` heading would make it linkable); status and `supersedes`/`superseded_by` on `term` plus adding `term` to the root supersession implication; a rule for same-word-different-context inside *one* vault (the standard only settles the cross-vault case); "defined_in"/"decided_by" link to decisions (apme's ad-hoc `defined_in`, CAD-FR-30).
 
 **(c) Ontology (typed relations between concepts)**
-- Fact: relations are per-kind frontmatter edge fields with untyped targets; no relation vocabulary, no relation-as-note, no term-to-term fields; relation words on code links removed (D-065); ExcaliBrain is an unadopted spike; CAD-FR-31 (how an instance grows its ontology of kinds/fields/relations) and CAD-FR-05's residual (a checked link field kind) are unanswered; `type`/`subtype` two-level meaning is deferred "ontology work".
+- Fact: § 2 (per-kind frontmatter edge fields with untyped targets; no relation vocabulary, relation-as-note or term-to-term field; relation words on code links removed by D-065), § 4 (ExcaliBrain is an unadopted spike), § 3 (CAD-FR-31 and the residue of CAD-FR-05 unanswered), § 1 (the two-level meaning of `type`/`subtype` is deferred).
 - Inference: missing — a declared set of concept-level relation fields (e.g. broader/narrower/part-of/related/contrasts-with — none exists; names would be new), typed `target_kinds`, inverse declarations (only `supersedes`↔`superseded_by` uses `inverse` today), and a rule for who edits the reverse end (frontmatter is editable, so both ends can be maintained; CAD-FR-30 asks to declare derived keys).
 
 **(d) Temporal evolution of terms and requirements**
-- Fact: only supersession chains + burial + generated changelog + Git; no validity interval/edition field; no in-place versioning (D-064, D-050); links in landed bodies are not repointed to successors and report `stale` (D-062, `standards/kadmos-links.md`); the intentional-stale case is unresolved (CAD-FR-32); `term` and `external-feature-requirement` lack `superseded_by`.
+- Fact: § 5 — supersession chains, burial, the generated changelog and Git only; no validity interval or edition field; no in-place versioning (D-064, D-050). Today links in landed bodies are not repointed to successors and report `stale` (D-062, `standards/kadmos-links.md`); the owner's later ruling admits changing them (`../Kadmos spec design/00_owner_brief.md § 7`) and the candidate rule is `../Kadmos spec design/05_revised_candidates.md § 2.2`. The intentional-stale case is unresolved (CAD-FR-32); `term` and `external-feature-requirement` lack `superseded_by`.
 - Inference: missing — a way to read "the definition as of date X" without tooling; a low-cost path for small corrections (each costs a new id and a burial); a status vocabulary for a requirement/term lifecycle (candidate vocabularies on file: CAD-FR-02's six states; CAD-FR-19's `prose|formal|checked`); guidance on which facts go to frontmatter (mutable) vs body (frozen).
 
 **(e) Multi-domain projects**
-- Fact: one vault per repository (`docs/` or root); other vaults reachable only as read-only Pinax dependencies via `kadmos://<name>/…`; inside a vault, domain separation has only `bounded_context` (string) or D-005's `vocabulary/<context>/` sub-directories; D-043 gives each kind exactly one home, so "one directory per domain containing all kinds" conflicts with it unless each domain is a separate vault or the composite-directory pattern is used; cross-vault vocabulary registry rejected; a vault outside the repo is unanswered (CAD-FR-20); Pinax manifest format undeclared.
+- Fact: one vault per repository; other vaults are reachable only as read-only Pinax dependencies (§ 2); inside a vault, domain separation has only `bounded_context` or D-005's `vocabulary/<context>/` sub-directories (§ 4); D-043 gives each kind exactly one home, so "one directory per domain containing all kinds" conflicts with it unless each domain is a separate vault or the composite-directory pattern is used; a vault outside the repo is unanswered (CAD-FR-20); the Pinax manifest format is undeclared.
 - Inference: missing — a decision between "domain = bounded_context value inside one vault", "domain = sub-tree under each kind's home" and "domain = separate vault linked by `kadmos://`"; a context-map notion (relations between bounded contexts); a rule for shared-kernel terms.
 
 ### Gaps

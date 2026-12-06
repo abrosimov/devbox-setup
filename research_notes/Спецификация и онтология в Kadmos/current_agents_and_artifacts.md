@@ -2,10 +2,9 @@
 
 Path shorthand: `AG/` = `roles/devbox/files/dot_ai/agents/`, `SK/` = `roles/devbox/files/dot_ai/skills/`, `CMD/` = `roles/devbox/files/dot_ai/commands/`, `BIN/` = `roles/devbox/files/dot_claude/bin/`, all under `/home/user/devbox-setup`. `K/` = `/home/user/kadmos`. Line numbers are of the files at HEAD 649eeea.
 
-## 1. What each of the three agents does and produces today
+Kind: research finding — a reading of devbox-setup at the branch above; nothing here is an owner decision. It answers "what do the three agents write today, and which files consume it" for whoever implements the chosen option. `K/` paths are in the kadmos repository. Shortened; the fuller text is `git show 6800482:"research_notes/Спецификация и онтология в Kadmos/current_agents_and_artifacts.md"`.
 
-### Takeaway
-All three still write monolithic Markdown files into a branch-scoped directory `{PROJECT_DIR}` = `{PLANS_DIR}/{JIRA_ISSUE}/{BRANCH_NAME}`: TPM writes `spec.md` + `research.md` + `decisions.md`, domain-expert writes `domain_analysis.md`, domain-modeller writes `domain_model.md`. None mentions the vault, `REQ-`/`INV-NNNNN` notes, frontmatter or links; and `PROJECT_DIR`/`PLANS_DIR` are no longer defined by the `config` skill they cite.
+## 1. What each of the three agents does and produces today
 
 ### Cited Findings
 
@@ -64,9 +63,6 @@ All three still write monolithic Markdown files into a branch-scoped directory `
 
 ## 2. What the `config` skill says about delivery-unit homes, and whether the three agents follow it
 
-### Takeaway
-The `config` skill already assigns `requirements/` (`REQ-NNNNN`) to the TPM and `invariants/` (`INV-NNNNN`, `prose` → `formal` → `checked`) to domain-expert (prose) and domain-modeller (predicate), but none of the three agents follows it, the homes do not exist in kadmos yet (CAD-FR-19 is `status: proposed`), and the skill gives no home at all for glossary, bounded contexts, personas, assumptions, entities/aggregates, events/commands, constraints, risks or research.
-
 ### Cited Findings
 - Variables returned by `resolve_context.py`: `PROFILE, VAULT, BRANCH, JIRA_ISSUE, BRANCH_NAME` (+ `DEFAULT_BRANCH` from `.claude/bin/git-default-branch`) — SK/config/SKILL.md:20-32. No `PROJECT_DIR` or `PLANS_DIR` anywhere in the skill. "A Jira issue is optional. It is the value of the `issue` field on the notes a task produces, never a directory." (:34-35).
 - "Commands compute context ONCE and pass it to agents. Agents do not re-compute." (:18).
@@ -83,13 +79,10 @@ The `config` skill already assigns `requirements/` (`REQ-NNNNN`) to the TPM and 
 - Non-note structured outputs (`se_<lang>_output.json`, dashboards, migrations) "stay where their tool expects them in the repository, named in the work stream that produced them" (:88-89).
 - The three agents do not follow it: each says "see `config` skill for `PROJECT_DIR` = `{PLANS_DIR}/{JIRA_ISSUE}/{BRANCH_NAME}`" (TPM :152, DE :230, DM :83) and writes `spec.md`/`domain_analysis.md`/`domain_model.md`; grep for `VAULT|vault|kadmos` in AG/ matches only `code_reviewer.md:252`, `formal_model_writer.md:82,91`, `integration_tests_writer_go.md:213`, `unit_tests_writer.md:150`.
 - `bdd-spec-writer` (named as Scenario writer and Requirement reader) exists nowhere but in the config skill: `grep -rl "bdd-spec-writer\|bdd_spec_writer" roles scripts tests evals` returns only SK/config/SKILL.md; there is no such file in AG/.
-- kadmos side: CAD-FR-19 "Delivery units are kadmos subtypes" has `status: proposed`, `resolved_by: ""` — K/requests/2026/10/22/devbox-setup/CAD-FR-19-delivery-units-as-kadmos-subtypes.md frontmatter. `ls K/requirements K/invariants K/scenarios K/workstreams` → all "No such file or directory"; `K/templates/` has no requirement/invariant/scenario/workstream template (it has `decision_template.md`, `open_question_template.md`, `external_feature_requirement_template.md`, `note_template.md`, `ai_*_template.md`, …).
-- CAD-FR-19's requested shape: requirement carries `kind` (`functional` | `quality`), `serves` ("goal or persona, optional until a goal subtype exists") and `status`; "a quality requirement states its threshold and its measurement in `Acceptance`"; invariant carries `predicate`, `severity`, `status` and a `Statement` heading; scenario carries `covers` (≥1 requirement) and `exercises`; work stream carries `implements`, `verifies`, `depends_on`, `agent` — same file, section Acceptance.
+- kadmos side: CAD-FR-19 "Delivery units are kadmos subtypes" is `proposed` and unanswered; its requested fields: `kadmos_entity_model.md § 3`.
 - CAD-FR-19's own diagnosis of the legacy state: "Every downstream agent loads a whole document to use three paragraphs of it; Given/When/Then scenarios are written twice, once as example scenarios in the specification and once as acceptance criteria in the plan, and are executable nowhere; invariant identifiers from the domain model do not reach the plan ... coverage tables are written by hand and go stale." — same file, section Need.
-- kadmos D-065 (status `accepted`) changed the code-link form: "A link from code to a note is a comment that holds the marker and one kadmos link in square brackets, with no slug and no relation; slugs and relations carry no meaning ... `anchored_by` does not return." — K/decisions/2026/11/D-065-one-kadmos-link-format-and-code-links-without-slugs.md, Decision point 5; K/standards/kadmos-links.md:76 gives `ariadne-kadmou[<kadmos-link>]`. The config skill (:84-86) and SK/tla-plus/SKILL.md:42-50 still show the `<slug>|<relation>|<link>` form and `anchored_by`.
-- D-065 point 7 and 9: "A word reused by two vaults is two terms in two bounded contexts. Kadmos declares no registry of terms across vaults"; "[[CAD-FR-14-cross-level-term-registry]] is rejected".
-- CAD-FR-24 (from apme, `status: proposed`): "Kadmos provides a template for a specification, with a structure Kadmos has chosen among the known ones [req42, arc42, Diátaxis named in Need] ... A standard says how a specification stands to the delivery units" — K/requests/2026/11/29/apme/CAD-FR-24-a-specification-has-a-template-with-a-chosen-structure.md.
-- `K/vocabulary/` exists and is empty (`ls vocabulary | wc -l` → 0).
+- kadmos D-065 (accepted) replaced the code-link form this skill still writes and declared no registry of terms across vaults; CAD-FR-24 (a specification template) is `proposed`: `kadmos_entity_model.md § 2, § 3, § 4`.
+- `K/vocabulary/` holds no term note; its one file is `.vault-spec.txtpb`, the declaration of the `term` kind (`kadmos_entity_model.md § 4`).
 - devbox-setup itself has no `.vault-root` at its top level (`ls .vault-root` → no such file); its `docs/` holds `design`, `katoptron`, `runbooks`.
 - The "Delivery Units" section is already on master: the PR diff of the config skill adds only the `.vault-spec.txtpb` wording and the "Agent Working Records" section (`git diff master...HEAD -- SK/config/SKILL.md`).
 
@@ -103,9 +96,6 @@ The `config` skill already assigns `requirements/` (`REQ-NNNNN`) to the TPM and 
 - I did not read `K/.vault-spec.txtpb` beyond confirming it names `agent-artifact` (lines 23-26, 154) and has no `requirements|invariants|scenarios|workstreams` entries.
 
 ## 3. Who consumes the three agents' outputs
-
-### Takeaway
-`domain_model.md` is the most widely read artefact (planner, API/DB designers, three SEs, unit/integration test writers, code reviewer C-10, formal-model-writer, observability-engineer, tla-plus skill, and the `domain_compliance` block of `se_output.schema.json`); `spec.md` and `domain_analysis.md` are read by planner, designer, API/DB designers and several commands. No hook gates on any of the three files.
 
 ### Cited Findings
 
@@ -163,9 +153,6 @@ The `config` skill already assigns `requirements/` (`REQ-NNNNN`) to the TPM and 
 
 ## 4. Codex adapters
 
-### Takeaway
-The three Codex TOML adapters are short (15–20 lines), independent rewrites that name no file, path, id scheme or template; they would need at most a sentence on where artefacts go.
-
 ### Cited Findings
 - `roles/devbox/files/dot_codex/agents/technical-product-manager.toml` (17 lines): "Define the problem, beneficiaries, appetite, scope and no-gos, personas and goals where useful, functional requirements through concrete examples, non-functional expectations, acceptance criteria, alternatives, risks, and open questions ... Create or update a product specification only when requested."
 - `domain-expert.toml` (15 lines): "Identify actors, goals, entities, relationships, invariants, state changes, events, commands, constraints, bottlenecks, exceptions, and meaningful quality measures ... Write a domain-analysis artefact only when requested."
@@ -182,12 +169,8 @@ The three Codex TOML adapters are short (15–20 lines), independent rewrites th
 
 ## 5. What PR #229 (branch `claude/practical-carson-8cq3w9`) established for the vault
 
-### Takeaway
-The PR moved only agent *working records* — review rounds, autonomous-run decision logs, agent feedback — into `{VAULT}/agent_artifacts/<yyyy>/<mm>/`, and set the conventions the three agents should copy: one note per event, `follows`/`supersedes` links instead of rewriting, immutability from landing on the default branch, and an `Agent-Run` JSON trailer whose `run` id (not the commit id) links notes to commits. No specification-side agent was migrated.
-
 ### Cited Findings
 - Commits on the branch (git log): c525c94 "Keep agent working records in the kadmos vault; widen the code review"; c5b01f6 "Write each review round as a note of its own"; 50deec2 "Commit and push after each agent run; open the PR/MR at the end of the loop"; 3b8a38c "Write the agent trailer as one Agent-Run line of JSON"; 32cbdaa "Keep the branch's commits on merge: squash off on GitLab MRs"; b2ebced; 53209d4 "Never rewrite a pushed feature branch: bring the base in by merge"; 649eeea "Link vault notes to commits through run ids; flag non-merge GitLab methods".
-- `git diff master...HEAD --stat`: 24 files, +281/−1239. Changed: AG/code_reviewer.md (28), CMD/techne-implement.md, techne-review.md, techne-test.md, SK/agent-communication, commit-and-pr-text (53), config (34), workflow (26), sandbox-toolchain, USER_AUTHORITY_PROTOCOL.md, CLAUDE_ADAPTER.md, dot_codex/AGENTS.md, GEMINI_ADAPTER.md, BIN/resolve_context.py (+ test), tests/deploy/test_codex_assets.py, core.yml. Deleted: CMD/techne-decision.md, CMD/techne-log.md, `git_safe_commit.py` + tests in both hook trees. The three agents are untouched.
 - Record kinds and paths: "Review round: `{VAULT}/agent_artifacts/<yyyy>/<mm>/review-<slug>-r<N>.md` ... Decision log: `.../decisions-<slug>.md`, one per run. Feedback: `.../feedback-<slug>-<agent>-<n>.md` ... `<slug>` is the branch with `/` written as `-`, or the job name the user gave" — SK/config/SKILL.md:102.
 - Frontmatter: "`note_id` (the creation time as 14 digits, `yyyymmddHHMMSS`, quoted), `created` (`yyyy-mm-dd`), `type: note`, `subtype: agent-artifact`, `language: en`, `authorship: agent`, `branch`, `issue` when `JIRA_ISSUE` is set, and `run`" ; review round adds `round`, `reviewed_runs`, `commit` ("a hint only") and "from round 2, `follows: \"<note_id of round N-1>\"`"; feedback adds `from_agent`, `about`, `round`. "Link to commits through run ids, never through commit ids alone" — :103.
 - Body: "British English, whatever language the conversation is in ... A round lists every finding still open ... so the latest round alone gives the state. A finding keeps the id `R<round>-F<n>` of the round that raised it for its whole life" — :104.
@@ -207,9 +190,6 @@ The PR moved only agent *working records* — review rounds, autonomous-run deci
 
 ## 6. Evals and tests that reference these agents or artefacts
 
-### Takeaway
-Almost nothing pins the three agents' behaviour or formats: only name lists in the Codex deploy test and defaults, incidental `spec.md` filenames in hook tests, and tla-plus eval fixtures that use the `INV-n` table shape.
-
 ### Cited Findings
 - `tests/deploy/test_codex_assets.py:35-36,52` — `domain-expert`, `domain-modeller`, `technical-product-manager` in the expected agent-name set.
 - `roles/devbox/defaults/main/codex.yml:79-80,96` and `core.yml:174` (lean exclude: `technical_product_manager`).
@@ -228,9 +208,6 @@ Almost nothing pins the three agents' behaviour or formats: only name lists in t
 
 ## 7. Inconsistencies and pain points visible today
 
-### Takeaway
-The legacy contract is internally inconsistent (dangling `PROJECT_DIR`, three id styles for the same things, conflicting next-step and asking rules), duplicates content across the three documents, keeps the glossary inside one optional file, and has no mechanism for change over time or for more than one domain per project.
-
 ### Cited Findings
 - **Dangling path variables.** All three agents and ~25 other files cite "`config` skill for `PROJECT_DIR` = `{PLANS_DIR}/{JIRA_ISSUE}/{BRANCH_NAME}`" (count by file from `grep -rno "PROJECT_DIR|PLANS_DIR"`: database_designer 12, api_designer 11, designer 9, TPM 7, implementation_planner 7, code_reviewer 7, DE 5, DM 5, ...), but SK/config/SKILL.md defines neither and says a Jira issue is "never a directory" (:34-35). Commands resolve `VAULT` and two lines later use `{PLANS_DIR}` (CMD/techne-domain-analysis.md:17 vs :26; CMD/techne-plan.md:17 vs :53).
 - **Agents re-compute context** with `cut -d'_'` (TPM :157-162, DE :237-242, DM :89-94) against config :18; the `cut` logic also mis-parses branches without a Jira prefix, which config handles (`JIRA_ISSUE` null, :30-31).
@@ -238,7 +215,6 @@ The legacy contract is internally inconsistent (dangling `PROJECT_DIR`, three id
 - **Acceptance criteria written twice.** TPM Given/When/Then table per FR (:371-375); planner re-derives `AC-n ... (FR-n)` (AG/implementation_planner.md:299-333) and re-states FRs in a different shape (:234-262). CAD-FR-19 names this duplication (Need).
 - **Overlap between domain_expert and domain_modeller.** Both produce entities, relationships, invariants, state transitions, boundaries, events, commands and actors: DE "Discovery Model" + "Event & Command Discovery" (:306-366), described as "lightweight ... The Domain Modeller agent will formalise it later" (:308); DM repeats "Event Discovery / Command Discovery" (:100-101) and re-tabulates Commands/Events (:217-225). DE's description says it "creates verified domain models" (:3) while DM says "Formalise, don't discover — The Domain Expert discovers; you formalise" (:370). Constraints and Risks are copied from the analysis into the model "so downstream agents have a single source of truth" (DM :140-147), i.e. two copies. config :74 splits invariants as "domain-expert (prose), domain-modeller (predicate)" — one note written by two agents in sequence.
 - **TPM/domain_expert overlap.** Both do "Deep Research" with WebSearch (TPM :234-278; DE :273-288); TPM records NFRs and success metrics (:60-63, :382-387), DE records "Quality Metrics" (:368-382, :479-483); observability_engineer looks for "`spec.md` quality metrics" (AG/observability_engineer.md:73), which the spec template does not have.
-- **Monolithic documents.** `spec.md` is one file with 10 H2 sections; `domain_analysis.md` 12; `domain_model.md` 9 plus one H2 per bounded context. Consumers are told to load whole files and "Extract" parts (e.g. AG/software_engineer_go.md:99-104), against config's "it never loads a home wholesale" (:81-82).
 - **Where the glossary lives.** Only in `domain_model.md` § "Ubiquitous Language" (`Term | Definition | Context | Aliases`, DM :181-183). The modeller is skippable ("skip if the domain is simple", DE :600; CMD/techne-domain-analysis.md:105) and absent from the standard pipelines (SK/agent-communication/SKILL.md:34-36), so many tasks have no glossary. The file is per branch (`{JIRA_ISSUE}/{BRANCH_NAME}`), so there is no project-level glossary that persists or accumulates across tasks.
 - **How terms are kept consistent across agents.** Upstream of the modeller: nothing — TPM and DE define no terms. Downstream: SEs are told "use these exact terms in code" (AG/software_engineer_go.md:100), report `domain_compliance.terms_mapped` (schema :168-178), and code_reviewer C-10 checks vocabulary; when no model exists the reviewer assembles a vocabulary ad hoc from "requirement and scenario notes in the vault, the spec or the request, and the terms the surrounding code already uses" (AG/code_reviewer.md:252). The only upstream check is the modeller's own V7 self-check (:268). No agent checks `spec.md` or `plan.md` wording against the glossary.
 - **Change over time.** `decisions.md` is append-only by session (TPM :164, :487-511); `spec.md` is "Create/update" in place (:311) and updated on feedback (:441); `domain_analysis.md` and `domain_model.md` have a single `**Created**` date and a `**Status**` field and no revision mechanism (DE :391-393; DM :172-175). No requirement carries a status, version, supersession or link to the decision that changed it. The formal-model-writer sends gaps back through a separate `model_requirements.md` (AG/formal_model_writer.md:66-67), with no stated path for how the modeller folds answers into `domain_model.md`. The vault rule is the opposite: "A note body is immutable once landed; a change is a successor note" (config :80).
@@ -246,8 +222,8 @@ The legacy contract is internally inconsistent (dangling `PROJECT_DIR`, three id
 - **Asking rules conflict with the subagent model.** TPM: "You cannot ask the user questions directly" and returns interview blocks (:170). DE: Step 2 "Ask user these questions ... (wait for each response)" (:246) and CMD/techne-domain-analysis.md:92-100 calls it "an interactive process". DM: "Present the glossary to the user for validation" (:112) vs "instead of asking the user to confirm it" (:100) and "Decide, then record" (:376).
 - **Next-step conflicts.** TPM handoff "Produces for: Domain Expert" (:555) vs "Next: Run `implementation-planner`" (:585). DM "Proceed to Gate 1" (:360). DM tells the user to run `/techne-domain-analysis` (:87) but there is no command for the modeller itself, and none for the TPM.
 - **Scope leak in the modeller.** "Does NOT ... Prescribing specific technologies" (:53) vs Context Map "Implementation hint (events, REST, gRPC, shared DB)" (:138) and "Data store hints — Relational, document, event store" (:155); the Codex adapter says "Do not choose transport, persistence" (domain-modeller.toml).
-- **Lean profile asymmetry.** TPM excluded from lean deployment, domain agents kept (core.yml:153-174), so on a `work` machine `requirements/` would have no writer while `invariants/` has two.
-- **Stale references.** config and tla-plus use the pre-D-065 anchor form and `anchored_by` (section 2); config names a non-existent `bdd-spec-writer`; dot_claude/README.md:14 names `technical-planner`; shared-utils says PLANS_DIR is "configured in `config` skill".
+- **Lean profile asymmetry.** § 3 "Other"; the ownership mechanics: `product_vs_spec_writer_roles.md § A3`.
+- **Stale references.** § 2.
 
 ### Inferences
 - The split the config table already implies — TPM owns requirements, domain-expert owns prose invariants (and, by its current content, assumptions/constraints/metrics), domain-modeller owns predicates (and glossary/contexts/aggregates) — leaves unowned: glossary terms, bounded contexts, personas/goals (CAD-FR-19's `serves` is "optional until a goal subtype exists"), assumptions with validation status, constraints, risks, entities/aggregates/events/commands, research/alternatives, appetite/no-gos. These are the kinds a redesign has to place or request from kadmos.
@@ -256,5 +232,5 @@ The legacy contract is internally inconsistent (dangling `PROJECT_DIR`, three id
 
 ### Gaps
 - No evidence was found of how often the modeller is actually skipped, or of real term drift; these are structural observations, not measured ones.
-- How kadmos intends glossary/vocabulary to be represented (the empty `K/vocabulary/` directory, any vocabulary standard or decision) was not investigated beyond D-065 points 7 and 9.
+- How kadmos represents vocabulary today: `kadmos_entity_model.md § 4`.
 - I did not check `agent-base-protocol` (§How to ask, §Subagents and orchestrators) or `response-templates` (T2), which the three agents delegate asking rules to.

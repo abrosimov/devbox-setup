@@ -1,24 +1,21 @@
 # Goals of the design, with justification (stage 1 of 4)
 
-Handoff carrier for the planning agents, the reviewers and the acceptance agent. It stands on
-`00_owner_brief.md` (the question, the owner's statements, the rules) and on the research report
-`/home/user/devbox-setup/reports/Спецификация и онтология в Kadmos.md`. Nothing here is a design.
+Answers: which systems, causes (K1–K16, KP), scenarios (S1–S8), goals (G1–G10), tensions (T1–T13),
+characteristics (C1–C13) and owner points (O1–O12) the later files cite by number (uses: resuming,
+implementing, checking a verdict).
+
+Kind: the goal-setter's definitions and readings (stage 1 of the design run), handed to the planning
+agents, the reviewers and the acceptance agent; an owner statement only where marked `[O]`; nothing
+here is a design or a decision. It stands on `00_owner_brief.md` and on the research report
+`/home/user/devbox-setup/reports/Спецификация и онтология в Kadmos.md` as it was at commit `6800482`.
+Open for revision by the owner's word: D-015's identifier clause only (`00_owner_brief.md § 7`); the
+one admitted change to a landed note is stated in `05_revised_candidates.md § 2.2`.
 
 **Marks.** `[F path]` fact read in a file in this session · `[R §n tag]` finding of the research
-report, with its section and its own tag (read / search / recall / inference) · `[O]` owner
+report, with its section and its own tag (read / search / recall / inference); since the trim run
+section n of the report links to the research note that holds the finding · `[O]` owner
 statement in the brief · `[I]` my inference. Paths without a prefix are in `/home/user/kadmos`;
 `AG/`, `SK/`, `CMD/` are `roles/devbox/files/dot_ai/{agents,skills,commands}/` in devbox-setup.
-
-**FPF patterns applied, and what each changed.**
-- A.1.STM — separated two things to be designed from the thing they serve, moved upward to the
-  whole in which they work (a project repository with its vault, code, Git, Lynkeus, Obsidian and
-  agent sessions), and located the first unsupported dependency (section 1.5).
-- C.28.CM — turned the list of symptoms into mechanisms with an evidence class each; showed that
-  several "failures" are structural possibilities nobody observed, and that one persistence
-  mechanism (nothing checks a note when it is written) would outlive every other repair.
-- GOALS.7 — shaped section 7: result and receiving use, authority, means actually available,
-  completion judged by someone other than the author, what to return.
-- A.7 — produced the vocabulary below and the review in section 9.
 
 ## 0. Words used in this file (A.7; keep them apart downstream)
 
@@ -122,9 +119,9 @@ observed case settles it. A planner who picks an id scheme first has silently an
 | # | Unsupported answer | What it blocks | Who can supply it |
 |---|---|---|---|
 | U2 | What Lynkeus's `vault.v0` language can express and check (typed edge targets, `sections`, id grammar, uniqueness, minting) — its repository was not read `[R §1, §8]` | every "validated by Lynkeus" claim; ids minted by automation `[O]` | owner / a later read of Lynkeus; meanwhile each option lists its demands |
-| U3 | The 3–5 concrete cases D-007 asks for exist only in daidalos, apme, nomos, which are unreadable here `[R §8]` | justification of each new kind | owner (direct instruction ahead of cases, as with D-035) or a later read |
+| U3 | The 3–5 concrete cases D-007 asks for exist only in daidalos, apme, nomos, which are unreadable here `[R §8]`. Partly known since: `04_review_1_distinctions_and_facts.md § 1` E11; what follows for the design: `05_revised_candidates.md § 2.9` | justification of each new kind | owner (direct instruction ahead of cases, as with D-035) or a later read |
 | U4 | What carries a "domain": a field value, a subdirectory under each kind's home, or a separate vault — three incompatible carriers, never chosen `[R §4 inference]` | glossary, cross-domain mapping, whether a domain may appear in an id or path | the design (a choice per option) |
-| U5 | Which accepted rule the owner opened besides D-015: D-033 (mutation) or D-003 (numeric directory prefixes) `[brief §3.3]` | whether an option may add a mutation mode | owner |
+| U5 | Which accepted rule the owner opened besides D-015: D-033 (mutation) or D-003 (numeric directory prefixes) `[brief §3.3]`. **Closed by `00_owner_brief.md § 7`:** neither; no option may add a mutation mode | whether an option may add a mutation mode | owner — answered |
 | U6 | How Obsidian resolves two files with the same basename in different dated directories `[R §8 not verified]` | any id or file-name rule that could repeat a basename | a test in Obsidian; not possible here |
 | U7 | No real `spec.md`, `domain_analysis.md` or `domain_model.md` instance was examined, nor how often the modeller is skipped `[R §8]` | the *observed* size of the failures in section 2 | owner / project repositories |
 | U8 | Where a specification note ends and a `decision` begins — a decision already "records a change of rule, vocabulary, boundary, name or schema" `[R §4 inference]` | the requirement and term kinds, and their links to decisions | the design |
@@ -152,7 +149,7 @@ supports *recognising* where the arrangement cannot work; it does not measure ho
 | K3 | The only glossary is a table inside `domain_model.md`, written third in the pipeline by an agent the skip rule lets a run omit, after two agents have already written in their own words; only the reviewer (C-10) is told to check against it → words for one concept can differ between spec, analysis, model and code | structure `[R §2 read]`; drift itself `[I]`, not observed | Models paraphrase regardless of a glossary; a glossary removes only lexical ambiguity `[R §8]`, so drift would remain | two real artifacts using one word consistently without a glossary; or drift persisting where every writer was given the glossary |
 | K4 | Each agent file carries its own format and nothing checks it → three id styles per thing (`FR-001` / `FR-1` / `REQ-NNNNN`; prose / `INV-1` / `INV-NNNNN`), five forms of decision, acceptance criteria written twice (TPM table, planner `AC-n`) with a third author named who does not exist | `[R §2, §7 read]` | Harmless: consumers never join across files | a consumer that joins on these ids and works — in fact `se_output.schema.json` carries `invariants_implemented[].id`, so at least one join exists `[R §2 read]` |
 | K5 | A has no kind for a requirement, invariant, scenario, concept or specification; `term` is declared with one untyped required field (`bounded_context`), no status, no succession fields, and zero notes `[F vocabulary/.vault-spec.txtpb]` → a session that wanted to write P into a vault has nowhere to put it | `[R §1 read]` | The lack is correct for kadmos-core: descendants already carry such kinds, and the right home for them is the descendant | reading the descendants (U3) |
-| K6 | Identity is per landed note and landed bodies are not retargeted (D-062) → after a successor lands, every prose link, relation field and code anchor that pointed at the predecessor points at a buried note; "kept on purpose" and "forgotten" look the same | `[R §5 read; CAD-FR-32]` | The key is not missing, a resolver is: walking `supersedes` by tool gives the current note | a tool that reports, per reference, current / changed / deliberately pinned, using only today's fields |
+| K6 | Identity is per landed note and landed bodies are not retargeted (D-062; today's rule — the owner has since admitted repointing a link to a successor, `00_owner_brief.md § 7`, candidate decision `05_revised_candidates.md § 2.2`) → after a successor lands, every prose link, relation field and code anchor that pointed at the predecessor points at a buried note; "kept on purpose" and "forgotten" look the same | `[R §5 read; CAD-FR-32]` | The key is not missing, a resolver is: walking `supersedes` by tool gives the current note | a tool that reports, per reference, current / changed / deliberately pinned, using only today's fields |
 | K7 | Handles are dense per-prefix counters minted by the writer as "largest + 1" on its own branch; `note_id` is produced by pattern → silent double mint on parallel branches; invented ids that resolve to someone else's note | `[R §6 read]` | — | — (recorded) |
 | K8 | A counter handle says the kind and nothing else; the meaning sits in a slug frozen at landing; there is one counter per prefix for all domains → `TERM-007` is mute in prose and code; two homonyms differ only by number and slug; for kinds whose natural key is a name the counter adds a lookup and no information, while for kinds cited by number (decisions) it is how people refer to them | owner `[O]` for the asymmetry; mechanism `[R §6 inference]` | Muteness is the property that keeps an id stable: OBO, SNOMED, SysML v2 keep meaning and context out of the id `[R §6 read/search]` | not refutable as fact — it is a trade-off, carried to section 5 |
 | K9 | A link's target text is the file basename `HANDLE-slug`; display text is almost never used (10 piped links in all of kadmos `[F count]`; a request to carry the claim as display text, CAD-FR-21, is only proposed `[F requests/…/CAD-FR-21-…md]`); no standard says where in a sentence a link goes → the basename cannot stand as a noun phrase, so the writer explains first and cites after, in parentheses or as a bare list item | owner `[O]` for the observation; in kadmos's own notes 114 of 1716 body wikilinks sit inside parentheses and 310 open a list item `[F count by script over *.md outside templates/]`; the mechanism `[I]` | Citation habit of the writing model, independent of the basename; or a wish to keep prose free of link noise | notes with readable basenames that still cite in parentheses; or a writer told to weave links who does so with today's basenames |
@@ -181,7 +178,7 @@ supports *recognising* where the arrangement cannot work; it does not measure ho
   placement (agents), or link text that can serve as a phrase (vault form). The count shows the
   parenthesised form is a minority in kadmos's own notes; the owner's "often" may refer to other
   vaults or to agent output. A design should not assume one mechanism.
-- **Still unknown:** U2–U7 of section 1.5; whether readers (agents) answer better from many short
+- **Still unknown:** U2–U4, U6, U7 of section 1.5 (U3 in part); whether readers (agents) answer better from many short
   notes than from one long file — no study was found for agents maintaining a requirement graph or
   glossary over time `[R §5]`.
 
@@ -201,6 +198,9 @@ proposed form):
 - **S7** A reader holds only an identifier copied from a commit message and must open the file.
 - **S8** One existing `domain_model.md` (glossary table, `INV-n`, state machine) is carried over
   while `tla-plus`, the reviewer's C-10 and `se_output.schema.json` keep working.
+
+S9 (two of three linked notes are revised; is the third still valid?) was added after this file and
+is defined in `00_owner_brief.md § 7`.
 
 | # | Goal (outcome, for whom) | Removes | Priority |
 |---|---|---|---|
@@ -266,12 +266,13 @@ and which role is accountable. Relations between concepts come from a closed, sm
 candidate justifies.
 
 ### G6 — Evolution over time
-*Why now.* Immutability is the heaviest accepted constraint `[R §1]`, the owner named its decision
-as revisable (U5), and the answer decides whether a living glossary is affordable.
+*Why now.* Immutability is the heaviest accepted constraint `[R §1]`, and what it costs decides
+whether a living glossary is affordable. (Its revisability, U5, is closed by `00_owner_brief.md § 7`:
+immutability stays.)
 *Recognised when.* For S2, S3 and S4 the candidate counts files created, moved and edited and ids
 minted, and shows the trace left (which sort of change: reword, change of meaning, rename, split,
-merge, retirement). It states plainly which of its features work under D-064 as accepted and which
-need an extension of mutation modes, bounded how, and what an option that keeps D-064 pays instead.
+merge, retirement). It states plainly what keeping D-064 costs; the clause on features that need an
+extension of mutation modes is closed by `00_owner_brief.md § 7`.
 No hand-kept index or change table is needed to see the current state (D-020).
 
 ### G7 — The agents
@@ -319,15 +320,15 @@ only the kinds it can show a case for and says what is left as prose.
 |---|---|---|
 | D-042 | `note_id` never changes; a vacated path is never reused by another identity | no |
 | D-043 / D-056 | one home directory per kind; every note has a declared kind | no |
-| D-054 / D-064 | a landed body is immutable; change by successor; predecessor buried in the same change | only if the owner meant D-033 (U5); a candidate that extends it says so and bounds it |
-| D-065 | wikilinks inside a vault; `kadmos://<authority>/<path>` across vaults and from frontmatter; `ariadne-kadmou[<kadmos-link>]` from code, no slug or relation word; no cross-vault term registry; a note does not link into code | no — the owner opened D-015 and D-033 only |
+| D-054 / D-064 | a landed body is immutable; change by successor; predecessor buried in the same change | no — closed by `00_owner_brief.md § 7`; the one admitted change is a link repointed to a successor (`05_revised_candidates.md § 2.2`) |
+| D-065 | wikilinks inside a vault; `kadmos://<authority>/<path>` across vaults and from frontmatter; `ariadne-kadmou[<kadmos-link>]` from code, no slug or relation word; no cross-vault term registry; a note does not link into code | no — the owner opened D-015 only (`00_owner_brief.md § 7`) |
 | D-020 / D-022 | no manual index, MoC, state snapshot or session log; current state is derived | no |
 | D-061 | no tags | no |
-| D-006 / D-013 | Latin aliases and identifiers; documents in English | no |
+| D-006 / D-013 | D-006: the characters and the first entry of `aliases` — it constrains `aliases` only, not identifiers in general (`04_review_1_distinctions_and_facts.md § 1` E7); D-013: documents in English | no |
 | D-007 | no general abstraction before 3–5 concrete cases | binding as a test: each new kind names its cases or states that it goes ahead of them by owner instruction |
 | D-046 / D-057 | `buried` is terminal; no live note is unreachable | no |
 | D-015 (identifier clause) | one timestamp primary key, typed handle in `aliases`, no letter sub-ids | **open** `[O]` |
-| D-003 | no numeric directory prefixes | open only under the other reading of U5 |
+| D-003 | no numeric directory prefixes | no — closed by `00_owner_brief.md § 7` |
 
 **Other protected conditions.**
 - kadmos ships declarations only. The design adds no validator, generator or script to kadmos; what
@@ -360,7 +361,7 @@ only the kinds it can show a case for and says what is left as prose.
 | T1 | an identifier one can say and that shows kind or domain ↔ stability under rename and reclassification | any classification fact inside an id turns reclassification into a change of identity; kind and issuing vault are stable, domain and parent are not `[R §6 inference]`; yet a mute counter is what the owner finds insufficient `[O]` |
 | T2 | an id that expands to a path ↔ D-042 permanent paths and dated directories | today's path holds year and month, which an id does not; burial moves the file; either the id carries those facts, the home layout changes for new kinds, or a lookup remains |
 | T3 | coherent prose with woven links ↔ machine-checkable typed relations | relations are checkable only as frontmatter fields `[R §3]`; prose links are untyped by a recent decision; stating a relation twice invites disagreement (K10) |
-| T4 | immutability ↔ a living glossary | each redefinition costs an id, a file and a burial (K16); in-place change was rejected three ways in D-064 `[R §1 read]`; the owner may have reopened it (U5) |
+| T4 | immutability ↔ a living glossary | each redefinition costs an id, a file and a burial (K16); in-place change was rejected three ways in D-064 `[R §1 read]`; not reopened: `00_owner_brief.md § 7` |
 | T5 | atomic notes ↔ a readable whole | D-020 forbids hand-kept indexes and MoCs; a reader still needs an order of reading for a domain |
 | T6 | fewer agents in the lean profile ↔ one clear author per kind | what an agent file carries does not deploy on lean; what a skill carries has no single accountable holder |
 | T7 | item identity that survives successors ↔ D-065's reason for linking by path | the path was chosen *because* a handle that resolves silently hides drift; a reference to "the item" needs an equally loud signal |
@@ -396,100 +397,33 @@ with the observation that supports the grade.
 
 ## 7. Assignment to the planning agents (GOALS.7)
 
-**Result sought and its use.** Whole candidate designs from which reviewers and an acceptance
-agent will pick three for the owner. The owner will *choose*, not implement, so each candidate must
-let him see what he gets, what it costs and what it obliges him to decide.
-
-**A candidate is whole when it contains:**
-1. its answer to the first unsupported dependency (1.5) — what a reference refers to — stated
-   before anything else, and its answer to U4 (carrier of a domain) and U8 (requirement note
-   against decision and standard);
-2. the vault-form side: kinds with homes, fields and relations, identifier and path rules per kind,
-   lifecycle, the prose-link rule; which kadmos files would change;
-3. the agent side: roles, skills, commands; the kind × author × profile table; what happens to
-   `technical_product_manager`, `domain_expert`, `domain_modeller` and to their consumers;
-4. the list of what Lynkeus must check and mint, marked as in G8;
-5. the migration order (G9);
-6. all eight reference scenarios worked, with real-looking notes (frontmatter and body with woven
-   links), an id and the path it leads to, a supersession and the cross-domain homonym;
-7. a row per characteristic C1–C13 with the observation behind it, and per goal G1–G10 whether it
-   is reached, partly reached or traded away, and for which tension;
-8. the decisions it revises (C6), and for U5 what it does under each reading;
-9. its own inferences and unverified premises, marked.
-
-**Conditions.** The protected conditions of section 4. The method the brief sets for planning
-(PSDA, B.5.2, C.40, C.32, C.39, C.38; synergy between options). Marks for fact, research finding
-and inference as in this file. Plain English about kadmos and the agents.
-
-**Authority.** You may: read both repositories, the research report and notes, and the vendored
-FPF; propose revisions of D-015 and, argued and bounded, of D-064 or D-003; propose new or
-reworked kinds including `term` and `external-feature-requirement`; propose replacing, merging or
-dropping agents, provided a holder of product judgement remains. You may not: edit anything but
-your own output file; commit; install or run make targets; treat any other accepted decision as
-open; decide an owner point of section 8 (use its default and say so); change the goals or the
-characteristics — if you think one is wrong, say so in a separate marked paragraph and still
-report against it; rank your own candidates for acceptance (that judgement belongs to the
-reviewers; the author cannot supply independence from his own work).
-
-**Means actually available.** The files listed in the brief §4. No Lynkeus source, no descendant
-vault, no Obsidian to test in, no network beyond GitHub and web search, no memory between agents:
-the only state that survives is the files in `research_notes/Kadmos spec design/`. Where a means
-is missing, return the exact claim it leaves unsupported instead of assuming it.
-
-**Completion.** Your contribution is complete when every item 1–9 is present for each candidate
-you return, every scenario is worked rather than described, and the A.7 review has been run on
-your text. It is not complete because a file was written. If an item cannot be done, return the
-candidate with that item named as unmet and the reason — do not redefine the item.
-
-**Return.** One file in this directory under the name the orchestrator gives you; in your final
-message: the path, each candidate in three lines (what it is, its chief advantage, its chief
-cost), which tensions it resolves in which direction, what is tentative, what you could not do.
+→ `git show 6800482:"research_notes/Kadmos spec design/01_goals.md"` lines 397–447; what it caused:
+`00_owner_brief.md § 9`.
 
 ## 8. Open points only the owner can settle
 
-| # | Point | Why it matters | Default until he answers |
-|---|---|---|---|
-| O1 | Did he reopen D-033 (mutation) or D-003 (numeric directory prefixes) alongside D-015? | decides whether a mutable glossary may be proposed at all (T4) | both readings live; every candidate says what it does under each (brief §3.3) |
-| O2 | Should code anchors and coverage fields follow the item or stay on the revision they were written against? | this is the first unsupported dependency seen from the reader's side (G2, T7) | each candidate answers it and shows S4; none assumes the owner's preference |
-| O3 | Is a domain a value inside one vault, a level under each kind's home, or its own vault? | glossary, ids and paths all depend on it (U4, T8) | several domains inside one vault must work; across vaults the linking note of D-065 item 7 |
-| O4 | May kinds be designed ahead of the D-007 cases by his instruction, or must the descendant vaults be read first? | every new kind's justification (U3, T9) | design proceeds; each kind names the cases it expects and is marked unverified; reading the descendants is recommended before any implementation |
-| O5 | Does linking by path (D-065) stay, given ids that expand to paths? | T7; whether an id may ever be a link target | D-065 stays binding |
-| O6 | How far does the product-manager capability reach — are strategy and metrics new note kinds? | G10, economy (C8) | minimal: a place to state what a requirement serves and one owner for metrics; no further kinds without cases |
-| O7 | Who talks to him during requirements work — the main session or a subagent through relayed questions? | G7, T11 | open; each candidate states its choice and the number of relays |
-| O8 | What will Lynkeus be able to mint and check, and when? | G8, C7; the whole of U2 | counters, grammar and uniqueness can be asked of it `[O]`; anything beyond is listed as a demand |
-| O9 | May `external-feature-requirement` be reworked into a general requirement kind? | G4; 34 landed requests | allowed if every landed request stays valid without a body edit |
-| O10 | Do Latin-only identifiers and English-only documents hold for a domain whose words are Russian? | G5, T13 | they hold; candidates flag where this hurts |
-| O11 | Do lean machines write specification notes at all? | G7, K12 | yes — S6 must work |
-| O12 | Are Codex and Antigravity in the first step or followers? | G9 | followers that must not break |
+"Outcome" was added by the trim run from a reading of `05_revised_candidates.md § 2, § 9.2, § 9.3` and
+`06_acceptance.md § 4–6`; which O became which of В1–В6: `06_acceptance.md § 8`.
 
-## 9. A.7 review of this file
+| # | Point | Why it matters | Default until he answers | Outcome |
+|---|---|---|---|---|
+| O1 | Did he reopen D-033 (mutation) or D-003 (numeric directory prefixes) alongside D-015? | decides whether a mutable glossary may be proposed at all (T4) | both readings live; every candidate says what it does under each (brief §3.3) | closed by `00_owner_brief.md § 7`: neither; what remains is which frontmatter may change (В4) |
+| O2 | Should code anchors and coverage fields follow the item or stay on the revision they were written against? | this is the first unsupported dependency seen from the reader's side (G2, T7) | each candidate answers it and shows S4; none assumes the owner's preference | anchors: settled as a candidate rule, `05_revised_candidates.md § 2.5`; "follow the item" is asked only if the owner brings the item-root form back |
+| O3 | Is a domain a value inside one vault, a level under each kind's home, or its own vault? | glossary, ids and paths all depend on it (U4, T8) | several domains inside one vault must work; across vaults the linking note of D-065 item 7 | not asked after the synthesis; fixed per form, `05_revised_candidates.md § 2.3` |
+| O4 | May kinds be designed ahead of the D-007 cases by his instruction, or must the descendant vaults be read first? | every new kind's justification (U3, T9) | design proceeds; each kind names the cases it expects and is marked unverified; reading the descendants is recommended before any implementation | default stood; the descendants' shapes are asked in В2 |
+| O5 | Does linking by path (D-065) stay, given ids that expand to paths? | T7; whether an id may ever be a link target | D-065 stays binding | default stood |
+| O6 | How far does the product-manager capability reach — are strategy and metrics new note kinds? | G10, economy (C8) | minimal: a place to state what a requirement serves and one owner for metrics; no further kinds without cases | default stood; a `goal` kind exists in options 2 and 3 |
+| O7 | Who talks to him during requirements work — the main session or a subagent through relayed questions? | G7, T11 | open; each candidate states its choice and the number of relays | open: В3 |
+| O8 | What will Lynkeus be able to mint and check, and when? | G8, C7; the whole of U2 | counters, grammar and uniqueness can be asked of it `[O]`; anything beyond is listed as a demand | not put to the owner; carried as flip conditions F1, F2 of `05_revised_candidates.md § 9.2` |
+| O9 | May `external-feature-requirement` be reworked into a general requirement kind? | G4; 34 landed requests | allowed if every landed request stays valid without a body edit | settled without using the permission, `05_revised_candidates.md § 2.5` |
+| O10 | Do Latin-only identifiers and English-only documents hold for a domain whose words are Russian? | G5, T13 | they hold; candidates flag where this hurts | default stood, `05_revised_candidates.md § 2.3` |
+| O11 | Do lean machines write specification notes at all? | G7, K12 | yes — S6 must work | default stood; the work profile's vault is asked in В6 |
+| O12 | Are Codex and Antigravity in the first step or followers? | G9 | followers that must not break | followers, `06_acceptance.md § 4` |
 
-1. **Acting subject.** Every action is given to something that can act: the owner, a session
-   holding a role, Lynkeus, Obsidian. Repaired: section 1 first read "kadmos validates" and
-   "the agent writes"; kadmos and agent files are descriptions (1.1), and the full/lean difference
-   is a difference in which descriptions are deployed, not in who exists.
-2. **Distinctions named only where used.** Role against session is used for the lean profile
-   (K12, G7) and nowhere else forced. Skill (description of a method) against the work of writing
-   a note is used for G7 and T6.
-3. **Description boundary.** P, A and B are three descriptions with different subjects (a product;
-   the form of notes; roles and methods). "Ontology" is used only for concepts of a product's
-   domain, never for kadmos's set of kinds `[R §1 notes the two senses]`.
-4. **Method and work.** The planning method is cited, not restated; "migration" in G9 is a planned
-   order, not performed work; scenarios S1–S8 are test situations, not a design.
-5. **Episteme and carrier.** Note, statement, item, concept, term, identifier and path are kept
-   apart by the table in section 0. Repaired: G2 first said "one note across its successors" —
-   a note has no successors of itself; an *item* is stated by successive notes. G5 first said
-   "a term's meaning per domain" — a term designates; the *concept* has the meaning. G3 keeps
-   identifier and path separate so that "expands to" stays a relation between two things.
-6. **Grouping.** "The agents" is never an actor; section 1.3 names which sessions write and which
-   read.
+## 9. Tentative and not done in this file
 
-Goal, requirement on the design, check and characteristic are kept in separate sections (3, 4, per
-goal "recognised when", 6). No metric is claimed: the counts in C4, C8, C13 are observations on a
-candidate's worked scenarios, not measurements of a running system.
-
-**Tentative in this file.** The choice of the first unsupported dependency (an argument, 1.5);
-the mechanisms marked `[I]` in 2.1, above all K3, K9 and K14; the priority of G9 as *must* and G10
-as *should*; the reading of U5. **Not done.** Lynkeus, the descendant vaults and real pipeline
-artifacts were not read; B.5.WN was taken from the brief's reading, not re-read; the research notes
-were consulted only through the report.
+**Tentative.** The choice of the first unsupported dependency (an argument, 1.5); the mechanisms
+marked `[I]` in 2.1, above all K3, K9 and K14; the priority of G9 as *must* and G10 as *should*.
+**Not done.** Lynkeus, the descendant vaults and real pipeline artifacts were not read; B.5.WN was
+taken from the brief's reading, not re-read; the research notes were consulted only through the
+report.

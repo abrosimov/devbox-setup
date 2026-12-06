@@ -112,9 +112,29 @@ Implementation complete: 3 files changed in `internal/orders/` (validation of em
 Next: `/techne-test` to write tests for the new validation path.
 ```
 
-Typical next commands: SE → `/techne-test`; Test Writer → `/techne-review`; API Designer → `/techne-implement` for backend and frontend (both read the contract); Designer → `/techne-implement` for `software-engineer-frontend`; Code Reviewer with blocking issues → `/techne-implement`, then `/techne-review` again; Code Reviewer with no blocking issues → ready to commit (the main session commits, pushes and opens the MR as part of finishing the task; subagents do not touch git).
+Typical next commands: SE → `/techne-test`; Test Writer → `/techne-review`; API Designer → `/techne-implement` for backend and frontend (both read the contract); Designer → `/techne-implement` for `software-engineer-frontend`; Code Reviewer with blocking issues → `/techne-implement`, then `/techne-review` again; Code Reviewer with no blocking issues → the loop ends and the main session opens the PR/MR (it has committed and pushed each agent run already; subagents do not touch git).
 
 ---
+
+## Feedback on Upstream Work
+
+Every agent may end its handoff with a **Feedback** section about the work it received: the brief,
+a plan row, an upstream handoff, a contract, a review finding. The main session writes it, verbatim,
+to a `feedback` note in the vault (`config` skill, *Agent Working Records*) and commits it with the
+agent's run. The notes are mined, with the commit trailers, to evaluate the agents.
+
+Each item names:
+
+- **About** — the agent or artefact, precisely: `software-engineer-go` handoff, finding `R2-F3`,
+  `plan.md` work stream 2, the brief's *In scope*.
+- **Verdict** — `helped`, `hindered` or `wrong`.
+- **Evidence** — what you read or ran: `file:line`, a test name and its output, the sentence of the
+  artefact.
+- **Cost** — what it changed in your run: rework, a wrong turn, a question raised, time saved.
+
+Leave the section out when there is nothing specific to say; praise or blame without evidence is
+not feedback. Feedback is not a finding: a defect in another agent's output still goes through the
+channel that owns it (a review finding, a failing test, a contract gap).
 
 ## Escalation Rules
 

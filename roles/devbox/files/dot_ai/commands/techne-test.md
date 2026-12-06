@@ -109,15 +109,12 @@ The agent will:
 - Write comprehensive tests
 - Provide summary and suggest next step
 
-### 5. Show Changes
+### 5. Commit the Run
 
-After the agent completes and tests pass, show the user the changed files:
-
-```bash
-git status --short
-```
-
-Commit, push and the PR/MR follow the core's §7 git delivery; write the commit text with the `commit-and-pr-text` skill.
+Commit the test writer's files alone and push the feature branch (core §7), with the agent
+trailers of the `commit-and-pr-text` skill; a **Feedback** section in its handoff goes to the vault
+first (`agent-communication`, *Feedback on Upstream Work*). The PR/MR is opened when
+`/techne-review` ends its loop, not here.
 
 ### 6. After Completion
 

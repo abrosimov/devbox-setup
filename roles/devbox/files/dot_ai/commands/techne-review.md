@@ -82,5 +82,13 @@ The loop and its stop conditions are in the `workflow` skill, section *Review–
 If no findings remain:
 > Review passed.
 
-The review reports only. Commits, the push and the PR/MR belong to the engine adapter's git
-delivery; fixes made after the review update the PR/MR that is already open.
+The reviewer reports only; the main session delivers (core §7):
+
+- After each round, write the round's note to the vault (`config` skill, *Agent Working Records*),
+  with the reviewer's **Feedback** section, and commit it with the trailers `Agent: code-reviewer`,
+  `Agent-Step: review` and `Review-Round`.
+- Each test writer and engineer run inside the loop is committed on its own, naming the findings
+  it closes in `Findings`, and pushed.
+- When the loop ends — no open finding, or a stop condition of the `workflow` skill — open the
+  PR/MR ready for review, or mark the draft ready, listing the findings still open with their ids.
+  Never merge it or enable auto-merge.

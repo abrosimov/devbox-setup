@@ -50,7 +50,6 @@ Commands do not auto-commit. The main session commits, pushes and opens a PR/MR 
 │   ├── techne-audit.md
 │   ├── techne-build-agent.md
 │   ├── techne-build-skill.md
-│   ├── techne-decision.md
 │   ├── techne-design.md
 │   ├── techne-devcontainer.md
 │   ├── techne-domain-analysis.md
@@ -58,7 +57,6 @@ Commands do not auto-commit. The main session commits, pushes and opens a PR/MR 
 │   ├── techne-guide.md
 │   ├── techne-implement.md
 │   ├── techne-learn.md
-│   ├── techne-log.md
 │   ├── techne-next.md
 │   ├── techne-options.md
 │   ├── techne-plan.md
@@ -303,9 +301,9 @@ Each feature branch is independent. No local merge — integration happens via P
 
 1. Command creates feature branch from its base — the default branch or a release branch such as `release-1.18.0` (or uses current)
 2. SE agent implements on feature branch (agent never touches git)
-3. When the task is finished and its checks pass, the main session commits (commands do not auto-commit; use `git-safe-commit` for branch-protection + secret detection), unless the user said they will commit themselves
-4. The main session then pushes the feature branch and opens the PR/MR against its base, ready for review, or updates the existing one
-5. Merge happens in GitHub/GitLab (not locally)
+3. After each agent run that changed files, and after each review round's note, the main session commits that run alone with the agent trailers (`commit-and-pr-text`) and pushes the feature branch, unless the user said they will commit themselves
+4. When the review–fix loop ends, the main session opens the PR/MR against its base, ready for review (or marks the draft ready, where the repository asks for one)
+5. Merge, auto-merge included, belongs to CI and the user; the agent never merges or enables auto-merge
 
 ### Multi-Branch Per Ticket
 
@@ -324,7 +322,6 @@ Backend and frontend both follow the contract rather than each other, because th
 | Script | Purpose | Called By |
 |--------|---------|----------|
 | `.claude/bin/git-default-branch` | Detect project's default branch | Commands, `proj wt` |
-| `.claude/bin/git_safe_commit.py` | Commit with branch protection + secret detection | Commands |
 | `.claude/bin/git_safe_merge.py` | ff-only merge with dependency check (opt-in integration branch) | User (manual) |
 
 ### Separation of Concerns
@@ -332,10 +329,10 @@ Backend and frontend both follow the contract rather than each other, because th
 | Actor | Git Operations |
 |-------|---------------|
 | **Commands** | Branch creation |
-| **Main session** | Stage, commit, push, PR/MR creation and update |
+| **Main session** | A commit and a push per agent run; the PR/MR at the end of the review–fix loop |
 | **SE Agents** | None (code only) |
 | **Review Agents** | Read-only (diff, log) |
-| **User** | Merge (via GitHub/GitLab) |
+| **CI and user** | Merge and auto-merge |
 
 ### Commit and PR text
 

@@ -396,7 +396,7 @@ unbound-name = true
 # rule set as Phase 2. Tests live alongside but follow the looser bin/test_*.py
 # per-file-ignore set from ruff (no return-type/annotation needed).
 [[tool.pyrefly.sub-config]]
-matches = "roles/devbox/files/dot_claude/bin/{permission_auto_approve,pre_bash_toolchain_guard,pre_bash_boundary_wrap,pre_compact_mask,post_edit_cyrillic_guard,resolve_context,git_safe_commit,git_safe_merge,fpf_drift_check}.py"
+matches = "roles/devbox/files/dot_claude/bin/{permission_auto_approve,pre_bash_toolchain_guard,pre_bash_boundary_wrap,pre_compact_mask,post_edit_cyrillic_guard,resolve_context,git_safe_merge,fpf_drift_check}.py"
 [tool.pyrefly.sub-config.errors]
 implicit-any = true
 implicit-any-parameter = true

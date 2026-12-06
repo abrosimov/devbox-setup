@@ -182,7 +182,6 @@ devbox_ai_lean_exclude:
     - techne-guide
     - techne-implement
     - techne-learn
-    - techne-log
     - techne-next
     - techne-plan
     - techne-schema

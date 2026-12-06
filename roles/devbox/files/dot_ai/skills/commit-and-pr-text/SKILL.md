@@ -47,7 +47,32 @@ core.hooksPath` and `.git/hooks/`). When one does, do not add the key yourself.
 - One commit per coherent change. Fix-up commits made during the session are squashed before the
   push when the repository's history does not keep them.
 
-## 3. PR/MR
+## 3. Agent trailers
+
+In a run with agents, the main session commits after each agent run (core §7). Each such commit ends
+with git trailers, after a blank line and before any co-author lines, so that the history can be
+mined for agent evals (`git log --format='%(trailers:key=Agent,valueonly)'`):
+
+```text
+Agent: software-engineer-go
+Agent-Step: review-fix
+Review-Round: 2
+Findings: R1-F3, R2-F1
+Vault-Note: agent_artifacts/2026/12/review-adhoc_export_retry-r2.md
+```
+
+| Trailer | Value | When |
+|---------|-------|------|
+| `Agent` | the agent's `name`, or `main-session` for its own change | always |
+| `Agent-Step` | `implement`, `test`, `review`, `review-fix`, `prove-finding` | always |
+| `Review-Round` | the round number | inside a review–fix loop |
+| `Findings` | the ids of the findings the commit proves or closes | when it proves or closes any |
+| `Vault-Note` | the vault-relative path of the note the commit adds or acts on | when there is one |
+
+Trailers name roles and vault notes, not the conversation, so they are not session history. The
+subject and body follow the rest of this skill.
+
+## 4. PR/MR
 
 - **Title:** the same rule as a commit subject. With one commit, reuse its subject.
 - **Body**, in this order and no longer:
@@ -62,7 +87,7 @@ core.hooksPath` and `.git/hooks/`). When one does, do not add the key yourself.
   the link formats and the text rules (backticks, semicolons, internal labels, HTML entities): run
   its checker before handing the description over.
 
-## 4. What stays out
+## 5. What stays out
 
 These belong in the report to the user, never in a commit or a PR:
 
@@ -76,7 +101,7 @@ These belong in the report to the user, never in a commit or a PR:
   issue or PR number, a file path;
 - attribution lines the user has not asked for.
 
-## 5. Example
+## 6. Example
 
 Too long, written as a session report:
 

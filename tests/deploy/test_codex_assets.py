@@ -3,6 +3,7 @@ from __future__ import annotations
 import tomllib
 from pathlib import Path
 
+import pytest
 import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -129,10 +130,21 @@ def copy_content(tasks_path: Path, name: str) -> str:
     return content
 
 
+def _codex_global_authority() -> bytes:
+    return b"\n".join((CORE_AUTHORITY.read_bytes(), (CODEX_ROOT / "AGENTS.md").read_bytes()))
+
+
+# TEMP: the core's §7 grew past the budget with per-agent-run delivery; the owner chose to
+# mute the size check until the core is trimmed. strict=True turns it red again once it fits.
+@pytest.mark.xfail(
+    strict=True, reason="TEMP: ~/.codex/AGENTS.md exceeds 32 KiB until the core is trimmed"
+)
 def test_global_agents_file_fits_codex_instruction_budget() -> None:
-    authority = b"\n".join((CORE_AUTHORITY.read_bytes(), (CODEX_ROOT / "AGENTS.md").read_bytes()))
-    assert len(authority) < 32 * 1024
-    text = authority.decode()
+    assert len(_codex_global_authority()) < 32 * 1024
+
+
+def test_global_agents_file_carries_codex_guidance() -> None:
+    text = _codex_global_authority().decode()
     assert "For explanation, review, research" in text
     assert "**diagnose** request" in text
     assert "For change, fix, build" in text

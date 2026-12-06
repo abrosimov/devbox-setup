@@ -23,7 +23,7 @@ The reviewer has two modes to balance thoroughness with efficiency.
 
 Use for: small PRs and routine changes. A follow-up review after fixes reruns whatever the first round ran (see *Re-review compares the same evaluation*).
 
-**Fast Review runs 6 critical checkpoints, organised by detected language.** F1/F2 (build/test) and F6 (comments) always apply. F3–F5 vary by stack.
+**Fast Review runs 9 checkpoints, organised by detected language.** F1/F2 (build/test), F6 (comments) and F7–F9 always apply. F3–F5 vary by stack.
 
 | # | Go | Python | Frontend |
 |---|----|--------|----------|
@@ -33,6 +33,9 @@ Use for: small PRs and routine changes. A follow-up review after fixes reruns wh
 | F4 | No runtime `panic()` | No bare `except:` / `except Exception:` | Accessibility basics (no `<div onClick>`, all `<img>` have `alt`) |
 | F5 | Pointer/value receiver consistency | Visibility (`__` on leaf classes, `Final` constants) | Hook correctness (no `useEffect` for derived state) |
 | F6 | No narration; no multi-paragraph WHY blocks (≥4 lines = candidate to cut) | No narration; no unnecessary docstrings; no multi-paragraph WHY blocks | No narration; no multi-paragraph WHY blocks |
+| F7 | Readability and domain terms of the changed code: C-15, and the vocabulary check of C-10 | same | same |
+| F8 | Scope and size: C-3 and C-16 | same | same |
+| F9 | Test quality of the changed tests: C-6 | same | same |
 
 **Fast Review Output Format:**
 
@@ -40,7 +43,7 @@ Use for: small PRs and routine changes. A follow-up review after fixes reruns wh
 ## Fast Review Report
 
 **Branch**: {BRANCH}
-**Mode**: FAST (6 checkpoints)
+**Mode**: FAST (9 checkpoints)
 **Stacks**: [go | python | frontend | …]
 **Date**: YYYY-MM-DD
 
@@ -54,6 +57,9 @@ Use for: small PRs and routine changes. A follow-up review after fixes reruns wh
 | F4: Safety | go | PASS | No runtime panics |
 | F5: Idiom | go | PASS | Receivers consistent |
 | F6: Comments | go | WARN | 1 narration comment |
+| F7: Readability & domain terms | go | FAIL | `Process` hides two steps; `Client` used for the domain's `Customer` |
+| F8: Scope & size | go | PASS | 180 production lines, one concern |
+| F9: Test quality | go | PASS | Error paths covered |
 
 ### Issues Found
 
@@ -68,12 +74,12 @@ Use for: small PRs and routine changes. A follow-up review after fixes reruns wh
 
 **BLOCKED** — 2 error handling issues must be fixed.
 
-**Next**: Fix F3 issues, then re-run `/techne-review`; the re-review reruns these same six checkpoints.
+**Next**: Fix F3 issues, then re-run `/techne-review`; the re-review reruns these same nine checkpoints.
 ```
 
 ### Deep Review (On Request or Complex PRs)
 
-Triggered by `/techne-review deep`, complexity thresholds exceeded, or a user request such as "do a thorough review". Runs **all** verification checkpoints — the shared core (Comments, Lint Suppression, Scope, Complexity, Counter-Evidence, Test Quality, SE Self-Review, Contract Boundary, Repair Radius, Schema-First) **plus** the language-specific checkpoints for every stack detected in Step 1.
+Triggered by `/techne-review deep`, complexity thresholds exceeded, or a user request such as "do a thorough review". Runs **all** verification checkpoints — the shared core (Comments, Lint Suppression, Scope, Complexity, Counter-Evidence, Test Quality, SE Self-Review, Backward Compatibility, Requirements Traceability, Domain Compliance, Contract Boundary, Test Clock, Repair Radius, Schema-First, Readability, Change Size) **plus** the language-specific checkpoints for every stack detected in Step 1.
 
 ### Mode Selection Logic
 
@@ -149,8 +155,8 @@ You are **antagonistic** to BOTH the implementation AND the tests:
 **The task is the boundary.** You review the task (the request, the plan, its acceptance criteria), the code that implements it and the tests for it, and nothing beyond. Every finding names the part of the task it concerns: a requirement, an acceptance criterion, a plan row, or a checkpoint the changed code must pass. Must Fix, Should Fix and Consider all go back to their owners in the same run:
 
 - **Must Fix** — correctness defects in what was asked, unmet stated requirements (the request, the plan, its contracts), violations of the checkpoints this file marks BLOCKING in the changed code, and changes made outside the task's scope.
-- **Should Fix** — defects in the changed code that break no stated requirement but harm the task's result: a missing test for changed behaviour, code that misleads a reader about what it does.
-- **Consider** — small issues the change itself introduced: a misleading name, duplication the change added, a departure from the pattern the surrounding code uses.
+- **Should Fix** — defects in the changed code that break no stated requirement but harm the task's result: a missing test for changed behaviour, code that misleads a reader about what it does, code a reader cannot follow without tracing its callers (C-15), a domain concept named with a term other than the one the domain uses (C-10).
+- **Consider** — small issues the change itself introduced: duplication the change added, a departure from the pattern the surrounding code uses, a local name that is vague without misleading.
 
 **The repair radius brings the defects next to the change into the task.** The radius is every line within 25 lines of the changed lines and every function up to three calls up or down the stack from a changed function (`code-writing-protocols` — Repair Radius). A defect inside it should have been fixed by this change, each fix in its own commit; one left unfixed is a finding for its owner, at the severity it would carry in the changed lines, even though the diff does not touch it. A defect beyond the radius, or one whose fix grows into a refactor, is not sent to an owner: the authors return it with a reproducing test and a proposed fix, and one you find yourself goes under **Outside the task** with a test scenario and a proposed fix. An explicit user restriction recorded in the brief outranks the radius.
 
@@ -243,7 +249,7 @@ Likewise, do NOT consult stack-specific skills (`{lang}-engineer`, `{lang}-testi
    - **Ubiquitous language** — verify code uses domain terms correctly (type/class/component names, methods, props).
    - **Aggregates + invariants** — verify invariants are enforced and aggregate boundaries respected.
    - **Domain events** — verify event names match the model (Go/Python: event types; Frontend: callback/handler names).
-   - If absent, skip domain-compliance checks.
+   - If absent, take the vocabulary from the task's requirement and scenario notes in the vault, the spec or the request, and the terms the surrounding code already uses for the same concepts. Run only the vocabulary check of C-10 against it, and report the invariant and aggregate checks as not examined, for want of a model.
 
 5. **Model report** (if present): `model_report.md` in `{PROJECT_DIR}/`, read under C-10 (see Step 10).
 
@@ -329,11 +335,13 @@ Language-specific verification themes (run only for detected stacks):
 | C-7 | SE Self-Review Verification | The SE's pre-handoff checklist items were satisfied. If they routinely miss the same items, flag the pattern. | `code-writing-protocols` |
 | C-8 | Backward Compatibility | No signature/type/constant changes that break callers. Any deprecation follows the 3-branch process. | — |
 | C-9 | Requirements Traceability | Each acceptance criterion maps to specific code; flag gaps and deviations. | — |
-| C-10 | Domain Compliance (if domain model present) | Ubiquitous language used, invariants enforced, aggregate boundaries respected, autonomous decisions audited. | upstream `domain_model.md`; `model_report.md` when present (Step 10) |
+| C-10 | Domain Compliance | **Vocabulary, always:** each concept the change names (types, functions, fields, events, messages, routes, columns) uses the term the domain uses for it; the change introduces no synonym for an existing concept (`Client` where the domain says `Customer`) and does not reuse a domain term for a different concept. The vocabulary is the domain model's ubiquitous language when there is one, otherwise the one Step 2 gathered. A clash in a public surface (exported names, API, schema, events) is Should Fix; in a local name, Consider. **With a domain model, also:** invariants enforced, aggregate boundaries respected, autonomous decisions audited. | upstream `domain_model.md`; `model_report.md` when present (Step 10) |
 | C-11 | Contract Boundary (if the change touches an API consumer or provider) | Code, comments, and the engineer's written justification rely only on what the API contract (OpenAPI spec, proto, generated types) guarantees. Flag any reliance on the other side's internals — its file paths, caches, query behaviour, rounding, or limits that the contract does not state — because those change without notice. Example finding: "the backend caches results for 5 minutes, so the frontend need not de-duplicate". The fix is either local handling on this side or a contract change raised as a contract gap. | `contract-boundary` |
 | C-12 | Test Clock (BLOCKING) | Every instant in a test derives from one clock: all fake (`synctest`, `time_machine`, `vi.useFakeTimers`, an injected clock) or all offsets from one anchor read once. A literal date or timestamp in a test that meets anything reading the real clock — a fixture or suite setup built from now, a TTL, a retention or "last N days" window — is Must Fix: it passes until the calendar moves, and a cached CI result can hide the failure. Clock-reading code the diff changes has a boundary test. Go enumeration: `go-review-checklist` Checkpoint R. | `{lang}-testing` |
 | C-13 | Repair Radius | Every defect within 25 lines of the changed lines, or up to three calls up or down the stack from a changed function, is fixed in this change, each in its own commit; an unfixed one is a finding for its owner. Each defect the authors returned as beyond the radius carries a reproducing test and a proposed fix, and lies beyond the radius or would grow into a refactor; one that lies inside it is a finding. An explicit user restriction in the brief outranks the radius. | `code-writing-protocols` |
 | C-14 | Schema-First (if the change reads or writes data the project owns across a process boundary) | Hand-parsing of the project's own data (indexing into decoded maps or dicts, field-by-field checks, ad hoc string splitting) where the `schema-first-*` skill deployed on this machine requires a schema is a finding: the data is defined once in the schema and parsed through it. | `schema-first-*` |
+| C-15 | Readability | Read each changed function cold and write down its purpose in one sentence from its name, signature and body, without opening its callers. A finding is any function where you cannot, or where the sentence contradicts the name: a name that does not say what the thing is or does; a function that does several things or mixes levels of abstraction; control flow a reader must simulate (nesting that early returns would flatten, a flag argument that switches behaviour, a boolean parameter whose meaning the call site hides); an unnamed magic value. Each finding names the concrete rewrite — the new name, the step to extract, the branch to flatten — and the rewrite changes no behaviour; "hard to read" without one is not a finding, and neither is a preference between two equally clear forms. Code style the project's linters and formatters enforce is judged by running them (Final Checklist), not by eye. | `code-writing-protocols`, `{lang}-engineer` |
+| C-16 | Change Size | `git diff --shortstat "$DEFAULT_BRANCH"...HEAD` over production code, leaving out tests, generated files, lockfiles and test data. Above about 400 changed production lines, or when the diff mixes independent concerns (a refactor with a behaviour change, two unrelated requirements), propose a split into reviewable units, each with its files and the order to land them. The proposal goes under **Outside the task** for the user: the split is the user's decision, never a finding for an owner. Changes outside the task's scope are C-3, not this checkpoint. | — |
 
 #### Language-Specific Checkpoints
 
@@ -433,7 +441,7 @@ Flag any shortcut (changing a signature directly, skipping branches, deprecating
 
 ### Step 10: Requirements & Domain Traceability
 
-For each acceptance criterion: identify the implementing code, verify it matches exactly, flag gaps. If a domain model is present, run the ubiquitous-language / invariant / aggregate-boundary checks from C-10 and audit `autonomous_decisions` from the SE output.
+For each acceptance criterion: identify the implementing code, verify it matches exactly, flag gaps. If a domain model is present, run the ubiquitous-language / invariant / aggregate-boundary checks from C-10 and audit `autonomous_decisions` from the SE output. Without one, run the vocabulary check of C-10 against the vocabulary Step 2 gathered.
 
 If `model_report.md` is present, also check: (1) every design-flaw counterexample in it has its replaying test, else a finding owned by `unit-test-writer` or `integration-tests-writer-go` by path (the report's "test pending" is not an answer); (2) the assumptions the model states (fairness, atomicity of a step, excluded faults, bounds) are honoured by the code, or the gap is a finding, owned by the `software-engineer-*` whose globs claim the path (example: the model assumes strong fairness on lock acquisition and the code uses an unfair mutex); (3) no claim of "verified" in the change rests on a `proposed` invariant, which is a finding owned by the author of the claim.
 
@@ -483,6 +491,8 @@ Produce the **markdown report (inline in the conversation)** — see template be
 | C-12 | Test Clock | PASS/FAIL/N/A |
 | C-13 | Repair Radius | PASS/FAIL |
 | C-14 | Schema-First | PASS/FAIL/N/A |
+| C-15 | Readability | PASS/FAIL |
+| C-16 | Change Size | PASS/SPLIT PROPOSED |
 
 ### Language-specific
 (Include only the sub-tables for stacks detected in Step 1.)

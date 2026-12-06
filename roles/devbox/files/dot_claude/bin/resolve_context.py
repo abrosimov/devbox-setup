@@ -4,8 +4,10 @@
 The profile (MNEMOSYNE_PERISTASEOS) is read first and always: it decides where
 the repository's vault may live. The repository then declares the vault in
 `.vault-root` at its top level: the name of one immediate child on a personal
-machine, an absolute path outside the repository on a work machine. A Jira
-issue in the branch name is a convenience, never a requirement.
+machine, an absolute path outside the repository on a work machine. The vault
+must be a kadmos vault: its root holds the `.vault-spec.txtpb` that Lynkeus
+reads, because agents exchange their working records there as kadmos notes. A
+Jira issue in the branch name is a convenience, never a requirement.
 """
 
 from __future__ import annotations
@@ -25,6 +27,7 @@ from _claude_lib import env, proc
 PROFILE_VAR: Final[str] = "MNEMOSYNE_PERISTASEOS"
 PROFILES: Final[frozenset[str]] = frozenset({"personal", "work"})
 VAULT_ROOT_FILE: Final[str] = ".vault-root"
+VAULT_SPEC_FILE: Final[str] = ".vault-spec.txtpb"
 JIRA_RE: Final[re.Pattern[str]] = re.compile(r"^[A-Z]+-[0-9]+$")
 
 USAGE: Final[str] = (
@@ -35,7 +38,8 @@ USAGE: Final[str] = (
     "\n"
     "Exit codes:\n"
     "  0  Context resolved\n"
-    "  1  Not a git repository, profile unset, or no usable .vault-root (stderr says which)\n"
+    "  1  Not a git repository, profile unset, no usable .vault-root, or the vault is not\n"
+    "     a kadmos vault (stderr says which)\n"
 )
 
 
@@ -127,6 +131,17 @@ def resolve_vault(profile: str, toplevel: Path, declared: str | None) -> Path:
     return resolved_vault
 
 
+def require_kadmos_vault(vault: Path) -> None:
+    """The vault root holds the kadmos root specification, as a regular file."""
+    spec = vault / VAULT_SPEC_FILE
+    if spec.is_symlink() or not spec.is_file():
+        message = (
+            f"{vault} is not a kadmos vault: {VAULT_SPEC_FILE} is missing from its root."
+            " Materialise kadmos there, or point .vault-root at the kadmos vault."
+        )
+        raise ContextError(message)
+
+
 def split_branch(branch: str) -> tuple[str | None, str]:
     """`PROJ-123_name` -> ("PROJ-123", "name"); anything else -> (None, branch)."""
     head, sep, tail = branch.partition("_")
@@ -162,6 +177,7 @@ def read_vault_root(toplevel: Path) -> str | None:
 
 def resolve(profile: str, toplevel: Path, declared: str | None, branch: str) -> Context:
     vault = resolve_vault(profile, toplevel, declared)
+    require_kadmos_vault(vault)
     jira_issue, branch_name = split_branch(branch)
     return Context(
         profile=profile,

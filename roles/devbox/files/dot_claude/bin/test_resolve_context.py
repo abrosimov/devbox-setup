@@ -129,8 +129,47 @@ def test_split_branch(branch: str, expected: tuple[str | None, str]) -> None:
     assert resolve_context.split_branch(branch) == expected
 
 
-def test_to_json_carries_a_null_issue(tmp_path: Path) -> None:
+def _kadmos_vault(vault: Path) -> Path:
+    vault.mkdir(parents=True)
+    (vault / ".vault-spec.txtpb").write_text("", encoding="utf-8")
+    return vault
+
+
+# --- kadmos vault ------------------------------------------------------------
+
+
+def test_kadmos_vault_with_a_root_spec_passes(tmp_path: Path) -> None:
+    resolve_context.require_kadmos_vault(_kadmos_vault(tmp_path / "docs"))
+
+
+def test_vault_without_a_root_spec_is_not_kadmos(tmp_path: Path) -> None:
     (tmp_path / "docs").mkdir()
+    with pytest.raises(resolve_context.ContextError, match="not a kadmos vault"):
+        resolve_context.require_kadmos_vault(tmp_path / "docs")
+
+
+def test_root_spec_that_is_a_directory_or_symlink_is_refused(tmp_path: Path) -> None:
+    vault = tmp_path / "docs"
+    (vault / ".vault-spec.txtpb").mkdir(parents=True)
+    with pytest.raises(resolve_context.ContextError, match="not a kadmos vault"):
+        resolve_context.require_kadmos_vault(vault)
+    other = tmp_path / "other"
+    _kadmos_vault(other)
+    linked = tmp_path / "linked"
+    linked.mkdir()
+    (linked / ".vault-spec.txtpb").symlink_to(other / ".vault-spec.txtpb")
+    with pytest.raises(resolve_context.ContextError, match="not a kadmos vault"):
+        resolve_context.require_kadmos_vault(linked)
+
+
+def test_resolve_refuses_a_vault_that_is_not_kadmos(tmp_path: Path) -> None:
+    (tmp_path / "docs").mkdir()
+    with pytest.raises(resolve_context.ContextError, match="not a kadmos vault"):
+        resolve_context.resolve("personal", tmp_path, "docs", "master")
+
+
+def test_to_json_carries_a_null_issue(tmp_path: Path) -> None:
+    _kadmos_vault(tmp_path / "docs")
     ctx = resolve_context.resolve("personal", tmp_path, "docs", "feature/login")
     payload = json.loads(ctx.to_json())
     assert payload == {
@@ -192,7 +231,7 @@ def test_main_not_in_git_repo(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_main_personal_success(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setenv("MNEMOSYNE_PERISTASEOS", "personal")
-    (tmp_path / "docs").mkdir()
+    _kadmos_vault(tmp_path / "docs")
     (tmp_path / ".vault-root").write_text("docs\n", encoding="utf-8")
     _stub_git(monkeypatch, tmp_path, "PROJ-123_feature_name")
     out = io.StringIO()
@@ -212,7 +251,7 @@ def test_main_work_success_without_an_issue(
     repo = tmp_path / "repo"
     vault = tmp_path / "vaults" / "repo"
     repo.mkdir()
-    vault.mkdir(parents=True)
+    _kadmos_vault(vault)
     (repo / ".vault-root").write_text(f"{vault}\n", encoding="utf-8")
     _stub_git(monkeypatch, repo, "master")
     out = io.StringIO()
@@ -233,3 +272,16 @@ def test_main_missing_marker_is_exit_1_with_hint(
     monkeypatch.setattr(sys, "stderr", err)
     assert resolve_context.main([]) == 1
     assert ".vault-root is missing" in err.getvalue()
+
+
+def test_main_vault_that_is_not_kadmos_is_exit_1_with_hint(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("MNEMOSYNE_PERISTASEOS", "personal")
+    (tmp_path / "docs").mkdir()
+    (tmp_path / ".vault-root").write_text("docs\n", encoding="utf-8")
+    _stub_git(monkeypatch, tmp_path, "PROJ-1_x")
+    err = io.StringIO()
+    monkeypatch.setattr(sys, "stderr", err)
+    assert resolve_context.main([]) == 1
+    assert ".vault-spec.txtpb is missing" in err.getvalue()

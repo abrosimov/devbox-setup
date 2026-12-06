@@ -8,10 +8,6 @@
     "should_trigger": true
   },
   {
-    "query": "Should this order saga get a formal model, and which checker fits: TLC or Apalache?",
-    "should_trigger": true
-  },
-  {
     "query": "Validate the Go service's execution traces against the TLA+ specification",
     "should_trigger": true
   },

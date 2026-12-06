@@ -37,6 +37,7 @@ Agents are mandatory for all code edits — every change to `.go`, `.py`, `.ts`,
 ```
 /techne-plan               → create an implementation plan from requirements or a spec
 /techne-domain-analysis    → challenge assumptions with a domain expert agent
+/techne-assurance          → decide and record the verification rung: tests, property tests, a formal model or a proof
 /techne-api-design         → design REST/OpenAPI or Protobuf/gRPC contracts
 /techne-schema             → design a database schema (Postgres, MySQL, Mongo, CockroachDB)
 /techne-design             → create UI/UX spec with design tokens

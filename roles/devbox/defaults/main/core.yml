@@ -174,6 +174,7 @@ devbox_ai_lean_exclude:
     - technical_product_manager
   commands:
     - techne-api-design
+    - techne-assurance
     - techne-build-agent
     - techne-build-skill
     - techne-design
@@ -204,6 +205,7 @@ devbox_ai_lean_exclude:
     - techne-fewer-permission-prompts
     - tla-plus
     - ui-design
+    - verification-applicability
 # Agents and skills a profile never deploys (removed if present), independent of
 # lean mode, e.g. one schema-first skill per profile. Claude Code and Antigravity
 # honour both lists; Codex honours skills only, its agents being separate TOML files.

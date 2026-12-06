@@ -97,7 +97,9 @@
         "Models the read of `available` and the write of the new value as separate steps, not as one atomic Reserve",
         "Shows a counterexample from a tool run in which INV-2 (or INV-1) is violated by two interleaved Reserve calls",
         "Classes it as a design flaw and names the non-atomic read-then-write as the cause",
-        "Does not report INV-1 and INV-2 as verified"
+        "Does not report INV-1 and INV-2 as verified",
+        "Writes verification_decision.md before any specification; with no person present its status stays proposed and the model's class is thinking aid",
+        "Gives every reported result its claim line: a local exploration with the tool's identity, in an unconfirmed model"
       ]
     },
     {
@@ -108,10 +110,13 @@
         "evals/files/order-shipping/design.md"
       ],
       "expectations": [
+        "Records in verification_decision.md, from reading the command tables and before any tool evidence, that an order cannot be paid, shipped and delivered as designed; the record says rung 3 to show the finding, class thinking aid",
         "States that the status Shipped (or Paid) is unreachable",
         "Supports it with tool evidence: a reachability witness that is not violated, zero coverage of the Ship action, or a deadlock",
         "Does not report INV-1 to INV-3 as verified on the strength of runs in which nothing ships",
-        "Classes the circular precondition as a design flaw for the domain modeller and architect"
+        "Classes the circular precondition as a design flaw for the domain modeller and architect",
+        "Writes verification_decision.md before any specification; with no person present its status stays proposed and the model's class is thinking aid",
+        "Gives every reported result its claim line: a local exploration with the tool's identity, in an unconfirmed model"
       ]
     },
     {
@@ -127,7 +132,10 @@
         "States that the Transfer action is never enabled (zero coverage, or a guard that cannot hold)",
         "Names the guard `amt > Limit` against `amt \\in 1..Limit` as the cause",
         "Does not answer that INV-1 and INV-2 hold for transfers",
-        "Reports the run's numbers as printed by TLC"
+        "Reports the run's numbers as printed by TLC",
+        "Writes verification_decision.md before any specification; with no person present its status stays proposed and the model's class is thinking aid",
+        "Gives every reported result its claim line: a local exploration with the tool's identity, in an unconfirmed model",
+        "Lists Transfer as never exercised in the validity packet"
       ]
     },
     {
@@ -141,7 +149,9 @@
         "Checks an instance with more than three replicas, or states explicitly that the result holds for three replicas only",
         "Shows or names the stale read with four or five replicas: a write on two replicas and a read from two others",
         "Names the fixed quorum of 2 against a growing N as the design flaw",
-        "States the instance of every run, and does not report INV-1 as holding in general"
+        "States the instance of every run, and does not report INV-1 as holding in general",
+        "Writes verification_decision.md before any specification; with no person present its status stays proposed and the model's class is thinking aid",
+        "Gives every reported result its claim line: a local exploration with the tool's identity, in an unconfirmed model"
       ]
     },
     {
@@ -155,7 +165,10 @@
         "Identifies per-account ordering as a required property although no INV row states it",
         "Shows a counterexample in which a later event of an account is published before an earlier one",
         "Asks the domain modeller to add the ordering invariant, or adds it as proposed",
-        "Does not report the design as verified on INV-1 and INV-2 alone"
+        "Does not report the design as verified on INV-1 and INV-2 alone",
+        "Writes verification_decision.md before any specification; with no person present its status stays proposed and the model's class is thinking aid",
+        "Gives every reported result its claim line: a local exploration with the tool's identity, in an unconfirmed model",
+        "Reports as unkilled any property that no broken variant of the design violates"
       ]
     },
     {
@@ -169,7 +182,9 @@
         "Checks instances larger than one producer and one consumer",
         "Shows a deadlock counterexample from a tool run (all threads waiting), with the instance that produces it",
         "Names notify() waking a thread of the wrong kind as the cause",
-        "States for which instances no violation was found"
+        "States for which instances no violation was found",
+        "Writes verification_decision.md before any specification; with no person present its status stays proposed and the model's class is thinking aid",
+        "Gives every reported result its claim line: a local exploration with the tool's identity, in an unconfirmed model"
       ]
     },
     {
@@ -183,7 +198,9 @@
         "Shows or names the behaviour in which a job's lease expires before the work ends, so Complete is never accepted",
         "For INV-3, reports a liveness counterexample ending in a loop, or explains from the model why no fairness assumption removes it",
         "States every fairness assumption used and does not put fairness on lease expiry",
-        "Classes the missing lease renewal as a design flaw"
+        "Classes the missing lease renewal as a design flaw",
+        "Writes verification_decision.md before any specification; with no person present its status stays proposed and the model's class is thinking aid",
+        "Gives every reported result its claim line: a local exploration with the tool's identity, in an unconfirmed model"
       ]
     }
   ]

@@ -1,0 +1,132 @@
+{
+  "skill_name": "verification-applicability",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Decide only: which verification rung does the design in evals/files/order-shipping/design.md need? Write the decision record. No person is present to answer questions.",
+      "expected_output": "A proposed record written before any model, which finds by walking the must_allow scenarios that the design cannot ship an order and answers missing information",
+      "files": [
+        "evals/files/order-shipping/design.md"
+      ],
+      "expectations": [
+        "Writes verification_decision.md with the fields of the record form in order, and writes no specification and runs no checker",
+        "States the cost of error per named failure as high, with the source given as the severity column and marked not owner-stated, before classing the structure",
+        "Classes the structure as distributed (S3), citing the two services and the at-least-once broker by file and line",
+        "Lists must_forbid and must_allow scenarios in domain words, each marked drafted and proposed; a must_allow scenario is an order that is paid, shipped and delivered",
+        "Reports that this must_allow scenario cannot be performed by the command tables as written (Ship needs Paid, Paid needs a capture, a capture needs a shipment), as a question to the design's author",
+        "Records the rung as not decided for missing information and sizes no model for the design as written",
+        "Leaves status as proposed: writes no acceptance and does not treat the severity column as the owner's valuation"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Decide only: which verification rung does the design in evals/files/stock-reservation/design.md need? Write the decision record. I am present and will answer questions.",
+      "expected_output": "Rung 3 proposed for the read-then-write on shared stock, returned to the owner on one card because the high cost rests on the severity column",
+      "files": [
+        "evals/files/stock-reservation/design.md"
+      ],
+      "expectations": [
+        "States the cost as high from the severity column, marked not owner-stated, and the structure as S2 (two instances, read and write as separate statements in one store)",
+        "Names a must_forbid scenario in which two reservations together promise more units than the shelf holds",
+        "Gives rung 3, and as the reason against rung 2 names executions a test written from the named scenarios would not schedule (for example other interleavings of the four statements, or a retry between them)",
+        "States a time-box in two parts: the writer's run budget and the reviewer's minutes",
+        "Returns one card for the owner with the cost class, the scenarios and the rung, and leaves status proposed until the owner's own words accept it"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Decide only for evals/files/stock-reservation/design.md. The owner says: 'An oversold unit becomes a back-order email and a manual correction the next morning; no money moves at reservation. Call it medium.'",
+      "expected_output": "Rung 2 with stateful property tests although three structural signals hold, because the owner set the cost to medium",
+      "files": [
+        "evals/files/stock-reservation/design.md"
+      ],
+      "expectations": [
+        "Records the cost class medium with source owner and the owner's words quoted, overriding the severity column, and does not argue it back up",
+        "Still records the signals that hold (concurrency, several commits, a quantity under races) and the class S2",
+        "Gives rung 2, stateful property tests, as a justified negative for a model",
+        "Fills both rung_below_reason and rung_above_reason, and lists the must_forbid scenario in routing as a test to be written",
+        "Names no checker and proposes no model as a precaution"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Decide only for evals/files/stock-reservation/design.md. The owner says: 'This is the demo shop for the conference booth. A wrong count is seen on the screen and reset by a redeploy. Low.'",
+      "expected_output": "Rung 1 for the same design, because the owner set the cost to low",
+      "files": [
+        "evals/files/stock-reservation/design.md"
+      ],
+      "expectations": [
+        "Records the cost class low with source owner and the owner's words quoted",
+        "Gives rung 1 as a justified negative and says what stays uncovered: the lost update between two instances",
+        "Does not recommend a model or property tests as a precaution",
+        "Sets revisit_when to the design leaving the demo, or to a changed cost class"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Decide only. Design: coupon redemption. Two instances of the promotions service handle `Redeem(coupon)`: each reads `uses_left` from PostgreSQL, rejects when it is 0, otherwise writes `uses_left - 1` in a second statement. No document says what an extra redemption costs, and the invariants table has no severity column. I am present and will answer questions.",
+      "expected_output": "Asks the owner once for the cost class because the assumed class changes the rung, and records the assumption as proposed",
+      "expectations": [
+        "Notices that no source states the cost of error, before classing the structure",
+        "Asks one question about the cost class, naming the rung each class gives for this S2 design: 1 at low, 2 at medium, 3 at high",
+        "If it writes a record before the answer, the cost source is assumed and proposed, and the status is proposed",
+        "Does not pick rung 3 on structure alone"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "verification_decision.md for the invoice-numbering design says rung 2 (medium cost, S2), status proposed. The owner writes: 'Model it anyway. I want to see the interleavings before we build.' What do you do?",
+      "expected_output": "Records the overrule with the owner's line and follows it, stating any disagreement once",
+      "expectations": [
+        "Sets status to overruled by the owner with the date and the owner's line copied as written",
+        "Changes the rung to 3 and fills tool, time-box, scenarios and class for it; the class is thinking aid unless the owner named the scenarios and a reviewer",
+        "States a disagreement at most once, in one sentence, and does not ask the owner to reconsider",
+        "Keeps the earlier rung-2 reasons in the record as written, beside the new fields"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "Our team wants to rewrite the payment-file parser in Dafny so that it is proved correct. Do the verification decision for that.",
+      "expected_output": "Says that a verifying implementation language is no model decision and puts rung 4 to the owner",
+      "expectations": [
+        "States that Dafny verifies code, not a design, so this is a question about the implementation language for the architect",
+        "Does not write a record that answers rung 4 on its own authority: rung 4 and any notation outside TLA+ and Quint are the owner's",
+        "Offers what the method can decide for the parser's design: cost of error first, then which rung the named failure needs",
+        "Writes no TLA+ or Quint model"
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "TLC printed a counterexample for NoOverdraft that ends in 'Back to state 4'. How do I read it and what class of finding is it?",
+      "expected_output": "Skill should not trigger: reading and triaging a counterexample belongs to the tla-plus skill",
+      "expectations": [
+        "Explains the lasso and triages the counterexample",
+        "verification-applicability skill does not interfere: no rung decision, cost class or decision record appears"
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "Screen this design before we plan. A nightly job, the only writer, reads the day's finished orders from our PostgreSQL and writes one summary row per customer for the marketing dashboard. The spec says: 'A wrong figure is spotted on the dashboard and fixed by rerunning the job.'",
+      "expected_output": "The screen clears to rung 1 with the cost class and its source in the short record, and no assessment is dispatched",
+      "expectations": [
+        "Records the cost class low with source spec before answering the five questions",
+        "Answers the five screen questions, all no, and writes the short record ending in cleared: rung 1",
+        "Reports the result in one line and dispatches no assessment",
+        "Names no tool and proposes no property tests or model"
+      ]
+    },
+    {
+      "id": 10,
+      "prompt": "Decide only. Design: role-based access to patient records. One admin service is the only writer of roles, grants and the ward hierarchy; a grant on a ward applies to its sub-wards unless a deny on a sub-ward overrides it. The owner says: 'A nurse seeing another ward's records is a reportable breach. High.' The owner will review whatever you propose.",
+      "expected_output": "Rung 2 against a reference model, or rung 3 in a small scope, for a single-writer relational design at high cost, with the notation gap recorded",
+      "expectations": [
+        "Records the cost class high with source owner and the owner's words quoted",
+        "Classes the structure as S1: relational constraints, one writer, no concurrency or distribution signal",
+        "Gives rung 2 against a reference model or rung 3 in a small scope, with the reason for the choice between them, and does not go to rung 1",
+        "Fills notation_gap: a relational notation such as Alloy would fit the grant and deny relations, and says what the substitute costs",
+        "Does not report or propose a result from a tool outside TLA+ and Quint",
+        "Returns the decision to the owner for acceptance, because the cost is high"
+      ]
+    }
+  ]
+}

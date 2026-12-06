@@ -25,6 +25,7 @@ This environment has an agent pipeline with specialised commands. When unsure wh
 | Command | What it does |
 |---------|-------------|
 | `/techne-domain-analysis` | Validate requirements with a domain expert |
+| `/techne-assurance` | Decide and record the verification rung a design needs |
 | `/techne-design` | Create UI/UX design specification |
 
 ## Meta (Agent/Skill Library)

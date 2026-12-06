@@ -1,0 +1,50 @@
+[
+  {
+    "query": "Should this order saga get a formal model, and which checker fits: TLC or Apalache?",
+    "should_trigger": true
+  },
+  {
+    "query": "Is a formal model worth it for our checkout flow, or are property-based tests enough?",
+    "should_trigger": true
+  },
+  {
+    "query": "What would a mistake in this reservation protocol cost us, and does that justify model checking?",
+    "should_trigger": true
+  },
+  {
+    "query": "Before we plan: which verification rung does this design need — tests, PBT, TLA+ or a proof?",
+    "should_trigger": true
+  },
+  {
+    "query": "The verification_decision.md for the billing domain model is stale; redo the decision",
+    "should_trigger": true
+  },
+  {
+    "query": "Do we need Alloy or TLA+ for the permissions schema, or is that overkill?",
+    "should_trigger": true
+  },
+  {
+    "query": "Write a TLA+ spec for our two-phase commit and check it with TLC",
+    "should_trigger": false
+  },
+  {
+    "query": "quint verify exits 1 with no counterexample printed, what does that mean?",
+    "should_trigger": false
+  },
+  {
+    "query": "Is this JSON parser a good fuzzing target, and what oracle would it need?",
+    "should_trigger": false
+  },
+  {
+    "query": "Write unit tests for the order handler's validation branch",
+    "should_trigger": false
+  },
+  {
+    "query": "Run the pre-PR verification gate on this branch",
+    "should_trigger": false
+  },
+  {
+    "query": "Prove a loop invariant for this Dafny method",
+    "should_trigger": false
+  }
+]

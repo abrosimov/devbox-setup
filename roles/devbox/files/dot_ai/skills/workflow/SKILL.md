@@ -304,6 +304,7 @@ Each feature branch is independent. No local merge — integration happens via P
 3. After each agent run that changed files, and after each review round's note, the main session commits that run alone with the `Agent-Run` trailer (`commit-and-pr-text`) and pushes the feature branch, unless the user said they will commit themselves
 4. When the review–fix loop ends, the main session opens the PR/MR against its base, ready for review (or marks the draft ready, where the repository asks for one)
 5. Merge, auto-merge included, belongs to CI and the user; the agent never merges or enables auto-merge
+6. The merge must keep the branch's commits, because their `Agent-Run` trailers are mined for agent evals. On GitLab, turn squash off on the MR the agent opens, since a project that encourages squash ticks it by default: `glab api -X PUT "projects/:id/merge_requests/<iid>" -f squash=false`, then read back `glab api "projects/:id/merge_requests/<iid>" | jq .squash`, which must print `false`. When the project requires squash (`glab api "projects/:id" | jq -r .squash_option` prints `always`), the setting cannot be changed from the MR: say in the report that the trailers will not reach the default branch. On GitHub the repository settings allow merge commits only, so there is nothing to set on the PR
 
 ### Multi-Branch Per Ticket
 

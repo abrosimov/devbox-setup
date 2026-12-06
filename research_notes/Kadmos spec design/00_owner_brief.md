@@ -202,11 +202,11 @@ trim run's reviews found in the research layer, in `00`–`03` and in `04`–`06
 |---|---|---|---|---|
 | 1 | each planner candidate had to be whole; the shared base retold twelve times | H 403–418 | 0 / 37 / 8 | the shared base is written once, before the planners; a candidate states its differences |
 | 2 | scenarios walked per candidate | H 413–414; § 6 | 0 / 2 / 1 | one walk per value of the axis the outcome depends on |
-| 3 | the synthesis re-described five candidates | not in the corpus | 0 / 30 / 3 | a synthesis writes axes, lineage and combinations, and links the rest |
-| 4 | the revision was a new self-contained file | not in the corpus | 0 / 25 / 11 | a later stage edits the earlier file; Git keeps the old one |
-| 5 | reviews quoted; the revision restated every finding | not in the corpus | 0 / 1 / 10 | a review cites `file § heading`; a finding is one ledger row |
+| 3 | the synthesis re-described five candidates | `git show 233fcd3:research_notes/_trim/prompts.md` § 19 | 0 / 30 / 3 | a synthesis writes axes, lineage and combinations, and links the rest |
+| 4 | the revision was a new self-contained file | `git show 233fcd3:research_notes/_trim/prompts.md` § 22 | 0 / 25 / 11 | a later stage edits the earlier file; Git keeps the old one |
+| 5 | reviews quoted; the revision restated every finding | `git show 233fcd3:research_notes/_trim/prompts.md` § 20–22 | 0 / 1 / 10 | a review cites `file § heading`; a finding is one ledger row |
 | 6 | acceptance file and README self-contained; hand-backs were summaries | § 6, last rule | 0 / 12 / 25 | entry files route; a hand-back is a path and five lines |
-| 7 | research: a report over the notes, a takeaway per section | not in the corpus | 4 / 0 / 0 | notes and an index only |
+| 7 | research: a report over the notes, a takeaway per section | `git show 233fcd3:research_notes/_trim/prompts.md` § 9 | 4 / 0 / 0 | notes and an index only |
 | 8 | parallel agents re-read the same repositories | § 4 | 23 / 1 / 0 | each repository fact gets one home file before parallel work |
 | 9 | each agent carried its own legend, pattern trail, self-review, unverified list | § 5; § 6 rules 3, 4; H 418 | 2 / 5 / 4 | one legend and one unverified list per run; one kind line per file |
 

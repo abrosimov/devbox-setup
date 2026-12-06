@@ -86,7 +86,9 @@ Source: S 247–261, 510–529, 826–844, 1109–1126, 1369–1382, 1672–1697
 since: IS "the root states the need" (`05_revised_candidates.md § 5.3`); DF "does this still hold? is
 an ordinary open question", "names must be current words" and "one kind without breaking D-043"
 (`05_revised_candidates.md § 5.4`); DF "two agents" and NE "the main session can hold product
-judgement" — the default arrangement is A2 (`05_revised_candidates.md § 3`).
+judgement" — the default arrangement is A2 (`05_revised_candidates.md § 3`). NE "lets a reader see
+'changed since referenced' in the reference itself" was withdrawn by finding R2-F15
+(`05_revised_candidates.md § 5.2`, "Referent").
 
 **KN — Kept numbers.** *Identity stays where kadmos has it: one landed note, a counter handle per kind, `HANDLE-slug`
 file names in today's homes. What is added is a field that names the item, the owner's repoint
@@ -435,7 +437,7 @@ candidate.
 ## 8. Flip conditions not carried into `05_revised_candidates.md § 9.2`
 
 Source: B 1289–1301 (rows 1, 2, 5, 6; W, A, P are BW, BA, BP); D 1414–1460 (item 7); S 1615–1638
-(row F12).
+(row F12 of the synthesis).
 
 | If this turns out true | Effect |
 |---|---|
@@ -450,7 +452,7 @@ Source: B 1289–1301 (rows 1, 2, 5, 6; W, A, P are BW, BA, BP); D 1414–1460 (
 
 | # | Condition or unknown | Candidates affected | Cheapest test |
 |---|---|---|---|
-| F12 | Paragraphs under one key cannot be compared better than by bytes | CP (a reword and a meaning change look alike to the tool) | none cheap; the author's `change` declaration is the only signal |
+| F12 (synthesis numbering; not F12 of `05_revised_candidates.md § 9.2`) | Paragraphs under one key cannot be compared better than by bytes | CP (a reword and a meaning change look alike to the tool) | none cheap; the author's `change` declaration is the only signal |
 
 ## 9. Observations and readings
 

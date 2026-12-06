@@ -43,7 +43,7 @@ Kind: research finding — a reading of the kadmos repository at the commit abov
 Sources for the table: the `.vault-spec.txtpb` of each home directory and of the root (lines 26-29); `templates/*.md`; `standards/deliberation.md`; `standards/changelog-imprint.md`; `standards/agent-contributions.md`. Census: `type:`/`subtype:` frontmatter of all tracked `.md` notes at HEAD.
 
 - A 16th in-use subtype `plan` (one note, `roadmaps/cadmus-iwe-split/plan.md`) is declared nowhere — a known finding (`roadmaps/.vault-spec.txtpb` comment; D-048 clause 8).
-- No index notes, Maps of Content, `rule` notes or state snapshots: subtypes `rule` and `moc` are removed — D-051 clause 3; D-020; `AGENTS.md` § Notes. No session logs (`conversations/` deleted) — D-022.
+- No index notes, Maps of Content, `rule` notes or state snapshots: subtypes `rule` and `moc` are removed — D-051 clause 3; `AGENTS.md` § Notes; D-020. No session logs (`conversations/` deleted) — D-022.
 - A descendant vault receives four registered kinds: `standard`, `changelog-entry`, `agent-artifact`, `katoptron-behaviour-case` — `distribution/vault_spec.txtpb` lines 5-12. apme declared its own `decision` kind "because the distributed specification declares none" — `requests/2026/11/29/apme/CAD-FR-31-...md`.
 - `templates/` holds 14 templates (five `ai_*`, `decision`, `deliberation`, `external_feature_requirement`, `katoptron_case`, `note`, `objection`, `open_question`, `open_question_answer`, `position`); none for specification, requirement, term, roadmap item or standard.
 - Authoring skills (5): `scoped-agent-markdown`, `vault-scaffold-engineering`, `write-decision-or-open-question`, `write-deliberation`, `write-katoptron-case` — `.agents/skills/`.

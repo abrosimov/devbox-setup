@@ -151,7 +151,7 @@ Evidence: a finding marked "(search excerpt)" rests on a search-result excerpt b
 - LLM documentation-to-code link recovery: best model reached F1 79.4% and 80.4% on two open-source datasets (Crawl4AI, Unity Catalog) (search excerpt) — [arXiv 2506.16440](https://arxiv.org/abs/2506.16440v1)
 - LiSSA (KIT) combines embedding retrieval with LLM classification for generic link recovery; a later paper notes it was evaluated on five small handcrafted systems (search excerpt) — [LiSSA, KIT](https://publikationen.bibliothek.kit.edu/1000179816/164563088); [arXiv 2606.11834](https://arxiv.org/pdf/2606.11834)
 - TraceLLM separates trace link completion from trace link expansion (links for new artifacts) (search excerpt) — [arXiv 2602.01253](https://arxiv.org/html/2602.01253)
-- Requirement quality affects automated recovery in both directions: some properties classed as defects in RE literature help recovery, others hinder it (search excerpt) — How Requirements Quality Makes (or Breaks) Traceability Link Recovery
+- Requirement quality affects automated recovery in both directions: some properties classed as defects in RE literature help recovery, others hinder it (search excerpt) — arXiv 2606.11834, "How Requirements Quality Makes (or Breaks) Traceability Link Recovery"
 - A November 2026 preprint compares single-agent and multi-agent LLM approaches for requirement-to-code traceability against retrieval baselines; results not retrieved — [arXiv 2611.09162](https://arxiv.org/pdf/2611.09162)
 - The vocabulary gap between natural-language requirements and code is named as the core difficulty of requirement-to-code recovery (search excerpt) — [arXiv 2509.20149](https://arxiv.org/pdf/2509.20149)
 

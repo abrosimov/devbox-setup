@@ -7,13 +7,15 @@ description: >
   or when a Quint run reports a violation, an error or nothing. Not for plain TLA+, TLC, PlusCal
   or TLAPS work: that is `tla-plus`.
 problem: "Quint looks like a friendlier TLA+, but its checks stop at safety, and two of its routes report a result that was never computed."
-related: [tla-plus, formal_model_writer]
+related: [tla-plus, formal_model_writer, verification-applicability]
 ---
 
 # Quint
 
-Companion of `tla-plus`: the decision whether to model at all (§1), the link from invariants to
-prose (§2), counterexample triage (§9) and the report (§10) stay there and apply unchanged.
+Companion of `tla-plus`. Whether to model at all is decided and recorded per
+`verification-applicability`; the link from invariants to prose (§2), counterexample triage (§9),
+the report with its claim line (§10) and the validity guard (§11) stay in `tla-plus` and apply
+unchanged.
 
 Every fact below was run on Quint 0.35.0 with Apalache 0.62.4 and evaluator v0.8.0 (JDK 25.0.5+8, linux/amd64, network
 blocked, 2026-11-28 and 2026-11-30); nothing else was measured. The help of 0.35.0 also lists a
@@ -40,7 +42,7 @@ A mixed set is TLA+. Say in the report which language was chosen and why.
 | Simulator | `quint run --main inst --invariant Inv --max-steps 30 --max-samples 10000 m.qnt` | Random runs; finds violations | A proof; temporal properties are ignored | 4.1 s (Rust evaluator), 23.1 s with `--backend typescript` |
 | Verify | `quint verify --main inst --invariant Inv --max-steps 18 m.qnt` | Safety up to the step bound, on Apalache; a deadlock is reported (`error: reached a deadlock`) | Anything beyond `--max-steps`; temporal properties (§3) | 29.3 s for 18 steps of a two-process model |
 | Inductive invariant | `quint verify --invariant Inv --inductive-invariant Ind m.qnt` | `Ind` holds initially, every step keeps it, and it implies `Inv`: no step bound, for this instance | Other instances; `Ind` must open with an assignment (`x.in(0.to(3))`), else `x is used before it is assigned` | 4.6 s on a one-variable model |
-| Reachability | `quint run --observation Reached --max-steps 30 m.qnt` | In how many traces a state was reached: the witness that a pass is not vacuous | That an unobserved state is unreachable | 13 ms |
+| Reachability | `quint run --observation Reached --max-steps 30 m.qnt` | In how many traces a state was reached: the witness that a pass is not vacuous. For a scenario's witness trace (`tla-plus` §11) run the simulator on the negated end state as the invariant (this use was not measured) | That an unobserved state is unreachable | 13 ms |
 
 - `--main` names the module to check; for an instantiated module, the instance
   (`counterLock`), not the parameterised one. An invariant is a `val` of that module, named by
@@ -138,7 +140,8 @@ fetched ad hoc.
 | `verify`, `compile` | `$QUINT_HOME/apalache-dist-<version Quint expects>/apalache/bin/apalache-mc` exists, or a server answers on the endpoint |
 | TLC on generated TLA+ | `tla2tools.jar`, a JDK, and the two Apalache modules on `TLA-Library` |
 
-A check that cannot run is a gap in the report, not a pass.
+A check that cannot run is a gap in the report, not a pass. Every run of these host tools is a
+`local exploration`, reported with the identity block `tla-plus` §10 defines.
 
 ## Sources
 

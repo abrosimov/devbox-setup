@@ -1,11 +1,12 @@
 ---
 name: tla-plus
 description: >
-  TLA+ toolchain: TLA+/PlusCal specs, TLC, Apalache, TLAPS, trace validation. Use when deciding
-  whether a design needs a formal model, encoding invariants, choosing a checker, triaging a
-  counterexample, or when safety, liveness, refinement or model checking is mentioned.
+  TLA+ toolchain: TLA+/PlusCal specs, TLC, Apalache, TLAPS, trace validation. Use when encoding
+  invariants, choosing a checker, triaging a counterexample, reporting what a run showed, or when
+  safety, liveness, refinement or model checking is mentioned. Whether a design needs a model at
+  all is `verification-applicability`.
 problem: "Formal models get written as prose or as specs nobody runs, with no record of which invariants a check covered and under which bounds."
-related: [fpf-thinking, domain_modeller, formal_model_writer, quint]
+related: [fpf-thinking, domain_modeller, formal_model_writer, quint, verification-applicability]
 ---
 
 # TLA+ Toolchain
@@ -14,21 +15,17 @@ Installed under `~/.local/share/tlaplus/<tool>/` (Java from `temurin@21`): `tla2
 (`$TLA2TOOLS_JAR`: SANY, TLC, PlusCal), `communitymodules/CommunityModules-deps.jar` (`Json`,
 `IOUtils`), `apalache-mc`, `tlapm`. Quint is the accepted second language for models whose
 properties are safety only (the `quint` skill covers it); a model that needs liveness, refinement
-or a proof stays TLA+. When Alloy, P or SPIN would fit better, say so in the report and still
-deliver TLA+.
+or a proof stays TLA+. The tool set is closed: when Alloy, P or SPIN would fit better, fill
+`notation_gap` in the decision record (§1) and model inside the set or not at all, as the record
+says; never report a result from a tool outside it.
 
 ## 1. Decide whether to model
 
-Model when any row scores yes; otherwise write a two-line refusal with the reasons and stop.
-
-| Signal | Yes when |
-|--------|----------|
-| Concurrency | Two or more actors update shared state without one serialising lock |
-| Distribution | State lives on more than one node, or messages can be lost, duplicated, reordered |
-| Failure handling | Crash, restart or partial failure must leave an invariant intact |
-| Multi-step protocol | A transaction, handshake, saga or workflow spans several messages or commits |
-| Money or inventory under races | A quantity must never go negative or be double-spent |
-| Non-trivial state machine | More than four states (a default, not a law), or transitions that depend on other aggregates |
+The decision is made before this skill is used, following `verification-applicability`, and
+recorded in `verification_decision.md`: the rung (a model is rung 3), the tool, the time-box, the
+scenarios the model must allow and forbid, and the model's class (evidence or thinking aid). No
+record, or one whose design sources changed: perform that skill first. A record below rung 3:
+write no model.
 
 ## 2. Inputs and the link to prose
 
@@ -211,7 +208,7 @@ fixture: not an OpenTelemetry trace, never the service logger or the telemetry p
 
 | Class | Evidence | Action |
 |-------|----------|--------|
-| Spec error | The step is forbidden by the real design (missing guard, wrong `UNCHANGED`) | Fix the spec, rerun, note it |
+| Spec error | The step is forbidden by the real design (missing guard, wrong `UNCHANGED`), or the design's owner rejected a witness (§11) | Fix the spec, rerun, note it |
 | Abstraction too coarse | Possible only because a detail was abstracted away | Refine for that detail, record it |
 | Environment assumption | Needs a fault the owners ruled out, or one they did not | Question to the architect |
 | Design flaw | A legal execution of the design as described | Blocker to domain-modeller and architect as a story, trace as appendix |
@@ -229,9 +226,72 @@ Never weaken a property to make a run pass; never edit tool output.
 
 ## 10. Report
 
-`model_report.md`: decision (§1 rows), why this combination and where the ladder stopped,
-coverage table, runs, counterexamples with class, assumptions and bounds, not covered, trace
-validation. Every number is copied from tool output.
+`model_report.md`: decision (the record of §1: rung, class, tool, time-box), why this combination
+and where the ladder stopped, coverage table, runs, counterexamples with class, assumptions and
+bounds, not covered, the validity packet (§11), trace validation. Every number is copied from tool
+output.
+
+A run, its record and a claim about the design are three things. Every reported result carries
+one claim line with two independent labels, `<run standing>; model <model standing>`:
+
+| Label | Values |
+|-------|--------|
+| Run standing | `local exploration`: the tools of this host, with their identity block (below). `image run`: the tool bytes are pinned by an image digest, which the line names. `gate observation`: a run by CI or a gate declared apart from any agent; an agent's own run is never one |
+| Model standing | `unconfirmed`, or `confirmed by <who>` once the `validity` field of the record is filled (§11) |
+
+| Write | Only when |
+|-------|-----------|
+| "no violation found for `<property>` on `<instance or bound>`", with its bound class and the claim line | Always, from tool output. Bound classes: exhaustive on an instance, bounded to depth k, sampled n runs, proved |
+| "holds in an unconfirmed model" | The check held and the model is unconfirmed |
+| An invariant's status `checked` | The model is confirmed, the record's class is evidence, and the result names its bound class |
+| "thinking aid: no invariant is checked by this model", as the report's first line | The record's class is thinking aid |
+
+Never write "verified" or "the design is correct"; never report a host run without its label.
+
+The identity block names the platform and, for each tool that ran, its version as printed and
+the sha256 of the file that holds its code, not of a launcher script: `tla2tools.jar` (SANY,
+TLC, PlusCal); `apalache.jar`; the `tlapm` binary; for Quint the version it prints, its
+`quint_evaluator` and the `apalache.jar` it drives.
+
+A status in the coverage table is one of: `checked` (as above); `holds — unconfirmed model`;
+`violated` (with the counterexample's class, §9); `proposed` (§2); `not modelled`.
+
+## 11. Validity: is the model the design
+
+A passing check shows that the model satisfies its properties, not that the model is the design.
+The scenarios of the decision record (`must_allow` `A-n`, `must_forbid` `F-n`) were written before
+the model; this guard runs them through it and puts the result before a person who owns the
+design. None of it needs TLA+ or Quint from that person.
+
+- **Witnesses.** Each `A-n` is a reachability check that produces its trace: an invariant saying
+  the scenario's end never happens, expected violated (TLC, Apalache, `quint run`). Every action
+  is taken in some kept trace, or is listed **never exercised** (`-coverage 1` shows zero). A
+  scenario with no witness, or no variant that reaches it, is listed **not shown**.
+- **Broken variants.** For each property, at least one named, plausible design mistake (the lock
+  removed, a guard dropped, the acknowledgement sent before the commit), switched by a constant
+  or a second configuration so the design's module is not edited, that violates it. Each `F-n` is
+  reachable in a variant and unreachable in the design. A property no variant violates is
+  reported **unkilled**: nothing shows it can fail.
+- **The packet**, a section `Validity packet` of `model_report.md`, in this order: scope and
+  non-claims (the record's `covers` and `does_not_cover`); assumptions and bounds; the broken
+  variants, then the witnesses, each under its scenario id as numbered steps in domain words with
+  the model's values beside them; unkilled properties; never-exercised actions; the digest of the
+  model (below).
+- **The reviewer's part.** Per scenario one verdict on the steps shown, `legal` (the design
+  as intended permits this sequence), `illegal` or `cannot tell`, and what is missing. `illegal` on a witness, or `legal` on a variant's violation, means the model
+  is not the design: a spec error (§9). `cannot tell` is a result: the model stays unconfirmed
+  and the record's `notation_gap` says whether the rendering or the notation was the cause.
+- **Confirmation** is the reviewer's own verdict on every scenario, quoted with the date in the
+  record's `validity` field by the session that received it, and bound to the model's
+  digest: the sha256 of the `sha256sum` listing, sorted by path in byte order, of the specification, its
+  configurations and the kept traces. Any change of the digest returns the field to
+  `unconfirmed`, and the next review covers only what changed. The writer of the model keeps
+  that state and never writes a confirmation on its own judgement; a general approval, or the
+  owner's acceptance of the decision (`status`), is not one. Where a tool has a command that
+  approves kept traces (daidalos: `check --update-kept`), running it is the reviewer's act.
+
+The reviewer judges the scenarios shown, not the ones nobody thought of, and a confirmation
+records that a review took place, not how closely.
 
 ## Sources
 

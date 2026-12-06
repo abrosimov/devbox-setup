@@ -38,6 +38,7 @@ devbox_codex_shared_skills:
   - tech-due-diligence
   - tla-plus
   - ui-design
+  - verification-applicability
   - writing-for-the-reader
 
 # Git marketplaces registered with `codex plugin marketplace add`, and the plugins

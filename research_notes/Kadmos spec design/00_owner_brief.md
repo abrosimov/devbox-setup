@@ -159,7 +159,8 @@ Reading (orchestrator):
   in this sense; only the identifier rules (D-015) remain open for extension.
 - **The one admitted change to a landed note is its links to other notes**: a link may be updated to
   point at the successor of a note that was superseded and buried. This is an extension of today's
-  rule (kadmos does not repoint links in landed bodies; they resolve as `stale`).
+  rule (kadmos does not repoint links in landed bodies; they resolve as `stale`). (corrected by
+  review: it takes precedence over D-062 point 3 and D-064 clause 3 — `05_revised_candidates.md § 2.2`)
 - **Repointing is not mechanical — it is the occasion of a judgement**: when notes a third note
   depends on have been revised, someone must decide whether the third note is still valid in the new
   context. The owner's case: three linked notes, two are revised (old ones buried, new ones created);
@@ -181,11 +182,8 @@ owner's spelling:
 > потом уже урезание известным PSDA, B.5.2, C.40, C.32, C.39 и C.38 из fpf-thinking.
 > И про F.19, C.11.DUA, C.39.QR, A.15.10, A.6.3.CSC и [NSTD] не забудь при урезании текстов.
 
-Orchestrator's reading (two words were typos and are read as marked): review the current documents
-first; then cut. Planning of the cut uses PSDA, B.5.2, C.40, C.32, C.39, C.38; the cutting of texts
-uses F.19, C.11.DUA, C.39.QR, A.15.10, A.6.3.CSC and NSTD. "The known algorithm" is: goals with
-justification (GOALS.7, A.1.STM, C.28.CM) → planning → review (A.7, STR.18, E.23) → acceptance
-(A.7, STR.18); A.7 is mandatory for every agent; orchestration follows A.15.10.
+Orchestrator's reading: review the current documents first; then cut. The first pattern list is for
+planning the cut, the second for cutting the texts. "The known algorithm" is `§ 5`.
 
 Earlier owner statements that still bind, in the orchestrator's paraphrase (not quotations): no
 artefact may be lost — Git history at commit `6800482` satisfies this, so removed text is not
@@ -196,22 +194,21 @@ findable; a new session must be able to resume from the corpus alone.
 ## 9. Why the design run repeated itself, and the rule for the next run
 
 Kind: the orchestrator's account of its prompts (causes 1–6) and the trim planner's additions (7–9);
-a rule is a recommendation, not an owner statement. Cluster ids (DR-, DU-, DD-) are rows of the
-trim run's review maps; the maps were scaffolding and are not in the corpus, so the ids resolve
-nowhere here and show only how many clusters a cause produced. H =
+a rule is a recommendation, not an owner statement. The counts are of the duplicate clusters the
+trim run's reviews found in the research layer, in `00`–`03` and in `04`–`06` plus the README. H =
 `git show 6800482:"research_notes/Kadmos spec design/01_goals.md"` lines 397–447.
 
-| # | Cause | Clause | Clusters | Rule for the next run |
+| # | Cause | Clause | Duplicate clusters explained (research / upstream / downstream) | Rule for the next run |
 |---|---|---|---|---|
-| 1 | each planner candidate had to be whole; the shared base retold twelve times | H 403–418 | DU-1…31, 33…36, 38, 39; DD-4…9, 11, 14 | the shared base is written once, before the planners; a candidate states its differences |
-| 2 | scenarios walked per candidate | H 413–414; § 6 | DU-15, 37; DD-6 | one walk per value of the axis the outcome depends on |
-| 3 | the synthesis re-described five candidates | not in the corpus | DU-8…32, 34…38; DD-12, 14, 22 | a synthesis writes axes, lineage and combinations, and links the rest |
-| 4 | the revision was a new self-contained file | not in the corpus | DU-1, 8, 10…17, 19…27, 29, 34…37, 39; DD-1…3, 11…13, 15…19 | a later stage edits the earlier file; Git keeps the old one |
-| 5 | reviews quoted; the revision restated every finding | not in the corpus | DU-6; DD-1…5, 10, 21…24 | a review cites `file § heading`; a finding is one ledger row |
-| 6 | acceptance file and README self-contained; hand-backs were summaries | § 6, last rule | DU-2, 7, 11, 14, 15, 17, 21, 24, 29, 34…36; DD-2…22, 25…28 | entry files route; a hand-back is a path and five lines |
-| 7 | research: a report over the notes, a takeaway per section | not in the corpus | DR-24, 25, 28, 29 | notes and an index only |
-| 8 | parallel agents re-read the same repositories | § 4 | DR-1…23; DU-6 | each repository fact gets one home file before parallel work |
-| 9 | each agent carried its own legend, pattern trail, self-review, unverified list | § 5; § 6 rules 3, 4; H 418 | DR-26, 27; DU-1, 5, 34, 35, 39; DD-20, 25…27 | one legend and one unverified list per run; one kind line per file |
+| 1 | each planner candidate had to be whole; the shared base retold twelve times | H 403–418 | 0 / 37 / 8 | the shared base is written once, before the planners; a candidate states its differences |
+| 2 | scenarios walked per candidate | H 413–414; § 6 | 0 / 2 / 1 | one walk per value of the axis the outcome depends on |
+| 3 | the synthesis re-described five candidates | not in the corpus | 0 / 30 / 3 | a synthesis writes axes, lineage and combinations, and links the rest |
+| 4 | the revision was a new self-contained file | not in the corpus | 0 / 25 / 11 | a later stage edits the earlier file; Git keeps the old one |
+| 5 | reviews quoted; the revision restated every finding | not in the corpus | 0 / 1 / 10 | a review cites `file § heading`; a finding is one ledger row |
+| 6 | acceptance file and README self-contained; hand-backs were summaries | § 6, last rule | 0 / 12 / 25 | entry files route; a hand-back is a path and five lines |
+| 7 | research: a report over the notes, a takeaway per section | not in the corpus | 4 / 0 / 0 | notes and an index only |
+| 8 | parallel agents re-read the same repositories | § 4 | 23 / 1 / 0 | each repository fact gets one home file before parallel work |
+| 9 | each agent carried its own legend, pattern trail, self-review, unverified list | § 5; § 6 rules 3, 4; H 418 | 2 / 5 / 4 | one legend and one unverified list per run; one kind line per file |
 
 The reviewers on the set-up:
 

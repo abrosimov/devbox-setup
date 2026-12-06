@@ -241,6 +241,8 @@ agents; SK/workflow/SKILL.md:304]`. Added:
 
 ## 10. Roles, authors per kind, hand-offs
 
+Default arrangement after revision: `05_revised_candidates.md § 3`.
+
 Source: D 402–458: planner D's arrangement D1, the parent of A1 in `05_revised_candidates.md § 3`.
 Renamed since: `product-shaping` → `product-judgement`, `spec_auditor` → `vault_auditor`
 (`05_revised_candidates.md § 3`, `§ 2.7`). The kind × author table omits kinds the roles are said to
@@ -279,25 +281,25 @@ write: `04_review_1_distinctions_and_facts.md § R1-F14`. Script subcommands and
 
 ## 11. Files changed, in order
 
-Source: D 483–499, 869–882, 1206–1219. Steps are those of `05_revised_candidates.md § 2.10`; the files
-are listed only here.
+Superseded for hooks, auditor name and its migration step by `05_revised_candidates.md § 2.6` "Landing and the gate", `§ 2.7`, `§ 2.10`.
+
+Source: D 483–499, 869–882, 1206–1219. The files are listed only here.
 
 **D1 (posture).**
 
-| Step | Change | Files | After the step every consumer still has |
-|---|---|---|---|
-| M0 | corrections that are not choices (`05_revised_candidates.md § 2.10` M0) | `SK/config/SKILL.md`, `SK/tla-plus/SKILL.md`, `SK/shared-utils/SKILL.md` | everything as before |
-| M1 | kadmos lands its decisions, kinds, templates, standards | (kadmos only) | as before |
-| M2 | add the skill, script and hooks; commands pass `VAULT` and `Spec:` to agents (K13) | new `SK/kadmos-notes/`, `BIN/kadmos_note.py` + tests, two hook scripts, `settings.json.j2` + `settings.ai-config.json`, `CMD/techne-domain-analysis.md`, `techne-plan.md`, `techne-design.md`, `techne-api-design.md`, `techne-schema.md`, `SK/config` (Delivery Units table rewritten to point at the vault's templates; `Spec:` line) | legacy files; nothing reads the vault yet |
-| M3 | consumers read the vault first and fall back to the legacy file — the shape `code_reviewer` already has, inverted `[F AG/code_reviewer.md:252]` | `AG/code_reviewer.md` (Step 2, C-10 source), `software_engineer_{go,python,frontend}.md`, `unit_tests_writer.md`, `integration_tests_writer_{go,python}.md`, `formal_model_writer.md`, `api_designer.md`, `database_designer.md`, `designer.md`, `observability_engineer.md`, `implementation_planner.md` (stops restating FR and AC), `SK/tla-plus`, `SK/go-observability`, `se_output.schema.json` (optional `concept`, vault ids) | either source |
-| M4 | the modeller writes notes; `vocab --legacy` gives unswitched readers the old tables | `AG/domain_modeller.md` (modes, kinds, no `domain_model.md`), its Codex twin `dot_codex/agents/domain-modeller.toml` | notes, or the derived legacy view |
-| M5 | the product side: skill, command, expert narrowed, TPM retired, auditor added | new `SK/product-shaping/`, `CMD/techne-spec.md`, `AG/spec_auditor.md`; `AG/domain_expert.md`; delete `AG/technical_product_manager.md`; `CMD/techne-think.md` (route), `techne-guide.md`, `techne-audit.md`, `techne-options.md`; `SK/agent-communication` (pipelines, registry), `SK/workflow` (roster, configuration), `SK/commit-and-pr-text` (`step` values); `CLAUDE_DELEGATION.md`, `CLAUDE_DELEGATION_LEAN.md` (one line each); `roles/devbox/defaults/main/core.yml` (drop the TPM entry; nothing added, the new parts deploy everywhere); `tests/deploy/test_lean_ai_mode.py`; `related:` lists in `designer`, `architect`, `adr_explorer`, `agent_builder` | notes |
-| M6 | carry over existing artefacts (S8), one file at a time, by the modeller in an import run | none | notes with their old ids as aliases |
-| M7 | remove fallbacks and make the schema fields required; forbid the old names | consumers of M3; `BIN/validate_config.py` `_STALE_PATTERNS` (`PLANS_DIR`, `PROJECT_DIR`, `domain_model.md`) `[F BIN/validate_config.py:632]` | notes only |
-| M8 | followers (O12) | `dot_codex/agents/technical-product-manager.toml` removed with its name in `roles/devbox/defaults/main/codex.yml` and `tests/deploy/test_codex_assets.py`; `dot_codex/agents/spec-auditor.toml`; `dot_codex/AGENTS.md:54`; `dot_agy/bin/resolve_context.py` (still emits `PROJECT_DIR` `[R read]`); `dot_claude/README.md:14` | Codex and Antigravity keep working on the legacy view until here |
+| Step | Files |
+|---|---|
+| M0 | `SK/config/SKILL.md`, `SK/tla-plus/SKILL.md`, `SK/shared-utils/SKILL.md` |
+| M1 | (kadmos only) |
+| M2 | new `SK/kadmos-notes/`, `BIN/kadmos_note.py` + tests, two hook scripts, `settings.json.j2` + `settings.ai-config.json`, `CMD/techne-domain-analysis.md`, `techne-plan.md`, `techne-design.md`, `techne-api-design.md`, `techne-schema.md`, `SK/config` (Delivery Units table rewritten to point at the vault's templates; `Spec:` line) |
+| M3 | `AG/code_reviewer.md` (Step 2, C-10 source; the fallback shape it already has, inverted `[F AG/code_reviewer.md:252]`), `software_engineer_{go,python,frontend}.md`, `unit_tests_writer.md`, `integration_tests_writer_{go,python}.md`, `formal_model_writer.md`, `api_designer.md`, `database_designer.md`, `designer.md`, `observability_engineer.md`, `implementation_planner.md` (stops restating FR and AC), `SK/tla-plus`, `SK/go-observability`, `se_output.schema.json` (optional `concept`, vault ids) |
+| M4 | `AG/domain_modeller.md` (modes, kinds, no `domain_model.md`), its Codex twin `dot_codex/agents/domain-modeller.toml` |
+| M5 | new `SK/product-shaping/`, `CMD/techne-spec.md`, `AG/spec_auditor.md`; `AG/domain_expert.md`; delete `AG/technical_product_manager.md`; `CMD/techne-think.md` (route), `techne-guide.md`, `techne-audit.md`, `techne-options.md`; `SK/agent-communication` (pipelines, registry), `SK/workflow` (roster, configuration), `SK/commit-and-pr-text` (`step` values); `CLAUDE_DELEGATION.md`, `CLAUDE_DELEGATION_LEAN.md` (one line each); `roles/devbox/defaults/main/core.yml` (drop the TPM entry; nothing added, the new parts deploy everywhere); `tests/deploy/test_lean_ai_mode.py`; `related:` lists in `designer`, `architect`, `adr_explorer`, `agent_builder` |
+| M6 | none |
+| M7 | consumers of M3; `BIN/validate_config.py` `_STALE_PATTERNS` (`PLANS_DIR`, `PROJECT_DIR`, `domain_model.md`) `[F BIN/validate_config.py:632]` |
+| M8 | `dot_codex/agents/technical-product-manager.toml` removed with its name in `roles/devbox/defaults/main/codex.yml` and `tests/deploy/test_codex_assets.py`; `dot_codex/agents/spec-auditor.toml`; `dot_codex/AGENTS.md:54`; `dot_agy/bin/resolve_context.py` (still emits `PROJECT_DIR` `[R read]`); `dot_claude/README.md:14` |
 
-The steps can stop after any row. M3 before M4 is what keeps every reader of `domain_model.md`
-fed; the derived legacy view (`vocab --legacy`) is what lets M4 precede the followers.
+Steps as revised: `05_revised_candidates.md § 2.10`.
 
 **D2 (manager and steward).** M0–M4 and M6–M8 as D1 (the hooks of M2 reduce to the ownership guard plus `check`). M5 differs:
 rename `AG/technical_product_manager.md` → `product_manager.md` (broadened, draft output, two
@@ -360,6 +362,8 @@ Sessions: the main one and two subagents. Notes: 1 goal, 1 requirement, 2 terms,
 1 decision, 1 open question, 1 record. Relays for product questions: none.
 
 ## 13. Lean-profile walks
+
+Superseded for hooks, auditor name and its migration step by `05_revised_candidates.md § 2.6` "Landing and the gate", `§ 2.7`, `§ 2.10`.
 
 Source: D 626–648, 1001–1012, 1327–1336: scenario S6 of `01_goals.md § 3` under each arrangement.
 

@@ -27,8 +27,8 @@ dev = [
     # this venv's own ansible-playbook. It arrives transitively via ansible-lint,
     # so this constrains rather than adds. It replaces the root requirements.txt,
     # which carried `ansible>=14.4.0` and was read by nothing: the operator path
-    # installs ansible through `pipx install --include-deps ansible` in
-    # scripts/init.sh with no version at all, so that line pinned nothing while
+    # installs ansible as a uv tool (scripts/init.sh) and keeps it at the latest
+    # release before every `make run`, so that line pinned nothing while
     # Renovate kept bumping it.
     "ansible-core>=2.21",
     "yamllint>=1.35",

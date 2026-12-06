@@ -416,6 +416,107 @@ def test_uv_tasks_run_in_dependency_order() -> None:
     assert [name for name in names if name in order] == order
 
 
+PACKAGES = ROOT / "roles/devbox/defaults/main/packages.yml"
+ANSIBLE_HEALTH_TASK = "Check the Ansible uv tool environment runs on uv-managed Python"
+ANSIBLE_INSTALL_TASK = "Install Ansible as a uv tool"
+PIPX_REMOVE_TASK = "Remove the pipx Ansible environment the uv tool replaced"
+ANSIBLE_TASKS = (ANSIBLE_HEALTH_TASK, ANSIBLE_INSTALL_TASK, PIPX_REMOVE_TASK)
+HOME = "/Users/u"
+UV_TOOL_UPGRADE = re.compile(r"uv\W+tool\W+upgrade")
+
+
+def _lookup(plugin: str, key: str) -> str:
+    assert (plugin, key) == ("ansible.builtin.env", "HOME")
+    return HOME
+
+
+def _holds(task: Doc, variables: Doc) -> bool:
+    when = task["when"]
+    conditions = when if isinstance(when, list) else [when]
+    return all(
+        _render("{{ " + condition + " }}", lookup=_lookup, **variables) == "True"
+        for condition in conditions
+    )
+
+
+def test_ansible_uv_tool_tasks_exist_once_and_follow_the_tool_upgrade_in_order() -> None:
+    for name in ANSIBLE_TASKS:
+        _uv_task(name)
+    names = [task["name"] for task in _tasks(UV_FILE)]
+    order = [UV_TOOL_UPGRADE_TASK, *ANSIBLE_TASKS]
+    assert [name for name in names if name in order] == order
+
+
+def test_ansible_uv_tool_install_argv_and_managed_python_preference() -> None:
+    install = _uv_task(ANSIBLE_INSTALL_TASK)
+    assert install["ansible.builtin.command"]["argv"] == [
+        "uv",
+        "tool",
+        "install",
+        "--force",
+        "--with-executables-from",
+        "ansible-core",
+        "ansible",
+    ]
+    assert install["environment"]["UV_PYTHON_PREFERENCE"] == "only-managed"
+
+
+def test_ansible_uv_tool_install_runs_exactly_when_the_health_check_fails() -> None:
+    install = _uv_task(ANSIBLE_INSTALL_TASK)
+    register = _uv_task(ANSIBLE_HEALTH_TASK)["register"]
+    assert register in _when(install)
+    for rc in (1, 2, 127):
+        assert _holds(install, {register: {"rc": rc}}), rc
+    assert not _holds(install, {register: {"rc": 0}})
+    assert _holds(install, {register: {}})
+
+
+def test_ansible_uv_tool_health_check_inspects_the_tools_own_interpreter() -> None:
+    health = _uv_task(ANSIBLE_HEALTH_TASK)
+    argv = health["ansible.builtin.command"]["argv"]
+    assert argv[0].endswith("/.local/share/uv/tools/ansible/bin/python")
+    assert _uv_task(UV_DIR_TASK)["register"] in argv[3]
+    assert health["failed_when"] is False
+    assert health["changed_when"] is False
+
+
+def test_ansible_is_never_upgraded_by_the_playbook() -> None:
+    upgraders = [
+        task["name"]
+        for task in _tasks(UV_FILE)
+        if UV_TOOL_UPGRADE.search(str({key: value for key, value in task.items() if key != "name"}))
+    ]
+    assert upgraders == [UV_TOOL_UPGRADE_TASK]
+    assert _uv_task(UV_TOOL_UPGRADE_TASK)["loop"] == "{{ devbox_packages.uv_tools }}"
+    packages = yaml.safe_load(PACKAGES.read_text(encoding="utf-8"))
+    assert "ansible" not in packages["devbox_packages"]["uv_tools"]
+
+
+def test_pipx_ansible_environment_is_removed_by_path_with_state_absent() -> None:
+    remove = _uv_task(PIPX_REMOVE_TASK)["ansible.builtin.file"]
+    assert remove["state"] == "absent"
+    assert remove["path"].endswith("/.local/pipx/venvs/ansible")
+
+
+def test_pipx_ansible_environment_is_removed_only_once_the_uv_tool_runs_and_pipx_does_not() -> None:
+    remove = _uv_task(PIPX_REMOVE_TASK)
+    register = _uv_task(ANSIBLE_HEALTH_TASK)["register"]
+    assert register in _when(remove)
+    assert "ansible_playbook_python" in _when(remove)
+    uv_python = f"{HOME}/.local/share/uv/tools/ansible/bin/python"
+    pipx = f"{HOME}/.local/pipx/venvs/ansible"
+
+    def holds(health: Doc, python: str) -> bool:
+        return _holds(remove, {register: health, "ansible_playbook_python": python})
+
+    assert holds({"rc": 0}, uv_python)
+    assert not holds({"rc": 0}, f"{pipx}/bin/python")
+    assert not holds({"rc": 1}, uv_python)
+    assert not holds({}, uv_python)
+    assert holds({"rc": 0}, f"{pipx}-lint/bin/python")
+    assert holds({"rc": 0}, f"{pipx}2/bin/python")
+
+
 def _command_task(name: str) -> Doc:
     tasks = [task for task in _tasks("install_from_brew_secondary.yml") if task["name"] == name]
     assert len(tasks) == 1, name

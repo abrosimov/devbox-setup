@@ -124,8 +124,8 @@ what an item says today is a second note; frontmatter records which statements a
 against, and repointing that record is the S9 judgement.*
 Lineage: A2 (roots, statements, `as_of`, questions as open-question notes, `product_manager` as a
 thin wrapper), with NE's identifier strings and per-kind keys (Y1), D's script, hooks, vocabulary
-view and gate, B's writing rules and statement/record split, base, Y3, Y4, Y7–Y9, Y12–Y14. It
-exists as a separate candidate because of finding N1.
+view and gate, B's writing rules and statement/record split, base, Y3, Y4, Y7–Y9, Y12–Y14. Why it
+is a separate candidate: N1.
 
 **Holds together because** a link that follows the item needs a carrier for the item; once that
 carrier exists, naming (body link → root) and reliance (`as_of` → statement) separate, so a small
@@ -185,7 +185,7 @@ consolidated candidates use it. All are `[I]` as combinations; the parts are pla
 |---|---|---|---|
 | Y1 | **Keys per kind**: a name for kinds whose natural key is a word (concept, goal, domain), a counter only for kinds cited by number from code, plans and talk (requirement, invariant) `[P A §7.1, BA, D1, A2]`. | A3, BW, D2: mute term handles the owner called insufficient `[O]`. A1, CA: a slug-named requirement freezes a topic word and has no number to cite. | NE, IS |
 | Y2 | **An edition suffix on every edition, the bare stem never a file** (A's `~1` from the first edition, against C's bare first edition). The stem then names the item unambiguously in a commit message, and its path stays unoccupied. The spelling `~n` is superseded: `05_revised_candidates.md § 2.3`, `06_acceptance.md § 2.0`. | Ambiguity "item or first edition" in C. And a hedge `[I]`: a vault that starts with editions can later add a root note at the bare stem for a kind whose rewords prove frequent, without renaming a landed note (D-042 safe). | NE, DF, CP; IS uses the stem for the root |
-| Y5 | **Derived "in doubt" + a record per change set + a landing gate** `[P B, CA, CB, D; CB review, D revalidation record; D 2.7(5), CC]`: `05_revised_candidates.md § 2.6`, `§ 5.2`. | A1, A3: a stored `in-question` status someone must set and can forget. CA: the reason for "holds" only in Git; the joint judgement stored as two list entries. CC: accepted-but-in-doubt must be shown as `proposed`. D3: no trace at the note. | NE in full; KN, DF, CP in part (they differ on the record) |
+| Y5 | **Derived "in doubt" + a record per change set + a landing gate** `[P B, CA, CB, D; CB review, D revalidation record; D 2.7(5), CC]`: `05_revised_candidates.md § 2.6`, `05_revised_candidates.md § 5.2`. | A1, A3: a stored `in-question` status someone must set and can forget. CA: the reason for "holds" only in Git; the joint judgement stored as two list entries. CC: accepted-but-in-doubt must be shown as `proposed`. D3: no trace at the note. | NE in full; KN, DF, CP in part (they differ on the record) |
 | Y6 | **The main session holds product judgement; the challenge is a separate holder's run and a condition of acceptance; every question to the owner and his answer are an open-question note and its answer note** `[P A1, BA, CA, D1 + A2's durable channel]`. Withdrawn since: the answer-note kind — an answer note is a `decision`, `04_review_1_distinctions_and_facts.md § 1` E10. | D1, BA: "the main session judges its own framing; independence rests on the expert being started". Relay loss (K14) and "asked twice". | NE |
 | Y7 | **The role's method is one skill; an agent file is a thin wrapper that adds isolation** `[P A2, BP, D §8.8]`: `05_revised_candidates.md § 3`. | A3, BW: "two descriptions of the judgement to keep in step" between profiles. Lean (K12): the requirement kind always has an author. | KN, IS, CP |
 | Y9 | **One generated vocabulary view does three jobs** `[P D 2.1; BA; A, C]`: `05_revised_candidates.md § 2.7`; its size: `02_planner_detail.md § 7`. | B, C: dual write keeps the modeller writing a monolith by hand through migration. | all five |
@@ -320,9 +320,6 @@ been closed]]; until then the rule is proposed and covers open accounts.
 ```
 Another note cites it as `[[billing.R.12|refunds reach the charged account within 14 days]]`.
 
-**Strongest advantages.** Each relation is stated once, where it is read; the S9 judgement is
-recorded with its reasons and across the whole change set; undefined vocabulary is visible by
-construction in a rule sentence; rule numbers survive rewording.
 **Real drawbacks.** Six kinds before a single case was read; the most Lynkeus work, and until it
 exists nothing ties a rule's links to its sections; a review note per meaning change; rule ids are
 mute and dense.
@@ -347,7 +344,7 @@ on a bare `id` key is kept. D-064, D-065, D-043 kept.
 
 ### 5.3 Generated projection as the bridge
 
-Source: A 147–164. Planner A's bridge — `domain_model.md` generated from the notes by a script, never hand-kept (D-020) — stands as the `vocab --legacy` view: `05_revised_candidates.md § 2.7`, `§ 2.10` M4.
+Source: A 147–164. Planner A's bridge — `domain_model.md` generated from the notes by a script, never hand-kept (D-020) — stands as the `vocab --legacy` view: `05_revised_candidates.md § 2.7`, `05_revised_candidates.md § 2.10` M4.
 
 ### 5.4 Meaning in the body, words in frontmatter
 

@@ -15,7 +15,8 @@ order of commitment, the owner's questions, the unverified list) · `02_planner_
 (planner detail absent here) · `03_design_space.md` (axes, lineage, what no later file carries).
 
 "Version 1" is the text this file revised:
-`git show 6800482:"research_notes/Kadmos spec design/03_consolidated_candidates.md"`.
+`git show 6800482:"research_notes/Kadmos spec design/03_consolidated_candidates.md"`. Detail cut from
+sections 5.3–5.5, 6 and 11 of this file: `git show 6800482:"research_notes/Kadmos spec design/05_revised_candidates.md"`.
 
 **Marks.** `[E n]` a fact review 1 established by reading the repository (its section 1 gives the
 path) · `[R1-…]`, `[R2-…]` a review finding (section 11) · `[O]` owner statement in the brief · `[G]` goals file
@@ -44,8 +45,7 @@ the `OQ` counts).
 ## 2. Shared base (every candidate and K0, unless a line says otherwise)
 ### 2.1 The owner ruling, read once
 
-The ruling's words: "Неизменяемость остаётся, меняться могут только ссылки на другие заметки для
-актуализации и принятия решения о том, а валидна ли заметка в новом контексте" `[O]`.
+The ruling: `00_owner_brief.md § 7` `[O]`.
 
 **Body — strict reading, taken as the default.** In a landed body exactly one thing may change:
 the target of a link, to a note reachable from the old target through `superseded_by`. Display
@@ -476,8 +476,8 @@ asks for the entry (a modeller run) instead of guessing; refusals are counted in
 in Obsidian types the word and picks the file whose slug carries it `[U]`.
 
 **Cost of a change.** Reword or meaning: 1 note created, 1 buried, a `note_id` and a handle
-minted; each dependent's link changes to an unrelated handle, so a repoint cannot be reviewed by
-eye — its correctness rests on `guard` `[R2-F13]`.
+minted; each dependent's link changes to an unrelated handle — R2-F13
+(`04_review_2_strategy_and_quality.md § 1.2`): the repoint's correctness rests on `guard`.
 
 **S9 record.** As proposed here: the commit that repoints carries one trailer per judged
 dependent, `Revalidated: REQ-00012 against TERM-031: holds — <reason>`, and the hook refuses a
@@ -663,10 +663,9 @@ statement's `as_of` list.
 
 **The root.** Title and frontmatter only: `spec_id`, `status: live | retired`, `bounded_context`,
 and `stated_by` — a link to the live statement, repointed by the script at each edition (class
-R). It holds no sentence, so there is nothing in it to reword. This is the "empty stub" version 1
-listed as a failure, and in D-020's words its only live purpose is "to name the latest" — the
-analogy with a hot pointer is exact `[R1-IS-5]`. Fallback if the owner refuses the pointer (Q-I):
-no `stated_by`; the live statement is the one statement of the stem that is not buried, found by
+R). It holds no sentence. R1-IS-5 (`04_review_1_distinctions_and_facts.md § 3.3`): with an empty
+root the D-020 hot-pointer analogy is exact. Fallback if the owner refuses the pointer (Q-I): no
+`stated_by`; the live statement is the one statement of the stem that is not buried, found by
 listing or through the root's backlinks.
 
 **The statement** carries the whole meaning — need, demand, acceptance, reasons — so the unit of
@@ -680,9 +679,8 @@ successors is reported current and left alone `[R2-F20]`. Meaning: one judgement
 are repointed in bodies exactly as in NE.
 
 **S9 record.** The `as_of` repoint is the trace; the reason goes into a `revalidation` note as in
-NE (version 1 left it in the commit). **The doubt is quiet** `[R2-F19]`: from the moment a new
-definition lands, every dependent's prose shows the new meaning under a sentence nobody has
-re-read; the only signs are `as_of`, `show` and `health`.
+NE. **The doubt is quiet** — R2-F19 (`04_review_2_strategy_and_quality.md § 1.4`): its only signs
+are `as_of`, `show` and `health`.
 
 **Overrides.** D-015's identifier clause as NE, further (a root's identifier is a bare stem).
 **D-020** — the owner must accept `stated_by` as a derived, checked projection, or take the
@@ -700,28 +698,9 @@ descendant note would need a root added to enter the form.
 
 **Migration.** Two notes per item: 440 live notes for the product of the rate assumption `[A]`.
 
-**Worked notes.**
-
-`requirements/REQ-12.md`
-
-```markdown
----
-note_id: "20261206101400"
-created: 2026-12-06
-type: note
-subtype: requirement
-gov_self_evolvement: false
-retention: active
-language: en
-spec_id: "REQ-12"
-bounded_context: ["billing"]
-status: live
-stated_by: "[[REQ-12_1]]"
-authorship: agent
-run: "refunds/1"
----
-# Refund without support
-```
+**Worked notes.** `requirements/REQ-12.md` — frontmatter: the baseline fields,
+`subtype: requirement`, `spec_id: "REQ-12"`, `bounded_context: ["billing"]`, `status: live`,
+`stated_by: "[[REQ-12_1]]"`; body `# Refund without support` and nothing else.
 
 `requirement_statements/REQ-12_1.md` — frontmatter `subtype: requirement-statement`,
 `spec_id: "REQ-12_1"`, `states: "[[REQ-12]]"`, `kind: functional`, `status: proposed`,
@@ -729,36 +708,25 @@ run: "refunds/1"
 H1 `# Refund without support, as first stated`. The body is the requirement note of
 `06_acceptance.md § 2`, Вариант 3, with three differences: the two concept links name roots
 (`[[billing_refund|a refund]]`, `[[billing_account|the account]]`); `## Why` has no goal
-sentence; and a first section carries the need:
+sentence; and a first section `## Need` states who lacks what and links
+`[[goal_fewer-support-contacts_1|the goal of fewer support contacts]]`.
 
-```markdown
-## Need
-
-A customer who was charged by mistake, or changed their mind soon after paying, wants the money
-back without writing to anyone; this serves
-[[goal_fewer-support-contacts_1|the goal of fewer support contacts]].
-```
-`vocabulary/billing/billing_account.md` — frontmatter `subtype: term`, `spec_id: "billing_account"`,
-`bounded_context: ["billing"]`, `status: live`, `defined_by: "[[billing_account_1]]"`; body
-`# Account (billing)` and nothing else.
-
-`concept_definitions/billing/billing_account_1.md` — frontmatter `subtype: concept-definition`,
-`spec_id: "billing_account_1"`, `defines: "[[billing_account]]"`, the designation fields and
-`category` as in NE, `distinct_from: ["[[identity_account]]"]` (a root: never stale),
-`as_of: ["[[billing_payer_1]]"]`, `change: new`; H1 `# Account (billing), first definition`;
-the body is that of the term note of `06 § 2`, Вариант 2, as one paragraph, its links naming
-roots (`[[billing_payer|payer]]`, `[[identity_account|the account a person signs in with]]`).
+Concept: the root `vocabulary/billing/billing_account.md` (`subtype: term`,
+`defined_by: "[[billing_account_1]]"`, body H1 only) and
+`concept_definitions/billing/billing_account_1.md` (`subtype: concept-definition`,
+`defines: "[[billing_account]]"`, designation fields and `category` as in NE,
+`distinct_from: ["[[identity_account]]"]` — a root, never stale —
+`as_of: ["[[billing_payer_1]]"]`; body: the term note of `06 § 2`, Вариант 2, its links naming
+roots).
 
 Body links of statements go to roots, except the goal (no root; an edition link, repointed as in
-NE), the decision and the question; `as_of` lists one statement per linked root. *Homonym:* two roots,
-`billing_account` and `identity_account`, naming each other in `distinct_from` on their
-definitions. *Supersession with the S9 judgement:* `billing_account_2` (`meaning`) and
-`billing_refund_2` (`reword`) land; each root's pointer moves. No body changes. `REQ-12_1`'s
-`as_of` entry for refund is reported current (reword) and left; its entry for account is stale
-with class `meaning`; the product role judges "holds" and the entry becomes
-`[[billing_account_2]]`. `INV-3_1` does not hold; `INV-3_2` lands with fresh `as_of`. Between the
-landing of `billing_account_2` and the judgement, `[[billing_account|the account]]` in the
-requirement already leads to the new definition.
+NE), the decision and the question; `as_of` lists one statement per linked root. *Supersession
+with the S9 judgement:* `billing_account_2` (`meaning`) and `billing_refund_2` (`reword`) land;
+each root's pointer moves and no body changes. `REQ-12_1`'s `as_of` entry for refund is reported
+current and left; its entry for account is stale by `meaning` until the product role judges
+"holds" and it becomes `[[billing_account_2]]`. `INV-3_1` does not hold; `INV-3_2` lands with
+fresh `as_of`. Until the judgement, `[[billing_account|the account]]` in the requirement already
+leads to the new definition.
 
 **Drawbacks that remain.** Two notes per item. An extra hop on every link. The quiet doubt. A
 stored pointer, or nameless roots. The writer must choose root or statement for each link
@@ -800,17 +768,13 @@ fields follow `job` by implication (a seen form `[E8]`); body sections by `job` 
 
 **Overrides — and the two findings without repair.**
 - D-015's identifier clause, as NE.
-- **D-043** `[R1-DF-1]`: one broad kind whose fields, sections, author role, link targets and
-  grammar all follow `job` is the shape D-043 calls debt (it accepts "a larger number of narrower
-  subtypes" and names the broad `rule` subtype as the case to split). Separate kinds mean separate
-  homes, so "one folder per domain" cannot be kept with them. The owner did not open D-043; DF
-  needs it opened.
-- **D-007**: a general kind ahead of cases — and against the one case that is known: daidalos
-  keeps invariants and scenarios as kinds of their own `[E11, R1-DF-4]`. DF's own version-1
-  failure condition is observed.
-- It closes more later moves than any other form `[R2-F25]`: once notes land under
-  `subtype: spec-statement` in `spec/<domain>/`, the kind cannot be split into typed homes
-  (D-042), and a re-cut of domains re-identifies every note that moves.
+- **D-043**, which the owner did not open — R1-DF-1
+  (`04_review_1_distinctions_and_facts.md § 3.4`): `job` is the kind in all but the declaration,
+  and separate kinds cannot share one folder.
+- **D-007** — R1-DF-4 (the same section): the form's own failure condition is observed in
+  daidalos `[E11]`.
+- R2-F25 (`04_review_2_strategy_and_quality.md § 1.5`): the kind cannot later be split into typed
+  homes (D-042), and a re-cut of domains re-identifies every note that moves.
 
 **Lynkeus beyond 2.8.** NE's pattern points; `job` equals the middle part; an edge constrained by
 a property of its target (new; by name in `check` until then); sections by `job`; one definition
@@ -864,10 +828,8 @@ comparison cannot tell a reword from a change `[R2-F7]`.
 **Overrides.** D-015's identifier clause as NE, and further: a statement's identifier includes a
 block anchor. Roadmap items answered differently (there is no requirement kind).
 
-**The blocking finding `[R2-F27]`.** A passage is not a short note; a demand in it has no status
-of its own (in the worked note the settled `^req-2` reads `proposed` because `^req-1` waits on a
-question); G4 asks that "a reader of one requirement note sees one checkable demand". The owner
-asked for specifications "в формате коротких заметок" `[O]`. Only he can lift this (Q-E).
+**The blocking finding `[R2-F27]`.** `04_review_2_strategy_and_quality.md § 1.6`: a passage is not
+a short note, and a demand in it has no status of its own. Only the owner can lift this (Q-E).
 
 **Lynkeus beyond 2.8.** NE-w's points; a link to a key absent from its target fails; paragraph
 comparison across editions (load-bearing; the script does it meanwhile); `#^key` resolution from
@@ -879,29 +841,11 @@ descendant (`04_review_1_distinctions_and_facts.md § 1` E11).
 
 **Migration.** The `FR-n` list is regrouped by capability — a judgement, not a transcription.
 
-**Worked note.**
-
-`specification/billing/billing_spec_refunds_1.md`
+**Worked note.** `specification/billing/billing_spec_refunds_1.md` — frontmatter: the baseline
+fields, `subtype: passage`, `spec_id: "billing_spec_refunds_1"`, `bounded_context: ["billing"]`,
+`status: proposed`, `change: new`, `replaced: []`, the succession fields; body:
 
 ```markdown
----
-note_id: "20261206101500"
-created: 2026-12-06
-type: note
-subtype: passage
-gov_self_evolvement: false
-retention: active
-language: en
-spec_id: "billing_spec_refunds_1"
-bounded_context: ["billing"]
-status: proposed
-change: new
-replaced: []
-supersedes: []
-superseded_by: []
-authorship: agent
-run: "refunds/1"
----
 # Refunds
 
 A customer who was charged by mistake, or changed their mind soon after paying, gets the money
@@ -934,16 +878,14 @@ demand covers monthly plans; annual plans are the subject of
 [[OQ-007-refund-window-for-annual-plans|the question of their window]].
 ```
 
-The term note is NE-w's `vocabulary/billing/billing_account_1.md` (`06_acceptance.md § 2`,
-Вариант 2); the invariant is K0's
+The term note is NE-w's (`06_acceptance.md § 2`, Вариант 2); the invariant is K0's
 `INV-00003-account-has-one-payer`. Each anchored paragraph links its own terms; `^ac-1-*` belong to
-`^req-1`. *Supersession
-with the S9 judgement:* `billing_account_2` (`meaning`) and `billing_refund_2` (`reword`) land. In
-the passage the three term links are stale; the two refund links are repointed (reword); the
-account link stands in `^req-2`, the product role judges that it holds, repoints it, and the
-record note says so. Had `^req-1` itself changed meaning, `billing_spec_refunds_2` would carry
-`^req-3` with `replaced: ["req-1 > req-3"]`; a test anchored on `…_1.md#^ac-1-1` would be reported
-"to move", one on `#^ac-2-1` "current".
+`^req-1`. *Supersession with the S9 judgement:* `billing_account_2` (`meaning`) and
+`billing_refund_2` (`reword`) land. The two refund links are repointed (reword); the account link
+stands in `^req-2` until the product role judges that it holds and repoints it, with the record
+note. Had `^req-1` itself changed meaning, `billing_spec_refunds_2` would carry `^req-3` with
+`replaced: ["req-1 > req-3"]`; a test anchored on `…_1.md#^ac-1-1` would be reported "to move",
+one on `#^ac-2-1` "current".
 
 **Drawbacks that remain.** The blocking finding. Every edition touches every inbound note link.
 A passage is one file for up to seven demands, so parallel work on a capability always conflicts.
@@ -954,8 +896,7 @@ lands in the same week more than once a month (contention).
 ---
 ## 6. The scenarios, walked
 
-Fixture: the notes of `06_acceptance.md § 2` — domain *billing*; the refund demand rests on
-`D-012`, has `OQ-007` on its scope, uses *refund* and *account*; *identity* has its own *account*.
+Fixture: the notes of `06_acceptance.md § 2`.
 "k" = live notes linking the changed note; "= X" in a cell: as column X. Sessions are counted for
 the arrangement the planners carried with each form — A2 for K0, KN, IS′, CP′; A1 for NE, DF′; the
 acceptance default is A2 for every form (`06 § 2.0`), under which the S1 and S6 cells of NE and
@@ -986,8 +927,8 @@ columns 1–3; "NE" in a cell below refers to them. Every column includes the ba
 except where K0 says "by hand".
 
 ### 8.1 Against the characteristics
-|  | K0 | IS′ | DF′ | CP′ |
 
+|  | K0 | IS′ | DF′ | CP′ |
 | --- | --- | --- | --- | --- |
 | **C1 Reading coherence** | A note is whole; a raw link shows a number and a slug | The statement is whole; every link lands on a title and needs a second hop | As NE; the name also shows the `job` | The capability reads as one text; a demand has no page |
 | **C2 Continuity of reference** | Old handle resolves to the buried note `[E4]`; item and "changed since" by walking the chain by hand | A body reference always shows the current statement; "what was relied on" only in `as_of`; code and other vaults target statements | As NE; a split or re-domain ends the stem | The key survives a reword and ends with the meaning; nothing outside the passage |
@@ -1008,8 +949,8 @@ except where K0 says "by hand".
 ### 8.2 Against the goals (reached / partly / traded)
 
 The reviser's judgement of each form against `01_goals.md § 3`; not a verdict.
-| Goal | K0 | KN | NE | IS′ | DF′ | CP′ |
 
+| Goal | K0 | KN | NE | IS′ | DF′ | CP′ |
 |---|---|---|---|---|---|---|
 | G1 short notes, woven links | reached; kept only by the reviewer | reached | reached | partly — a link lands on a title | reached | **traded** — not short |
 | G2 one referent through change | partly — chain walked by hand | reached through `show` | reached — stem and one listing | partly — current statement always; "changed since" only in `as_of`, quietly | reached, except across a split or re-domain | reached per key, by script |
@@ -1025,14 +966,14 @@ The reviser's judgement of each form against `01_goals.md § 3`; not a verdict.
 ### 8.3 Cost per week under review 2's rate assumption `[A]`
 
 Assumption: `04_review_2_strategy_and_quality.md § 0.2`.
-| Per week `[A]` | K0 | IS′ | DF′ | CP′ |
 
+| Per week `[A]` | K0 | IS′ | DF′ | CP′ |
 | --- | --- | --- | --- | --- |
 | Notes created / buried | 10 / 10 | 10 / 10 (+10 pointer repoints) | 10 / 10 | about 8 / 8 after batching |
 | Identifiers minted beyond `note_id` | 10 handles, by hand | under 1 counter | 0 | 1 handle; local keys |
 | Edits in landed dependents | 44 link targets, to unrelated handles | 0 in bodies; up to 14 `as_of` entries | 44 one-token | about 80 link targets (every inbound link of each new passage, plus the term links) |
 | Judgements | 14 | 14 | 14 | 14, located by key |
-| Where the reason is | commit message | up to 4 | up to 4 | up to 4 |
+| Where the reason is | commit message | up to 4 record notes | up to 4 | up to 4 |
 | Code edits in the product repository | 5; the other 6 anchors are true and stay, which a developer learns by reading the successor's `anchors` | 5; 6 reported | 5; 6 reported | 5; the rest reported |
 | Decisions minted for answered owner questions | one `D` per answered question that blocks a note `[E10]` — the same in every candidate (K0, IS′, DF′, CP′ and the three options alike) |  |  |  |
 | Live notes for this product | 220 | 440 | 220 | about 125 |
@@ -1106,7 +1047,7 @@ file (or in `06_acceptance.md`) that carries the repaired text or the drawback. 
 
 | Finding | Disp. | Where |
 |---|---|---|
-| R1-F1* D-006 characters | R | 2.3: a declared field with a pattern, no `aliases`; KN labels dropped. The separators `_` and `-` are the reviser's choice, not D-006's: `06 § 2.0` |
+| R1-F1* D-006 characters | R | 2.3; the separators are the reviser's choice: `06 § 2.0` |
 | R1-F2 "extends" D-062 | R | 2.2 |
 | R1-F3 two readings of § 7 | R | 2.1; Q-A |
 | R1-F4 pin on buried text | R | 2.6, verdict table |
@@ -1119,13 +1060,13 @@ file (or in `06_acceptance.md`) that carries the repaired text or the drawback. 
 | R1-F11 mirrors and D-020 | R | 2.4; Q-I |
 | R1-F12* display text vs restating | P | 2.4 rule 4 proposes the sentence; the sentence itself is kadmos's to decide |
 | R1-F13 `correction`; `checked` | R | 2.5 |
-| R1-F14* working record; external vault | R; D | 2.6, 2.7, F14: the external vault awaits CAD-FR-20; the working record has a temporary home (`06 § 1.3`) and awaits CAD-FR-34 for its kind |
+| R1-F14* working record; external vault | R; D | 2.6; 2.7 "Mechanics"; `06 § 1.3`. D: the external vault awaits CAD-FR-20 (F14) |
 | R1-F15 roles and runs | R | (a) 2.7 "Vault audit"; (b) 2.6, section 3; (c) 2.10 M2; (d) 5.4 kind name |
 | R1-F16* descendants partly known | R | 2.9; "Descendants" in sections 4–5 |
 | R1-F17 unsupported statements | R | 2.8 column "Seen"; "Overrides" in sections 4 and 5.1; 5.2 "Identifiers, carrier, paths" |
 | R1-F18* `~` and `.` | R for `~`; re-opened for `.` | 2.3: `~` is not used. The dot returned with spelling Б: `06 § 2.0`; F3 |
 | R1-F19 Russian terms | R | 2.3; 5.4 "Identifiers and paths" |
-| R1-F20* kind named `term` | P | 2.5: named as a decision frozen by the first note; not decided here, since D-005 and `kadmos-links` use the name. `06 § 4`, step 4 |
+| R1-F20* kind named `term` | P | 2.5: named as a one-way decision, not decided here; `06 § 4`, step 4 |
 | R1-KN-1 domain note | R | 2.3 `bounded_context`; 5.1 "Identifiers" |
 | R1-KN-2 `lineage` | R | 5.1 "Referent" |
 | R1-KN-3 goal as decision | D | section 4 "What stays exposed"; 5.1 "Drawbacks that remain"; 8.2 row G10 |
@@ -1144,10 +1085,10 @@ file (or in `06_acceptance.md`) that carries the repaired text or the drawback. 
 | R1-DF-3 names as claims | R | 5.4 "Identifiers and paths" |
 | R1-DF-4* failure condition observed | D | 5.4 "Overrides" |
 | R1-DF-5* no carrier for a domain | D | 8.2 row G5 |
-| R1-CP-1 term links always judged | R | 5.5: invariants are K0's notes; a term note is its definition |
+| R1-CP-1 term links always judged | R | 5.5, opening paragraph |
 | R1-CP-2 failure condition observed | R | the same |
 | R1-CP-3 acceptance untied | R | 5.5 "Identifiers and paths" |
-| R1-CP-4 goals in the domain note | R | 5.5: goals are NE-w's notes |
+| R1-CP-4 goals in the domain note | R | the same |
 | R1 § 4 item 3: kind × author, working record | R | section 3; 2.7 |
 | R1 § 4 item 6: S8 per candidate; S6 external vault | R | section 6 row S8; 2.6 |
 | R1 § 4 item 7: a row per goal | R | 8.2 |
@@ -1178,14 +1119,14 @@ file (or in `06_acceptance.md`) that carries the repaired text or the drawback. 
 | R2-F19* quiet default | D | 5.3 "S9 record", "Reconsider when" |
 | R2-F20 reword cost in IS | R | 5.3 "Cost of a change"; F6 |
 | R2-F21 Git comparison | R | 5.3 "Overrides" |
-| R2-F22 divided unit of meaning | R; D | 5.3 "The statement": it carries the whole meaning; the extra hop stays; Q-D |
+| R2-F22 divided unit of meaning | R; D | 5.3 "The statement". D: the extra hop; Q-D |
 | R2-F23 open question as verdict record | R | 5.4 "S9 record", "Kinds" |
 | R2-F24 invariant names | R | 5.4 "Identifiers and paths" |
 | R2-F25* doors closed by DF | D | 5.4 "Overrides" |
 | R2-F26* arrangement attached to DF | R | section 3, with its row "Lean profile" |
 | R2-F27* CP against short notes and G4 | D | 5.5 "The blocking finding"; Q-E. The suggested generated capability view is not adopted: it is a mechanism for other candidates, untried |
-| R2-F28* code work per edition | R; D | 5.5 "Cost of a change": the code half is removed by the reported states; note links are intrinsic |
-| R2-F29* writer-kept keys | R; D | 5.5 "Identifiers and paths": script-issued keys; contention is intrinsic |
+| R2-F28* code work per edition | R; D | 5.5 "Cost of a change". D: note links, 5.5 "Drawbacks that remain" |
+| R2-F29* writer-kept keys | R; D | 5.5 "Identifiers and paths". D: contention, 5.5 "Drawbacks that remain" |
 | R2-F30 paragraph without links | R | 5.5 worked note |
 | R2 § 3.1(b) arrangement belongs to no form | R | section 3 |
 | R2 § 3.2 "CP is dominated on cost of change wherever code anchors exist" | X in part | After R2-F4's own repair, code edits are equal across forms (8.3); CP′ remains costlier on note links and contention. The block on CP is R2-F27, not cost |

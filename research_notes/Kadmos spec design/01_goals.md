@@ -4,8 +4,8 @@ Answers: which systems, causes (K1–K16, KP), scenarios (S1–S8), goals (G1–
 characteristics (C1–C13) and owner points (O1–O12) the later files cite by number (uses: resuming,
 implementing, checking a verdict).
 
-Kind: the goal-setter's definitions and readings (stage 1 of the design run), handed to the planning
-agents, the reviewers and the acceptance agent; an owner statement only where marked `[O]`; nothing
+Kind: orchestrator's reading, written by the stage-1 goal-setting agent — the definitions the later
+files cite by number, handed to the planning agents, the reviewers and the acceptance agent; an owner statement only where marked `[O]`; nothing
 here is a design or a decision. It stands on `00_owner_brief.md` and on the research report
 `/home/user/devbox-setup/reports/Спецификация и онтология в Kadmos.md` as it was at commit `6800482`.
 Open for revision by the owner's word: D-015's identifier clause only (`00_owner_brief.md § 7`); the
@@ -75,7 +75,7 @@ engineers not deployed `[F roles/devbox/defaults/main/core.yml:153-174]`).
 | **Writing sessions** (today TPM, domain_expert, domain_modeller; also planner, architect, designer write spec-like content in five decision forms `[R §7 read]`) | record demands, definitions, invariants, decisions, open points | a declared kind and home for each thing they write; ids they do not have to invent | one method for writing a note, wherever the session runs |
 | **Reading sessions** — planner, API and DB designers, engineers, test writers, reviewer (vocabulary check C-10), `formal_model_writer`, `observability_engineer`, skill `tla-plus`, schema block `domain_compliance` in `se_output.schema.json` `[R §2 read]` | get the current demand, the meaning of each word in its domain, the invariants, the reasons | to load few short notes and know they are current; to tell a changed item from an unchanged one | to be handed vault locations and ids, not to recompute them |
 | **Lynkeus** | — (it reads form, not truth) | declarations it can evaluate; rules for what it mints | — |
-| **Descendant vaults** (daidalos, apme, nomos; not readable here) | already keep invariants, scenarios, glossaries on their own schemes `[R §1 inference from CAD-FR-32 and link vectors]` | additions they can adopt by extension without rewriting landed notes | — |
+| **Descendant vaults** (daidalos, apme, nomos; not readable here) | already keep invariants, scenarios, glossaries on their own schemes `[R §1 inference from CAD-FR-32 and link vectors]` (vectors are illustrations: `04_review_1_distinctions_and_facts.md § 1` E11) | additions they can adopt by extension without rewriting landed notes | — |
 | **Code** (anchors, tests) | point at the statement a piece of code implements or exercises | a target that tells "changed since you pointed" from "gone" | — |
 
 ### 1.4 The chain from use to what must exist

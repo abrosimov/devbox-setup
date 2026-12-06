@@ -172,25 +172,8 @@ everything else"; D-054 "overrides clause 5 of D-040" `[V both]`. A repoint deci
   has no Write/Edit tool but has a shell. It is not in the lean exclude list, but three skills it
   names are (`agent-builder`, `skill-builder`, `agent-communication`)
   `[V DS/defaults/main/core.yml:153-203]`.
-- `domain_expert` and `domain_modeller` are deployed on lean; both name the lean-excluded skill
-  `agent-communication` `[V agent frontmatter; core.yml]`. `technical_product_manager`,
-  `implementation_planner`, `architect`, `formal_model_writer` and skill `tla-plus` are excluded
-  `[V core.yml]`.
-- `/techne-spec` does not exist; `/techne-think`, `/techne-options`, `/techne-domain-analysis`,
-  `/techne-audit` do `[V DS/files/dot_ai/commands/]`.
-- The modeller is skipped by rule: "Cynefin = `clear` AND < 5 entities → skip Domain Modeller"
-  `[V commands/techne-domain-analysis.md:105]`; and "subagents cannot start subagents of their
-  own" `[V same file:36]`.
-- `SK/config` names `requirements/` `REQ-NNNNN` (TPM), `invariants/` `INV-NNNNN` (expert prose,
-  modeller predicate — two authors), `scenarios/` `SC-NNNNN` (`bdd-spec-writer`), the dated layout,
-  and the three-field anchor `[V DS/files/dot_ai/skills/config/SKILL.md:73-85]`.
-- Readers of `domain_model.md` by name: agents `api_designer`, `code_reviewer`,
-  `database_designer`, `formal_model_writer`, `implementation_planner`, `observability_engineer`,
-  three `software_engineer_*`, `unit_tests_writer`; skills `agent-communication`, `tla-plus`,
-  `workflow`; Codex `formal-model-writer.toml` `[V grep]`. `code_reviewer` already falls back to
-  "requirement and scenario notes in the vault" when the model is absent `[V code_reviewer.md:252]`.
-- `se_output.schema.json`: `invariants_implemented[].id` is a free string
-  `[V DS/files/dot_claude/schemas/se_output.schema.json]`.
+- Consumers, skip rule, lean exclusions: `../Спецификация и онтология в Kadmos/current_agents_and_artifacts.md § 2`, `§ 3`;
+  `../Спецификация и онтология в Kadmos/product_vs_spec_writer_roles.md § A3`.
 - `statement_checker` exists; its job is "statements against their sources (files, slide images,
   URLs)" `[V agent frontmatter]`.
 

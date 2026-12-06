@@ -68,10 +68,8 @@ R2-F1, F4, F5, F6, F7, F9, F10 → `05_revised_candidates.md § 11`.
 
 **R2-F2 — One script is promised for every gap, and it is a second implementation of what the
 owner assigned to Lynkeus.** *Shared base. Serious.*
-Evidence: the candidates answer every unverified Lynkeus rule with "script"; one `kadmos_note.py`
-is asked to show a note, list dependents, print the vocabulary view and its legacy form, resolve
-placeholders, derive relation fields, mint against the default branch, renumber, repoint in bulk,
-check grammar and read the vault's own directory specs. kadmos places executable vault automation
+Evidence: the candidates answer every unverified Lynkeus rule with "script" — one `kadmos_note.py`
+(its functions as they stand: `05 § 2.7`). kadmos places executable vault automation
 with the external tool and says missing behaviour is "reported … not prototyped"
 `[F standards/tooling-boundary.md]`; the owner: counters are minted by automation "когда lynkeus
 будет внедрён сюда на постоянной основе" `[O]`.
@@ -103,10 +101,8 @@ branch buried is stale on arrival — the gate must then run on the merged tree,
 given.
 What follows in S9 on lean and in S5: stale dependents land unjudged and uncovered; "undecided is
 derived from the stale link" then means "unnoticed" for as long as nobody runs the report.
-Repair proposed: define "landed" as "present on the default branch of the vault's own repository"
-and name, per profile, who lands and who runs the gate; move guard and gate to a Git `pre-commit` /
-`pre-merge-commit` hook in the directory the playbook already deploys (section 0.1). That the Git
-hook suffices is my inference; it should be the first form tested for F5.
+That a Git `pre-commit` / `pre-merge-commit` hook in the directory the playbook already deploys
+(section 0.1) suffices is my inference; it should be the first form tested for F5.
 *Now.* The repair is `05 § 2.6`, "Landing and the gate, per profile". What binds: the hook on an
 external vault is unverified, and "landed" presupposes that the vault is a Git repository —
 `06_acceptance.md § 1.3`, В6 in `06 § 5`.
@@ -181,17 +177,9 @@ R2-F20, F21, F22 → `05_revised_candidates.md § 11`.
 
 **R2-F18 — A root carries prose that can never be reworded.** *IS. Serious; no repair within the
 candidate that does not trigger its own "fails if".*
-Evidence: as written, a root's body is "the need in a few sentences: who lacks what, why it
-matters"; "a root's identifier never changes"; "a changed *need* is a new item"; the evolution
-table has rows for statements only. A root is a landed note; its body is immutable; it has no
-edition, so a clearer wording, a corrected fact or a goal link that must move has no carrier
-except "new item", which breaks every link the root exists to keep stable.
-E.23: located cause — the root is at once the identity carrier and a statement.
-Repairs and what each costs: (a) a root holds no claim — then it is the "empty stub" of the
-candidate's own failure line and the "hand-kept pointer" planner C set aside under D-020; (b) the
-need moves into the statement — then the root's "product framing" reason is gone.
-*Now.* The revision took (a) and (b) together (`05 § 5.3`); the resulting note that states
-nothing is a basis of the verdict on IS′: `06_acceptance.md § 1.1`.
+As R1-IS-2 (`04_review_1_distinctions_and_facts.md § 3.3`). Added here: a root that holds no claim
+is the "empty stub" of the candidate's own failure line and the "hand-kept pointer" planner C set
+aside under D-020.
 
 **R2-F19 — IS makes the unjudged dependent the quiet default.** *IS. Serious.*
 Evidence: "Its body links are untouched and still correct, because they name items"; "a reader in

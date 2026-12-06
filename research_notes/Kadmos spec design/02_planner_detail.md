@@ -281,7 +281,7 @@ write: `04_review_1_distinctions_and_facts.md § R1-F14`. Script subcommands and
 
 ## 11. Files changed, in order
 
-Superseded for hooks, auditor name and its migration step by `05_revised_candidates.md § 2.6` "Landing and the gate", `§ 2.7`, `§ 2.10`.
+Superseded for hooks, auditor name and its migration step by `05_revised_candidates.md § 2.6` "Landing and the gate", `05_revised_candidates.md § 2.7`, `05_revised_candidates.md § 2.10`.
 
 Source: D 483–499, 869–882, 1206–1219. The files are listed only here.
 
@@ -363,7 +363,7 @@ Sessions: the main one and two subagents. Notes: 1 goal, 1 requirement, 2 terms,
 
 ## 13. Lean-profile walks
 
-Superseded for hooks, auditor name and its migration step by `05_revised_candidates.md § 2.6` "Landing and the gate", `§ 2.7`, `§ 2.10`.
+Superseded for hooks, auditor name and its migration step by `05_revised_candidates.md § 2.6` "Landing and the gate", `05_revised_candidates.md § 2.7`, `05_revised_candidates.md § 2.10`.
 
 Source: D 626–648, 1001–1012, 1327–1336: scenario S6 of `01_goals.md § 3` under each arrangement.
 

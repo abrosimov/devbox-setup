@@ -262,12 +262,14 @@ change. Subagents never touch git; the main session delivers.
   push instead and mark it ready at the same point.
 
 - **Base branch.** The base is the branch the feature branch was cut from, which is also the MR
-  target: `main`, or a release branch such as `release-1.18.0`. Bring in new base commits by
-  rebasing onto that base (or merging it), never onto a different branch. When the base is not
-  evident — no MR yet and the history fits both — ask once.
+  target: `main`, or a release branch such as `release-1.18.0`. Bring in new base commits from
+  that base only, never from a different branch: by merging it in once the branch has been pushed,
+  because vault notes and trailers record the pushed commit ids and a rebase would orphan them; by
+  rebasing only before the first push. When the base is not evident — no MR yet and the history
+  fits both — ask once.
 - **Protected branches** (`main`, `master`, `develop`, `release-*`, `release/*`). Never commit,
-  merge, rebase or push on one; first create a feature branch from it. Rebasing your own feature
-  branch and pushing it with `--force-with-lease` is part of delivery.
+  merge, rebase or push on one; first create a feature branch from it. A pushed feature branch is
+  not rewritten either: no rebase and no force-push, `--force-with-lease` included.
 - **No merge.** Merging, auto-merge included, belongs to the repository's CI and to the user:
   delivery never merges a PR/MR and never enables auto-merge on one.
 

@@ -92,15 +92,16 @@ stay where their tool expects them in the repository, named in the work stream t
 
 A record another agent or a later session must find is a note in `VAULT`, never a file under
 `.hermetic/` or `$TMPDIR`: both lie outside Git, and nothing recovers them once they are gone. Two
-records qualify: the decision log of an autonomous run and the record of a review–fix loop
-(`workflow` skill).
+records qualify: the decision log of an autonomous run and the review–fix loop (`workflow` skill).
+The loop is iterative, so each round is a note of its own: a later round links to the earlier one
+and never rewrites it.
 
 | Field | Value |
 |-------|-------|
-| Path | `{VAULT}/agent_artifacts/<yyyy>/<mm>/<record>-<slug>.md`; `<record>` is `decisions` or `review`; `<slug>` is the branch with `/` written as `-`, or the job name the user gave |
-| Frontmatter | `note_id` (the creation time as 14 digits, `yyyymmddHHMMSS`, quoted), `created` (`yyyy-mm-dd`), `type: note`, `subtype: agent-artifact`, `language: en`, `authorship: agent`, `branch`, and `issue` when `JIRA_ISSUE` is set |
-| Body | British English, whatever language the conversation is in; the sections the `workflow` skill names for the record |
-| Lifecycle | The body is edited only while the note has not landed on the default branch. A run that resumes the topic after it landed writes a new note with `supersedes: "<note_id>"` |
+| Path | Review round: `{VAULT}/agent_artifacts/<yyyy>/<mm>/review-<slug>-r<N>.md`, `<N>` the round from 1. Decision log: `{VAULT}/agent_artifacts/<yyyy>/<mm>/decisions-<slug>.md`, one per run. `<slug>` is the branch with `/` written as `-`, or the job name the user gave |
+| Frontmatter | `note_id` (the creation time as 14 digits, `yyyymmddHHMMSS`, quoted), `created` (`yyyy-mm-dd`), `type: note`, `subtype: agent-artifact`, `language: en`, `authorship: agent`, `branch`, `issue` when `JIRA_ISSUE` is set. A review round adds `round: <N>`, `commit` (the commit it reviewed) and, from round 2, `follows: "<note_id of round N-1>"` |
+| Body | British English, whatever language the conversation is in; the sections the `workflow` skill names for the record. A round lists every finding still open, with the round that raised it, so the latest round alone gives the state |
+| Lifecycle | Immutability starts when the note lands on the default branch (`main`/`master`); until then the body may be corrected. A round is not edited to record the next one: the next round is a new note. After landing, a correction is a successor note with `supersedes: "<note_id>"` |
 
 - Before the first write, the context must have resolved: when `resolve_context.py` exits 1, relay
   its stderr and stop. Do not fall back to `.hermetic/`.

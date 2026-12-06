@@ -169,10 +169,10 @@ out. These rules make it work in practice.
   (scope, a changed requirement, a trade-off between two findings), or two agents undoing each
   other's work, goes to the user with both positions, their evidence, what was tried, and a
   recommended choice. Work that does not depend on the answer continues.
-- **Leave a record another session can resume from.** After each round, update the run's `review`
-  working record in the vault (`config` skill, *Agent Working Records*; inside an autonomous run the
-  decision log carries it) with the acceptance criteria, the round number, the commit reviewed, each
-  finding with its status, owner and closing test, and the next action. A resuming session checks
+- **Leave a record another session can resume from.** After each round, write that round's note in
+  the vault (`config` skill, *Agent Working Records*), linked to the previous round's: the
+  acceptance criteria, the round number, the commit reviewed, each finding still open or closed in
+  this round with its status, owner and closing test, and the next action. A resuming session checks
   the record against the current tree before trusting it.
 
 ## Agent Roster

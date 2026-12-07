@@ -277,8 +277,8 @@ the hook rejects a commit with a leftover placeholder `[[?`.
 - Every change issues a number (10 a week `[H]`); safe issuing rests on Lynkeus,
   which does not exist yet (issuing at landing with a rewrite of the temporary number). Until then — a
   merge hook that does not cover fast-forward.
-- An identifier in a commit message "dies" at the next successor; the element is the `supersedes`
-  chain, which a tool walks.
+- An identifier in a commit message "dies" at the next successor; the element is the
+  `supersedes` chain, which a tool walks.
 - A goal is a decision, that is, a permanent statement in a record kind; it changes only by a new decision.
 - Composite identifiers that unfold into a path — the direction you invited — are not
   used.

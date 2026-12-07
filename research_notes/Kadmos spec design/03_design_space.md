@@ -11,9 +11,9 @@ synthesiser's; what stands is in `05_revised_candidates.md § 2.3` and `06_accep
 The words edition, stem and holder are defined in the header of `05_revised_candidates.md`. Marks
 as in the header of `01_goals.md`; also `[P x]` claim or design element of planner candidate x,
 `[O]` owner statement in `00_owner_brief.md`, `[U]` unverified premise, `[M]` measured by the
-planner, `[G]` the goals file. The planner files and the consolidated file are superseded by
-`02_planner_detail.md` and this file and stay in the tree until the owner approves their removal;
-each section names its source lines, which are the same in the tree and in
+planner, `[G]` the goals file. The planner files and the consolidated file were replaced by
+`02_planner_detail.md` and this file and removed from the tree with the owner's approval;
+each section names its source lines in
 `git show 6800482:"research_notes/Kadmos spec design/<file>"`, with
 A = `02_planner_A_identity_first.md`, B = `02_planner_B_prose_first.md`,
 C = `02_planner_C_meaning_first.md`, D = `02_planner_D_agents_first.md`,

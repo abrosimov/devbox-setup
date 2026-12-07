@@ -76,10 +76,10 @@ setting up the next run (U5).
 | `N/fpf_patterns.md` | which FPF patterns bear on the matter and where they are in the vendored edition | U3 U4 U5 |
 | `../reports/Specification and ontology in Kadmos.md` | which note holds a finding; where the notes disagree with kadmos decisions | U4 U5 |
 
-Superseded and awaiting deletion: `D/02_planner_A_identity_first.md`, `D/02_planner_B_prose_first.md`,
-`D/02_planner_C_meaning_first.md`, `D/02_planner_D_agents_first.md`, `D/03_consolidated_candidates.md` —
-what remained of them was moved to `D/02_planner_detail.md` and `D/03_design_space.md`; they stay in the
-tree until the owner explicitly approves the deletion; the same texts — `git show 6800482:"research_notes/Kadmos spec design/<file>"`.
+Removed with the owner's approval: `02_planner_A_identity_first.md`, `02_planner_B_prose_first.md`,
+`02_planner_C_meaning_first.md`, `02_planner_D_agents_first.md`, `03_consolidated_candidates.md` —
+what remained of them was moved to `D/02_planner_detail.md` and `D/03_design_space.md`; the full texts are
+`git show 6800482:"research_notes/Kadmos spec design/<file>"`.
 
 ## 5. How the corpus was trimmed
 

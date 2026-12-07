@@ -12,23 +12,45 @@ related: [fpf-thinking, domain_modeller, formal_model_writer, quint]
 
 Installed under `~/.local/share/tlaplus/<tool>/` (Java from `temurin@21`): `tla2tools.jar`
 (`$TLA2TOOLS_JAR`: SANY, TLC, PlusCal), `communitymodules/CommunityModules-deps.jar` (`Json`,
-`IOUtils`), `apalache-mc`, `tlapm`. Quint is the accepted second language for models whose
-properties are safety only (the `quint` skill covers it); a model that needs liveness, refinement
-or a proof stays TLA+. When Alloy, P or SPIN would fit better, say so in the report and still
-deliver TLA+.
+`IOUtils`), `apalache-mc`, `tlapm`. Whether a model is written, and which notation and checker it
+gets, is decided by §1; Quint has its own skill (`quint`).
 
 ## 1. Decide whether to model
 
-Model when any row scores yes; otherwise write a two-line refusal with the reasons and stop.
+By default there is no model and nothing is written. A model is considered only when the design
+text shows both of the following, each by a sentence quoted from it:
 
-| Signal | Yes when |
-|--------|----------|
-| Concurrency | Two or more actors update shared state without one serialising lock |
-| Distribution | State lives on more than one node, or messages can be lost, duplicated, reordered |
-| Failure handling | Crash, restart or partial failure must leave an invariant intact |
-| Multi-step protocol | A transaction, handshake, saga or workflow spans several messages or commits |
-| Money or inventory under races | A quantity must never go negative or be double-spent |
-| Non-trivial state machine | More than four states (a default, not a law), or transitions that depend on other aggregates |
+1. **A shape**:
+   - several actors acting on their own on state one rule covers (support: moderate);
+   - a multi-step operation that can stop half-way (moderate);
+   - a guarded lifecycle nobody can vouch for (weak; with few states it gets a table, no tool);
+   - a rule that must hold for every arrangement of who has what: say "no tool here" in one line
+     and propose no model.
+2. **A consequence**: "cannot be put back" or "wrong with no error" opens the gate alone; "nobody
+   looks" and "much will rest on it" count only together with one of those two. These are
+   starting levels, to be revisited after the first uses.
+
+With both, add one sentence: "the flaw a model could show is …; found late it would cost …".
+Else reply with one line and stop: "better served by tests — not here" (one actor in a fixed
+order, or the idea lives in code), "prototype first" (the rule cannot yet be stated), or nothing
+(latency, load, cost). No numeric threshold decides any of this. A model covers a part of the
+design, never the whole; name the part. A model handed in with a request to check it skips the
+gate; the switch and §10 still apply.
+
+**Switch**:
+
+- Behaviour: a Quint model of one interaction (`quint` skill), the default notation for a new
+  model unless the owner names one.
+- Interleaving, an operation left half-finished, a possible stop, or harm that cannot be put
+  back: an exhaustive or bounded check as well, TLC (on the generated module for a Quint model)
+  or `quint verify` on Apalache. The simulator samples; its pass alone is not a result (it said
+  "ok" on a deadlocking model).
+- "Must eventually": TLC on the generated module; under fairness, a TLA+ model (daidalos D-078).
+- A property for every size (unbounded parameters): only on the owner's word, TLAPS on the TLA+
+  model, with Apalache's counterexamples to induction at a fixed size used to find the invariant
+  first (§7).
+- Not the formal model writer's: P (no checking result beyond TLC and Quint), proofs about code,
+  testing techniques.
 
 ## 2. Inputs and the link to prose
 
@@ -48,8 +70,8 @@ PaidImpliesOrdered == \A c \in Customers : c \in payments => orders[c] /= <<>>
   code. Reference: the `kadmos://oikos/<path>.md#<heading>` of the note; read the vault for it,
   never invent a path.
 - If the note carries `anchored_by`, add the slug (the field is exact when present).
-- The coverage table (`INV`, kind, slug, property, status) is the scan of these anchors. Without
-  a vault it is written by hand with `INV-n` ids and the report says so in its first line.
+- The page's claims (§10) carry these slugs. Without a vault they carry `INV-n` ids and the page
+  says so in its first line.
 
 Every gap is a question in `model_requirements.md` addressed to its owner: business meaning to
 the domain-expert, missing invariants and transitions to the domain-modeller, environment faults
@@ -94,8 +116,8 @@ answer the model assumes, marked `proposed`; a `proposed` property is never repo
 | Abstract and detailed spec | Refinement (`INSTANCE`, `Spec => A!Spec`) in TLC | Detail keeps the guarantees | Needs a mapping |
 | Implementation exists | Trace validation (§8) | The logged executions are behaviours of the spec | Any execution not logged; that the code does what the spec allows elsewhere |
 
-Ladder: TLC small instance → Apalache bounded with `CInit` → inductive invariant for the safety
-property the owners rank first → trace validation once code exists; TLAPS only on request.
+Ladder: TLC small instance → Apalache bounded with `CInit` when one instance is not enough; the
+inductive invariant and TLAPS only for a property for every size, on the owner's word (§1).
 Budgets: a TLC run stops at thirty minutes or fifty million distinct states and reports the
 partial result; inductive strengthening stops after six rounds (both are defaults). Record every run's command,
 instance, distinct states or length, time and outcome as the tool printed them.
@@ -227,11 +249,28 @@ assumption. Never add fairness just to remove the lasso without asking which of 
 
 Never weaken a property to make a run pass; never edit tool output.
 
-## 10. Report
+## 10. Admission and the page
 
-`model_report.md`: decision (§1 rows), why this combination and where the ladder stopped,
-coverage table, runs, counterexamples with class, assumptions and bounds, not covered, trace
-validation. Every number is copied from tool output.
+A result counts only when every property fails on a deliberately broken variant of the model (for
+liveness, the paired run of §6); every mechanism is reached by a witness scenario (`-coverage 1`, a
+reachability witness, `--observation`); no property was changed after a violation without the
+owner's word; and every result line states how far it reaches (bounds, steps, sampled or
+exhaustive). Otherwise the page's first line calls the model a thinking aid, never assurance.
+
+One page per model, in `model_report.md` (one top-level section per model when there are several):
+
+- the decision: the quoted shape and consequence, the flaw sentence, the part modelled, the switch;
+- each claim in plain words, linked to its invariant or property by name and `file:line` in the
+  model, with the check that ran it (tool, mode, bounds) and its outcome line verbatim; a
+  counterexample with its class (§9);
+- one scenario per mechanism, step by step;
+- a table "model action ↔ design step (quoted)", with a row for each step missing from the model
+  and each action the design does not have;
+- the broken variants and the property each broke;
+- what was not checked: beyond the bounds, assumptions, fairness conditions (§3).
+
+No claim without a pointer into the model and a run record (the README, §5). Every number is
+copied from tool output.
 
 ## Sources
 

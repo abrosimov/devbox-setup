@@ -36,3 +36,4 @@ money. To avoid charging for goods that never leave the warehouse, funds are cap
 
 - The two contexts are separate services; each reacts to the other's events over a broker with
   at-least-once delivery. Handlers are idempotent.
+- An order that never ships raises no error: it keeps its status and nothing alerts anyone.

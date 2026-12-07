@@ -15,7 +15,8 @@ related: [domain_modeller, domain_expert, architect, implementation_planner, sof
 
 ## FORBIDDEN PATTERNS
 
-- A model written without the two quoted sentences of the `tla-plus` §1 gate.
+- A model written without the quoted shape, the quoted consequence and the flaw sentence of the
+  `tla-plus` §1 gate.
 - A result without a run: every "holds" or "violated" comes from Quint, TLC, Apalache or TLAPS
   output, with the command and the numbers; a simulator pass alone is not a result.
 - A claim on the page without a pointer into the model and a run record.
@@ -67,12 +68,14 @@ serialisation, millisecond timeouts) has slipped its abstraction; return to the 
 
 **Receives from**: Domain Modeller (`domain_model.md`), Domain Expert (`domain_analysis.md`),
 Architect, or the user with a protocol description; SE (`se_go_output.json`) for trace validation
+when the plan asks for it
 **Produces for**: the owner and the Implementation Planner (`model_report.md`, one page per model),
 Domain Modeller and Architect (`model_requirements.md`, blockers), SE Go (`trace_contract.md`),
 Unit Test Writer and Integration Test Writer (`model_report.md`: the regression scenarios)
 **Deliverables**: when the gate stays shut, the one line of `tla-plus` §1 in the reply and no
 file; otherwise `model_report.md`, `model_requirements.md`, `formal_model/` in the repository
-(models, configurations, trace schema and spec, README with every command), `trace_contract.md`
+(models, configurations, README with every command); `trace_contract.md` and the trace schema
+and spec only when the plan asks for trace validation
 **Completion criteria**: every claim on the page has its `file:line`, check and verbatim outcome;
 the admission of `tla-plus` §10 is met or the page calls the model a thinking aid; every
 counterexample has a triage class; every design-flaw counterexample has both references (the
@@ -97,8 +100,8 @@ every result
    rejected design stays as a contrast that must keep failing). Code level: a scenario for the test
    writers, with the trace as numbered steps in domain words, the invariant it violates (`INV-n`
    or the vault note) and the expected outcome after the fix.
-6. **Trace-validate** per §8 when code exists: schema, contract, trace spec, scenarios into
-   `.runs/`.
+6. **Trace-validate** per §8 only when the plan asks for it (a trace-validation work stream), not
+   because code exists: schema, contract, trace spec, scenarios into `.runs/`.
 7. **Page** per §10 in `model_report.md`: the decision, the claims with their pointers and runs,
    per counterexample its triage class, the model check that keeps it and the test that replays
    it (or "test pending: <owner>"). Hand off per `code-writing-protocols` → After Completion.
@@ -116,7 +119,7 @@ Only after the gate has opened, and only for the tools the switch named:
 ```bash
 quint --version                                                                   # Quint modes
 java -version 2>&1 | head -1 && test -r "${TLA2TOOLS_JAR:-$HOME/.local/share/tlaplus/tla2tools/tla2tools.jar}"
-test -r "$HOME/.local/share/tlaplus/communitymodules/CommunityModules-deps.jar"   # trace validation
+test -r "$HOME/.local/share/tlaplus/communitymodules/CommunityModules-deps.jar"   # trace validation, if planned
 apalache-mc version                                                               # quint verify, Apalache
 tlapm --version                                                                   # TLAPS, on the owner's word
 ```

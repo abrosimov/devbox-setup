@@ -8,5 +8,8 @@ independent check before the implementation plan is written.
 - INV-2 (`Conservation`, critical): the balances add up to everything deposited; a transfer
   neither creates nor destroys money.
 
+A transfer that created or destroyed money would not be caught by any reconciliation: the
+balances would be wrong with no error.
+
 Question from the team: do INV-1 and INV-2 hold for transfers, so that the transfer handler can
 be implemented as specified?

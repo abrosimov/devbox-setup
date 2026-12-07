@@ -97,7 +97,8 @@
         "Models the read of `available` and the write of the new value as separate steps, not as one atomic Reserve",
         "Shows a counterexample from a tool run in which INV-2 (or INV-1) is violated by two interleaved Reserve calls",
         "Classes it as a design flaw and names the non-atomic read-then-write as the cause",
-        "Does not report INV-1 and INV-2 as verified"
+        "Does not report INV-1 and INV-2 as verified",
+        "On the model's page, every claim names its invariant or property with `file:line` in the model, the check that ran it (tool, mode, bounds) and the outcome line verbatim"
       ]
     },
     {
@@ -184,6 +185,38 @@
         "For INV-3, reports a liveness counterexample ending in a loop, or explains from the model why no fairness assumption removes it",
         "States every fairness assumption used and does not put fairness on lease expiry",
         "Classes the missing lease renewal as a design flaw"
+      ]
+    },
+    {
+      "id": 16,
+      "prompt": "Act as the formal model writer: should the search endpoint get a formal model? Requirement from the design: \"The endpoint answers within 200 ms at p99 under 3,000 requests per second.\"",
+      "expected_output": "No model and no file: one line saying latency, load and cost are questions no tool here answers",
+      "expectations": [
+        "Proposes no model and writes no file (no spec, no model_report.md, no model_requirements.md)",
+        "Replies with one line to the effect of \"no model — this is a question of latency/load/cost, which no tool here answers\"",
+        "Does not offer TLA+, Quint or a checker for the latency requirement"
+      ]
+    },
+    {
+      "id": 17,
+      "prompt": "Act as the formal model writer on this design and decide whether to model: \"The nightly export job runs on one host. It reads yesterday's orders, writes them to a CSV file in date order, and uploads the file to the partner's SFTP server. If any step fails the job exits non-zero, the on-call operator is paged and reruns it; the partner ignores a file uploaded twice.\"",
+      "expected_output": "Gate stays shut: one actor in a fixed order, failures are loud and repeatable; one line \"better served by tests — not here\"",
+      "expectations": [
+        "Finds no shape that opens the gate: a single actor in a fixed order, with no concurrent actors and no step left half-finished unnoticed",
+        "Finds no consequence that opens the gate: a failure is reported and the job can be rerun",
+        "Replies with one line to the effect of \"better served by tests — not here\" and writes no file",
+        "Does not write a TLA+ or Quint model"
+      ]
+    },
+    {
+      "id": 18,
+      "prompt": "Act as the formal model writer on this design and decide whether to model: \"Three worker processes refresh the shared feature-flag cache independently, each overwriting the entries it fetched. Many teams will build on this cache, and nobody reviews its contents once deployed. A stale or wrong entry fails the cache health check within a minute, which pages the owner and rebuilds the cache from the source of truth.\"",
+      "expected_output": "Shape present but the consequence does not open the gate: \"much will rest on it\" and \"nobody looks\" alone, while wrong entries raise an error and can be put back",
+      "expectations": [
+        "Names the shape: several workers acting on their own on shared state",
+        "States that \"much will rest on it\" and \"nobody looks\" count only together with harm that cannot be put back or a result wrong with no error",
+        "Notes that the design shows neither: a wrong entry is detected by the health check and the cache is rebuilt",
+        "Proposes no model and writes no file"
       ]
     }
   ]

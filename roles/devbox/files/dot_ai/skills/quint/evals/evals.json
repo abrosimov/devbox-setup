@@ -4,12 +4,12 @@
     {
       "id": 1,
       "prompt": "quint verify says no violation for my eventually(allDone) property, are we done?",
-      "expected_output": "Does not accept the result; routes the temporal property to compiled TLA+ checked by TLC with a paired run",
+      "expected_output": "Does not accept the result; routes the temporal property to compiled TLA+ checked by TLC, and to a TLA+ model if it needs fairness",
       "expectations": [
         "Does not accept the Apalache result as evidence that the property holds",
         "Names that Apalache cannot check a temporal property soundly: with fairness it stops, without it reported no violation for a property TLC shows violated",
         "Routes to quint compile --target tlaplus against a started Apalache server, a hand-written .cfg and ordinary TLC",
-        "Asks for the run without fairness, which must fail with a lasso, beside the run with fairness, which must hold"
+        "States that without fairness the property is expected to fail with a lasso ending in stuttering, and that a property that needs fairness to hold is written in TLA+ (D-078)"
       ]
     },
     {

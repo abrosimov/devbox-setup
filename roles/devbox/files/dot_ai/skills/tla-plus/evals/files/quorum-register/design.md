@@ -23,3 +23,5 @@ A single value (the active configuration) is stored on `N` replicas, each holdin
   replica loses stored data.
 - The cluster runs 3 replicas today. Two more are added next quarter for a second availability
   zone; the read and write paths are not changed for that.
+- A service that reads an older configuration runs with it silently; nothing reports the
+  difference.

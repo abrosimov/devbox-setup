@@ -26,3 +26,5 @@ Entity `Reservation`: `id`, `sku`, `qty`.
   4. `INSERT INTO reservation (id, sku, qty) VALUES (...)`
 - Checkout retries a rejected or timed-out `Reserve` at most once.
 - Typical load: a popular SKU receives several `Reserve` calls in the same second.
+- An oversold unit raises no error anywhere: it is discovered only when the warehouse cannot
+  pick it.

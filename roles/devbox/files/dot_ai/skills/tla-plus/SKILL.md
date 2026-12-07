@@ -21,36 +21,40 @@ By default there is no model and nothing is written. A model is considered only 
 text shows both of the following, each by a sentence quoted from it:
 
 1. **A shape**:
-   - several actors acting on their own on state one rule covers (support: moderate);
+   - several things (processes, services, timers, people) acting on their own on state one rule
+     covers (support: moderate);
    - a multi-step operation that can stop half-way (moderate);
    - a guarded lifecycle nobody can vouch for (weak; with few states it gets a table, no tool);
    - a rule that must hold for every arrangement of who has what: say "no tool here" in one line
      and propose no model.
-2. **A consequence**: "cannot be put back" or "wrong with no error" opens the gate alone; "nobody
-   looks" and "much will rest on it" count only together with one of those two. These are
-   starting levels, to be revisited after the first uses.
+2. **A consequence**, in a sentence showing one of these categories (the names are categories,
+   not words to find in the text): harm that cannot be put back, or a result wrong with no error,
+   opens the gate alone; nobody looks, or much will rest on it, counts only together with one of
+   those two. These are starting levels, to be revisited after the first uses.
 
 With both, add one sentence: "the flaw a model could show is …; found late it would cost …".
-Else reply with one line and stop: "better served by tests — not here" (one actor in a fixed
-order, or the idea lives in code), "prototype first" (the rule cannot yet be stated), or nothing
-(latency, load, cost). No numeric threshold decides any of this. A model covers a part of the
-design, never the whole; name the part. A model handed in with a request to check it skips the
-gate; the switch and §10 still apply.
+Else reply with one line, write nothing, and stop: "better served by tests — not here" (one
+actor in a fixed order, or the idea lives in code), "prototype first" (the rule cannot yet be
+stated), or "no model — this is a question of latency/load/cost, which no tool here answers". No
+numeric threshold decides any of this. A model covers a part of the design, never the whole; name
+the part. A model written by someone else, handed in with a request to check it, skips the gate;
+the switch and §10 still apply.
 
 **Switch**:
 
 - Behaviour: a Quint model of one interaction (`quint` skill), the default notation for a new
   model unless the owner names one.
 - Interleaving, an operation left half-finished, a possible stop, or harm that cannot be put
-  back: an exhaustive or bounded check as well, TLC (on the generated module for a Quint model)
-  or `quint verify` on Apalache. The simulator samples; its pass alone is not a result (it said
+  back: an exhaustive or bounded check as well, TLC (on the generated module for a Quint model),
+  `quint verify`, or Apalache bounded on a TLA+ model. The simulator samples; its pass alone is not a result (it said
   "ok" on a deadlocking model).
-- "Must eventually": TLC on the generated module; under fairness, a TLA+ model (daidalos D-078).
+- "Must eventually": TLC on the generated module; any property under fairness, a TLA+ model
+  (daidalos D-078).
 - A property for every size (unbounded parameters): only on the owner's word, TLAPS on the TLA+
   model, with Apalache's counterexamples to induction at a fixed size used to find the invariant
   first (§7).
 - Not the formal model writer's: P (no checking result beyond TLC and Quint), proofs about code,
-  testing techniques.
+  testing techniques, except trace validation (§8) when the plan asks for it.
 
 ## 2. Inputs and the link to prose
 
@@ -90,17 +94,17 @@ answer the model assumes, marked `proposed`; a `proposed` property is never repo
   that promises more than the predicate says (`NoDoublePayment` over a set) is a defect.
 - Constants are assigned by the `.cfg` (TLC) or `CInit` (Apalache); the spec never hardcodes them.
 - Fairness only where a liveness property needs it, per action (`WF_vars(Ship(c))`), and the
-  report says which.
+  page says which.
 - WF when the action stays enabled continuously until taken. SF only when it is enabled again
   and again but not continuously (a lock others keep taking), and only after WF is shown
   insufficient: SF is the stronger assumption, so a spec that needs it assumes more.
 - Fairness is an assumption the implementation must honour: an unfair mutex or scheduler makes
-  an SF assumption false and the proof void. The report lists each fairness assumption, the
+  an SF assumption false and the proof void. The page lists each fairness assumption, the
   action it covers and who confirmed the implementation meets it (the architect), else `proposed`.
 - Never put fairness on an environment failure action (crash, message loss, reorder): it would
   force faults to happen or to stop. Recovery liveness needs an explicit assumption instead,
-  e.g. "a message resent for ever is eventually delivered", stated as an assumption in the
-  report and owned by the architect.
+  e.g. "a message resent for ever is eventually delivered", stated as an assumption on the
+  page and owned by the architect.
 - No `CONSTRAINT` the guards already imply; liveness under a `CONSTRAINT` is advisory only.
 
 ## 4. Choose the checker
@@ -110,8 +114,8 @@ answer the model assumes, marked `proposed`; a `proposed` property is never repo
 | First feedback on safety and liveness | TLC, small instance | Counterexample in minutes | Anything beyond the instance |
 | Liveness with fairness | TLC | `~>`, `[]<>` with WF/SF | Large instances |
 | Safety beyond a handful of constants | Apalache bounded (`--length`, `CInit`) | A constant family per run | Beyond `--length` steps |
-| Safety for every reachable state | Apalache inductive invariant | No step bound, for the instances `CInit` admits | Other parameter values (only TLAPS covers all); finding the invariant is the work |
-| A citable proof | TLAPS on the inductive invariant | Machine-checked | Expensive; one or two invariants |
+| Safety for every reachable state, on the owner's word (§1) | Apalache inductive invariant | No step bound, for the instances `CInit` admits | Other parameter values (only TLAPS covers all); finding the invariant is the work |
+| A citable proof, on the owner's word (§1) | TLAPS on the inductive invariant | Machine-checked | Expensive; one or two invariants |
 | Algorithm with loops and locks | PlusCal, translated | Readable to engineers | Coarse labels hide interleavings |
 | Abstract and detailed spec | Refinement (`INSTANCE`, `Spec => A!Spec`) in TLC | Detail keeps the guarantees | Needs a mapping |
 | Implementation exists | Trace validation (§8) | The logged executions are behaviours of the spec | Any execution not logged; that the code does what the spec allows elsewhere |
@@ -189,7 +193,7 @@ onto, with conformance vectors next to it.
   is a safety property, so TLC, Apalache and the inductive-invariant rung all cover it. Cost: N
   must be chosen and defended, the counter enlarges the state space, and the property is
   stricter than `~>` (it fails on a slow but fair run). Use it when unbounded liveness cannot be
-  checked at the instance size; say in the report that it is not `~>`.
+  checked at the instance size; say on the page that it is not `~>`.
 
 ## 7. Inductive invariant
 
@@ -227,7 +231,7 @@ fixture: not an OpenTelemetry trace, never the service logger or the telemetry p
 |----------|--------|--------|
 | schema, contract, trace spec, `.cfg`, labelled fixtures in `traces/` | yes | yes |
 | harness recordings, counterexamples | no (`.runs/`, `_apalache-out/`) | never |
-| a recording or counterexample attached to a finding | yes, next to the report, with scenario, commit, date | never |
+| a recording or counterexample attached to a finding | yes, next to the page, with scenario, commit, date | never |
 
 ## 9. Counterexample triage
 
@@ -252,8 +256,9 @@ Never weaken a property to make a run pass; never edit tool output.
 ## 10. Admission and the page
 
 A result counts only when every property fails on a deliberately broken variant of the model (for
-liveness, the paired run of §6); every mechanism is reached by a witness scenario (`-coverage 1`, a
-reachability witness, `--observation`); no property was changed after a violation without the
+liveness, the paired run of §6); every mechanism is reached by a witness scenario, a run that
+ends in a state where the mechanism has acted (TLC: an invariant stating the state is never
+reached, which must fail; Quint: `--observation`; `-coverage 1` only finds dead actions); no property was changed after a violation without the
 owner's word; and every result line states how far it reaches (bounds, steps, sampled or
 exhaustive). Otherwise the page's first line calls the model a thinking aid, never assurance.
 
@@ -269,7 +274,8 @@ One page per model, in `model_report.md` (one top-level section per model when t
 - the broken variants and the property each broke;
 - what was not checked: beyond the bounds, assumptions, fairness conditions (§3).
 
-No claim without a pointer into the model and a run record (the README, §5). Every number is
+No claim without a pointer into the model and a run record: the command, its bounds and the
+outcome lines as printed (the README, §5, holds only the commands). Every number is
 copied from tool output.
 
 ## Sources

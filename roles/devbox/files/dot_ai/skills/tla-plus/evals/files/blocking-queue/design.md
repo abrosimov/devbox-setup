@@ -25,3 +25,5 @@ An in-process queue between request threads (producers) and worker threads (cons
   its condition.
 - The unit tests run one producer and one consumer with `K = 1`. Production runs several request
   threads and a smaller pool of workers; `K` is configured per deployment and is often small.
+- When the queue stops, nothing fails and nothing is logged: requests hang until their clients
+  time out.

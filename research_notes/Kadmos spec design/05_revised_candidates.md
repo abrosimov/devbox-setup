@@ -30,7 +30,7 @@ through change; an **edition** is one landed note that states it; a **stem** is 
 without its edition suffix; a **holder** is the model session that follows a role description in
 one run; **landed** means present on the default branch of the vault's own repository `[R2-F3]` — which
 presupposes that the vault is a Git repository; on the work profile that is the owner's question
-В6 (`06_acceptance.md § 1.3`, `06 § 5`);
+V6 (`06_acceptance.md § 1.3`, `06 § 5`);
 a **dependent** of note X is a live note with a link to X in a dependency position (2.4).
 
 ---
@@ -1016,22 +1016,22 @@ Flip conditions of the planners and of the synthesis that this table does not ca
 
 ### 9.3 Questions for the owner (those that still separate what stands)
 
-The questions put to the owner are В1–В6 in `06_acceptance.md § 5`. This table keeps the ids
+The questions put to the owner are V1–V6 in `06_acceptance.md § 5`. This table keeps the ids
 cited elsewhere: in full where `06 § 5` does not ask the question itself, as a pointer where it
 does.
 
 | # | Question | What the answer decides |
 |---|---|---|
 | **Q-A** | Under your ruling, which frontmatter of a landed specification note may change after landing: (a) only the lifecycle fields and link targets — assumed here; (b) also added links and text that keep books, such as a verdict mark or a late "anchors kept" note; (c) also fields that state content, such as the preferred and forbidden words of a glossary entry? | (a): nothing changes. (b): the verdict could sit on the dependent in KN. (c): a rename costs one edit everywhere |
-| **Q-B** | → В2, `06_acceptance.md § 5` | |
-| **Q-C** | → В1, `06_acceptance.md § 5` | |
+| **Q-B** | → V2, `06_acceptance.md § 5` | |
+| **Q-C** | → V1, `06_acceptance.md § 5` | |
 | **Q-D** | Should a link to "the refund requirement" stay on the wording that was read and become visibly outdated when it changes, or follow the requirement to whatever it says now, with what was relied on kept in a field? | "follow": IS′ is wanted (then Q-I). "stay": IS′ is not |
 | **Q-E** | Is "one demand, one short note" a requirement of yours, or is a capability told as one bounded text of up to seven demands acceptable? | lifts or keeps the block on CP′ |
 | **Q-F** | May D-043 be opened so that one kind holds definitions, demands and invariants in one folder per domain? | DF′ is possible only if yes |
-| **Q-G** | → В3, `06_acceptance.md § 5` | |
-| **Q-H** | → В5, `06_acceptance.md § 5` | |
+| **Q-G** | → V3, `06_acceptance.md § 5` | |
+| **Q-H** | → V5, `06_acceptance.md § 5` | |
 | **Q-I** | (only if Q-D is "follow") Is a link "the current statement of this item", written by a script and checked, acceptable under D-020? | IS′ with a pointer, or with nameless roots |
-| **Q-J** | → В4, `06_acceptance.md § 5` (its second consequence: where the reason of a verdict lives in KN) | |
+| **Q-J** | → V4, `06_acceptance.md § 5` (its second consequence: where the reason of a verdict lives in KN) | |
 
 ---
 

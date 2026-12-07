@@ -172,8 +172,8 @@ everything else"; D-054 "overrides clause 5 of D-040" `[V both]`. A repoint deci
   has no Write/Edit tool but has a shell. It is not in the lean exclude list, but three skills it
   names are (`agent-builder`, `skill-builder`, `agent-communication`)
   `[V DS/defaults/main/core.yml:153-203]`.
-- Consumers, skip rule, lean exclusions: `../Спецификация и онтология в Kadmos/current_agents_and_artifacts.md § 2`, `§ 3`;
-  `../Спецификация и онтология в Kadmos/product_vs_spec_writer_roles.md § A3`.
+- Consumers, skip rule, lean exclusions: `../Specification and ontology in Kadmos/current_agents_and_artifacts.md § 2`, `§ 3`;
+  `../Specification and ontology in Kadmos/product_vs_spec_writer_roles.md § A3`.
 - `statement_checker` exists; its job is "statements against their sources (files, slide images,
   URLs)" `[V agent frontmatter]`.
 
@@ -199,7 +199,7 @@ D-006 by carrying the composite identifier in a declared field with a `pattern`,
 in the baseline, so it may be absent — this loses Obsidian alias completion. (c) Choose separators
 inside the charset (hyphen, underscore), which also removes R1-F18.
 **Now.** Spent as a defect. The three ways became the owner's choice of spelling:
-`06_acceptance.md § 2.0`, «Три написания составного идентификатора», and В1 in `06 § 5`. That
+`06_acceptance.md § 2.0`, «Три написания составного идентификатора», and V1 in `06 § 5`. That
 section corrects way (c): with the identifier in a declared field (b), D-006 does not limit its
 characters (E7); (c) is a choice of spelling, not a requirement of D-006.
 
@@ -215,7 +215,7 @@ either a malformed handle or a duplicate `[I — Lynkeus not read]`.
 plus alias completion; without label aliases only the script half remains, and the human in
 Obsidian is back to typing `TERM-007-…`.
 **Now.** The labels were dropped; what binds is KN without them — a drawback of KN and one side of
-the owner's question В1: `06_acceptance.md § 1.1` (row KN, condition 2), `06 § 5`.
+the owner's question V1: `06_acceptance.md § 1.1` (row KN, condition 2), `06 § 5`.
 
 ### R1-F12 — The display-text rule is not reconciled with "a note does not reproduce another note's prose"
 **Candidates:** all — *minor*.
@@ -238,7 +238,7 @@ another repository" — E13: that arrangement is itself an open request (CAD-FR-
 anchor's `oikos` is the code's own repository, so
 `ariadne-kadmou[kadmos://oikos/requirements/…]` does not address an external vault under the
 present standard.
-**Now.** Binds as a dependency on CAD-FR-34 and CAD-FR-20: `05 § 9.2` F14 and В6 in
+**Now.** Binds as a dependency on CAD-FR-34 and CAD-FR-20: `05 § 9.2` F14 and V6 in
 `06_acceptance.md § 5`. The working record is not homeless meanwhile (E13).
 
 ### R1-F16 — U3 is treated as wholly unknown; part of it is in kadmos
@@ -252,7 +252,7 @@ kind name, or a different kind name. "No scenario kind" stands beside a descenda
 `SC-NNNNN` notes with tests anchored to them. KN matches the observed shape (5-digit counter, new
 number per successor); whether homes are dated is not observed (the one undated `invariants/`
 path is a vector, E11; `SK/config` shows dated homes).
-**Now.** Binds as the owner's question В2: `05 § 2.9` (the three possible answers),
+**Now.** Binds as the owner's question V2: `05 § 2.9` (the three possible answers),
 `06_acceptance.md § 1.1` (row NE-n), `06 § 5`.
 
 ### R1-F18 — Rendering and file-system behaviour of `~` and `.` beyond the one test proposed

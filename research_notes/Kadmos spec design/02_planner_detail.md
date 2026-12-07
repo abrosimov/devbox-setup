@@ -237,7 +237,7 @@ agents; SK/workflow/SKILL.md:304]`. Added:
   directory outside the repository whose commits are left to its owner `[F SK/config/SKILL.md:43,
   :109-111]`. So on a lean machine a specification note is *not* in the branch's commit; "landed"
   means landed in the vault's own repository. Every candidate inherits this; it is the weakest
-  point of S6 (§ 13) and is what question В6 of `06_acceptance.md § 5` asks about.
+  point of S6 (§ 13) and is what question V6 of `06_acceptance.md § 5` asks about.
 
 ## 10. Roles, authors per kind, hand-offs
 

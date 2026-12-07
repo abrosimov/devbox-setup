@@ -8,7 +8,7 @@ report with its own tag (read / search / recall / inference) · `[O]` owner stat
 `[I]` my inference · `[U]` unverified premise a candidate rests on. Path shorthand: `AG/`, `SK/`,
 `CMD/` = `roles/devbox/files/dot_ai/{agents,skills,commands}/`; `BIN/` =
 `roles/devbox/files/dot_claude/bin/`; `K/` = `/home/user/kadmos/`. "The note on agents" is
-`research_notes/Спецификация и онтология в Kadmos/current_agents_and_artifacts.md`; "the note on
+`research_notes/Specification and ontology in Kadmos/current_agents_and_artifacts.md`; "the note on
 roles" is `product_vs_spec_writer_roles.md` in the same directory.
 
 **Words.** As in `01_goals.md` §0. Two additions used throughout: an **agent role** is a description

@@ -4,7 +4,7 @@ Kind: research finding; no single design is recommended and nothing here is an o
 
 Source conventions:
 - Local sources are cited as repository-relative paths in backticks (kadmos unless prefixed `devbox-setup:`).
-- **[fetched]** = the primary page or file was read in this session (2026-12-06). **[search]** = known only from a search extract; the wording was not compared with the original. **[prior]** = stated from the researcher's prior knowledge with the canonical URL, not fetched. **[local]** = read in a local repository. The inventory of which source has which status, and the network limits behind it: `../../reports/Спецификация и онтология в Kadmos.md § 8` "Что не удалось проверить". Treat [search] and [prior] items as needing a spot check before they are quoted in a decision.
+- **[fetched]** = the primary page or file was read in this session (2026-12-06). **[search]** = known only from a search extract; the wording was not compared with the original. **[prior]** = stated from the researcher's prior knowledge with the canonical URL, not fetched. **[local]** = read in a local repository. The inventory of which source has which status, and the network limits behind it: `../../reports/Specification and ontology in Kadmos.md § 8` "Что не удалось проверить". Treat [search] and [prior] items as needing a spot check before they are quoted in a decision.
 
 ---
 

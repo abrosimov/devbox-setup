@@ -7,7 +7,7 @@ implementing, checking a verdict).
 Kind: orchestrator's reading, written by the stage-1 goal-setting agent — the definitions the later
 files cite by number, handed to the planning agents, the reviewers and the acceptance agent; an owner statement only where marked `[O]`; nothing
 here is a design or a decision. It stands on `00_owner_brief.md` and on the research report
-`/home/user/devbox-setup/reports/Спецификация и онтология в Kadmos.md` as it was at commit `6800482`.
+`/home/user/devbox-setup/reports/Specification and ontology in Kadmos.md` as it was at commit `6800482`.
 Open for revision by the owner's word: D-015's identifier clause only (`00_owner_brief.md § 7`); the
 one admitted change to a landed note is stated in `05_revised_candidates.md § 2.2`.
 
@@ -403,21 +403,21 @@ with the observation that supports the grade.
 ## 8. Open points only the owner can settle
 
 "Outcome" was added by the trim run from a reading of `05_revised_candidates.md § 2, § 9.2, § 9.3` and
-`06_acceptance.md § 4–6`; which O became which of В1–В6: `06_acceptance.md § 8`.
+`06_acceptance.md § 4–6`; which O became which of V1–V6: `06_acceptance.md § 8`.
 
 | # | Point | Why it matters | Default until he answers | Outcome |
 |---|---|---|---|---|
-| O1 | Did he reopen D-033 (mutation) or D-003 (numeric directory prefixes) alongside D-015? | decides whether a mutable glossary may be proposed at all (T4) | both readings live; every candidate says what it does under each (brief §3.3) | closed by `00_owner_brief.md § 7`: neither; what remains is which frontmatter may change (В4) |
+| O1 | Did he reopen D-033 (mutation) or D-003 (numeric directory prefixes) alongside D-015? | decides whether a mutable glossary may be proposed at all (T4) | both readings live; every candidate says what it does under each (brief §3.3) | closed by `00_owner_brief.md § 7`: neither; what remains is which frontmatter may change (V4) |
 | O2 | Should code anchors and coverage fields follow the item or stay on the revision they were written against? | this is the first unsupported dependency seen from the reader's side (G2, T7) | each candidate answers it and shows S4; none assumes the owner's preference | anchors: settled as a candidate rule, `05_revised_candidates.md § 2.5`; "follow the item" is asked only if the owner brings the item-root form back |
 | O3 | Is a domain a value inside one vault, a level under each kind's home, or its own vault? | glossary, ids and paths all depend on it (U4, T8) | several domains inside one vault must work; across vaults the linking note of D-065 item 7 | not asked after the synthesis; fixed per form, `05_revised_candidates.md § 2.3` |
-| O4 | May kinds be designed ahead of the D-007 cases by his instruction, or must the descendant vaults be read first? | every new kind's justification (U3, T9) | design proceeds; each kind names the cases it expects and is marked unverified; reading the descendants is recommended before any implementation | default stood; the descendants' shapes are asked in В2 |
+| O4 | May kinds be designed ahead of the D-007 cases by his instruction, or must the descendant vaults be read first? | every new kind's justification (U3, T9) | design proceeds; each kind names the cases it expects and is marked unverified; reading the descendants is recommended before any implementation | default stood; the descendants' shapes are asked in V2 |
 | O5 | Does linking by path (D-065) stay, given ids that expand to paths? | T7; whether an id may ever be a link target | D-065 stays binding | default stood |
 | O6 | How far does the product-manager capability reach — are strategy and metrics new note kinds? | G10, economy (C8) | minimal: a place to state what a requirement serves and one owner for metrics; no further kinds without cases | default stood; a `goal` kind exists in options 2 and 3 |
-| O7 | Who talks to him during requirements work — the main session or a subagent through relayed questions? | G7, T11 | open; each candidate states its choice and the number of relays | open: В3 |
+| O7 | Who talks to him during requirements work — the main session or a subagent through relayed questions? | G7, T11 | open; each candidate states its choice and the number of relays | open: V3 |
 | O8 | What will Lynkeus be able to mint and check, and when? | G8, C7; the whole of U2 | counters, grammar and uniqueness can be asked of it `[O]`; anything beyond is listed as a demand | not put to the owner; carried as flip conditions F1, F2 of `05_revised_candidates.md § 9.2` |
 | O9 | May `external-feature-requirement` be reworked into a general requirement kind? | G4; 34 landed requests | allowed if every landed request stays valid without a body edit | settled without using the permission, `05_revised_candidates.md § 2.5` |
 | O10 | Do Latin-only identifiers and English-only documents hold for a domain whose words are Russian? | G5, T13 | they hold; candidates flag where this hurts | default stood, `05_revised_candidates.md § 2.3` |
-| O11 | Do lean machines write specification notes at all? | G7, K12 | yes — S6 must work | default stood; the work profile's vault is asked in В6 |
+| O11 | Do lean machines write specification notes at all? | G7, K12 | yes — S6 must work | default stood; the work profile's vault is asked in V6 |
 | O12 | Are Codex and Antigravity in the first step or followers? | G9 | followers that must not break | followers, `06_acceptance.md § 4` |
 
 ## 9. Tentative and not done in this file

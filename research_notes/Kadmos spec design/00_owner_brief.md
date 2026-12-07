@@ -80,9 +80,9 @@ After the research report (the constraints for THIS study):
 ## 4. Established material (read what your task needs; do not re-research)
 
 - Research report (Russian, ~140 KB at commit `6800482`, which is what the design run read; since the
-  trim run the file is an index of the notes): `/home/user/devbox-setup/reports/Спецификация и онтология в Kadmos.md`
+  trim run the file is an index of the notes): `/home/user/devbox-setup/reports/Specification and ontology in Kadmos.md`
 - Research notes, one file per strand, with read/search/recall tags:
-  `/home/user/devbox-setup/research_notes/Спецификация и онтология в Kadmos/`
+  `/home/user/devbox-setup/research_notes/Specification and ontology in Kadmos/`
   (`kadmos_entity_model.md`, `current_agents_and_artifacts.md`, `fpf_patterns.md`,
   `req42_and_requirements_templates.md`, `requirements_as_linked_notes.md`,
   `glossary_ontology_evolution.md`, `identifier_schemes.md`, `product_vs_spec_writer_roles.md`)
@@ -188,7 +188,7 @@ planning the cut, the second for cutting the texts. "The known algorithm" is `§
 Earlier owner statements that still bind, in the orchestrator's paraphrase (not quotations): no
 artefact may be lost — Git history at commit `6800482` satisfies this, so removed text is not
 copied; the owner is partway through `06_acceptance.md` and will send questions later, so that
-document's content, the questions В1–В6 and his reading position (`../README.md`) must stay
+document's content, the questions V1–V6 and his reading position (`../README.md`) must stay
 findable; a new session must be able to resume from the corpus alone.
 
 ## 9. Why the design run repeated itself, and the rule for the next run

@@ -2,7 +2,7 @@
 
 Kind: research finding; no template is recommended. It answers "what do req42 and the alternative requirement templates and notations prescribe, and which concerns does each leave open" for the owner's choice of notation and for whoever checks a claim about a template. Shortened; the fuller text is `git show 6800482:"research_notes/Спецификация и онтология в Kadmos/req42_and_requirements_templates.md"`.
 
-Evidence tags: **[read]** = the primary file was fetched in this session; **[search]** = search-engine summary of the page, wording not checked against the original. What is known only from the researcher's memory is not in this file: it is listed at `git show 6800482:"research_notes/Спецификация и онтология в Kadmos/req42_and_requirements_templates.md"` under each `### Gaps` as *unverified recall*. Network limits: `../../reports/Спецификация и онтология в Kadmos.md § 8` "Что не удалось проверить".
+Evidence tags: **[read]** = the primary file was fetched in this session; **[search]** = search-engine summary of the page, wording not checked against the original. What is known only from the researcher's memory is not in this file: it is listed at `git show 6800482:"research_notes/Спецификация и онтология в Kadmos/req42_and_requirements_templates.md"` under each `### Gaps` as *unverified recall*. Network limits: `../../reports/Specification and ontology in Kadmos.md § 8` "Что не удалось проверить".
 
 ---
 

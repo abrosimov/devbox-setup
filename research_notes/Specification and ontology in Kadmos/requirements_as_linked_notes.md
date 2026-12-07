@@ -2,7 +2,7 @@
 
 Kind: research finding; nothing here is a decision. It answers "how do plain-text requirement tools model an item, its links, its change over time, its checks and its code anchors" for whoever implements the chosen option or checks a claim about such a tool. Shortened; the fuller text is `git show 6800482:"research_notes/Спецификация и онтология в Kadmos/requirements_as_linked_notes.md"`.
 
-Evidence: a finding marked "(search excerpt)" rests on a search-result excerpt because the primary page could not be fetched; an unmarked finding was read at the link it gives. Network limits: `../../reports/Спецификация и онтология в Kadmos.md § 8` "Что не удалось проверить".
+Evidence: a finding marked "(search excerpt)" rests on a search-result excerpt because the primary page could not be fetched; an unmarked finding was read at the link it gives. Network limits: `../../reports/Specification and ontology in Kadmos.md § 8` "Что не удалось проверить".
 
 ## 1. Plain-text requirements tools: schemas, ids, link semantics
 
@@ -38,7 +38,7 @@ Evidence: a finding marked "(search excerpt)" rests on a search-result excerpt b
 
 ### Inferences
 - Minimal item schema common to the tools: id, kind, title, statement, rationale, status, tags, outgoing links; level, header and style are presentation.
-- Two id layers appear independently in StrictDoc (MID vs UID) and Dendron (`id` vs title/path): a never-changing machine id plus a readable label. For immutable notes a single typed id is enough, since nothing gets renamed — an inference the research contests: `../../reports/Спецификация и онтология в Kadmos.md § 5` sets it against the finding that no key is shared by a chain of successors.
+- Two id layers appear independently in StrictDoc (MID vs UID) and Dendron (`id` vs title/path): a never-changing machine id plus a readable label. For immutable notes a single typed id is enough, since nothing gets renamed — an inference the research contests: `../../reports/Specification and ontology in Kadmos.md § 5` sets it against the finding that no key is shared by a chain of successors.
 - Links are stored once, on the dependent item, pointing "up" (StrictDoc discourages the opposite direction); the same direction as a code anchor pointing at a note and a new note pointing at the note it supersedes.
 - Two models of "what must cover this item": LOBSTER's `requires` (policy per level) and OFT's `Needs:` (declaration per item). Per-item `Needs` suits a vault where a requirement may legitimately need no test.
 - Doorstop's lesson for any content hash: hash only the normative fields.
@@ -128,7 +128,7 @@ Evidence: a finding marked "(search excerpt)" rests on a search-result excerpt b
 
 ### Inferences
 - With immutable notes, "revision" collapses into identity: a changed requirement is a new id with `supersedes: REQ-old`. Then OFT's Outdated status = "link target has a successor", and no fingerprints are needed. Doorstop-style fingerprints are needed only if merged notes can still be edited.
-- Supersession creates the reciprocal-edit problem of ADR tools (the old record gets "superseded by"). Storing only `supersedes` on the new note and deriving the reverse keeps old notes byte-identical, but collides with kadmos D-064, which writes `status: superseded` and `superseded_by` into the predecessor's frontmatter and moves the note to `graveyard/` (`kadmos_entity_model.md § 5`; `../../reports/Спецификация и онтология в Kadmos.md § 5`).
+- Supersession creates the reciprocal-edit problem of ADR tools (the old record gets "superseded by"). Storing only `supersedes` on the new note and deriving the reverse keeps old notes byte-identical, but collides with kadmos D-064, which writes `status: superseded` and `superseded_by` into the predecessor's frontmatter and moves the note to `graveyard/` (`kadmos_entity_model.md § 5`; `../../reports/Specification and ontology in Kadmos.md § 5`).
 - OpenSpec's name-as-identity means a rename is a remove plus add and history is lost unless a rename operation exists; typed numeric ids avoid this.
 - Status separates what a human asserts (proposed/accepted/rejected/superseded) from what is computed (covered, verified, satisfied); GitLab and OFT compute the second kind, and storing "implemented" or "verified" by hand is the stale-coverage pitfall.
 - Documented pitfalls to design against: silent link decay; ids embedded in mutable text; silent parser drops that show only as orphans (OFT issue 582); generic `trace` links; reverse links stored by hand; presentation fields in hashes; float-like ids or levels in YAML.

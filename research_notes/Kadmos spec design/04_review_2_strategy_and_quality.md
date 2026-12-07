@@ -105,7 +105,7 @@ That a Git `pre-commit` / `pre-merge-commit` hook in the directory the playbook 
 (section 0.1) suffices is my inference; it should be the first form tested for F5.
 *Now.* The repair is `05 § 2.6`, "Landing and the gate, per profile". What binds: the hook on an
 external vault is unverified, and "landed" presupposes that the vault is a Git repository —
-`06_acceptance.md § 1.3`, В6 in `06 § 5`.
+`06_acceptance.md § 1.3`, V6 in `06 § 5`.
 
 **R2-F8 — The same holders are promised several times.** *Shared base. Serious.*
 Evidence: read from the candidates' agent tables, one main session (one context window)

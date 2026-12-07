@@ -4,7 +4,7 @@ Stands on `00_owner_brief.md` (including its section 7, the owner ruling receive
 stage) and `01_goals.md`. Three whole candidates are returned. They are not ranked.
 
 **Marks.** `[F path]` fact read in this session · `[R tag]` research finding (file in
-`research_notes/Спецификация и онтология в Kadmos/`, with its own tag) · `[O]` owner statement ·
+`research_notes/Specification and ontology in Kadmos/`, with its own tag) · `[O]` owner statement ·
 `[I]` my inference · `[U]` unverified premise, with the test that would settle it. Paths without a
 prefix are in `/home/user/kadmos`. `AG/`, `SK/`, `CMD/` are
 `roles/devbox/files/dot_ai/{agents,skills,commands}/` in devbox-setup.

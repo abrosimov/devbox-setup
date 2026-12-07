@@ -10,6 +10,7 @@ from __future__ import annotations
 import importlib.util
 import stat
 import sys
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -33,6 +34,50 @@ def _load_module() -> ModuleType:
 gid = _load_module()
 
 
+@dataclass
+class ScriptedInput:
+    answers: list[str] = field(default_factory=list)
+    seen: list[str] = field(default_factory=list)
+
+    def __call__(self, prompt: str = "") -> str:
+        self.seen.append(prompt)
+        assert self.answers, f"unexpected prompt: {prompt!r}"
+        return self.answers.pop(0)
+
+
+@dataclass(frozen=True)
+class Sandbox:
+    repo: Path
+    home: Path
+    input: ScriptedInput
+
+    def overlay(self, profile: str) -> Path:
+        return self.repo / "roles/devbox/local/.config/git" / f"identity-{profile}.gitconfig"
+
+    def deployed(self, profile: str) -> Path:
+        return self.home / ".config/git" / f"identity-{profile}.gitconfig"
+
+    def write_overlay(self, profile: str, text: str) -> None:
+        self.overlay(profile).parent.mkdir(parents=True, exist_ok=True)
+        self.overlay(profile).write_text(text, encoding="utf-8")
+
+    def write_deployed(self, profile: str, text: str) -> None:
+        self.deployed(profile).parent.mkdir(parents=True, exist_ok=True)
+        self.deployed(profile).write_text(text, encoding="utf-8")
+
+
+@pytest.fixture
+def sandbox(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Sandbox:
+    repo = tmp_path / "repo"
+    home = tmp_path / "home"
+    scripted = ScriptedInput()
+    monkeypatch.setattr(gid, "__file__", str(repo / "scripts" / "git-identity-gen.py"))
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.delenv("DEV", raising=False)
+    monkeypatch.setattr("builtins.input", scripted)
+    return Sandbox(repo=repo, home=home, input=scripted)
+
+
 # --- parse_profile ----------------------------------------------------------
 
 
@@ -48,6 +93,8 @@ def test_parse_profile_accepts_valid(profile: str) -> None:
         ["prog", "nonsense"],
         ["prog", ""],
         ["prog", "PERSONAL"],  # case-sensitive, matches the bash `case` pattern
+        ["prog", "work", "extra"],
+        ["prog", "work", "personal"],
     ],
 )
 def test_parse_profile_rejects_invalid(
@@ -250,6 +297,277 @@ def test_prompt_with_default_default_shown_in_brackets(
     monkeypatch.setattr("builtins.input", fake_input)
     gid.prompt_with_default("label", "the-default")
     assert seen_prompts == ["label [the-default]: "]
+
+
+# --- split_ensure_flag / usage ----------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("argv", "expected"),
+    [
+        (["p", "--ensure", "work"], (True, ["p", "work"])),
+        (["p", "--ensure", "personal"], (True, ["p", "personal"])),
+        (["p", "work"], (False, ["p", "work"])),
+        (["p"], (False, ["p"])),
+        (["p", "--ensure"], (True, ["p"])),
+        (["p", "work", "--ensure"], (True, ["p", "work"])),
+        (["p", "personal", "--ensure"], (True, ["p", "personal"])),
+    ],
+)
+def test_split_ensure_flag(argv: list[str], expected: tuple[bool, list[str]]) -> None:
+    assert gid.split_ensure_flag(argv) == expected
+
+
+def test_parse_profile_rejects_the_flag_without_a_profile(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    with pytest.raises(SystemExit) as excinfo:
+        gid.parse_profile(["prog", "--ensure"])
+    assert excinfo.value.code == 2
+    assert "[--ensure]" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("argv", [["prog", "--ensure"], ["prog", "--ensure", "nonsense"]])
+def test_main_rejects_ensure_without_a_valid_profile_before_touching_anything(
+    sandbox: Sandbox, argv: list[str]
+) -> None:
+    with pytest.raises(SystemExit) as excinfo:
+        gid.main(argv)
+
+    assert excinfo.value.code == 2
+    assert not sandbox.repo.exists()
+    assert not sandbox.home.exists()
+    assert sandbox.input.seen == []
+
+
+# --- main --ensure ----------------------------------------------------------
+
+
+OVERLAY_TEXT = "# overlay\n[user]\n\tname = Overlay Olga\n"
+DEPLOYED_TEXT = "# deployed\n[user]\n\tname = Deployed Dmitri\n\temail = d@example.com\n"
+
+
+@pytest.mark.parametrize("profile", ["personal", "work"])
+def test_ensure_with_an_overlay_identity_does_nothing_and_never_prompts(
+    sandbox: Sandbox, capsys: pytest.CaptureFixture[str], profile: str
+) -> None:
+    sandbox.write_overlay(profile, OVERLAY_TEXT)
+    sandbox.write_deployed(profile, DEPLOYED_TEXT)
+
+    assert gid.main(["prog", "--ensure", profile]) == 0
+
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert captured.err == ""
+    assert sandbox.input.seen == []
+    assert sandbox.overlay(profile).read_text(encoding="utf-8") == OVERLAY_TEXT
+    assert sandbox.deployed(profile).read_text(encoding="utf-8") == DEPLOYED_TEXT
+
+
+def test_ensure_with_an_overlay_identity_and_nothing_deployed_deploys_nothing(
+    sandbox: Sandbox, capsys: pytest.CaptureFixture[str]
+) -> None:
+    sandbox.write_overlay("work", OVERLAY_TEXT)
+
+    assert gid.main(["prog", "--ensure", "work"]) == 0
+
+    assert capsys.readouterr().out == ""
+    assert not sandbox.deployed("work").exists()
+    assert sandbox.input.seen == []
+
+
+@pytest.mark.parametrize("profile", ["personal", "work"])
+def test_ensure_adopts_the_deployed_identity_into_a_missing_overlay_without_prompting(
+    sandbox: Sandbox, capsys: pytest.CaptureFixture[str], profile: str
+) -> None:
+    sandbox.write_deployed(profile, DEPLOYED_TEXT)
+    assert not sandbox.overlay(profile).parent.exists()
+
+    assert gid.main(["prog", "--ensure", profile]) == 0
+
+    out = capsys.readouterr().out
+    assert sandbox.overlay(profile).read_bytes() == DEPLOYED_TEXT.encode("utf-8")
+    assert sandbox.deployed(profile).read_text(encoding="utf-8") == DEPLOYED_TEXT
+    assert sandbox.input.seen == []
+    assert out.count("\n") == 1
+    assert out.startswith("Adopted")
+    assert str(sandbox.deployed(profile)) in out
+    assert str(sandbox.overlay(profile)) in out
+
+
+@pytest.mark.parametrize("profile", ["personal", "work"])
+def test_ensure_after_the_profile_adopts_without_prompting_like_ensure_first(
+    sandbox: Sandbox, capsys: pytest.CaptureFixture[str], profile: str
+) -> None:
+    sandbox.write_deployed(profile, DEPLOYED_TEXT)
+
+    assert gid.main(["prog", profile, "--ensure"]) == 0
+
+    out = capsys.readouterr().out
+    assert sandbox.input.seen == []
+    assert sandbox.overlay(profile).read_bytes() == DEPLOYED_TEXT.encode("utf-8")
+    assert out.count("\n") == 1
+    assert out.startswith("Adopted")
+
+
+def test_ensure_after_the_profile_with_an_overlay_identity_does_nothing(
+    sandbox: Sandbox, capsys: pytest.CaptureFixture[str]
+) -> None:
+    sandbox.write_overlay("work", OVERLAY_TEXT)
+    sandbox.write_deployed("work", DEPLOYED_TEXT)
+
+    assert gid.main(["prog", "work", "--ensure"]) == 0
+
+    assert capsys.readouterr().out == ""
+    assert sandbox.input.seen == []
+    assert sandbox.overlay("work").read_text(encoding="utf-8") == OVERLAY_TEXT
+
+
+def test_ensure_after_the_profile_with_no_identity_anywhere_generates_interactively(
+    sandbox: Sandbox,
+) -> None:
+    sandbox.input.answers = ["Alice Example", "alice@example.com", "", "trunk"]
+
+    assert gid.main(["prog", "work", "--ensure"]) == 0
+
+    assert len(sandbox.input.seen) == 4
+    assert sandbox.overlay("work").read_text(encoding="utf-8") == gid.render_identity(
+        profile="work",
+        name="Alice Example",
+        email="alice@example.com",
+        signkey="",
+        default_branch="trunk",
+    )
+
+
+def test_ensure_adopts_only_the_requested_profile(sandbox: Sandbox) -> None:
+    sandbox.write_deployed("personal", DEPLOYED_TEXT)
+    sandbox.write_deployed("work", "[user]\n\tname = Work Wanda\n")
+
+    assert gid.main(["prog", "--ensure", "work"]) == 0
+
+    assert sandbox.overlay("work").read_text(encoding="utf-8") == "[user]\n\tname = Work Wanda\n"
+    assert not sandbox.overlay("personal").exists()
+
+
+def test_ensure_adopts_even_when_the_dev_switch_is_set(
+    sandbox: Sandbox, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("DEV", "1")
+    sandbox.write_deployed("work", DEPLOYED_TEXT)
+
+    assert gid.main(["prog", "--ensure", "work"]) == 0
+
+    assert sandbox.overlay("work").read_text(encoding="utf-8") == DEPLOYED_TEXT
+
+
+def test_ensure_adoption_is_idempotent(
+    sandbox: Sandbox, capsys: pytest.CaptureFixture[str]
+) -> None:
+    sandbox.write_deployed("work", DEPLOYED_TEXT)
+    assert gid.main(["prog", "--ensure", "work"]) == 0
+    capsys.readouterr()
+    sandbox.deployed("work").write_text("# changed after adoption\n", encoding="utf-8")
+
+    assert gid.main(["prog", "--ensure", "work"]) == 0
+
+    assert capsys.readouterr().out == ""
+    assert sandbox.overlay("work").read_text(encoding="utf-8") == DEPLOYED_TEXT
+
+
+@pytest.mark.parametrize("dev", [None, "1"], ids=["applies", "dev-mode"])
+def test_ensure_with_no_identity_anywhere_generates_interactively(
+    sandbox: Sandbox,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    dev: str | None,
+) -> None:
+    if dev is not None:
+        monkeypatch.setenv("DEV", dev)
+    sandbox.input.answers = ["Alice Example", "alice@example.com", "~/.ssh/id.pub", "trunk"]
+
+    assert gid.main(["prog", "--ensure", "work"]) == 0
+
+    out = capsys.readouterr().out
+    expected = gid.render_identity(
+        profile="work",
+        name="Alice Example",
+        email="alice@example.com",
+        signkey="~/.ssh/id.pub",
+        default_branch="trunk",
+    )
+    assert sandbox.input.seen == [
+        "[work] git user.name: ",
+        "[work] git user.email: ",
+        "[work] sign commits? SSH public-key path (empty = no signing): ",
+        "[work] init.defaultBranch [main]: ",
+    ]
+    assert sandbox.overlay("work").read_text(encoding="utf-8") == expected
+    assert "Adopted" not in out
+    assert "Wrote source:" in out
+    if dev is None:
+        assert sandbox.deployed("work").read_text(encoding="utf-8") == expected
+        assert "Applied:" in out
+    else:
+        assert not sandbox.deployed("work").exists()
+        assert "Applied:" not in out
+
+
+# --- main without --ensure --------------------------------------------------
+
+
+def test_plain_mode_with_an_overlay_identity_still_asks_before_overwriting(
+    sandbox: Sandbox, capsys: pytest.CaptureFixture[str]
+) -> None:
+    sandbox.write_overlay("work", OVERLAY_TEXT)
+    sandbox.write_deployed("work", DEPLOYED_TEXT)
+    sandbox.input.answers = ["n"]
+
+    assert gid.main(["prog", "work"]) == 0
+
+    out = capsys.readouterr().out
+    assert sandbox.input.seen == ["Overwrite? [y/N]: "]
+    assert "Existing identity for 'work':" in out
+    assert "Kept existing." in out
+    assert "Adopted" not in out
+    assert sandbox.overlay("work").read_text(encoding="utf-8") == OVERLAY_TEXT
+    assert sandbox.deployed("work").read_text(encoding="utf-8") == DEPLOYED_TEXT
+
+
+def test_plain_mode_overwrites_the_overlay_when_confirmed(sandbox: Sandbox) -> None:
+    sandbox.write_overlay("work", OVERLAY_TEXT)
+    sandbox.input.answers = ["y", "New Nina", "nina@example.com", "", "main"]
+
+    assert gid.main(["prog", "work"]) == 0
+
+    assert sandbox.overlay("work").read_text(encoding="utf-8") == gid.render_identity(
+        profile="work",
+        name="New Nina",
+        email="nina@example.com",
+        signkey="",
+        default_branch="main",
+    )
+
+
+def test_plain_mode_with_only_a_deployed_identity_generates_and_does_not_adopt(
+    sandbox: Sandbox, capsys: pytest.CaptureFixture[str]
+) -> None:
+    sandbox.write_deployed("work", DEPLOYED_TEXT)
+    sandbox.input.answers = ["New Nina", "nina@example.com", "", "main"]
+
+    assert gid.main(["prog", "work"]) == 0
+
+    out = capsys.readouterr().out
+    expected = gid.render_identity(
+        profile="work",
+        name="New Nina",
+        email="nina@example.com",
+        signkey="",
+        default_branch="main",
+    )
+    assert len(sandbox.input.seen) == 4
+    assert "Adopted" not in out
+    assert sandbox.overlay("work").read_text(encoding="utf-8") == expected
 
 
 # --- shebang / executability ------------------------------------------------

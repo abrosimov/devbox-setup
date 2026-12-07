@@ -336,14 +336,14 @@ pub-e2e:
 # git-identity — generate a per-profile git identity (user.name/email/signing key)
 # into the gitignored local overlay and apply it to ~/.config/git/ immediately.
 # Standalone: `make git-identity` (uses the active profile). It is also a
-# prerequisite of personal/work via git-identity-ensure, which only generates
-# when the identity is missing (idempotent — no prompt on later runs).
+# prerequisite of personal/work via git-identity-ensure, which never prompts
+# when an identity exists: in a clone without the overlay it adopts the deployed
+# ~/.config/git/ identity into the overlay, and generates only when both are missing.
 git-identity:
 	@./scripts/git-identity-gen.py $(or $(SLIM_PROFILE),$(error PROFILE is required: make git-identity PROFILE=personal|work))
 
 git-identity-ensure:
-	@test -f roles/devbox/local/.config/git/identity-$(PROFILE).gitconfig \
-	    || ./scripts/git-identity-gen.py $(PROFILE)
+	@./scripts/git-identity-gen.py --ensure $(PROFILE)
 
 work: PROFILE = work
 work: git-identity-ensure

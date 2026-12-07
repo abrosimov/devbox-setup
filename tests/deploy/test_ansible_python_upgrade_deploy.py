@@ -47,13 +47,18 @@ def _prerequisites(target: str) -> list[str]:
     raise AssertionError(msg)
 
 
-def _make_dry_run(tmp_path: Path, *args: str) -> subprocess.CompletedProcess[str]:
+def _make_dry_run(
+    tmp_path: Path, *args: str, virtual_env: str | None = None
+) -> subprocess.CompletedProcess[str]:
     make = shutil.which("make")
     assert make is not None, "make is required to run the Makefile tests"
+    environment = {"PATH": os.environ["PATH"], "HOME": str(tmp_path), "TMPDIR": str(tmp_path)}
+    if virtual_env is not None:
+        environment["VIRTUAL_ENV"] = virtual_env
     return subprocess.run(
         [make, "-n", "-f", str(MAKEFILE), *args],
         cwd=tmp_path,
-        env={"PATH": os.environ["PATH"], "HOME": str(tmp_path), "TMPDIR": str(tmp_path)},
+        env=environment,
         capture_output=True,
         text=True,
         check=False,
@@ -128,20 +133,32 @@ def test_run_waits_for_the_upgrade_before_anything_else() -> None:
 def test_make_runs_the_upgrade_before_any_other_recipe_of_run(tmp_path: Path) -> None:
     result = _make_dry_run(tmp_path, "run", "PROFILE=personal")
 
-    assert result.stdout.splitlines()[0].strip() == SCRIPT_RECIPE
+    assert result.stdout.splitlines()[0].strip() == f"{SCRIPT_RECIPE} {_virtual_env_option('')}"
 
 
+VIRTUAL_ENVS = [None, "/Users/u/.venvs/ansible"]
+VIRTUAL_ENV_IDS = ["unset", "set"]
+
+
+def _virtual_env_option(value: str) -> str:
+    return f"--virtual-env '{value}'"
+
+
+@pytest.mark.parametrize("virtual_env", VIRTUAL_ENVS, ids=VIRTUAL_ENV_IDS)
 @pytest.mark.parametrize(
     "extra",
     ["", "-e foo=bar", "-e devbox_upgrade_mode=true", "-e devbox_upgrade_mode=falsey"],
 )
-def test_upgrade_is_requested_by_default_and_for_an_upgrade_run(tmp_path: Path, extra: str) -> None:
-    result = _make_dry_run(tmp_path, TARGET, f"EXTRA_VARS={extra}")
+def test_upgrade_is_requested_by_default_and_for_an_upgrade_run(
+    tmp_path: Path, extra: str, virtual_env: str | None
+) -> None:
+    result = _make_dry_run(tmp_path, TARGET, f"EXTRA_VARS={extra}", virtual_env=virtual_env)
 
     assert result.returncode == 0, result.stderr
-    assert result.stdout.strip() == SCRIPT_RECIPE
+    assert result.stdout.strip() == f"{SCRIPT_RECIPE} {_virtual_env_option(virtual_env or '')}"
 
 
+@pytest.mark.parametrize("virtual_env", VIRTUAL_ENVS, ids=VIRTUAL_ENV_IDS)
 @pytest.mark.parametrize(
     "extra",
     [
@@ -152,11 +169,26 @@ def test_upgrade_is_requested_by_default_and_for_an_upgrade_run(tmp_path: Path, 
         "-e foo=bar -e devbox_upgrade_mode=false --tags packages",
     ],
 )
-def test_install_only_run_passes_no_upgrade(tmp_path: Path, extra: str) -> None:
-    result = _make_dry_run(tmp_path, TARGET, f"EXTRA_VARS={extra}")
+def test_install_only_run_passes_no_upgrade(
+    tmp_path: Path, extra: str, virtual_env: str | None
+) -> None:
+    result = _make_dry_run(tmp_path, TARGET, f"EXTRA_VARS={extra}", virtual_env=virtual_env)
 
     assert result.returncode == 0, result.stderr
-    assert result.stdout.strip() == f"{SCRIPT_RECIPE} {NO_UPGRADE}"
+    assert result.stdout.strip() == (
+        f"{SCRIPT_RECIPE} {_virtual_env_option(virtual_env or '')} {NO_UPGRADE}"
+    )
+
+
+@pytest.mark.parametrize("virtual_env", VIRTUAL_ENVS, ids=VIRTUAL_ENV_IDS)
+def test_virtual_env_reaches_the_script_as_an_option_never_as_an_environment_prefix(
+    tmp_path: Path, virtual_env: str | None
+) -> None:
+    result = _make_dry_run(tmp_path, TARGET, virtual_env=virtual_env)
+
+    assert result.returncode == 0, result.stderr
+    assert "VIRTUAL_ENV=" not in result.stdout
+    assert result.stdout.strip().startswith(SCRIPT_RECIPE)
 
 
 def test_recipe_uses_the_system_python_and_an_existing_script() -> None:

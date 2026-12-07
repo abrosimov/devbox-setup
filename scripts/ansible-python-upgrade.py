@@ -203,12 +203,55 @@ def runs_from_ansible_tool(runner: Runner, uv: str, interpreter: str) -> bool:
     return environment in interpreter_path.parents
 
 
-def upgrade_ansible_tool(runner: Runner, uv: str, interpreter: str, stdout: TextIO) -> None:
-    if not runs_from_ansible_tool(runner, uv, interpreter):
-        print(
-            f"{PROG}: Ansible upgrade skipped: it is not the uv tool `{ANSIBLE_TOOL}`",
-            file=stdout,
+def _is_inside(path: Path, directory: Path) -> bool:
+    return (
+        directory.absolute() in path.absolute().parents
+        or Path(os.path.realpath(directory)) in Path(os.path.realpath(path)).parents
+    )
+
+
+def not_ansible_tool_notice(playbook: str, virtual_env: str | None) -> str:
+    if virtual_env and _is_inside(Path(playbook), Path(virtual_env)):
+        return (
+            f"{PROG}: Ansible upgrade skipped: it comes from the active virtualenv {virtual_env} "
+            f"({ANSIBLE_PLAYBOOK} on PATH is {playbook}), which this run does not upgrade. "
+            f"Run `deactivate` before `make` so that the uv tool `{ANSIBLE_TOOL}` is used."
         )
+    return (
+        f"{PROG}: Ansible upgrade skipped: it is not the uv tool `{ANSIBLE_TOOL}` "
+        f"({ANSIBLE_PLAYBOOK} on PATH is {playbook}). To switch to the uv tool, run:\n"
+        f"  {ANSIBLE_TOOL_REINSTALL}"
+    )
+
+
+def unmanaged_ansible_tool_notice(playbook: str, interpreter: str) -> str:
+    return (
+        f"{PROG}: Ansible upgrade skipped: it is the uv tool `{ANSIBLE_TOOL}` "
+        f"({ANSIBLE_PLAYBOOK} on PATH is {playbook}), but its Python {interpreter} is not "
+        f"managed by uv. To reinstall it on a uv-managed Python, run:\n"
+        f"  {ANSIBLE_TOOL_REINSTALL}"
+    )
+
+
+def unmanaged_python_notice(
+    runner: Runner, uv: str, interpreter: str, playbook: str, virtual_env: str | None
+) -> str:
+    if runs_from_ansible_tool(runner, uv, interpreter):
+        return unmanaged_ansible_tool_notice(playbook, interpreter)
+    return not_ansible_tool_notice(playbook, virtual_env)
+
+
+def upgrade_ansible_tool(
+    runner: Runner,
+    uv: str,
+    interpreter: str,
+    *,
+    playbook: str,
+    virtual_env: str | None,
+    stdout: TextIO,
+) -> None:
+    if not runs_from_ansible_tool(runner, uv, interpreter):
+        print(not_ansible_tool_notice(playbook, virtual_env), file=stdout)
         return
     returncode = runner.stream([uv, "tool", "upgrade", ANSIBLE_TOOL], extra_env=MANAGED_PYTHON_ENV)
     if returncode != 0:
@@ -227,6 +270,7 @@ def preflight(
     which: Callable[[str], str | None],
     uid: int,
     stdout: TextIO,
+    virtual_env: str | None,
 ) -> None:
     playbook = which(ANSIBLE_PLAYBOOK)
     if playbook is None:
@@ -240,7 +284,16 @@ def preflight(
     python_dir = Path(os.path.realpath(uv_python_dir(runner, uv)))
     installation = locate_installation(Path(os.path.realpath(interpreter)), python_dir)
     if installation is None:
-        print(f"{PROG}: Ansible runs on {interpreter}, which uv does not manage", file=stdout)
+        print(
+            f"{PROG}: Ansible runs on {interpreter}, which uv does not manage, "
+            "so this run neither checks nor upgrades it",
+            file=stdout,
+        )
+        if upgrade:
+            print(
+                unmanaged_python_notice(runner, uv, interpreter, playbook, virtual_env),
+                file=stdout,
+            )
         return
     if not interpreter_runs(runner, interpreter):
         msg = (
@@ -270,7 +323,9 @@ def preflight(
             f"  uv python install --reinstall {installation.minor}"
         )
         raise PreflightError(msg)
-    upgrade_ansible_tool(runner, uv, interpreter, stdout)
+    upgrade_ansible_tool(
+        runner, uv, interpreter, playbook=playbook, virtual_env=virtual_env, stdout=stdout
+    )
 
 
 def _parse_arguments(argv: Sequence[str] | None) -> argparse.Namespace:
@@ -279,6 +334,11 @@ def _parse_arguments(argv: Sequence[str] | None) -> argparse.Namespace:
         "--no-upgrade",
         action="store_true",
         help="only check that Ansible's Python runs and is owned by you",
+    )
+    parser.add_argument(
+        "--virtual-env",
+        metavar="PATH",
+        help="the active virtualenv (empty means none); defaults to $VIRTUAL_ENV",
     )
     return parser.parse_args(argv)
 
@@ -291,8 +351,12 @@ def main(
     uid: int | None = None,
     stdout: TextIO = sys.stdout,
     stderr: TextIO = sys.stderr,
+    environ: Mapping[str, str] = os.environ,
 ) -> int:
     arguments = _parse_arguments(argv)
+    virtual_env: str | None = arguments.virtual_env
+    if virtual_env is None:
+        virtual_env = environ.get("VIRTUAL_ENV")
     try:
         preflight(
             upgrade=not arguments.no_upgrade,
@@ -300,6 +364,7 @@ def main(
             which=which,
             uid=os.getuid() if uid is None else uid,
             stdout=stdout,
+            virtual_env=virtual_env or None,
         )
     except PreflightError as error:
         print(f"{PROG}: {error}", file=stderr)

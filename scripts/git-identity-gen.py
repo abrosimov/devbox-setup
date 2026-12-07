@@ -8,6 +8,11 @@
 # script also copies straight to $HOME so a standalone `make git-identity` takes
 # effect without a full playbook run.
 #
+# `--ensure` (the personal/work prerequisite `make git-identity-ensure`) never
+# prompts when an identity already exists: an overlay file is kept as is, and in
+# a clone without one the deployed ~/.config/git/ identity is copied into the
+# overlay, so the next deploy keeps it. Only when neither exists does it generate.
+#
 # What lands in the identity file (per profile):
 #   [user] name / email / signingkey
 #   [gpg]  format = ssh          (only if signing key given)
@@ -17,7 +22,7 @@
 #   [jira] keyPosition = suffix  (work only — personal branches lack Jira keys)
 #
 # Self-contained, standard library only — invoked as a plain script from the
-# Makefile (`make git-identity`). Tests: tests/scripts/.
+# Makefile (`make git-identity`, `make git-identity-ensure`). Tests: tests/scripts/.
 from __future__ import annotations
 
 import os
@@ -28,14 +33,39 @@ from pathlib import Path
 
 VALID_PROFILES = ("personal", "work")
 PROFILE_DEFAULT_BRANCH = {"personal": "master", "work": "main"}
-USAGE = "usage: git-identity-gen.py <personal|work>"
+ENSURE_FLAG = "--ensure"
+USAGE = f"usage: git-identity-gen.py [{ENSURE_FLAG}] <personal|work>"
+
+
+def split_ensure_flag(argv: list[str]) -> tuple[bool, list[str]]:
+    rest = [argument for argument in argv[1:] if argument != ENSURE_FLAG]
+    return len(rest) < len(argv) - 1, argv[:1] + rest
 
 
 def parse_profile(argv: list[str]) -> str:
-    if len(argv) < 2 or argv[1] not in VALID_PROFILES:
+    if len(argv) != 2 or argv[1] not in VALID_PROFILES:
         print(USAGE, file=sys.stderr)
         raise SystemExit(2)
     return argv[1]
+
+
+def overlay_identity_path(repo_root: Path, profile: str) -> Path:
+    return repo_root / "roles/devbox/local/.config/git" / f"identity-{profile}.gitconfig"
+
+
+def deployed_identity_path(home: Path, profile: str) -> Path:
+    return home / ".config/git" / f"identity-{profile}.gitconfig"
+
+
+def ensure_existing_identity(overlay: Path, deployed: Path) -> bool:
+    if overlay.is_file():
+        return True
+    if not deployed.is_file():
+        return False
+    overlay.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(deployed, overlay)
+    print(f"Adopted the deployed identity {deployed} into the local overlay: {overlay}")
+    return True
 
 
 def _git_config_get(gitconfig: Path, key: str) -> str:
@@ -114,11 +144,15 @@ def _confirm_overwrite(src: Path, profile: str) -> bool:
 
 
 def main(argv: list[str]) -> int:
-    profile = parse_profile(argv)
+    ensure, profile_argv = split_ensure_flag(argv)
+    profile = parse_profile(profile_argv)
     default_branch_default = PROFILE_DEFAULT_BRANCH[profile]
 
     repo_root = Path(__file__).resolve().parent.parent
-    src = repo_root / "roles/devbox/local/.config/git" / f"identity-{profile}.gitconfig"
+    src = overlay_identity_path(repo_root, profile)
+    dst = deployed_identity_path(Path.home(), profile)
+    if ensure and ensure_existing_identity(src, dst):
+        return 0
     src.parent.mkdir(parents=True, exist_ok=True)
 
     if src.is_file() and not _confirm_overwrite(src, profile):
@@ -151,7 +185,6 @@ def main(argv: list[str]) -> int:
     print(f"Wrote source: {src}")
 
     if os.environ.get("DEV") != "1":
-        dst = Path.home() / ".config/git" / f"identity-{profile}.gitconfig"
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(src, dst)
         print(f"Applied: {dst}")

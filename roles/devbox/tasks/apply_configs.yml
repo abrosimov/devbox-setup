@@ -341,11 +341,14 @@
     - not ansible_check_mode
   tags: [configs, claude]
 
-# Every declared server is removed and registered again on each run, so a
-# changed URL, image or flag always reaches ~/.claude.json: `add-json` refuses a
-# name that already exists and would otherwise leave the stale entry in place.
-# Only declared names that are actually registered are removed, so the remove
-# step never fails on a fresh machine, and a failing add fails the run.
+# A declared server whose entry in ~/.claude.json differs from its spec is
+# removed and registered again, so a changed URL, image or flag always reaches
+# the file: `add-json` refuses a name that already exists and would otherwise
+# leave the stale entry in place. A server whose entry already matches is left
+# alone, because `claude mcp remove` also deletes an HTTP server's OAuth tokens
+# and client registration from the Keychain and would force a new login on
+# every run. Only registered names are removed, so the remove step never fails
+# on a fresh machine, and a failing add fails the run.
 # add-json rather than add: only the JSON form carries `headersHelper`, which
 # resolves a bearer token at connect time so it never lands in ~/.claude.json.
 - name: Build declared Claude Code MCP server specs
@@ -398,6 +401,19 @@
   when: devbox_claude_cli_path.rc == 0
   tags: [configs, claude, mcp]
 
+- name: Select declared MCP servers whose registration differs
+  ansible.builtin.set_fact:
+    devbox_mcp_changed: >-
+      {%- set changed = [] -%}
+      {%- for name, spec in (devbox_mcp_declared | from_json).items() -%}
+        {%- if devbox_mcp_registered.get(name) != spec -%}
+          {%- set _ = changed.append(name) -%}
+        {%- endif -%}
+      {%- endfor -%}
+      {{ changed }}
+  when: devbox_claude_cli_path.rc == 0
+  tags: [configs, claude, mcp]
+
 - name: Remove declared MCP servers before re-registering them (user scope)
   ansible.builtin.command:
     argv:
@@ -407,7 +423,7 @@
       - --scope
       - user
       - "{{ item }}"
-  loop: "{{ (devbox_mcp_declared | from_json).keys() | select('in', devbox_mcp_registered) | list }}"
+  loop: "{{ devbox_mcp_changed | select('in', devbox_mcp_registered) | list }}"
   become: "{{ not (devbox_skip_become | default(false)) }}"
   become_user: "{{ devbox_user.login }}"
   when: devbox_claude_cli_path.rc == 0
@@ -424,7 +440,7 @@
       - user
       - "{{ item.key }}"
       - "{{ item.value | to_json }}"
-  loop: "{{ devbox_mcp_declared | from_json | dict2items }}"
+  loop: "{{ devbox_mcp_declared | from_json | dict2items | selectattr('key', 'in', devbox_mcp_changed) | list }}"
   loop_control:
     label: "{{ item.key }}"
   become: "{{ not (devbox_skip_become | default(false)) }}"

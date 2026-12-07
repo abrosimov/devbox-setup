@@ -3,9 +3,11 @@
 Answers: what the owner asked and ruled, in his words, and how the design run and the trim run were
 set up (uses: resuming the work; checking a claim against the owner's words; setting up the next run).
 
-Kind: owner statements — the Russian quotations in § 2, § 7 and § 8, which are authoritative; every
-other sentence is the orchestrator's reading or the run's method, written by the orchestrator from
-the owner's messages for a multi-agent design study (FPF A.15.10), and is marked where uncertain.
+Kind: owner statements — the Russian quotations in § 2, § 7 and § 8, which are authoritative; the
+`> *EN:*` line beneath each quotation is a translation into English for the reader, not the owner's
+wording, and where the two differ the Russian prevails; every other sentence is the orchestrator's
+reading or the run's method, written by the orchestrator from the owner's messages for a
+multi-agent design study (FPF A.15.10), and is marked where uncertain.
 
 ## 1. The question
 
@@ -13,7 +15,7 @@ Design *options* (not an implementation) for how a software project's specificat
 kadmos vault and how three agents write it:
 
 - changes to **kadmos itself** (new or reworked note kinds, relations, identifiers, lifecycle rules) —
-  made directly in kadmos, **not** filed as feature requests ("не как fr");
+  made directly in kadmos, **not** filed as feature requests ("не как fr", "not as an fr" in English);
 - changes to the **agents** in devbox-setup: `technical_product_manager`, `domain_expert`,
   `domain_modeller` (and whatever consumes their output).
 
@@ -31,15 +33,21 @@ Original task:
 > (decisions, open questions, etc), потенциально переработать сущность requirements, если таковая
 > есть. Нотация спецификации, построение глоссария и онтологии, её развитие во времени, и пр. За
 > основу можно взять req42 и альтернативы.
+>
+> *EN:* Their artefacts need to be tied to cadmos. For this we need to think through changes in them and new entities in kadmos, so that it is possible to keep a project specification (multi-domain is possible) in the form of short notes, to link them with entities that already exist in cadmos (decisions, open questions, etc), and potentially to rework the requirements entity, if there is one. The specification notation, building the glossary and the ontology, its development over time, etc. req42 and its alternatives can be taken as the basis.
 
 On keys:
 > Особенно интересно как давать ключи, возможно схема cadmos должна быть расширена — термы со
 > счётчиками недостаточны/неудобны.
+>
+> *EN:* Especially interesting is how to assign keys; perhaps the cadmos schema should be extended — terms with counters are insufficient/inconvenient.
 
 On the TPM role:
 > возможно ли что нам нужно заменить tpm на более общего агента или же выкинуть и сделать spec
 > writer. Хотя агент product manager всё равно будет нужен для формулирования требований,
 > стратегии, метрик и пр.
+>
+> *EN:* is it possible that we need to replace the tpm with a more general agent, or else throw it out and make a spec writer. Although a product manager agent will still be needed for formulating requirements, strategy, metrics, etc.
 
 After the research report (the constraints for THIS study):
 > D-015 и D-033 мы можем пересмотреть и расширить. Числовые номера у DECISION/INV/etc могут быть
@@ -53,6 +61,9 @@ After the research report (the constraints for THIS study):
 > объяснения.
 > Предлагаю принять это во внимание и потом подумать над вариантами изменения как в kadmos (не как
 > fr), так и в агентов, чтобы найти хорошее решение.
+>
+> *EN:* We can revise and extend D-015 and D-033. Numeric numbers on DECISION/INV/etc may be justified in some cases but superfluous in others. Accordingly, we can think in the direction of composite Ids (for example, as in fpf itself), which, among other things, can be expanded into a path to the file in kadmos. Counters will be issued by automation when lynkeus is introduced here on a permanent basis. Regarding B.5.WN: there is a nuance here in that we work in obsidian, and a note is a unit of meaning, yes. But it will be read not only by people but also by agents + kadmos, let's not forget, is an obsidian vault, so we can and should link notes through obsidian links within one kadmos instance, keeping the text coherent. Now links often go in the text in parentheses after the explanation.
+> I propose to take this into account and then think about options for changes both in kadmos (not as fr) and in the agents, to find a good solution.
 
 ## 3. Orchestrator's reading of those constraints
 
@@ -152,6 +163,8 @@ Owner, verbatim:
 > принятия решения о том, а валидна ли заметка в новом контексте. Т.к. если у нас есть 3 связанные
 > заметки, и две из них мы пересмотрели, похоронив старые и создав новые, то встаёт вопрос об
 > актуальности третьей заметки.
+>
+> *EN:* Immutability stays; only the links to other notes may change, to bring them up to date and to decide whether the note is valid in the new context. Because if we have 3 linked notes, and we have revised two of them, burying the old ones and creating new ones, then the question of the currency of the third note arises.
 
 Reading (orchestrator):
 - **Body immutability stays** (D-054/D-064). No candidate may rely on in-place edits of a landed
@@ -174,13 +187,18 @@ Reading (orchestrator):
 
 ## 8. Owner statements on the trim run (after the design run)
 
-Owner, verbatim; the two words in square brackets are the orchestrator's reading of typos, not the
-owner's spelling:
+Owner, verbatim; the two words in square brackets (kept in the same place in the translation) are
+the orchestrator's reading of typos, not the owner's spelling:
 
 > "он заложен в устройство прогона" где? Я хочу его искоренить.
 > Ну давай запустим агентов по текущим документам по известному алгоритму только [ревью] сначала, а
 > потом уже урезание известным PSDA, B.5.2, C.40, C.32, C.39 и C.38 из fpf-thinking.
 > И про F.19, C.11.DUA, C.39.QR, A.15.10, A.6.3.CSC и [NSTD] не забудь при урезании текстов.
+>
+> *EN:* "it is built into the design of the run" — where? I want to eradicate it.
+> Well, let's run the agents over the current documents by the known algorithm, only [review] first, and
+> then the cutting with the known PSDA, B.5.2, C.40, C.32, C.39 and C.38 from fpf-thinking.
+> And don't forget about F.19, C.11.DUA, C.39.QR, A.15.10, A.6.3.CSC and [NSTD] when cutting the texts.
 
 Orchestrator's reading: review the current documents first; then cut. The first pattern list is for
 planning the cut, the second for cutting the texts. "The known algorithm" is `§ 5`.

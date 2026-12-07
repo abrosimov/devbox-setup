@@ -330,14 +330,14 @@ and `AG/adr_explorer.md` (`related: domain_expert`); `SK/agent-communication`, `
 Source: D 500–625, arrangement D1 on the full profile, scenario S1 of `01_goals.md § 3`; the note bodies
 are not kept. Proposed bound for one note body: about 250 words.
 
-**Owner's words.** «Хочу, чтобы клиенту с просроченным счётом уходило напоминание, но не
-заваливать его письмами.»
+**Owner's words.** "I want a client with an overdue invoice to get a reminder, but without
+flooding them with emails."
 
 1. `/techne-spec` in the main session. Context resolves (`VAULT=<repo>/docs`). The session loads
    `product-shaping` and prints `vocab --context billing` (no "account" there; `identity` has one).
    It asks the owner three things in one message: who receives the reminder, how often, by which
    channel. Answers: the billing contact; once, then not again for a week; e-mail only. Asked about
-   disputed invoices: "не знаю пока".
+   disputed invoices: "don't know yet".
 2. **Run `billing_reminders/1`, step `specify`, main session.** Writes `goals/GOAL-3.1.md`,
    `requirements/REQ-42.1.md` (words not yet in the vocabulary left plain),
    `decisions/2026/12/D-012-reminders-go-by-email-only.md`,
@@ -349,7 +349,7 @@ are not kept. Proposed bound for one note body: about 250 words.
    billing's is a different concept, writes `vocabulary/billing.account.1.md`,
    `vocabulary/billing.overdue.1.md` and `invariants/INV-9.1.md`, and weaves the three links into
    the still-unlanded `REQ-42.1`. Returns "Decisions made: billing's account is distinct from
-   identity's (basis: owner said *клиент*, an organisation; identity's is one login)". Commit 2,
+   identity's (basis: owner said *client*, an organisation; identity's is one login)". Commit 2,
    `"agent":"domain-modeller","step":"model"`.
 4. **Run `/3`, step `challenge`, `domain_expert`** (started because the demand rests on an
    unstated assumption). Returns an analysis record: *every account has a reachable billing

@@ -3,7 +3,7 @@
 Kind: research finding; the options matrix at the end is the researcher's inference, and no option in it is a decision. It answers "which duties of the TPM agent are product judgement and which are writing mechanics, and what do human practice and agent pipelines show about separating them" for whoever implements the chosen option or checks why a role option was rejected. Shortened; the fuller text is `git show 6800482:"research_notes/Спецификация и онтология в Kadmos/product_vs_spec_writer_roles.md"`.
 
 Conventions. Path shorthand: `AG/` = `roles/devbox/files/dot_ai/agents/`, `SK/` = `roles/devbox/files/dot_ai/skills/`, `DC/` = `roles/devbox/files/dot_claude/`, all under `/home/user/devbox-setup`. Local citations are `file:line`.
-Evidence tags: **[read]** = primary file or page fetched in this session; **[search]** = search-engine summary only, primary page not opened; **[recall]** = background knowledge, NOT verified in this session (the URL given is where the claim should be checked). Which hosts were unreachable: `../../reports/Specification and ontology in Kadmos.md § 8` "Что не удалось проверить".
+Evidence tags: **[read]** = primary file or page fetched in this session; **[search]** = search-engine summary only, primary page not opened; **[recall]** = background knowledge, NOT verified in this session (the URL given is where the claim should be checked). Which hosts were unreachable: `../../reports/Specification and ontology in Kadmos.md § 8` "What could not be verified".
 Output formats of the three agents, line by line: `current_agents_and_artifacts.md § 1`.
 
 ## A1. What the TPM agent is responsible for today, and which parts are product judgement vs writing mechanics

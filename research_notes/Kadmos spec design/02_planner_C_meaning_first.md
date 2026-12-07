@@ -56,7 +56,8 @@ is a fourth candidate.
    kind `standard`, no descriptor `[F standards/.vault-spec.txtpb]`. Dated directories are a
    convention of decisions and open questions (D-034) and of retention (D-041), not of every kind.
 3. **Subdirectories per bounded context under `vocabulary/` are already accepted**: "При наличии
-   bounded contexts — подкаталоги `vocabulary/<context>/`" `[F decisions/2026/06/D-005-…md]`. A
+   bounded contexts — подкаталоги `vocabulary/<context>/`" ("Where there are bounded
+   contexts — subdirectories `vocabulary/<context>/`" in English) `[F decisions/2026/06/D-005-…md]`. A
    subdirectory inherits its parent's DirectorySpec ("The directory is dated … and inherits this
    contract" `[F decisions/.vault-spec.txtpb]`).
 4. **What `vault.v0` is seen to express in kadmos's own specs** `[F .vault-spec.txtpb and directory

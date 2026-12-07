@@ -1,145 +1,145 @@
-# Kadmos уже ограничивает форму будущей спецификации
+# Kadmos already constrains the form of the future specification
 
-Вид: указатель по восьми заметкам исследования и то, что есть только в отчёте: сверка FPF с D-054 (§ 3), сверка предложений заметок с решениями kadmos (§ 5), вопросы владельцу и перечень непроверенного (§ 8). Отвечает на вопрос «в какой заметке лежит находка и чем она подтверждена» для того, кто проверяет утверждение проектного прогона. Раздел без текста отсылает к месту, где находка записана; решений здесь нет; рекомендованные варианты (выбор не сделан) — `D/06_acceptance.md § 2`. Полный текст отчёта: `git show 6800482:"reports/Спецификация и онтология в Kadmos.md"`.
+Kind: an index over the eight research notes, plus what exists only in the report: the check of FPF against D-054 (§ 3), the check of the notes' proposals against kadmos decisions (§ 5), questions to the owner and the list of what was not verified (§ 8). It answers the question "which note holds a finding and what supports it" for whoever checks a claim of the design run. A section without text points to the place where the finding is recorded; there are no decisions here; the recommended options (no choice made) — `D/06_acceptance.md § 2`. Full text of the report: `git show 6800482:"reports/Спецификация и онтология в Kadmos.md"`.
 
 `N/` — `../research_notes/Specification and ontology in Kadmos/`; `D/` — `../research_notes/Kadmos spec design/`.
 
-**Как читать пометки достоверности.** Каждое существенное утверждение несёт одну из четырёх меток: **[прочитано]** — первичный файл или страница прочитаны в этой сессии (локальные репозитории `/home/user/kadmos`, HEAD `408316f`, и `/home/user/devbox-setup`, ветка `claude/practical-carson-8cq3w9`, HEAD `649eeea`; внешние файлы с GitHub); **[поиск]** — известна только выдержка из поисковой выдачи, формулировка с оригиналом не сверена; **[память]** — знание исследователя, в сессии не проверено; **[вывод]** — умозаключение из перечисленных фактов. Пути без префикса относятся к kadmos; пути `AG/`, `SK/`, `CMD/`, `BIN/` — это `roles/devbox/files/dot_ai/agents/`, `…/dot_ai/skills/`, `…/dot_ai/commands/`, `roles/devbox/files/dot_claude/bin/` в devbox-setup. Номер PR 229 по git не подтверждался (вызов `gh` не делался); имя ветки и коммиты совпадают с описанием задачи.
+**How to read the confidence marks.** Every substantive claim carries one of four labels: **[read]** — the primary file or page was read in this session (the local repositories `/home/user/kadmos`, HEAD `408316f`, and `/home/user/devbox-setup`, branch `claude/practical-carson-8cq3w9`, HEAD `649eeea`; external files from GitHub); **[search]** — only an extract from search results is known, the wording was not compared with the original; **[memory]** — the researcher's knowledge, not checked in the session; **[inference]** — a conclusion from the facts listed. Paths without a prefix belong to kadmos; the paths `AG/`, `SK/`, `CMD/`, `BIN/` are `roles/devbox/files/dot_ai/agents/`, `…/dot_ai/skills/`, `…/dot_ai/commands/`, `roles/devbox/files/dot_claude/bin/` in devbox-setup. The PR number 229 was not confirmed through git (no `gh` call was made); the branch name and the commits match the task description.
 
-## 1. В kadmos 17 видов заметок и ни одного для спецификации
+## 1. Kadmos has 17 note kinds and none for a specification
 
-### Что есть на самом деле
+### What actually exists
 
 → `N/kadmos_entity_model.md § 1, § 3, § 4`
 
-### Принятые решения, которые ограничивают проект
+### Accepted decisions that constrain the design
 
 → `N/kadmos_entity_model.md § 5, § 6`; `N/identifier_schemes.md § A1`
 
-### Что запланировано и что противоречит само себе
+### What is planned and what contradicts itself
 
 → `N/kadmos_entity_model.md § 3, § 5`
 
-### Где devbox-setup устарел относительно kadmos
+### Where devbox-setup is out of date relative to kadmos
 
 → `N/current_agents_and_artifacts.md § 2`
 
-## 2. Три агента пишут монолиты в каталог, которого больше нет
+## 2. Three agents write monoliths into a directory that no longer exists
 
 → `N/current_agents_and_artifacts.md § 1, § 3, § 5, § 7`
 
-## 3. req42 даёт ящики, Volere — карточку, OpenSpec — дельту
+## 3. req42 gives boxes, Volere a card, OpenSpec a delta
 
-### Ни один шаблон не закрывает все шесть забот
+### No template covers all six concerns
 
 → `N/req42_and_requirements_templates.md § 7, § 6`
 
-### Инструменты «требования как текст» сходятся на одной схеме элемента
+### "Requirements as text" tools converge on one item schema
 
 → `N/requirements_as_linked_notes.md § 1`
 
-### Что даёт FPF — с предупреждением о редакции
+### What FPF gives — with a warning about the edition
 
-→ `N/fpf_patterns.md` «Edition warning», Q1, Q2, Q5
+→ `N/fpf_patterns.md` "Edition warning", Q1, Q2, Q5
 
-Одно расхождение FPF с kadmos нужно назвать прямо: заметка исследования выводит из классов E.15, что правка опечаток и формулировок на месте (Δ-0/Δ-1) допустима, а D-054 требует преемника даже для исправления факта. Классы Δ под правилами kadmos годятся как *пометка вида изменения на преемнике*, но не как разрешение править **[вывод]**.
+One divergence of FPF from kadmos must be named outright: the research note derives from the E.15 classes that correcting typos and wording in place (Δ-0/Δ-1) is admissible, whereas D-054 requires a successor even to correct a fact. Under kadmos rules the Δ classes are fit as a *mark of the kind of change on the successor*, but not as a permission to edit **[inference]**.
 
-## 4. Кандидаты в сущности и словарь связей
+## 4. Candidate entities and the link vocabulary
 
-### Требования и их соседи
+### Requirements and their neighbours
 
-→ `N/kadmos_entity_model.md § 3`; `N/fpf_patterns.md` Q4; рекомендованные варианты состава видов (выбор не сделан) — `D/06_acceptance.md § 2`
+→ `N/kadmos_entity_model.md § 3`; `N/fpf_patterns.md` Q4; recommended options for the set of kinds (no choice made) — `D/06_acceptance.md § 2`
 
-### Термины, понятия, обозначения
+### Terms, concepts, designations
 
 → `N/glossary_ontology_evolution.md § 1`; `N/kadmos_entity_model.md § 4`
 
-### Отношения между понятиями и между контекстами
+### Relations between concepts and between contexts
 
 → `N/glossary_ontology_evolution.md § 3, § 5`; `N/fpf_patterns.md` Q1
 
-### Связи со решениями и открытыми вопросами
+### Links to decisions and open questions
 
 → `N/requirements_as_linked_notes.md § 3`; `N/fpf_patterns.md` Q6
 
-## 5. Эволюция при неизменяемых заметках
+## 5. Evolution with immutable notes
 
 → `N/kadmos_entity_model.md § 5`; `N/glossary_ontology_evolution.md § 6`; `N/requirements_as_linked_notes.md § 5`; `N/identifier_schemes.md § B5`
 
-О перенаправлении ссылок есть три разных утверждения. Kadmos сегодня ссылки в приземлившихся телах не перенаправляет **[прочитано]** (`N/kadmos_entity_model.md § 5`). Владелец установил, что цель ссылки может меняться (`D/00_owner_brief.md § 7`). Кандидат на механизм — `D/05_revised_candidates.md § 2.2`.
+There are three different statements about repointing links. Kadmos today does not repoint links in landed bodies **[read]** (`N/kadmos_entity_model.md § 5`). The owner established that a link's target may change (`D/00_owner_brief.md § 7`). The candidate mechanism — `D/05_revised_candidates.md § 2.2`.
 
-Критерий «ревизия или новая идентичность» и следствие для kadmos (то же требование через преемников находит только обход цепочки `supersedes`) — `N/identifier_schemes.md § B5`, `N/requirements_as_linked_notes.md § 5`. Заметки расходятся: одна выводит, что неизменяемым заметкам «достаточно одного типизированного идентификатора, раз ничего не переименовывается», другая — что отсутствие ключа цепочки и есть главная дыра; оба вывода верны на своём уровне: адресу заметки второй слой не нужен, а *элементу* — нужен, если покрытие и ссылки из кода должны переживать уточнения **[вывод]**.
+The criterion "revision or new identity" and the consequence for kadmos (the same requirement across successors is found only by walking the `supersedes` chain) — `N/identifier_schemes.md § B5`, `N/requirements_as_linked_notes.md § 5`. The notes disagree: one concludes that "for immutable notes a single typed id is enough, since nothing gets renamed", the other that the absence of a chain key is the main hole; both conclusions are right at their own level: a note's address needs no second layer, but an *item* does, if coverage and links from code are to survive refinements **[inference]**.
 
-Ещё три предложения из заметок сталкиваются с принятыми решениями и потому перечислены как кандидаты, а не как находки. Хранить только `supersedes` на новой заметке и выводить обратное направление противоречит D-064, который требует `superseded_by` на предшественнике (frontmatter править можно). Поля `valid_from`/`valid_to` для различения «изменился мир» и «мы исправили запись» не имеют прецедента в kadmos; транзакционное время действительно бесплатно даёт Git, а в инструментах управления требованиями битемпорального моделирования не найдено вовсе — слабое свидетельство отсутствия. Закрепление ссылки на версию определения (`uses_terms: ctx/concept@version`) упирается в D-065: «версия в ссылке не путешествует». Эмпирика про распад связей — `N/requirements_as_linked_notes.md § 5`. Исследований об агентах, *поддерживающих* граф требований или глоссарий во времени, не найдено.
+Three more proposals from the notes collide with accepted decisions and are therefore listed as candidates, not as findings. Storing only `supersedes` on the new note and deriving the reverse direction contradicts D-064, which requires `superseded_by` on the predecessor (frontmatter may be edited). Fields `valid_from`/`valid_to` for distinguishing "the world changed" from "we corrected the record" have no precedent in kadmos; transaction time is indeed given for free by Git, and in requirements management tools no bitemporal modelling was found at all — weak evidence of absence. Pinning a link to a version of a definition (`uses_terms: ctx/concept@version`) runs into D-065: "No version travels in a link". The empirical evidence on link decay — `N/requirements_as_linked_notes.md § 5`. No studies were found of agents *maintaining* a requirements graph or a glossary over time.
 
-## 6. Идентификаторы: три ключа, и ни один не переживает преемника
+## 6. Identifiers: three keys, and none survives a successor
 
-### Как устроена схема сегодня
+### How the scheme works today
 
 → `N/identifier_schemes.md § A1`
 
-### Боли: признанные документами и выведенные
+### Pains: acknowledged by documents and inferred
 
 → `N/identifier_schemes.md § A1, § A3`
 
-### Что говорит внешняя практика
+### What external practice says
 
 → `N/identifier_schemes.md § B1–§ B8`
 
-### Матрица вариантов
+### Matrix of options
 
 → `N/identifier_schemes.md § B9`
 
-### Рекомендация — только там, где её держат свидетельства
+### Recommendation — only where the evidence holds it
 
-→ рекомендованные варианты схемы идентификаторов (выбор не сделан) — `D/06_acceptance.md § 2`
+→ recommended options for the identifier scheme (no choice made) — `D/06_acceptance.md § 2`
 
-## 7. Роль: писателя спецификаций без права решать источники не знают
+## 7. Role: the sources do not know a spec writer without the right to decide
 
-### Что TPM делает сейчас
+### What the TPM does now
 
 → `N/product_vs_spec_writer_roles.md § A1`; `N/current_agents_and_artifacts.md § 1`
 
-### Что говорят источники о разделении ролей
+### What the sources say about separating the roles
 
 → `N/product_vs_spec_writer_roles.md § B1–§ B4`
 
-### Матрица вариантов
+### Matrix of options
 
-→ `N/product_vs_spec_writer_roles.md` «Options matrix»
+→ `N/product_vs_spec_writer_roles.md` "Options matrix"
 
-## 8. Что должен решить владелец и что не удалось проверить
+## 8. What the owner must decide and what could not be verified
 
-### Решения до начала проектирования
+### Decisions before design begins
 
-Вопросы стадии исследования; текущие вопросы владельцу — `D/06_acceptance.md § 5`.
+Questions of the research stage; the current questions to the owner — `D/06_acceptance.md § 5`.
 
-Номер `O…` после вопроса — строка `D/01_goals.md § 8`, которая его приняла; вопрос без номера в неё не вошёл.
+The number `O…` after a question is the row of `D/01_goals.md § 8` that adopted it; a question without a number did not go into it.
 
-Первая группа касается kadmos. Нужен ли отдельный deliberation или прямое указание владельца «впереди случаев» по образцу D-035 — или сначала читаются схемы потомков (daidalos: `INV-`/`SC-` с цепочками; apme: `docs/names/glossary.md`, `docs/concepts/`; nomos: атомы утверждений, семейство спецификаций), которые и есть 3–5 случаев по D-007 и в этом исследовании не читались (O4). Что является атомом — требование, инвариант, сценарий, понятие, правило — и есть ли составной корень («каталог, который и есть спецификация») с собственным жизненным циклом против частей. Чем заметка спецификации отличается от `standard` и от `decision`, который и так «фиксирует изменение правила, словаря, границы, имени или схемы». Какой ответ получает CAD-FR-19 после D-065: остаются ли `covers`, `exercises`, `implements`, `verifies` полями frontmatter, раз отношения на якорях кода удалены. Перерабатывается ли `external-feature-requirement` в общий вид требования или остаётся отдельным видом межрепозиторного запроса (O9). Какое значение `type` получают новые виды, если смысл пары `type`/`subtype` не определён.
+The first group concerns kadmos. Is a separate deliberation needed, or a direct instruction from the owner "ahead of cases" on the model of D-035 — or are the schemes of the descendants read first (daidalos: `INV-`/`SC-` with chains; apme: `docs/names/glossary.md`, `docs/concepts/`; nomos: claim atoms, the specification family), which are the 3–5 cases under D-007 and were not read in this research (O4). What is the atom — requirement, invariant, scenario, concept, rule — and is there a composite root ("a directory that is the specification") with its own lifecycle as against its parts. How a specification note differs from a `standard` and from a `decision`, which already "records a change of rule, vocabulary, boundary, name or schema". What answer CAD-FR-19 gets after D-065: do `covers`, `exercises`, `implements`, `verifies` remain frontmatter fields, given that the relations on code anchors were removed. Is `external-feature-requirement` reworked into a general requirement kind or does it remain a separate kind of cross-repository request (O9). What value of `type` the new kinds get, if the meaning of the `type`/`subtype` pair is not defined.
 
-Вторая группа — глоссарий и онтология. Что такое «домен»: значение `bounded_context`, подкаталог под домом вида или отдельное хранилище; нужна ли сущность контекста и карта контекстов (O3). Расширяется ли контракт `term` статусом и полями замещения и добавляется ли `term` в корневую импликацию. Куда идёт предпочтительная метка и синонимы, если `aliases` занят хэндлом, а слаг и H1 заморожены (D-006 ограничивает латиницей только `aliases`, не поле предпочтительной метки: `N/kadmos_entity_model.md § 4`; `D/04_review_1_distinctions_and_facts.md § 1`); как документы «только по-английски» (D-013) сочетаются с русскоязычной предметной областью (O10). Нужны ли отношения преемственности тоньше `supersedes` (переименование, расщепление, слияние, вывод из обращения; «точная замена» против «рассмотреть»). Допустима ли связь термин–термин как поле-ребро или только как связующая заметка, и какой закрытый словарь отношений принимается. Разрешается ли противоречие D-040 против D-064 о более слабом режиме мутации у потомка — от него зависит, может ли глоссарий с высокой текучестью жить в `mutable`-каталоге (O1).
+The second group is the glossary and the ontology. What is a "domain": a value of `bounded_context`, a subdirectory under the kind's home, or a separate vault; is a context entity and a context map needed (O3). Is the `term` contract extended with a status and replacement fields, and is `term` added to the root implication. Where do the preferred label and the synonyms go, if `aliases` is taken by the handle and the slug and H1 are frozen (D-006 restricts to Latin only `aliases`, not a preferred-label field: `N/kadmos_entity_model.md § 4`; `D/04_review_1_distinctions_and_facts.md § 1`); how "English only" documents (D-013) combine with a Russian-language subject domain (O10). Are succession relations finer than `supersedes` needed (rename, split, merge, withdrawal from use; "exact replacement" versus "consider"). Is a term–term link admissible as an edge field or only as a connecting note, and which closed relation vocabulary is adopted. Is the contradiction of D-040 against D-064 about a weaker mutation mode in a descendant resolved — on it depends whether a high-churn glossary can live in a `mutable` directory (O1).
 
-Третья группа — идентификаторы. Нужен ли ключ элемента, общий для цепочки преемников, и что тогда несут якоря кода и поля покрытия — заметку-ревизию или элемент (O2). Остаётся ли ссылка по пути (D-065) или допускается ссылка по идентификатору с эквивалентным сигналом `stale` (O5). Какой механизм выдачи принимается (двухфазная выдача по направлению от 2026-07-22, диапазоны, короткий случайный суффикс) и кто владеет инструментом выдачи, если kadmos по определению не содержит исполняемого кода (O8). Три или пять цифр для новых видов и что с миграцией ширины. Решается ли CAD-FR-30 (как формируется каждый ключ frontmatter) до или вместе с этим.
+The third group is identifiers. Is an item key shared by a chain of successors needed, and what then do code anchors and coverage fields carry — the revision note or the item (O2). Does the link by path (D-065) remain, or is a link by identifier with an equivalent `stale` signal admitted (O5). Which minting mechanism is adopted (two-phase minting per the direction of 2026-07-22, ranges, a short random suffix) and who owns the minting tool, if kadmos by definition holds no executable code (O8). Three or five digits for the new kinds, and what about the width migration. Is CAD-FR-30 (how each frontmatter key is formed) resolved before this or together with it.
 
-Четвёртая группа — роли и devbox-setup. Кто пишет требования на lean-машине (O11). Происходит ли интервью в основной сессии или остаётся у субагента (O7). Расширяется ли продуктовая роль до стратегии, метрик и приоритизации и готов ли владелец к новым видам заметок под это (O6). Получает ли `architect` инструменты записи или его заметки пишет оркестратор. Кому принадлежат метрики качества (сейчас заявлены у TPM, пишутся экспертом) и глоссарий (сейчас у пропускаемого моделлера). Как делится один инвариант между экспертом (проза) и моделлером (предикат) при неизменяемом теле — это две заметки с замещением или одна, написанная дважды до посадки. Существует ли `bdd-spec-writer`. Пишет ли субагент заметки сам или их пишет основная сессия, как сейчас для заметок обратной связи. Какие значения `step` добавляются в трейлер `Agent-Run`. Остаётся ли Antigravity на старой раскладке (`resolve_context.py` в `dot_agy/bin` всё ещё выдаёт `PROJECT_DIR`) (O12). Независимо от всего остального `config` и `tla-plus` требуют приведения к D-065 — это единственный пункт, который является исправлением расхождения, а не проектным выбором.
+The fourth group is roles and devbox-setup. Who writes requirements on a lean machine (O11). Does the interview happen in the main session or stay with the subagent (O7). Is the product role extended to strategy, metrics and prioritisation, and is the owner ready for new note kinds for that (O6). Does `architect` get write tools, or does the orchestrator write its notes. Who owns the quality metrics (currently declared under the TPM, written by the expert) and the glossary (currently under the modeller, who gets skipped). How one invariant is split between the expert (prose) and the modeller (predicate) with an immutable body — are these two notes with replacement, or one note written twice before landing. Does `bdd-spec-writer` exist. Does the subagent write the notes itself, or does the main session write them, as it does today for feedback notes. Which `step` values are added to the `Agent-Run` trailer. Does Antigravity stay on the old layout (`resolve_context.py` in `dot_agy/bin` still emits `PROJECT_DIR`) (O12). Independently of everything else, `config` and `tla-plus` need to be brought in line with D-065 — this is the only item that is a correction of a divergence rather than a design choice.
 
-### Что не удалось проверить
+### What could not be verified
 
-Сеть сессии достигала только `github.com`, `raw.githubusercontent.com` и веб-поиска (у одного исследователя дополнительно открывались `www.anthropic.com` и `claude.com`); REST API GitHub через `curl` был запрещён системой разрешений. Следствия по каждой заметке таковы.
+The session's network reached only `github.com`, `raw.githubusercontent.com` and web search (for one researcher `www.anthropic.com` and `claude.com` also opened); the GitHub REST API via `curl` was forbidden by the permission system. The consequences for each note are as follows.
 
-*Модель сущностей kadmos и текущие агенты* — целиком по локальным репозиториям, **[прочитано]**. Не проверено: определение языка `vault.v0` и возможности Lynkeus (репозиторий вне рамок); валидируется ли хранилище сейчас; схемы потомков; как Obsidian разрешает два файла с одинаковым базовым именем в разных датированных каталогах; обеспечивает ли Lynkeus уникальность хэндлов; реальные экземпляры `spec.md`, `domain_analysis.md`, `domain_model.md`; как часто моделлер пропускается; содержимое `check_stale_patterns`, `pre_edit_file_ownership_guard.py`, навыков `agent-base-protocol` и `response-templates`, агентов `adr_*`; номер PR 229.
+*The kadmos entity model and the current agents* — entirely from the local repositories, **[read]**. Not verified: the definition of the `vault.v0` language and the capabilities of Lynkeus (repository out of scope); whether the vault is currently validated; the descendants' schemes; how Obsidian resolves two files with the same base name in different dated directories; whether Lynkeus enforces handle uniqueness; real instances of `spec.md`, `domain_analysis.md`, `domain_model.md`; how often the modeller is skipped; the contents of `check_stale_patterns`, `pre_edit_file_ownership_guard.py`, the skills `agent-base-protocol` and `response-templates`, the agents `adr_*`; the PR number 229.
 
-*req42 и шаблоны требований* — req42, Spec Kit, OpenSpec, BMAD **[прочитано]** с GitHub; Volere, 29148, IREB, EARS, Planguage, Kiro, arc42/Q42, systems42, критика Böckeler, NaPiRE — **[поиск]**. Только **[память]**: полный список 27 разделов Volere, характеристики и атрибуты 29148, точные шаблоны фраз EARS и цифры исходного исследования, MASTeR, правила INCOSE, Gherkin, ISO 25010:2023, а также все структурные альтернативы (story mapping, impact mapping, варианты использования, KAOS, Problem Frames, PR-FAQ).
+*req42 and requirement templates* — req42, Spec Kit, OpenSpec, BMAD **[read]** from GitHub; Volere, 29148, IREB, EARS, Planguage, Kiro, arc42/Q42, systems42, Böckeler's critique, NaPiRE — **[search]**. Only **[memory]**: the full list of the 27 Volere sections, the characteristics and attributes of 29148, the exact EARS phrase templates and the figures of the original study, MASTeR, the INCOSE rules, Gherkin, ISO 25010:2023, and also all the structural alternatives (story mapping, impact mapping, use cases, KAOS, Problem Frames, PR-FAQ).
 
-*Требования как связанные заметки* — Doorstop, StrictDoc, OFT, TRLC, LOBSTER, OSLC RM, MADR, OpenSpec **[прочитано]**; Sphinx-Needs, mlx.traceability, GitLab, Xray, SysML v1/v2, ReqIF, DO-178C, Nygard, Fowler, Y-statements, Zettelkasten, Matuschak, Breadcrumbs, Dataview, Bases, DOORS и все эмпирические работы по трассируемости (включая цифры Mäder и Egyed и F1 около 80 % для восстановления ссылок моделями) — **[поиск]**, ни одна цифра не сверена со статьёй.
+*Requirements as linked notes* — Doorstop, StrictDoc, OFT, TRLC, LOBSTER, OSLC RM, MADR, OpenSpec **[read]**; Sphinx-Needs, mlx.traceability, GitLab, Xray, SysML v1/v2, ReqIF, DO-178C, Nygard, Fowler, Y-statements, Zettelkasten, Matuschak, Breadcrumbs, Dataview, Bases, DOORS and all the empirical work on traceability (including the figures of Mäder and Egyed and an F1 of about 80 % for link recovery by models) — **[search]**, not one figure checked against the paper.
 
-*Глоссарий и онтология* — SSSOM, OpenMetadata, DataHub, qSKOS, ROBOT, OBO, Contextive (README), ddd-crew, gist **[прочитано]**; ISO 704 только по оглавлению; ISO 1087, 10241-1, 16642, 12620, 25964, TBX, SKOS Primer и SKOS-XL, OWL 2, SHACL, PROV-O, PAV, DCMI, Evans, EventStorming, Domain Storytelling, Context Mapper, ORM, OntoClean, UFO, METHONTOLOGY, NeOn, Stojanovic, Klein, KGCL, механика SNOMED RF2, Apache Atlas, правила глоссария IREB, Adams — **[память]**; формулировки, номера клауз и версий требуют перепроверки перед нормативным цитированием. Контролируемого измерения влияния глоссария на дефекты требований не найдено; глоссарий устраняет только лексическую неоднозначность.
+*Glossary and ontology* — SSSOM, OpenMetadata, DataHub, qSKOS, ROBOT, OBO, Contextive (README), ddd-crew, gist **[read]**; ISO 704 only from its table of contents; ISO 1087, 10241-1, 16642, 12620, 25964, TBX, the SKOS Primer and SKOS-XL, OWL 2, SHACL, PROV-O, PAV, DCMI, Evans, EventStorming, Domain Storytelling, Context Mapper, ORM, OntoClean, UFO, METHONTOLOGY, NeOn, Stojanovic, Klein, KGCL, the mechanics of SNOMED RF2, Apache Atlas, the IREB glossary rules, Adams — **[memory]**; wording, clause numbers and version numbers need re-checking before normative citation. No controlled measurement of a glossary's effect on requirement defects was found; a glossary removes only lexical ambiguity.
 
-*Идентификаторы* — kadmos, политика OBO, спецификация TypeID, StrictDoc (частично) **[прочитано]**; GO, SNOMED, ARK/NOID, Alembic, Doorstop, Sphinx-Needs, OFT, SysML v2, Denote, jj, Wikidata-лексемы, log4brains, MADR #28, бенчмарк BoundaryML и практические сообщения о UUID — **[поиск]**; W3C «Cool URIs», SKOS, Wikidata Q/P, MeSH, LOINC, RFC 9562, ULID, KSUID, NanoID, Stripe, Crockford, Kubernetes, ReqIF, RFC по URN, Rust RFC, KEP, PEP, Django, Rails, org-roam, Dendron, Polarion/DOORS — **[память]**. Арифметика дня рождения для коротких случайных суффиксов и оценки токенов — расчёты исследователя, токенизатор не запускался.
+*Identifiers* — kadmos, the OBO policy, the TypeID specification, StrictDoc (partly) **[read]**; GO, SNOMED, ARK/NOID, Alembic, Doorstop, Sphinx-Needs, OFT, SysML v2, Denote, jj, Wikidata lexemes, log4brains, MADR #28, the BoundaryML benchmark and practitioner reports on UUIDs — **[search]**; W3C "Cool URIs", SKOS, Wikidata Q/P, MeSH, LOINC, RFC 9562, ULID, KSUID, NanoID, Stripe, Crockford, Kubernetes, ReqIF, the URN RFCs, Rust RFC, KEP, PEP, Django, Rails, org-roam, Dendron, Polarion/DOORS — **[memory]**. The birthday arithmetic for short random suffixes and the token estimates are the researcher's calculations; no tokenizer was run.
 
-*Роли* — файлы devbox-setup, MetaGPT, BMAD v7, VoltAgent, wshobson, Spec Kit, OpenSpec, Agent OS, Superpowers, MAST README, три текста Anthropic **[прочитано]**; Scrum Guide, scrum.org, SAFe, Каган, Torres, MAST (статья), Cognition, Kiro — **[поиск]**; Shape Up, Amazon, BABOK, детали IREB и Wiegers, Volere, INCOSE, DDD, DAMA, OBO-управление, антипаттерны «Clerk»/«Story Writer»/«proxy», доли категорий MAST, все метрические и приоритизационные рамки — **[память]**.
+*Roles* — the devbox-setup files, MetaGPT, BMAD v7, VoltAgent, wshobson, Spec Kit, OpenSpec, Agent OS, Superpowers, the MAST README, three Anthropic texts **[read]**; the Scrum Guide, scrum.org, SAFe, Cagan, Torres, MAST (paper), Cognition, Kiro — **[search]**; Shape Up, Amazon, BABOK, the details of IREB and Wiegers, Volere, INCOSE, DDD, DAMA, OBO governance, the anti-patterns "Clerk"/"Story Writer"/"proxy", the MAST category shares, all metric and prioritisation frameworks — **[memory]**.
 
-*FPF* — только вендоренный снимок; сверка с upstream не делалась, файл `references/upstream-snapshot.json` не открывался; тела паттернов F.1, F.0.2, F.14–F.16, C.3.3, C.3.5, A.6.RCD, A.19.CHR, B.4, C.27, C.11, E.17.2, C.41 и всех DPF (включая Semantic Integration Engineering и Knowledge-Corpus Access Engineering, наиболее близкие к теме) не читались.
+*FPF* — only the vendored snapshot; no comparison with upstream was made, the file `references/upstream-snapshot.json` was not opened; the bodies of the patterns F.1, F.0.2, F.14–F.16, C.3.3, C.3.5, A.6.RCD, A.19.CHR, B.4, C.27, C.11, E.17.2, C.41 and of all DPFs (including Semantic Integration Engineering and Knowledge-Corpus Access Engineering, the closest to the subject) were not read.
 
-Для проверочного прохода в сетевой список разрешённых узлов нужно добавить: `req42.de`, `www.volere.org`, `arc42.org`, `docs.arc42.org`, `quality.arc42.org`, `systems42.org`, `www.ireb.org`, `iiba.org`, `napire.org`, `alistairmavin.com`, `martinfowler.com`, `kiro.dev`, `tessl.io`, `context7.com`; `www.w3.org`, `www.iso.org`, `www.omg.org`, `open-services.net`, `docs.oasis-open-projects.org`, `www.rfc-editor.org`, `obofoundry.org`, `geneontology.org`, `docs.snomed.org`, `www.wikidata.org`, `wikipedia.org`, `linkml.io`, `mapping-commons.github.io`, `oops.linkeddata.es`, `docs.contextive.tech`, `contextmapper.org`; `strictdoc.readthedocs.io`, `sphinx-needs.readthedocs.io`, `doorstop.readthedocs.io`, `boundaryml.com`, `thomvaill.github.io`, `zettelkasten.de`, `protesilaos.com`, `www.orgroam.com`, `wiki.dendron.so`, `cognitect.com`; `arxiv.org`, `scrumguides.org`, `www.scrum.org`, `svpg.com`, `basecamp.com`, `scaledagileframework.com`, `producttalk.org`, `incose.org`, `cognition.ai`, `openai.com`. Отдельно от сети нужен доступ на чтение к репозиториям Lynkeus и потомков (daidalos, apme, nomos).
+For a verification pass, the following must be added to the network allowlist: `req42.de`, `www.volere.org`, `arc42.org`, `docs.arc42.org`, `quality.arc42.org`, `systems42.org`, `www.ireb.org`, `iiba.org`, `napire.org`, `alistairmavin.com`, `martinfowler.com`, `kiro.dev`, `tessl.io`, `context7.com`; `www.w3.org`, `www.iso.org`, `www.omg.org`, `open-services.net`, `docs.oasis-open-projects.org`, `www.rfc-editor.org`, `obofoundry.org`, `geneontology.org`, `docs.snomed.org`, `www.wikidata.org`, `wikipedia.org`, `linkml.io`, `mapping-commons.github.io`, `oops.linkeddata.es`, `docs.contextive.tech`, `contextmapper.org`; `strictdoc.readthedocs.io`, `sphinx-needs.readthedocs.io`, `doorstop.readthedocs.io`, `boundaryml.com`, `thomvaill.github.io`, `zettelkasten.de`, `protesilaos.com`, `www.orgroam.com`, `wiki.dendron.so`, `cognitect.com`; `arxiv.org`, `scrumguides.org`, `www.scrum.org`, `svpg.com`, `basecamp.com`, `scaledagileframework.com`, `producttalk.org`, `incose.org`, `cognition.ai`, `openai.com`. Separately from the network, read access is needed to the repositories of Lynkeus and of the descendants (daidalos, apme, nomos).

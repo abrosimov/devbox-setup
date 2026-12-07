@@ -110,7 +110,7 @@ asked to touch.
   letter, so the edition is always the last part. This spelling is the reviser's choice `[I]`, not
   a consequence of D-006: D-006 limits `aliases`, and the identifier is in `spec_id` `[E7]`. The
   spellings the owner chooses among, and what each asks of Lynkeus and Obsidian (`[R1-F18]` for a
-  dot): `06_acceptance.md § 2.0`, «Три написания составного идентификатора».
+  dot): `06_acceptance.md § 2.0`, "Three spellings of a composite identifier".
 - Succession, staleness and the admissibility of a repoint are defined on the `superseded_by`
   closure only; a name pattern is at most a fast pre-filter `[R1-NE-1]`. A stem once used is never
   issued again: the mint and the name check look at live homes and at `graveyard/` and `archive/`.
@@ -212,7 +212,7 @@ against the successor?
 
 What differs per form is where the reason of a verdict is recorded: "S9 record" in sections 4
 and 5.1–5.5. The steps with their performer per profile, as the owner reads them:
-`06_acceptance.md § 2.0`, «S9 — общая процедура».
+`06_acceptance.md § 2.0`, "S9 — the common procedure".
 
 **Who is told.** A "does not hold" on an accepted requirement or goal always reaches the owner (it
 changes what was agreed). A "holds" on an accepted requirement after a `meaning` or `correction`
@@ -447,7 +447,7 @@ unsettled dependents accumulate. `[R2-F7]` — nobody certifies a `reword` label
 profile nothing checks anything. A goal kept as a decision is a standing statement in a record
 kind: it changes only by a superseding decision `[R1-KN-3]`.
 
-K0's worked notes are those of `06_acceptance.md § 2`, Вариант 1; its S9 is section 2.6 done
+K0's worked notes are those of `06_acceptance.md § 2`, Option 1; its S9 is section 2.6 done
 by hand.
 
 ---
@@ -500,14 +500,14 @@ before the second lands (the unlanded one is renumbered); a fast-forward merge i
 (transcription; the slug is the only thing invented).
 
 **Worked notes.** The requirement `requirements/2026/12/REQ-00012-refund-window.md`:
-`06_acceptance.md § 2`, Вариант 1. `OQ-007` carries `blocks: ["[[REQ-00012-refund-window]]"]`,
+`06_acceptance.md § 2`, Option 1. `OQ-007` carries `blocks: ["[[REQ-00012-refund-window]]"]`,
 written when the question was filed. The concept entry `vocabulary/billing/TERM-007-account.md`
-is the term note of `06 § 2`, Вариант 2, with these differences: `aliases: ["TERM-007"]` in place
+is the term note of `06 § 2`, Option 2, with these differences: `aliases: ["TERM-007"]` in place
 of `spec_id`; `distinct_from: ["[[TERM-019-account]]"]`; H1 `# TERM-007: account (billing)`; the
 first sentence opens "In billing an account is"; the body links are `[[TERM-011-payer|payer]]`
 and `[[TERM-019-account|the account a person signs in with]]`.
 
-*Supersession with the S9 judgement:* `06_acceptance.md § 2`, Вариант 1, «S9 по шагам». Not shown
+*Supersession with the S9 judgement:* `06_acceptance.md § 2`, Option 1, "S9 step by step". Not shown
 there: `TERM-031-account` declares `anchors: move` and `TERM-032-refund` `anchors: carry`; the
 modeller run also judges `TERM-019`'s `distinct_from`, which holds and is repointed (class R);
 `INV-00009-charge-names-one-payer` is a `change: context` successor; had the product role not
@@ -598,15 +598,15 @@ nothing is known (2.9). NE-n: two shapes or a different kind for invariants — 
 **Migration.** `INV-3` keeps its number in NE-n (`INV-3_1`), goes to `former_ids` in NE-w. Each
 concept needs a key — the modeller's choice.
 
-**Worked notes.** NE-w: `06_acceptance.md § 2`, Вариант 2 (the term note
+**Worked notes.** NE-w: `06_acceptance.md § 2`, Option 2 (the term note
 `vocabulary/billing/billing_account_1.md` in full; the requirement as a difference from
-Вариант 1). NE-n: the requirement note of `06 § 2`, Вариант 3, which is shown there with dots; in
+Option 1). NE-n: the requirement note of `06 § 2`, Option 3, which is shown there with dots; in
 the spelling of 2.3 it is `requirements/REQ-12_1.md` with `spec_id: "REQ-12_1"` and the links
 `[[billing_refund_1|a refund]]`, `[[billing_account_1|the account]]`,
 `[[goal_fewer-support-contacts_1|the goal of fewer such contacts]]`.
 
-*Supersession with the S9 judgement:* `06_acceptance.md § 2`, Вариант 2 and Вариант 3, «S9 по
-шагам». Not shown there: `billing_account_2` declares `anchors: move` and `billing_refund_2`
+*Supersession with the S9 judgement:* `06_acceptance.md § 2`, Option 2 and Option 3, "S9 step
+by step". Not shown there: `billing_account_2` declares `anchors: move` and `billing_refund_2`
 `anchors: carry`; the modeller run repoints `identity_account_1`'s `distinct_from` after judging
 it; in NE-n the invariant's successor keeps its number (`INV-3_1` → `INV-3_2`,
 `change: context`). The record note, in NE-n:
@@ -629,7 +629,7 @@ run: "contracts/4"
 ---
 ```
 
-Its body is the one shown in `06 § 2`, Вариант 2, with the links naming `REQ-12_1`, `INV-3_1` and
+Its body is the one shown in `06 § 2`, Option 2, with the links naming `REQ-12_1`, `INV-3_1` and
 `INV-3_2`, and a third sentence for the third entry of `covers`: "The guard between
 [[identity_account_1|the sign-in account]] and the billing one holds unchanged."
 **Drawbacks that remain.** Every reword edits every dependent, by one token. A numbered file name
@@ -706,7 +706,7 @@ descendant note would need a root added to enter the form.
 `spec_id: "REQ-12_1"`, `states: "[[REQ-12]]"`, `kind: functional`, `status: proposed`,
 `change: new`, `as_of: ["[[billing_refund_1]]", "[[billing_account_1]]"]`, the succession fields;
 H1 `# Refund without support, as first stated`. The body is the requirement note of
-`06_acceptance.md § 2`, Вариант 3, with three differences: the two concept links name roots
+`06_acceptance.md § 2`, Option 3, with three differences: the two concept links name roots
 (`[[billing_refund|a refund]]`, `[[billing_account|the account]]`); `## Why` has no goal
 sentence; and a first section `## Need` states who lacks what and links
 `[[goal_fewer-support-contacts_1|the goal of fewer support contacts]]`.
@@ -716,7 +716,7 @@ Concept: the root `vocabulary/billing/billing_account.md` (`subtype: term`,
 `concept_definitions/billing/billing_account_1.md` (`subtype: concept-definition`,
 `defines: "[[billing_account]]"`, designation fields and `category` as in NE,
 `distinct_from: ["[[identity_account]]"]` — a root, never stale —
-`as_of: ["[[billing_payer_1]]"]`; body: the term note of `06 § 2`, Вариант 2, its links naming
+`as_of: ["[[billing_payer_1]]"]`; body: the term note of `06 § 2`, Option 2, its links naming
 roots).
 
 Body links of statements go to roots, except the goal (no root; an edition link, repointed as in
@@ -786,7 +786,7 @@ and cannot become them.
 **Migration.** Smallest vault setup, but every `FR-n` and `INV-n` needs a key — a judgement.
 
 **Worked notes.** `spec/billing/billing_req_refund-window_1.md` is the requirement note of
-`06_acceptance.md § 2`, Вариант 1, with these differences: `subtype: spec-statement`;
+`06_acceptance.md § 2`, Option 1, with these differences: `subtype: spec-statement`;
 `spec_id: "billing_req_refund-window_1"` in place of `aliases`; `job: demand` in place of `kind`;
 `former_ids: []`; H1 `# Refund within fourteen days`; the first section is `## Statement`; the
 concept links are `[[billing_refund_1|a refund]]` and `[[billing_account_1|the account]]`.
@@ -878,7 +878,7 @@ demand covers monthly plans; annual plans are the subject of
 [[OQ-007-refund-window-for-annual-plans|the question of their window]].
 ```
 
-The term note is NE-w's (`06_acceptance.md § 2`, Вариант 2); the invariant is K0's
+The term note is NE-w's (`06_acceptance.md § 2`, Option 2); the invariant is K0's
 `INV-00003-account-has-one-payer`. Each anchored paragraph links its own terms; `^ac-1-*` belong to
 `^req-1`. *Supersession with the S9 judgement:* `billing_account_2` (`meaning`) and
 `billing_refund_2` (`reword`) land. The two refund links are repointed (reword); the account link
@@ -995,7 +995,7 @@ graveyard passes the live set in about five months in every form.
 |---|---|---|---|
 | F1 | Lynkeus cannot mint at landing and rewrite the provisional handle | KN (every kind); NE-w (requirement, invariant) | ask for the landing contract; meanwhile count duplicate handles in Git history |
 | F2 | Lynkeus cannot check "a body diff touches link targets only, within the closure" | all — a loss of enforcement, the hook remains | a short script over one repointed note's diff |
-| F3 | Obsidian does not offer a note when a word inside its file name is typed; or, for the spelling with dots (`06_acceptance.md § 2.0`), does not resolve a link to a file name with dots `[R1-F18]` | NE, IS′, DF′, CP′ (no aliases); KN (slug); the dot: spelling Б only | a scratch vault with six files (`06 § 4`, step 1) |
+| F3 | Obsidian does not offer a note when a word inside its file name is typed; or, for the spelling with dots (`06_acceptance.md § 2.0`), does not resolve a link to a file name with dots `[R1-F18]` | NE, IS′, DF′, CP′ (no aliases); KN (slug); the dot: spelling B only | a scratch vault with six files (`06 § 4`, step 1) |
 | F4 | Links in frontmatter properties do not show in backlinks; a link to a note under `graveyard/` is not visibly different | all (`blocks`, `distinct_from`); IS′ most (`as_of`, the pointer) | the same vault |
 | F5 | A Git hook cannot be relied on in the vault's repository on the work profile (not a repository, hooks path overridden, fast-forward merges) | all but K0; fallback: a single landing role that alone writes into the vault, at the cost of a run and a hand-off per batch | one commit and one merge on a work machine |
 | F6 | Rewords are far more frequent than meaning changes, or the reverse | frequent rewords: IS′ pays nothing per dependent, the others k edits; frequent meaning changes: IS′'s second note buys nothing | count both in one project's `spec.md` / `domain_model.md` history |
@@ -1064,7 +1064,7 @@ file (or in `06_acceptance.md`) that carries the repaired text or the drawback. 
 | R1-F15 roles and runs | R | (a) 2.7 "Vault audit"; (b) 2.6, section 3; (c) 2.10 M2; (d) 5.4 kind name |
 | R1-F16* descendants partly known | R | 2.9; "Descendants" in sections 4–5 |
 | R1-F17 unsupported statements | R | 2.8 column "Seen"; "Overrides" in sections 4 and 5.1; 5.2 "Identifiers, carrier, paths" |
-| R1-F18* `~` and `.` | R for `~`; re-opened for `.` | 2.3: `~` is not used. The dot returned with spelling Б: `06 § 2.0`; F3 |
+| R1-F18* `~` and `.` | R for `~`; re-opened for `.` | 2.3: `~` is not used. The dot returned with spelling B: `06 § 2.0`; F3 |
 | R1-F19 Russian terms | R | 2.3; 5.4 "Identifiers and paths" |
 | R1-F20* kind named `term` | P | 2.5: named as a one-way decision, not decided here; `06 § 4`, step 4 |
 | R1-KN-1 domain note | R | 2.3 `bounded_context`; 5.1 "Identifiers" |
@@ -1114,7 +1114,7 @@ file (or in `06_acceptance.md`) that carries the repaired text or the drawback. 
 | R2-F14* challenge enforced by the challenged | R; D | section 3, row "Independent challenge": the fact is shown and counted; that one holder enforces it stays |
 | R2-F15 the lookup | R | 5.2 "Referent" |
 | R2-F16 record coverage rule | R | 5.2 "S9 record" |
-| R2-F17* grammar as a one-way door | R here; a condition of NE-w | the spelling of 2.3 uses neither `~` nor `.`; spelling Б does: `06 § 1.1` row NE-w, `06 § 4` step 1 |
+| R2-F17* grammar as a one-way door | R here; a condition of NE-w | the spelling of 2.3 uses neither `~` nor `.`; spelling B does: `06 § 1.1` row NE-w, `06 § 4` step 1 |
 | R2-F18* root prose | D | as R1-IS-2 |
 | R2-F19* quiet default | D | 5.3 "S9 record", "Reconsider when" |
 | R2-F20 reword cost in IS | R | 5.3 "Cost of a change"; F6 |

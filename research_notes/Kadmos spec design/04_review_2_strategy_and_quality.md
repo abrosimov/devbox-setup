@@ -72,7 +72,8 @@ Evidence: the candidates answer every unverified Lynkeus rule with "script" — 
 (its functions as they stand: `05 § 2.7`). kadmos places executable vault automation
 with the external tool and says missing behaviour is "reported … not prototyped"
 `[F standards/tooling-boundary.md]`; the owner: counters are minted by automation "когда lynkeus
-будет внедрён сюда на постоянной основе" `[O]`.
+будет внедрён сюда на постоянной основе" ("when lynkeus is introduced here on a permanent basis"
+in English) `[O]`.
 STR.18 link: feasible means (a described provider is not an available one; one means promised
 many times) and the anti-pattern "treat a useful preparation as adoption". Located cause (E.23):
 "the script stands in" is what turns each unverified Lynkeus capability from a risk into a
@@ -222,7 +223,7 @@ R2-F30 → `05_revised_candidates.md § 11`.
 
 **R2-F27 — CP does not deliver "one checkable demand per note" nor a per-demand state, and its own
 S1 fixture shows it.** *CP. Blocking against G4 and against the owner's "в формате коротких
-заметок" as those are written; only the owner can lift it.*
+заметок" ("in the form of short notes" in English) as those are written; only the owner can lift it.*
 Evidence: "one unsettled demand keeps the passage `proposed`"; the worked passage is
 `status: proposed` because an open question concerns the window of its first demand, while its
 second demand (the destination, settled by a decision) reads as proposed with it. G4: "A reader of
@@ -265,11 +266,11 @@ The chains, door lists and costs of this section described the forms before the 
 
 ### 2.1 KN
 
-→ `05_revised_candidates.md § 5.1`; `06_acceptance.md § 2`, Вариант 1.
+→ `05_revised_candidates.md § 5.1`; `06_acceptance.md § 2`, Option 1.
 
 ### 2.2 NE
 
-→ `05_revised_candidates.md § 5.2`; `06_acceptance.md § 2`, Вариант 2, Вариант 3.
+→ `05_revised_candidates.md § 5.2`; `06_acceptance.md § 2`, Option 2, Option 3.
 
 ### 2.3 IS
 

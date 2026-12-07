@@ -79,13 +79,15 @@ application" `[V D-052 clause 4]`. Block ids with hyphens (`^put-is-idempotent`,
 
 **E7. D-006's contract restricts the characters of every alias.** "`aliases:` — список строк,
 только латиница, цифры, дефисы и подчёркивания. Первый alias — каноничный entity ID (формат
-`<TYPE>-<NNNN>` или `<TYPE>-<NNNN>-<slug>`)" `[V decisions/2026/06/D-006-cyrillic-aliases-banned.md
-§ Последствия / Контракт]`. Space, `.`, `~` and `,` are outside it. In kadmos today 86 notes carry
+`<TYPE>-<NNNN>` или `<TYPE>-<NNNN>-<slug>`)" ("`aliases:` — a list of strings, only Latin letters,
+digits, hyphens and underscores. The first alias is the canonical entity ID (format `<TYPE>-<NNNN>`
+or `<TYPE>-<NNNN>-<slug>`)" in English) `[V decisions/2026/06/D-006-cyrillic-aliases-banned.md
+§ Последствия / Контракт]` (§ Consequences / Contract). Space, `.`, `~` and `,` are outside it. In kadmos today 86 notes carry
 `aliases`; every one has exactly one entry and every entry matches `[A-Za-z0-9_-]+`
 `[V script over all *.md]`. Nothing in the root spec enforces the charset (the baseline declares
 presence only) — it is decision text. The contract speaks of `aliases` and of nothing else: an
 identifier carried in a declared field (E8) is outside it, whatever its characters
-(`06_acceptance.md § 2.0`, «Три написания составного идентификатора»).
+(`06_acceptance.md § 2.0`, "Three spellings of a composite identifier").
 
 **E8. What the spec language is seen to declare for identifiers.** A `descriptor` has
 `canonical_prefix`, `legacy_prefixes`, `decimal_width`, `retired_handles` and nothing else
@@ -199,7 +201,7 @@ D-006 by carrying the composite identifier in a declared field with a `pattern`,
 in the baseline, so it may be absent — this loses Obsidian alias completion. (c) Choose separators
 inside the charset (hyphen, underscore), which also removes R1-F18.
 **Now.** Spent as a defect. The three ways became the owner's choice of spelling:
-`06_acceptance.md § 2.0`, «Три написания составного идентификатора», and V1 in `06 § 5`. That
+`06_acceptance.md § 2.0`, "Three spellings of a composite identifier", and V1 in `06 § 5`. That
 section corrects way (c): with the identifier in a declared field (b), D-006 does not limit its
 characters (E7); (c) is a choice of spelling, not a requirement of D-006.
 
@@ -267,7 +269,7 @@ views, where wikilinks are plain text. (b) `REQ-12~1` has the shape of a Windows
 Obsidian knows (`pdf`, `png`, `csv`, `canvas`, `md`) gives a wikilink `[[reports.pdf]]` that names
 an attachment `[I]`.
 **Now.** Closed for `~` — no surviving form uses it; (a) would be settled by one pushed file. Open
-again for `.`, point (c) included, as an unverified dependency of spelling Б:
+again for `.`, point (c) included, as an unverified dependency of spelling B:
 `06_acceptance.md § 2.0` and step 1 of `06 § 4`.
 
 ### R1-F20 — The kind that states a concept is named `term`

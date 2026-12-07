@@ -2,7 +2,7 @@
 
 Kind: research finding; nothing here is a decision. It answers "how do plain-text requirement tools model an item, its links, its change over time, its checks and its code anchors" for whoever implements the chosen option or checks a claim about such a tool. Shortened; the fuller text is `git show 6800482:"research_notes/Спецификация и онтология в Kadmos/requirements_as_linked_notes.md"`.
 
-Evidence: a finding marked "(search excerpt)" rests on a search-result excerpt because the primary page could not be fetched; an unmarked finding was read at the link it gives. Network limits: `../../reports/Specification and ontology in Kadmos.md § 8` "Что не удалось проверить".
+Evidence: a finding marked "(search excerpt)" rests on a search-result excerpt because the primary page could not be fetched; an unmarked finding was read at the link it gives. Network limits: `../../reports/Specification and ontology in Kadmos.md § 8` "What could not be verified".
 
 ## 1. Plain-text requirements tools: schemas, ids, link semantics
 

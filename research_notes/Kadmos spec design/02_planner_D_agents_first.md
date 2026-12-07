@@ -370,7 +370,7 @@ a plain prose link. Who asserted a mapping is the note's `run` and `authorship`.
 Term notes carry `preferred`, `admitted`, `forbidden`, `former` (words dropped by a rename) and
 `category` (`entity | value | event | command | actor | state | aggregate | role`). The preferred
 term is a field, so it need not be Latin or English even though the identifier is (T13): bodies
-stay English, `preferred: "лицевой счёт"` is possible, and that mismatch is where O10 hurts.
+stay English, `preferred: "лицевой счёт"` (Russian for "personal account") is possible, and that mismatch is where O10 hurts.
 
 **Lifecycle.** D-064 as accepted: a change is a successor, the predecessor is buried in the same
 change. `change` records the sort. Frontmatter fields that change after landing are lifecycle
@@ -499,14 +499,14 @@ fed; B3's derived legacy view is what lets M4 precede the followers.
 
 ### 4.6 Worked example — the full profile (S1), with complete notes
 
-**Owner's words.** «Хочу, чтобы клиенту с просроченным счётом уходило напоминание, но не
-заваливать его письмами.»
+**Owner's words.** "I want a client with an overdue invoice to get a reminder, but without
+flooding them with emails."
 
 1. `/techne-spec` in the main session. Context resolves (`VAULT=<repo>/docs`). The session loads
    `product-shaping` and prints `vocab --context billing` (no "account" there; `identity` has one).
    It asks the owner three things in one message: who receives the reminder, how often, by which
    channel. Answers: the billing contact; once, then not again for a week; e-mail only. Asked about
-   disputed invoices: "не знаю пока".
+   disputed invoices: "don't know yet".
 2. **Run `billing_reminders/1`, step `specify`, main session.** Writes `goals/GOAL-3.1.md`,
    `requirements/REQ-42.1.md` (words not yet in the vocabulary left plain),
    `decisions/2026/12/D-012-reminders-go-by-email-only.md`,
@@ -518,7 +518,7 @@ fed; B3's derived legacy view is what lets M4 precede the followers.
    billing's is a different concept, writes `vocabulary/billing.account.1.md`,
    `vocabulary/billing.overdue.1.md` and `invariants/INV-9.1.md`, and weaves the three links into
    the still-unlanded `REQ-42.1`. Returns "Decisions made: billing's account is distinct from
-   identity's (basis: owner said *клиент*, an organisation; identity's is one login)". Commit 2,
+   identity's (basis: owner said *client*, an organisation; identity's is one login)". Commit 2,
    `"agent":"domain-modeller","step":"model"`.
 4. **Run `/3`, step `challenge`, `domain_expert`** (started because the demand rests on an
    unstated assumption). Returns an analysis record: *every account has a reachable billing

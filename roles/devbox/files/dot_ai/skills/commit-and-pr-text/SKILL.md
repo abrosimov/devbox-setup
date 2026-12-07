@@ -47,7 +47,54 @@ core.hooksPath` and `.git/hooks/`). When one does, do not add the key yourself.
 - One commit per coherent change. Fix-up commits made during the session are squashed before the
   push when the repository's history does not keep them.
 
-## 3. PR/MR
+## 3. Agent trailers
+
+In a run with agents, the main session commits after each agent run (core §7). Each such commit ends
+with one git trailer, `Agent-Run`, whose value is a JSON object on a single line, after a blank line
+and before any co-author lines. A trailer is a `Key: value` line git itself parses, so the history
+can be mined for agent evals without parsing prose:
+
+```text
+Agent-Run: {"run":"adhoc_export_retry/7","agent":"software-engineer-go","step":"review-fix","round":2,"findings":["R1-F3","R2-F1"],"vault_note":"agent_artifacts/2026/12/review-adhoc_export_retry-r2.md"}
+```
+
+```bash
+git log --format='%H %(trailers:key=Agent-Run,valueonly,separator=)' | jq -R 'split(" ") | {commit: .[0], trailer: (.[1:] | join(" ") | fromjson?)}'
+```
+
+The `run` id names the agent run, not a commit, and it is fixed before the commit is made, so the
+vault notes in that same commit can carry it. A rebase, a fast-forward or a semi-linear merge
+changes every commit id but no commit message, so a note that names a run still finds its commit
+afterwards; only a squash loses it, which is why delivery turns squash off. Find a run's commits
+with:
+
+```bash
+git log --format='%H %(trailers:key=Agent-Run,valueonly,separator=)' | grep -F '"run":"adhoc_export_retry/7"'
+```
+
+The id is `<slug>/<n>`: `<slug>` as in the vault records (`config` skill, *Agent Working
+Records*), `<n>` one more than the number of distinct runs already on the branch:
+
+```bash
+git log "$DEFAULT_BRANCH"..HEAD --format='%(trailers:key=Agent-Run,valueonly,separator=)' | jq -R 'fromjson? | .run' | sort -u | wc -l
+```
+
+A run that needs a second commit (a correction before the next agent starts) reuses its id.
+
+| Field | Value | When |
+|-------|-------|------|
+| `run` | the run id, `<slug>/<n>` | always |
+| `agent` | the agent's `name`, or `main-session` for its own change | always |
+| `step` | `implement`, `test`, `review`, `review-fix`, `prove-finding` | always |
+| `round` | the round number, an integer | inside a review–fix loop |
+| `findings` | the ids of the findings the commit proves or closes, an array | when it proves or closes any |
+| `vault_note` | the vault-relative path of the note the commit adds or acts on | when there is one |
+
+Leave a field out rather than write `null`. Write compact JSON with no line break: git ends a
+trailer value at the line end. The trailer names roles and vault notes, not the conversation, so it
+is not session history. The subject and body follow the rest of this skill.
+
+## 4. PR/MR
 
 - **Title:** the same rule as a commit subject. With one commit, reuse its subject.
 - **Body**, in this order and no longer:
@@ -62,7 +109,7 @@ core.hooksPath` and `.git/hooks/`). When one does, do not add the key yourself.
   the link formats and the text rules (backticks, semicolons, internal labels, HTML entities): run
   its checker before handing the description over.
 
-## 4. What stays out
+## 5. What stays out
 
 These belong in the report to the user, never in a commit or a PR:
 
@@ -76,7 +123,7 @@ These belong in the report to the user, never in a commit or a PR:
   issue or PR number, a file path;
 - attribution lines the user has not asked for.
 
-## 5. Example
+## 6. Example
 
 Too long, written as a session report:
 

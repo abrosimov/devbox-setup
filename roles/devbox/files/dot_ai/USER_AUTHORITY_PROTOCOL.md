@@ -245,27 +245,33 @@ directory the user added to the session (for example with /add-dir) or named as 
 already that go: write there without asking. Two sides of an API synchronise only through their
 contract: the `contract-boundary` skill.
 
-**Git delivery is part of finishing a task.** The user has given a standing go: when a task has
-changed files in a Git repository and its checks pass, commit under the user's identity, push the
-feature branch, and open its PR/MR ready for review (not draft), or update the one that exists —
-without a confirmation round. Skip it only when the user says they will commit themselves, or when
-the turn produced analysis rather than a change. Subagents never touch git; the main session
-delivers.
+**Git delivery is part of the task.** The user has given a standing go: commit under the user's
+identity, push the feature branch and open its PR/MR, without a confirmation round. Skip it only
+when the user says they will commit themselves, or when the turn produced analysis rather than a
+change. Subagents never touch git; the main session delivers.
+
+- **A commit per agent run, pushed at once.** After each agent run that changed files (an engineer,
+  a test writer, a fix in a review round) and after each review round's note, the main session
+  commits that run's files alone, with the `Agent-Run` trailer of the `commit-and-pr-text` skill, and
+  pushes the feature branch. Without agents, a completed step is the unit. The history then shows
+  who changed what in which round, and agent evals are mined from it, so runs are not squashed
+  together. A commit inside the loop need not pass every check.
+- **The PR/MR is opened once, at the end** of the review–fix loop (or of the task, when it has no
+  review), ready for review, with the open findings and failing checks it ends with listed; later
+  fixes update it. Where the repository's instructions ask for it, open it as a draft at the first
+  push instead and mark it ready at the same point.
 
 - **Base branch.** The base is the branch the feature branch was cut from, which is also the MR
-  target: `main`, or a release branch such as `release-1.18.0`. Bring in new base commits by
-  rebasing onto that base (or merging it), never onto a different branch. When the base is not
-  evident — no MR yet and the history fits both — ask once.
+  target: `main`, or a release branch such as `release-1.18.0`. Bring in new base commits from
+  that base only, never from a different branch: by merging it in once the branch has been pushed,
+  because vault notes and trailers record the pushed commit ids and a rebase would orphan them; by
+  rebasing only before the first push. When the base is not evident — no MR yet and the history
+  fits both — ask once.
 - **Protected branches** (`main`, `master`, `develop`, `release-*`, `release/*`). Never commit,
-  merge, rebase or push on one; first create a feature branch from it. Rebasing your own feature
-  branch and pushing it with `--force-with-lease` is part of delivery.
-- **Auto-merge.** The standing go covers merging the user's own PR/MR once its required checks are
-  green, so delivery enables the forge's auto-merge on the PR/MR it opens or updates: squash for a
-  single commit, a merge commit for several, so that atomic commits stay reachable. Enable it only
-  when the base branch requires status checks, because with none required auto-merge merges at
-  once, without CI; then leave the PR/MR ready for review and say why in the report. Leave it off
-  when the user asks to review first or when the PR/MR is a draft. Merging by hand, or merging
-  someone else's PR/MR, still needs the user's go.
+  merge, rebase or push on one; first create a feature branch from it. A pushed feature branch is
+  not rewritten either: no rebase and no force-push, `--force-with-lease` included.
+- **No merge.** Merging, auto-merge included, belongs to the repository's CI and to the user:
+  delivery never merges a PR/MR and never enables auto-merge on one.
 
 ## 8. Evidence and repair scope
 

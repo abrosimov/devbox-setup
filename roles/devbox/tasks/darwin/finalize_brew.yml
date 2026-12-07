@@ -1,10 +1,36 @@
 ---
-# Controlled `brew cleanup` to compensate for HOMEBREW_NO_INSTALL_CLEANUP=1
-# set on the brew install phase in main_darwin.yml. By the time this runs,
-# every brew-installed binary used downstream (npm/opam/swipl/fisher) has
-# already executed against a consistent set of dylibs, so removing the
-# outdated keg versions is safe.
-- name: "Run brew cleanup (deferred from install phase)"
-  ansible.builtin.command: brew cleanup
+# A module that once ran under become on a Homebrew Python (before every play
+# set PYTHONDONTWRITEBYTECODE) left root-owned bytecode in that keg, and
+# `brew cleanup` cannot delete a keg holding it once the keg is outdated or no
+# longer needed. Removing it here lets the `brew cleanup` that `make run` runs
+# after the playbook exits succeed. The playbook never runs `brew cleanup`
+# itself: Ansible may still be running on a Homebrew Python it would delete.
+- name: "Find bytecode in Homebrew kegs that the user does not own"
+  ansible.builtin.command:
+    argv:
+      - find
+      - /opt/homebrew/Cellar
+      - (
+      - -name
+      - __pycache__
+      - -o
+      - -name
+      - "*.pyc"
+      - )
+      - "!"
+      - -user
+      - "{{ ansible_facts['user_id'] }}"
+      - -prune
+      - -print
+  register: devbox_brew_foreign_bytecode
+  check_mode: false
   changed_when: false
+  tags: [packages, brew]
+
+- name: "Remove bytecode in Homebrew kegs that the user does not own"
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  become: true
+  loop: "{{ devbox_brew_foreign_bytecode.stdout_lines }}"
   tags: [packages, brew]

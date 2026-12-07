@@ -20,8 +20,8 @@
 # after an upgrade, which can strand a dependent formula whose binary still
 # references the now-removed dylib (classic case: `llhttp` bumped to 9.4.x
 # while the installed `node` is still linked against 9.3.x → npm fails with
-# `dyld: Library not loaded`). We run a controlled `brew cleanup` once at
-# the end of the playbook, after every brew-installed tool downstream
+# `dyld: Library not loaded`). `make run` runs `brew cleanup` once the
+# playbook has exited, after every brew-installed tool downstream
 # (npm/opam/swipl/fisher) has had a chance to run.
 - name: "Install necessary and secondary Homebrew packages (cleanup deferred)"
   environment:
@@ -140,7 +140,7 @@
 - name: "Configure the OpenBao break-glass age identity"
   ansible.builtin.include_tasks: darwin/configure_openbao_age_identity.yml
   when: not (dev_mode | default(false) | bool)
-- name: "Finalize Homebrew (controlled cleanup deferred from install phase)"
+- name: "Prepare Homebrew kegs for the cleanup make run runs after the playbook"
   ansible.builtin.include_tasks: darwin/finalize_brew.yml
 # - name: "Install Mac AppStore packages"
 #   ansible.builtin.include_tasks: darwin/install_from_appstore.yml

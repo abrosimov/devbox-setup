@@ -120,10 +120,22 @@ def world(tmp_path: Path) -> World:
     )
 
 
-def _main(world: World, runner: FakeRunner, *argv: str, uid: int = OWNER) -> tuple[int, str, str]:
+def _main(
+    world: World,
+    runner: FakeRunner,
+    *argv: str,
+    uid: int = OWNER,
+    environ: Mapping[str, str] | None = None,
+) -> tuple[int, str, str]:
     out, err = StringIO(), StringIO()
     code = upgrade.main(
-        list(argv), runner=runner, which=world.which, uid=uid, stdout=out, stderr=err
+        list(argv),
+        runner=runner,
+        which=world.which,
+        uid=uid,
+        stdout=out,
+        stderr=err,
+        environ={} if environ is None else environ,
     )
     return code, out.getvalue(), err.getvalue()
 
@@ -825,6 +837,326 @@ class TestMainAnsibleUvTool:
         assert err == ""
         assert "Ansible upgrade skipped: it is not the uv tool `ansible`" in out
         assert runner.streamed == [PYTHON_UPGRADE]
+
+
+REINSTALL_COMMAND = f"UV_PYTHON_PREFERENCE=only-managed {TOOL_REINSTALL}"
+
+
+def _move_playbook(world: World, destination: Path) -> Path:
+    _write_executable(destination, world.playbook.read_text(encoding="utf-8"))
+    world.playbook = destination
+    world.tools["ansible-playbook"] = str(destination)
+    return destination
+
+
+def _use_system_python(world: World) -> Path:
+    system_python = world.root / "usr" / "bin" / "python3"
+    _write_executable(system_python)
+    world.playbook.write_text(f"#!{system_python}\n", encoding="utf-8")
+    return system_python
+
+
+def _assert_virtualenv_notice(out: str, world: World, given: str | Path) -> None:
+    assert f"the active virtualenv {given} " in out
+    assert str(world.playbook) in out
+    assert "does not upgrade" in out
+    assert "`deactivate`" in out
+    assert REINSTALL_COMMAND not in out
+    assert "not the uv tool" not in out
+
+
+def _assert_not_uv_tool_notice(out: str, world: World) -> None:
+    assert "it is not the uv tool `ansible`" in out
+    assert str(world.playbook) in out
+    assert REINSTALL_COMMAND in out
+    assert "deactivate" not in out
+    assert "active virtualenv" not in out
+
+
+class TestMainPlaybookInsideVirtualEnvironment:
+    @pytest.mark.parametrize("suffix", ["", "/"], ids=["plain", "trailing-slash"])
+    def test_managed_python_names_the_virtualenv_and_the_playbook_and_recommends_deactivate(
+        self, world: World, suffix: str
+    ) -> None:
+        venv = world.root / "venv"
+        _move_playbook(world, venv / "bin" / "ansible-playbook")
+        runner = FakeRunner(python_dir=world.python_dir)
+
+        code, out, err = _main(world, runner, "--virtual-env", f"{venv}{suffix}")
+
+        assert code == 0
+        assert err == ""
+        _assert_virtualenv_notice(out, world, f"{venv}{suffix}")
+        assert runner.streamed == [PYTHON_UPGRADE]
+
+    def test_the_option_is_used_when_the_environment_has_no_virtual_env(self, world: World) -> None:
+        venv = world.root / "venv"
+        _move_playbook(world, venv / "bin" / "ansible-playbook")
+
+        _, out, _ = _main(
+            world, FakeRunner(python_dir=world.python_dir), "--virtual-env", str(venv), environ={}
+        )
+
+        _assert_virtualenv_notice(out, world, venv)
+
+    def test_no_upgrade_prints_no_notice_for_the_virtualenv(self, world: World) -> None:
+        venv = world.root / "venv"
+        _move_playbook(world, venv / "bin" / "ansible-playbook")
+        runner = FakeRunner(python_dir=world.python_dir)
+
+        code, out, err = _main(world, runner, "--no-upgrade", "--virtual-env", str(venv))
+
+        assert code == 0
+        assert err == ""
+        assert "deactivate" not in out
+        assert "skipped" not in out
+        assert runner.streamed == []
+
+    @pytest.mark.parametrize("through", ["option", "environment"])
+    def test_a_playbook_reached_through_a_symlinked_virtualenv_directory_is_still_inside_it(
+        self, world: World, through: str
+    ) -> None:
+        real = world.root / "real-venv"
+        link = world.root / "link-venv"
+        link.symlink_to(real)
+        _move_playbook(world, real / "bin" / "ansible-playbook")
+        argv = ("--virtual-env", str(link)) if through == "option" else ()
+        environ = {} if through == "option" else {"VIRTUAL_ENV": str(link)}
+
+        code, out, _ = _main(world, FakeRunner(python_dir=world.python_dir), *argv, environ=environ)
+
+        assert code == 0
+        assert "`deactivate`" in out
+        assert "not the uv tool" not in out
+
+    def test_a_virtualenv_given_by_its_real_path_covers_a_playbook_reached_through_a_link(
+        self, world: World
+    ) -> None:
+        real = world.root / "real-venv"
+        real.mkdir()
+        link = world.root / "link-venv"
+        link.symlink_to(real)
+        _move_playbook(world, link / "bin" / "ansible-playbook")
+
+        _, out, _ = _main(
+            world, FakeRunner(python_dir=world.python_dir), "--virtual-env", str(real)
+        )
+
+        assert "`deactivate`" in out
+
+
+class TestMainPlaybookOutsideVirtualEnvironment:
+    @pytest.mark.parametrize(
+        "argv",
+        [
+            ("--virtual-env", ""),
+            ("--virtual-env", "/nonexistent/some-other-venv"),
+            (),
+        ],
+        ids=["empty-option", "unrelated-option", "no-option-and-no-environment"],
+    )
+    def test_managed_python_gives_the_reinstall_command_and_exits_zero(
+        self, world: World, argv: tuple[str, ...]
+    ) -> None:
+        runner = FakeRunner(python_dir=world.python_dir)
+
+        code, out, err = _main(world, runner, *argv)
+
+        assert code == 0
+        assert err == ""
+        _assert_not_uv_tool_notice(out, world)
+        assert runner.streamed == [PYTHON_UPGRADE]
+
+    def test_a_sibling_directory_sharing_the_virtualenv_name_prefix_is_not_inside_it(
+        self, world: World
+    ) -> None:
+        venv = world.root / "venv"
+        venv.mkdir()
+        _move_playbook(world, world.root / "venv2" / "bin" / "ansible-playbook")
+
+        _, out, _ = _main(
+            world, FakeRunner(python_dir=world.python_dir), "--virtual-env", str(venv)
+        )
+
+        _assert_not_uv_tool_notice(out, world)
+
+    def test_an_empty_option_overrides_a_virtual_env_in_the_environment(self, world: World) -> None:
+        venv = world.root / "venv"
+        _move_playbook(world, venv / "bin" / "ansible-playbook")
+
+        _, out, _ = _main(
+            world,
+            FakeRunner(python_dir=world.python_dir),
+            "--virtual-env",
+            "",
+            environ={"VIRTUAL_ENV": str(venv)},
+        )
+
+        _assert_not_uv_tool_notice(out, world)
+
+    def test_an_unrelated_option_overrides_a_virtual_env_in_the_environment(
+        self, world: World
+    ) -> None:
+        venv = world.root / "venv"
+        _move_playbook(world, venv / "bin" / "ansible-playbook")
+
+        _, out, _ = _main(
+            world,
+            FakeRunner(python_dir=world.python_dir),
+            "--virtual-env",
+            "/nonexistent/some-other-venv",
+            environ={"VIRTUAL_ENV": str(venv)},
+        )
+
+        _assert_not_uv_tool_notice(out, world)
+
+    def test_an_option_naming_the_virtualenv_overrides_an_unrelated_environment(
+        self, world: World
+    ) -> None:
+        venv = world.root / "venv"
+        _move_playbook(world, venv / "bin" / "ansible-playbook")
+
+        _, out, _ = _main(
+            world,
+            FakeRunner(python_dir=world.python_dir),
+            "--virtual-env",
+            str(venv),
+            environ={"VIRTUAL_ENV": "/nonexistent/some-other-venv"},
+        )
+
+        _assert_virtualenv_notice(out, world, venv)
+
+
+class TestMainVirtualEnvironmentFromEnvironment:
+    def test_without_the_option_the_virtual_env_variable_is_used(self, world: World) -> None:
+        venv = world.root / "venv"
+        _move_playbook(world, venv / "bin" / "ansible-playbook")
+        runner = FakeRunner(python_dir=world.python_dir)
+
+        code, out, err = _main(world, runner, environ={"VIRTUAL_ENV": str(venv)})
+
+        assert code == 0
+        assert err == ""
+        _assert_virtualenv_notice(out, world, venv)
+        assert runner.streamed == [PYTHON_UPGRADE]
+
+    def test_an_empty_virtual_env_variable_means_no_virtualenv(self, world: World) -> None:
+        _, out, _ = _main(
+            world, FakeRunner(python_dir=world.python_dir), environ={"VIRTUAL_ENV": ""}
+        )
+
+        _assert_not_uv_tool_notice(out, world)
+
+    def test_an_unrelated_virtual_env_variable_gives_the_reinstall_command(
+        self, world: World
+    ) -> None:
+        _, out, _ = _main(
+            world,
+            FakeRunner(python_dir=world.python_dir),
+            environ={"VIRTUAL_ENV": "/nonexistent/some-other-venv"},
+        )
+
+        _assert_not_uv_tool_notice(out, world)
+
+
+class TestMainUnmanagedInterpreterNotice:
+    def test_inside_a_virtualenv_the_interpreter_and_the_virtualenv_are_both_reported(
+        self, world: World
+    ) -> None:
+        system_python = _use_system_python(world)
+        venv = world.root / "venv"
+        _move_playbook(world, venv / "bin" / "ansible-playbook")
+        runner = FakeRunner(python_dir=world.python_dir)
+
+        code, out, err = _main(world, runner, "--virtual-env", str(venv))
+
+        assert code == 0
+        assert err == ""
+        assert f"Ansible runs on {system_python}, which uv does not manage" in out
+        _assert_virtualenv_notice(out, world, venv)
+        assert runner.streamed == []
+
+    def test_outside_a_virtualenv_the_interpreter_and_the_reinstall_command_are_reported(
+        self, world: World
+    ) -> None:
+        system_python = _use_system_python(world)
+        runner = FakeRunner(python_dir=world.python_dir)
+
+        code, out, err = _main(world, runner)
+
+        assert code == 0
+        assert err == ""
+        assert f"Ansible runs on {system_python}, which uv does not manage" in out
+        _assert_not_uv_tool_notice(out, world)
+        assert runner.streamed == []
+
+    def test_the_uv_tool_on_an_unmanaged_python_is_told_to_reinstall_on_a_managed_one(
+        self, world: World, tool_dir: Path
+    ) -> None:
+        tool_python = tool_dir / "ansible" / "bin" / "python"
+        _write_executable(tool_python)
+        world.playbook.write_text(f"#!{tool_python}\n", encoding="utf-8")
+        runner = FakeRunner(python_dir=world.python_dir, tool_dir=tool_dir)
+
+        code, out, err = _main(world, runner)
+
+        assert code == 0
+        assert err == ""
+        assert "it is the uv tool `ansible`" in out
+        assert "not managed by uv" in out
+        assert str(tool_python) in out
+        assert str(world.playbook) in out
+        assert REINSTALL_COMMAND in out
+        assert "it is not the uv tool" not in out
+        assert "deactivate" not in out
+        assert runner.streamed == []
+
+    def test_no_upgrade_reports_only_that_uv_does_not_manage_the_interpreter(
+        self, world: World
+    ) -> None:
+        system_python = _use_system_python(world)
+        venv = world.root / "venv"
+        _move_playbook(world, venv / "bin" / "ansible-playbook")
+        runner = FakeRunner(python_dir=world.python_dir)
+
+        code, out, err = _main(world, runner, "--no-upgrade", "--virtual-env", str(venv))
+
+        assert code == 0
+        assert err == ""
+        assert out.count("\n") == 1
+        assert f"Ansible runs on {system_python}, which uv does not manage" in out
+        assert "skipped" not in out
+        assert REINSTALL_COMMAND not in out
+        assert runner.streamed == []
+
+
+class TestMainVirtualEnvironmentStaysOutOfSubprocesses:
+    @pytest.mark.parametrize("through", ["option", "environment"])
+    def test_no_streamed_command_gets_virtual_env_and_the_tool_upgrade_keeps_its_exact_environment(
+        self, world: World, tool_dir: Path, through: str
+    ) -> None:
+        venv = world.root / "venv"
+        _link_interpreter(world, tool_dir / "ansible" / "bin" / "python")
+        runner = FakeRunner(python_dir=world.python_dir, tool_dir=tool_dir)
+        argv = ("--virtual-env", str(venv)) if through == "option" else ()
+        environ = {"VIRTUAL_ENV": str(venv)} if through == "environment" else {}
+
+        code, _, _ = _main(world, runner, *argv, environ=environ)
+
+        assert code == 0
+        assert runner.streamed == [PYTHON_UPGRADE, TOOL_UPGRADE]
+        assert all("VIRTUAL_ENV" not in (env or {}) for env in runner.streamed_env)
+        assert not any(str(venv) in word for command in runner.streamed for word in command)
+        assert runner.streamed_env[-1] == {"UV_PYTHON_PREFERENCE": "only-managed"}
+
+    def test_no_captured_command_names_the_virtualenv(self, world: World) -> None:
+        venv = world.root / "venv"
+        _move_playbook(world, venv / "bin" / "ansible-playbook")
+        runner = FakeRunner(python_dir=world.python_dir)
+
+        _main(world, runner, "--virtual-env", str(venv))
+
+        assert not any(str(venv) in word for command in runner.captured for word in command)
 
 
 class TestPythonCompatibility:

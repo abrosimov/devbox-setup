@@ -278,9 +278,11 @@ endif
 # `uv python upgrade` deletes an installation before replacing it. That minor is
 # upgraded here, before the playbook starts; an install-only run just checks
 # that it still runs and that the user owns every file in it. System Python,
-# because the interpreter under check may be the broken one.
+# because the interpreter under check may be the broken one. The active
+# virtualenv goes in as an option, not the environment, so the uv commands the
+# script runs still never see the VIRTUAL_ENV unexported above.
 ansible-python-upgrade:
-	@/usr/bin/python3 scripts/ansible-python-upgrade.py $(if $(filter $(addprefix devbox_upgrade_mode=,false False FALSE no No NO 0 off Off),$(EXTRA_VARS)),--no-upgrade)
+	@/usr/bin/python3 scripts/ansible-python-upgrade.py --virtual-env '$(VIRTUAL_ENV)' $(if $(filter $(addprefix devbox_upgrade_mode=,false False FALSE no No NO 0 off Off),$(EXTRA_VARS)),--no-upgrade)
 
 # secrets-ready is a prerequisite target that ensures both macOS keychain
 # slots (devbox-sudo, devbox-ssh-passphrase) are seeded before any playbook

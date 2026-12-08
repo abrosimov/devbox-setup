@@ -25,6 +25,7 @@ devbox_rift_app_workspaces:
 # Profile-specific extras (concatenated with base lists in task files).
 devbox_extra_brew:
   - openbao         # `bao` CLI for the personal OpenBao server; personal-only
+  - openssh         # OpenSSH >= 10.6 for hybrid ML-DSA keys (make ssh-hybrid-keygen); kept unlinked
 # devbox_extra_brew_casks: []
 # ClickStack (HyperDX v2) MCP behind the server's Tamias `mcp` gateway: the
 # client sends a short-lived Pocket access token from `tamias mcp-headers`

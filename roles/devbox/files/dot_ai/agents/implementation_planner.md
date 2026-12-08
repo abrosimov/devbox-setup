@@ -148,7 +148,7 @@ Check for existing docs at `{PROJECT_DIR}/` (see Artifact Registry in `agent-com
 1. `spec.md` — Product specification (from TPM)
 2. `domain_analysis.md` — Validated domain analysis (from Domain Expert)
 3. `domain_model.md` — Formal DDD model with bounded contexts, aggregates, system constraints (from Domain Modeller, if exists)
-3a. `model_report.md` — Formal model results: coverage of `INV-n`, design flaws found, bounds (from Formal Model Writer, which runs before planning; only re-checks and trace validation are plan work streams); its blockers and `proposed` invariants are planning constraints
+3a. `model_report.md` — Formal model results: the page's claims per property (`INV-n`, check, outcome), design flaws found, bounds (from Formal Model Writer, which runs before planning; only re-checks and trace validation are plan work streams); its blockers and `proposed` invariants are planning constraints
 4. `research.md` — Research findings
 5. `decisions.md` — Decision log
 6. Direct user requirements (if no docs exist)

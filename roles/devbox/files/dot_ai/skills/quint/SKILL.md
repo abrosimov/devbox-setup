@@ -13,7 +13,8 @@ related: [tla-plus, formal_model_writer]
 # Quint
 
 Companion of `tla-plus`: the decision whether to model at all (§1), the link from invariants to
-prose (§2), counterexample triage (§9) and the report (§10) stay there and apply unchanged.
+prose (§2), counterexample triage (§9), admission and the page per model (§10) stay there and
+apply unchanged.
 
 Every fact below was run on Quint 0.35.0 with Apalache 0.62.4 and evaluator v0.8.0 (JDK 25.0.5+8, linux/amd64, network
 blocked, 2026-11-28 and 2026-11-30); nothing else was measured. The help of 0.35.0 also lists a
@@ -22,14 +23,17 @@ on a row.
 
 ## 1. Quint or TLA+
 
+`tla-plus` §1 decides whether there is a model and which checks it needs; this table follows it.
+
 | Property asked | Language | Why |
 |----------------|----------|-----|
-| Invariants, deadlock, a bounded response as an invariant over a step counter | Quint | Every check Quint has is sound for safety, and the simulator gives feedback in seconds |
-| Liveness under fairness as the main property | TLA+ | Only TLC checks it soundly; Quint reaches TLC only through generated TLA+ (§4) |
+| Behaviour of one interaction: invariants, deadlock, a bounded response as an invariant over a step counter | Quint, the default for a new model | Every check Quint has is sound for safety, and the simulator gives feedback in seconds |
+| "Must eventually", without fairness | Quint, checked by TLC on the generated module (§4) | Only TLC checks it soundly |
+| Any property under fairness | TLA+ (D-078) | Only TLC checks it soundly, and Quint reaches TLC only through generated TLA+ with unreadable names (§4) |
 | Refinement of an abstract model | TLA+ | A refinement over generated TLA+ breaks on any rename (§6) |
-| An inductive invariant headed for TLAPS | TLA+ | TLAPS reads TLA+; a generated module has no `Spec` and unreadable names. An inductive invariant that stops at the checker is Quint's (§2) |
+| A property for every size, on the owner's word | TLA+ | TLAPS reads TLA+; a generated module has no `Spec` and unreadable names. An inductive invariant that stops at the checker is Quint's (§2) |
 
-A mixed set is TLA+. Say in the report which language was chosen and why.
+Say on the model's page which language was chosen and why.
 
 ## 2. The ladder
 
@@ -61,9 +65,10 @@ A mixed set is TLA+. Say in the report which language was chosen and why.
 - `--witnesses` is deprecated in favour of `--observation`.
 - `--out-itf dir/f_{seq}.itf.json` into a missing directory crashes the CLI with a Node stack
   trace; create the directory first.
-- Ladder: typecheck, tests, simulator, then `verify` for the properties owners rank first. A
-  simulator pass is evidence, never a result: report runs, steps and seed, and say it proved
-  nothing. Record every command, bound, time and outcome as printed.
+- Ladder: typecheck, tests, simulator; then, where the design has interleaving, an operation
+  left half-finished, a possible stop or harm that cannot be put back (`tla-plus` §1), `verify`
+  or TLC on the generated module (§4). A simulator pass alone is not a result: report runs, steps
+  and seed, and say it proved nothing. Record every command, bound, time and outcome as printed.
 
 ## 3. Traps
 
@@ -77,15 +82,11 @@ A mixed set is TLA+. Say in the report which language was chosen and why.
 | `quint verify` needs the Apalache version this Quint release expects, and nothing else | 0.35.0 expects 0.62.4. Found as a running server (`--server-endpoint`, default `localhost:8822`), else at `$QUINT_HOME/apalache-dist-0.62.4/apalache/bin/apalache-mc` (`QUINT_HOME` defaults to `~/.quint`). Absent, Quint tries to download it. A different `--apalache-version` is a different directory name |
 | `quint verify` writes `_apalache-out/` into the working directory | Run it from a scratch directory, or against a server started beforehand |
 
-## 4. When a Quint model needs liveness
+## 4. TLC on the generated module
 
-The only sound route is the generated TLA+ checked by ordinary TLC. Weak fairness is written in
-Quint as the antecedent of the property and survives the generator untouched:
-
-```quint
-temporal FairTermination =
-  weakFair(step, (pc, counter, lock, tmp, done)) implies eventually(allDone)
-```
+The exhaustive check of a Quint model, and the only sound route for "must eventually" without
+fairness, is the generated TLA+ checked by ordinary TLC. A property under fairness is written in
+TLA+ (D-078), not in Quint.
 
 1. Start the Apalache server first (`apalache-mc server --port=8822`, wait until the port
    answers), then `quint compile --target tlaplus --main inst --invariant Inv --temporal P,Q
@@ -94,27 +95,29 @@ temporal FairTermination =
    compilations were byte-identical.
 2. Commit the `.tla`. Compile writes no `.cfg`; write it by hand with `INIT q_init`,
    `NEXT q_step`, `INVARIANT` or `PROPERTY` naming the generated operator
-   (`counterLock_counter_FairTermination`). There is no `Spec` and no `vars`: fairness lives in
-   the property.
+   (`counterLock_counter_Termination`). There is no `Spec` and no `vars`.
 3. Run TLC from `tla2tools.jar` with `Apalache.tla` and `Variants.tla` (taken from `apalache.jar`)
    on `-DTLA-Library=<dir>`; without them SANY stops with `Cannot find source file for module
    Apalache`.
-4. The `tla-plus` rules apply from here, the paired run included: without fairness the property
-   must fail with a lasso ending in stuttering (TLC exit 13), with fairness it must hold (exit 0).
-   Report both.
+4. The `tla-plus` rules apply from here. Without fairness, a "must eventually" fails with a lasso
+   ending in stuttering (TLC exit 13) wherever the system may stop; that lasso is the result. If
+   the property needs fairness to hold, the model is rewritten in TLA+.
 
 The price: names change (`counterLock::counter::pc` in ITF, `counterLock_counter_pc` in TLC
 output), constants become operators fixed in the module (no `CONSTANTS`, strings not model
-values), and generated identifiers are unreadable. When liveness is the model's main property,
-write TLA+ instead.
+values), and generated identifiers are unreadable.
 
 ## 5. Traces
 
 - `quint run --out-itf` and `quint verify --out-itf` write ADR-015 ITF; a strict ITF reader
   accepted both. Verify's file is Apalache's own, passed through.
 - `--mbt` adds `mbt::actionTaken` and `mbt::nondetPicks` and lists each twice in `vars`; a strict
-  reader refuses the file. Do not pass `--mbt` for a trace someone else reads. Without it no trace
-  names the action taken.
+  reader refuses the file. Without it no trace names the action taken. Replay of `--mbt` traces
+  against code is not a step of the formal model writer: on real code it caught exactly what a
+  hand-written reference model in the test language caught. A project that wants it sets
+  `--n-traces` equal to `--max-samples` (the default selection kept only the longest traces and
+  dropped every refusal), models refusals as steps, and fails the replay on zero scenarios and on
+  an unmapped action.
 - The TLC route writes TLC's own dump, not ITF; `--backend tlc` writes nothing (§3).
 - Names differ by route and with `--main`; traces of one model from two routes are not comparable
   without a renaming.
@@ -138,7 +141,7 @@ fetched ad hoc.
 | `verify`, `compile` | `$QUINT_HOME/apalache-dist-<version Quint expects>/apalache/bin/apalache-mc` exists, or a server answers on the endpoint |
 | TLC on generated TLA+ | `tla2tools.jar`, a JDK, and the two Apalache modules on `TLA-Library` |
 
-A check that cannot run is a gap in the report, not a pass.
+A check that cannot run is a gap on the page, not a pass.
 
 ## Sources
 

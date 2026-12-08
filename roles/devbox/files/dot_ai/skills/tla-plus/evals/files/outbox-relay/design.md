@@ -28,3 +28,5 @@ so they receive each account's events in the order the service produced them.
   one account go to one partition.
 - A worker that crashes before commit releases its rows; publishing is made idempotent by the
   broker's deduplication on `seq`.
+- A consumer that applies an account's events out of order computes a wrong state and raises
+  no error.

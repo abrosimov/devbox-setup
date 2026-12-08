@@ -23,3 +23,4 @@
   completes; a `Complete` after expiry is rejected and the worker drops its result.
 - Most reports take 5 to 10 seconds. Month-end reports take several minutes.
 - Workers do not crash in the scope of this model; the scheduler runs every runnable worker.
+- A dropped result is not logged; the report simply never appears.

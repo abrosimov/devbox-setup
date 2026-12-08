@@ -63,7 +63,8 @@ Obtain explicit confirmation before:
 - force-pushing, rewriting shared history, or bypassing verification hooks;
 - publishing, deploying, merging pull requests, or writing to external systems when the user did
   not request that action (committing, pushing and opening or updating the task's own PR/MR fall
-  under the core's §7 standing go; merging and enabling auto-merge never do);
+  under the core's §7 standing go, and so does enabling auto-merge on the user's own repositories;
+  merging, and auto-merge anywhere else, never do);
 - purchasing, changing access controls or credentials, or taking another consequential external
   action.
 

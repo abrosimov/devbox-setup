@@ -14,7 +14,7 @@ the action, not the wording; confidence is not an override.
 
 | Class | Examples | Action |
 |---|---|---|
-| Externally visible or shared state | merging or closing a PR/MR, enabling auto-merge, pushing to a protected branch, deleting a remote branch or tag, deploy, migration, sending messages, writing data outside the current Git tree and outside the directories the user added to the session | Always confirm |
+| Externally visible or shared state | merging or closing a PR/MR, enabling auto-merge (except on the user's own repositories, core §7), pushing to a protected branch, deleting a remote branch or tag, deploy, migration, sending messages, writing data outside the current Git tree and outside the directories the user added to the session | Always confirm |
 | Irreversible or destructive | `rm -rf` outside `$TMPDIR`; `git reset --hard`, `git clean -fd`, `git checkout .`, `git restore .`, `git branch -D`; any force-push, `--force-with-lease` included (core §7 never rewrites a pushed branch); `DROP`, `TRUNCATE`, `DELETE` without `WHERE`; skipping a pre-commit hook (`--no-verify`) or signing; writing a file you have not read | Always confirm; the shell cases are also denied by `bin/bash_decision_gate.py` |
 
 Git delivery follows the core's §7 standing go. The protected-branch list is read from

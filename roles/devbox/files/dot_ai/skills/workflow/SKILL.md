@@ -303,7 +303,7 @@ Each feature branch is independent. No local merge — integration happens via P
 2. SE agent implements on feature branch (agent never touches git)
 3. After each agent run that changed files, and after each review round's note, the main session commits that run alone with the `Agent-Run` trailer (`commit-and-pr-text`) and pushes the feature branch, unless the user said they will commit themselves
 4. When the review–fix loop ends, the main session opens the PR/MR against its base, ready for review (or marks the draft ready, where the repository asks for one)
-5. Merge, auto-merge included, belongs to CI and the user; the agent never merges or enables auto-merge
+5. Merge belongs to CI and the user; the agent never merges. On a repository owned by the user's personal account it enables auto-merge (merge commit) when opening the PR, if the base branch requires status checks; elsewhere it never enables auto-merge
 6. The merge must keep the branch's commits, because their `Agent-Run` trailers are mined for agent evals. On GitLab, turn squash off on the MR the agent opens, since a project that encourages squash ticks it by default: `glab api -X PUT "projects/:id/merge_requests/<iid>" -f squash=false`, then read back `glab api "projects/:id/merge_requests/<iid>" | jq .squash`, which must print `false`. Read the project's merge method too, `glab api "projects/:id" | jq -r .merge_method`: anything but `merge` (`rebase_merge`, `ff`) rewrites the branch's commit ids on merge. Say so in the report and the MR description; the vault notes still find their commits through the run ids of the `Agent-Run` trailers, but a commit id written anywhere else will not resolve on the default branch. Do not change the project's settings: they belong to its maintainers. When the project requires squash (`glab api "projects/:id" | jq -r .squash_option` prints `always`), the setting cannot be changed from the MR: say in the report that the trailers will not reach the default branch. On GitHub the repository settings allow merge commits only, so there is nothing to set on the PR
 
 ### Multi-Branch Per Ticket
@@ -330,10 +330,10 @@ Backend and frontend both follow the contract rather than each other, because th
 | Actor | Git Operations |
 |-------|---------------|
 | **Commands** | Branch creation |
-| **Main session** | A commit and a push per agent run; the PR/MR at the end of the review–fix loop |
+| **Main session** | A commit and a push per agent run; the PR/MR at the end of the review–fix loop, with auto-merge on the user's own repositories |
 | **SE Agents** | None (code only) |
 | **Review Agents** | Read-only (diff, log) |
-| **CI and user** | Merge and auto-merge |
+| **CI and user** | Merge; auto-merge outside the user's own repositories |
 
 ### Commit and PR text
 

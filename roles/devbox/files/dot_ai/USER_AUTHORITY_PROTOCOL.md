@@ -270,8 +270,19 @@ change. Subagents never touch git; the main session delivers.
 - **Protected branches** (`main`, `master`, `develop`, `release-*`, `release/*`). Never commit,
   merge, rebase or push on one; first create a feature branch from it. A pushed feature branch is
   not rewritten either: no rebase and no force-push, `--force-with-lease` included.
-- **No merge.** Merging, auto-merge included, belongs to the repository's CI and to the user:
-  delivery never merges a PR/MR and never enables auto-merge on one.
+- **Auto-merge on the user's own repositories.** On a repository owned by the user's personal
+  account (on GitHub: the owner is a `User` whose login is the authenticated one, as
+  `gh repo view --json owner` and `gh api user` show), the standing go covers merging the user's
+  own PR/MR once its required checks are green: when delivery opens it, it enables the forge's
+  auto-merge with a merge commit, never squash or rebase, so that each agent run's commit and its
+  trailer stay reachable. Enable it only when the base branch requires status checks, because with
+  none required auto-merge merges at once, without CI; then leave the PR/MR ready for review and
+  say why in the report. Leave it off when the user asks to review first or when the PR/MR is a
+  draft.
+- **No merge elsewhere.** On any other repository (an organisation's or someone else's), merging,
+  auto-merge included, belongs to the repository's CI and to the user: delivery never merges a
+  PR/MR and never enables auto-merge on one. Merging by hand, on any repository, needs the user's
+  go.
 
 ## 8. Evidence and repair scope
 

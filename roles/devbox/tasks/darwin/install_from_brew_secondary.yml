@@ -71,6 +71,28 @@
     upgrade_options: [formula]
   when: devbox_upgrade_mode | default(true) | bool
 
+# Homebrew OpenSSH is installed only for hybrid post-quantum keys and is called
+# by its opt path. Linked, it would shadow Apple's /usr/bin/ssh for Git and
+# every shell, and Apple-only ~/.ssh/config options (UseKeychain) are fatal to
+# it. Checked after the upgrades because an upgrade may relink it.
+- name: "Read Homebrew OpenSSH link state"
+  ansible.builtin.command:
+    argv: [brew, info, --json=v2, openssh]  # no --installed: it lists every installed formula
+  register: devbox_brew_openssh_info
+  changed_when: false
+  check_mode: false
+  when: "'openssh' in devbox_extra_brew"
+
+- name: "Keep Homebrew OpenSSH unlinked (Apple ssh stays the default)"
+  ansible.builtin.command:
+    argv: [brew, unlink, openssh]
+  changed_when: true
+  when:
+    - "'openssh' in devbox_extra_brew"
+    - >-
+      (devbox_brew_openssh_info.stdout | from_json).formulae
+      | map(attribute='linked_keg') | select | list | length > 0
+
 # Migration cleanup: goreleaser moved to the `goreleaser-pro` cask, which ships
 # the same `goreleaser` binary. Homebrew refuses to install it while the old
 # `goreleaser` formula/cask still owns /opt/homebrew/bin/goreleaser, and

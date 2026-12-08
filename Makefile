@@ -1002,7 +1002,7 @@ openbao-offline-age-key:
 # for the passphrase itself, so it never reaches argv. 64 KDF rounds double the
 # default guessing cost. Apple ssh/ssh-agent cannot use this key type, and
 # GitHub, GitLab and Bitbucket do not accept it yet: use it per host through
-# Homebrew's ssh with IdentityFile + IdentitiesOnly.
+# the fish function `pqssh`, which runs Homebrew's ssh with this key alone.
 SSH_HYBRID_KEY ?= $(HOME)/.ssh/id_mldsa44_ed25519
 
 ssh-hybrid-keygen:
@@ -1014,7 +1014,7 @@ ssh-hybrid-keygen:
 	mkdir -p -m 700 "$$(dirname "$$key")"; \
 	"$$prefix/bin/ssh-keygen" -t mldsa44-ed25519 -a 64 -C "$$(id -un)" -f "$$key" || exit 1; \
 	echo; echo "Public key $$key.pub:"; cat "$$key.pub"; \
-	echo; echo "Connect with: $$prefix/bin/ssh -o IdentitiesOnly=yes -i $$key <host>"
+	echo; echo "Connect with: pqssh <host>"
 
 # Re-apply macOS basics: Touch ID for sudo, pmset disablesleep, DevToolsSecurity.
 # Reuses configure_macos_basics.yml under `macos`. Sudo IS required.

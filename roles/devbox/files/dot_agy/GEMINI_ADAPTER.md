@@ -11,7 +11,7 @@ Git delivery — a commit and a push after each agent run, and the PR/MR opened 
 the review–fix loop — follows the core's §7
 standing go and needs no confirmation round. Two classes of action need an explicit go from the user
 ("yes", "go ahead", "do it", a direct pick of an option): other externally visible or shared state —
-merging, enabling auto-merge, pushing to a protected branch, deployments, migrations — and irreversible or destructive
+merging, enabling auto-merge (except on the user's own repositories, core §7), pushing to a protected branch, deployments, migrations — and irreversible or destructive
 actions — deleting files, destructive SQL, force-pushes, writing a file
 you have not read. Analysis, options, designs, and answers to questions end with the answer and
 wait. Reversible local work inside the named scope proceeds under the core's §1 without an approval

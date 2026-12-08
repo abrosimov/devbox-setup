@@ -91,4 +91,5 @@ The reviewer reports only; the main session delivers (core §7):
   it closes in the trailer's `findings`, and pushed.
 - When the loop ends — no open finding, or a stop condition of the `workflow` skill — open the
   PR/MR ready for review, or mark the draft ready, listing the findings still open with their ids.
-  Never merge it or enable auto-merge.
+  Never merge it; enable auto-merge only on the user's own repositories, as the global rules'
+  delivery section allows.

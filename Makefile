@@ -1012,7 +1012,7 @@ ssh-hybrid-keygen:
 	key="$(SSH_HYBRID_KEY)"; \
 	if [ -e "$$key" ] || [ -e "$$key.pub" ]; then echo "$$key or its .pub already exists; not overwriting" >&2; exit 1; fi; \
 	mkdir -p -m 700 "$$(dirname "$$key")"; \
-	"$$prefix/bin/ssh-keygen" -t mldsa44-ed25519 -a 64 -C "$$(id -un)@$$(hostname -s)-pq-$$(date +%Y-%m)" -f "$$key" || exit 1; \
+	"$$prefix/bin/ssh-keygen" -t mldsa44-ed25519 -a 64 -C "$$(id -un)" -f "$$key" || exit 1; \
 	echo; echo "Public key $$key.pub:"; cat "$$key.pub"; \
 	echo; echo "Connect with: $$prefix/bin/ssh -o IdentitiesOnly=yes -i $$key <host>"
 

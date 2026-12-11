@@ -1,0 +1,43 @@
+---
+# OpenTelemetry Weaver from its pinned GitHub release. Each version is unpacked
+# into its own directory under ~/.local/share/weaver/, and ~/.local/bin/weaver
+# points at the pinned one, so a version bump only adds a directory and moves
+# the link.
+- name: "Weaver — resolve paths"
+  ansible.builtin.set_fact:
+    devbox_weaver_root: "{{ lookup('ansible.builtin.env', 'HOME') }}/.local/share/weaver"
+    devbox_weaver_asset: "{{ devbox_packages.weaver.asset }}"
+
+- name: "Weaver — create the version directory"
+  ansible.builtin.file:
+    path: "{{ devbox_weaver_root }}/{{ devbox_packages.weaver.version }}"
+    state: directory
+    mode: "0755"
+
+- name: "Download Weaver v{{ devbox_packages.weaver.version }}"
+  ansible.builtin.get_url:
+    url: >-
+      https://github.com/{{ devbox_packages.weaver.repository }}/releases/download/v{{
+      devbox_packages.weaver.version }}/{{ devbox_weaver_asset }}.tar.xz
+    checksum: "sha256:{{ devbox_packages.weaver.sha256 }}"
+    dest: "{{ devbox_weaver_root }}/{{ devbox_packages.weaver.version }}/{{ devbox_weaver_asset }}.tar.xz"
+    mode: "0644"
+
+- name: "Weaver — unpack the archive"
+  # Not ansible.builtin.unarchive: it insists on GNU tar, and macOS ships
+  # bsdtar, which extracts this archive fine.
+  ansible.builtin.command:
+    argv:
+      - /usr/bin/tar
+      - -xJf
+      - "{{ devbox_weaver_root }}/{{ devbox_packages.weaver.version }}/{{ devbox_weaver_asset }}.tar.xz"
+      - -C
+      - "{{ devbox_weaver_root }}/{{ devbox_packages.weaver.version }}"
+    creates: "{{ devbox_weaver_root }}/{{ devbox_packages.weaver.version }}/{{ devbox_weaver_asset }}/weaver"
+
+- name: "Weaver — link the pinned binary into ~/.local/bin"
+  ansible.builtin.file:
+    src: "{{ devbox_weaver_root }}/{{ devbox_packages.weaver.version }}/{{ devbox_weaver_asset }}/weaver"
+    dest: "{{ lookup('ansible.builtin.env', 'HOME') }}/.local/bin/weaver"
+    state: link
+    force: true

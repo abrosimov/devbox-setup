@@ -61,6 +61,8 @@
   ansible.builtin.include_tasks: darwin/install_from_uv.yml
 - name: "Install kubectl"
   ansible.builtin.include_tasks: darwin/install_kubectl.yml
+- name: "Install OpenTelemetry Weaver"
+  ansible.builtin.include_tasks: darwin/install_weaver.yml
 - name: "Install TLA+ tools"
   ansible.builtin.include_tasks: darwin/install_tlaplus.yml
 - name: "Configure macOS basics (Touch ID for sudo, clamshell, dev mode)"

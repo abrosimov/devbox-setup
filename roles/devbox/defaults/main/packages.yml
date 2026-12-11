@@ -208,6 +208,17 @@ devbox_packages:
   kubectl:
     version: "1.32.5"
 
+  # OpenTelemetry Weaver — semantic-convention registry tool
+  # (open-telemetry/weaver), installed by tasks/darwin/install_weaver.yml from
+  # the pinned GitHub release. Homebrew's `weaver` formula is an unrelated
+  # project. `sha256` is the digest GitHub reports for the asset; bump it with
+  # `version`.
+  weaver:
+    repository: "open-telemetry/weaver"
+    version: "0.29.0"
+    asset: "weaver-aarch64-apple-darwin"
+    sha256: "ced60fe9bf254db9105687f43abe6cb6722c9c1dfe0e777f632a69a84a0fda20"
+
   # otelbox edge — durable OpenTelemetry edge collector. The `otelcol-otelbox`
   # artefact published by abrosimov/otelcol-otelbox, which builds one binary for
   # both the workstation edge and the server gateway and owns the published

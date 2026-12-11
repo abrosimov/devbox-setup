@@ -228,13 +228,20 @@ jobs:
       - name: Bar edge item against the pinned edge
         run: make test-edge-bar-e2e ENGINES=otelbox-edge
 
+  # Scans the commits this change adds for secrets.
+  gitleaks:
+    name: gitleaks
+    permissions:
+      contents: read
+    uses: abrosimov/.github/.github/workflows/gitleaks.yml@5a187a823d67e919f8d8b0d4c14edd86892cb9eb # master
+
   # The one check the baseline ruleset from gh-repo-settings requires: it
   # stands for every job above, so the ruleset names a single check however
   # this workflow's jobs change.
   required:
     name: required
     if: always()
-    needs: [lint, validate, test, hook-projects, langfuse-e2e]
+    needs: [lint, validate, test, hook-projects, langfuse-e2e, gitleaks]
     runs-on: ubuntu-latest
     steps:
       - name: All jobs passed

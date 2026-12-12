@@ -1,4 +1,4 @@
-"""Renovate tracks the Weaver, Rift and kubectl versions through regex custom managers.
+"""Renovate tracks the Weaver, Rift, js-debug and kubectl versions through regex custom managers.
 
 Each pin stays a bare version in one YAML line, and the manager's `matchStrings` has to
 find exactly that line, in exactly its own block, in exactly its own file. The regexes
@@ -111,13 +111,19 @@ class Pin:
 PINS: Final = [
     Pin("open-telemetry/weaver", PACKAGES, lambda: pinned_version("weaver")),
     Pin("acsandmann/rift", PACKAGES, lambda: pinned_version("rift")),
+    Pin("microsoft/vscode-js-debug", PACKAGES, lambda: pinned_version("js_debug")),
     Pin(
         "kubernetes/kubernetes",
         CORE,
         lambda: as_text(yaml_doc(CORE)["devbox_kubectl_version"]),
     ),
 ]
-IDS: Final = ["weaver", "rift", "kubectl"]
+IDS: Final = ["weaver", "rift", "js-debug", "kubectl"]
+BLOCK_PACKAGES: Final = {
+    "weaver": "open-telemetry/weaver",
+    "rift": "acsandmann/rift",
+    "js_debug": "microsoft/vscode-js-debug",
+}
 
 
 def manager_for(package: str) -> Doc:
@@ -185,9 +191,9 @@ class TestCustomManagers:
 
         assert found == [pin.version()]
 
-    @pytest.mark.parametrize("key", ["weaver", "rift"])
+    @pytest.mark.parametrize("key", list(BLOCK_PACKAGES))
     def test_a_block_without_a_version_does_not_borrow_the_next_blocks(self, key: str) -> None:
-        package = {"weaver": "open-telemetry/weaver", "rift": "acsandmann/rift"}[key]
+        package = BLOCK_PACKAGES[key]
         text = (
             "\ndevbox_packages:\n"
             f"  {key}:\n"
@@ -200,9 +206,9 @@ class TestCustomManagers:
 
         assert pattern.search(text) is None
 
-    @pytest.mark.parametrize("key", ["weaver", "rift"])
+    @pytest.mark.parametrize("key", list(BLOCK_PACKAGES))
     def test_the_version_of_the_preceding_block_is_not_taken(self, key: str) -> None:
-        package = {"weaver": "open-telemetry/weaver", "rift": "acsandmann/rift"}[key]
+        package = BLOCK_PACKAGES[key]
         text = (
             "\ndevbox_packages:\n"
             "  before:\n"
@@ -214,14 +220,14 @@ class TestCustomManagers:
 
         assert pattern.search(text) is None
 
-    @pytest.mark.parametrize("key", ["weaver", "rift"])
+    @pytest.mark.parametrize("key", list(BLOCK_PACKAGES))
     @pytest.mark.parametrize(
         "header",
         ["  {key}_extra:\n", "    {key}:\n", "  # {key}:\n", "  {key}: {{}}\n"],
         ids=["longer-key", "nested-deeper", "commented-out", "inline-mapping"],
     )
     def test_only_the_top_level_block_of_that_name_is_a_pin(self, key: str, header: str) -> None:
-        package = {"weaver": "open-telemetry/weaver", "rift": "acsandmann/rift"}[key]
+        package = BLOCK_PACKAGES[key]
         text = f'\ndevbox_packages:\n{header.format(key=key)}    version: "5.5.5"\n'
         [pattern] = patterns(manager_for(package))
 
@@ -268,7 +274,7 @@ class TestVersionPrefixRule:
         assert len(found) == 1
         return found[0]
 
-    def test_it_covers_exactly_the_three_packages(self) -> None:
+    def test_it_covers_exactly_the_tracked_packages(self) -> None:
         names = set(as_list(self.rule()["matchPackageNames"]))
 
         assert names == {pin.package for pin in PINS}

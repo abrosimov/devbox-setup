@@ -1,0 +1,64 @@
+---
+# vscode-js-debug's DAP server from its pinned GitHub release, for nvim-dap.
+# Each version is unpacked into its own directory under
+# ~/.local/share/js-debug/, and ~/.local/share/js-debug/current points at the
+# pinned one, which is the path the Neovim config runs
+# (current/js-debug/src/dapDebugServer.js). A version bump only adds a
+# directory and moves the link. The archive is checked against the sha256
+# GitHub reports for it.
+- name: "JS debug — resolve paths"
+  ansible.builtin.set_fact:
+    devbox_js_debug_root: "{{ lookup('ansible.builtin.env', 'HOME') }}/.local/share/js-debug"
+    devbox_js_debug_asset: "js-debug-dap-v{{ devbox_packages.js_debug.version }}.tar.gz"
+
+- name: "JS debug — look up the release asset"
+  ansible.builtin.include_tasks: "{{ role_path }}/tasks/darwin/resolve_github_release_asset.yml"
+  vars:
+    devbox_gh_release_repository: "{{ devbox_packages.js_debug.repository }}"
+    devbox_gh_release_tag: "v{{ devbox_packages.js_debug.version }}"
+    devbox_gh_release_asset_name: "{{ devbox_js_debug_asset }}"
+
+- name: "JS debug — create the version directory"
+  ansible.builtin.file:
+    path: "{{ devbox_js_debug_root }}/{{ devbox_packages.js_debug.version }}"
+    state: directory
+    mode: "0755"
+
+- name: "Download js-debug v{{ devbox_packages.js_debug.version }}"
+  ansible.builtin.get_url:
+    url: "{{ devbox_gh_release_asset.browser_download_url }}"
+    checksum: "{{ devbox_gh_release_asset.digest }}"
+    dest: "{{ devbox_js_debug_root }}/{{ devbox_packages.js_debug.version }}/{{ devbox_js_debug_asset }}"
+    mode: "0644"
+
+- name: "JS debug — unpack the archive"
+  # Not ansible.builtin.unarchive: it insists on GNU tar, and macOS ships bsdtar.
+  ansible.builtin.command:
+    argv:
+      - /usr/bin/tar
+      - -xzf
+      - "{{ devbox_js_debug_root }}/{{ devbox_packages.js_debug.version }}/{{ devbox_js_debug_asset }}"
+      - -C
+      - "{{ devbox_js_debug_root }}/{{ devbox_packages.js_debug.version }}"
+    creates: "{{ devbox_js_debug_root }}/{{ devbox_packages.js_debug.version }}/js-debug/src/dapDebugServer.js"
+
+- name: "JS debug — require the DAP server in the unpacked release"
+  ansible.builtin.stat:
+    path: "{{ devbox_js_debug_root }}/{{ devbox_packages.js_debug.version }}/js-debug/src/dapDebugServer.js"
+  register: devbox_js_debug_server
+
+- name: "JS debug — fail when the release layout changed"
+  ansible.builtin.assert:
+    that: devbox_js_debug_server.stat.exists
+    fail_msg: >-
+      js-debug v{{ devbox_packages.js_debug.version }} has no js-debug/src/dapDebugServer.js;
+      the Neovim DAP config expects that path
+    quiet: true
+  when: not ansible_check_mode
+
+- name: "JS debug — point current at the pinned version"
+  ansible.builtin.file:
+    src: "{{ devbox_js_debug_root }}/{{ devbox_packages.js_debug.version }}"
+    dest: "{{ devbox_js_debug_root }}/current"
+    state: link
+    force: true

@@ -67,6 +67,15 @@
       datasourceTemplate: "github-releases",
     },
     {
+      customType: "regex",
+      managerFilePatterns: ["/^roles\\/devbox\\/defaults\\/main\\/packages\\.yml$/"],
+      matchStrings: [
+        "\\n  js_debug:\\n(?:    .*\\n)*?    version: \"(?<currentValue>[^\"]+)\"",
+      ],
+      packageNameTemplate: "microsoft/vscode-js-debug",
+      datasourceTemplate: "github-releases",
+    },
+    {
       // Only the default is tracked. A profile that overrides
       // devbox_kubectl_version (work) holds its own pin on purpose.
       customType: "regex",
@@ -100,7 +109,12 @@
     },
     {
       // Same bare `v<version>` tags as above; the pins store the version only.
-      matchPackageNames: ["open-telemetry/weaver", "acsandmann/rift", "kubernetes/kubernetes"],
+      matchPackageNames: [
+        "open-telemetry/weaver",
+        "acsandmann/rift",
+        "kubernetes/kubernetes",
+        "microsoft/vscode-js-debug",
+      ],
       extractVersion: "^v(?<version>.*)$",
     },
   ],

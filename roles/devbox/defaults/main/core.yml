@@ -6,8 +6,8 @@
 # itself (`auto_updates true`) or ships as `version :latest` keeps doing so.
 # Pass `-e devbox_upgrade_mode=false` for an install-only run, e.g.
 #   make personal EXTRA_VARS='-e devbox_upgrade_mode=false'
-# Pinned artefacts (kubectl, TLA+, Tamias, Weaver, Rift, otelbox edge) follow
-# their pins either way.
+# Pinned artefacts (kubectl, TLA+, Tamias, Weaver, js-debug, Rift, otelbox edge)
+# follow their pins either way.
 devbox_upgrade_mode: true
 
 # Secrets flow: both `devbox_user.ssh_pass_phrase` and `devbox_sudo_password`

@@ -63,7 +63,7 @@
   ansible.builtin.assert:
     that:
       - devbox_gh_release_asset.browser_download_url is defined
-      - (devbox_gh_release_asset.digest | default('')) is match('^sha256:[0-9a-f]{64}\Z')
+      - (devbox_gh_release_asset.digest | default('')) is match('^sha256:[0-9a-f]{64}\\Z')
     fail_msg: >-
       {{ devbox_gh_release_repository }}@{{ devbox_gh_release_tag }} has no asset
       {{ devbox_gh_release_asset_name }} with a sha256 digest

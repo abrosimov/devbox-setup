@@ -528,11 +528,6 @@ return {
 		dependencies = {
 			"leoluz/nvim-dap-go",
 			"mfussenegger/nvim-dap-python",
-			"mxsdev/nvim-dap-vscode-js",
-			{
-				"microsoft/vscode-js-debug",
-				build = "npm ci --legacy-peer-deps && npx gulp vsDebugServerBundle && mv dist out",
-			},
 			"rcarriga/nvim-dap-ui",
 			"nvim-neotest/nvim-nio",
 		},
@@ -583,35 +578,47 @@ return {
 				dap.configurations.cpp = c_cpp_config
 			end
 
-			-- TypeScript/JavaScript — vscode-js-debug
-			require("dap-vscode-js").setup({
-				debugger_path = vim.fn.stdpath("data") .. "/lazy/vscode-js-debug",
-				adapters = { "pwa-node", "pwa-chrome" },
-			})
-			for _, lang in ipairs({ "typescript", "javascript", "typescriptreact", "javascriptreact" }) do
-				dap.configurations[lang] = {
-					{
-						type = "pwa-node",
-						request = "launch",
-						name = "Launch file",
-						program = "${file}",
-						cwd = "${workspaceFolder}",
-					},
-					{
-						type = "pwa-node",
-						request = "attach",
-						name = "Attach",
-						processId = require("dap.utils").pick_process,
-						cwd = "${workspaceFolder}",
-					},
-					{
-						type = "pwa-chrome",
-						request = "launch",
-						name = "Launch Chrome",
-						url = "http://localhost:3000",
-						webRoot = "${workspaceFolder}",
-					},
-				}
+			-- TypeScript/JavaScript — the DAP server of vscode-js-debug, unpacked by
+			-- the devbox playbook from its pinned release (install_js_debug.yml).
+			local js_debug_server =
+				vim.fn.expand("~/.local/share/js-debug/current/js-debug/src/dapDebugServer.js")
+			if vim.fn.filereadable(js_debug_server) == 1 then
+				for _, adapter in ipairs({ "pwa-node", "pwa-chrome" }) do
+					dap.adapters[adapter] = {
+						type = "server",
+						host = "localhost",
+						port = "${port}",
+						executable = {
+							command = "node",
+							args = { js_debug_server, "${port}" },
+						},
+					}
+				end
+				for _, lang in ipairs({ "typescript", "javascript", "typescriptreact", "javascriptreact" }) do
+					dap.configurations[lang] = {
+						{
+							type = "pwa-node",
+							request = "launch",
+							name = "Launch file",
+							program = "${file}",
+							cwd = "${workspaceFolder}",
+						},
+						{
+							type = "pwa-node",
+							request = "attach",
+							name = "Attach",
+							processId = require("dap.utils").pick_process,
+							cwd = "${workspaceFolder}",
+						},
+						{
+							type = "pwa-chrome",
+							request = "launch",
+							name = "Launch Chrome",
+							url = "http://localhost:3000",
+							webRoot = "${workspaceFolder}",
+						},
+					}
+				end
 			end
 
 			dapui.setup()

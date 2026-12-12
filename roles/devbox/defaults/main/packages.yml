@@ -210,6 +210,15 @@ devbox_packages:
   kubectl:
     version: "{{ devbox_kubectl_version }}"
 
+  # vscode-js-debug — the JavaScript/TypeScript debug adapter nvim-dap runs
+  # (microsoft/vscode-js-debug), installed by tasks/darwin/install_js_debug.yml
+  # from the prebuilt `js-debug-dap-v<version>.tar.gz` release asset, so Neovim
+  # never builds it from source. The archive is checked against the sha256
+  # GitHub reports for the asset, so `version` is the only pin; Renovate bumps it.
+  js_debug:
+    repository: "microsoft/vscode-js-debug"
+    version: "1.151.0"
+
   # OpenTelemetry Weaver — semantic-convention registry tool
   # (open-telemetry/weaver), installed by tasks/darwin/install_weaver.yml from
   # the pinned GitHub release. Homebrew's `weaver` formula is an unrelated

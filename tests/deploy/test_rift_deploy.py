@@ -13,6 +13,7 @@ is checked statically.
 from __future__ import annotations
 
 import base64
+import hashlib
 import itertools
 import json
 import plistlib
@@ -109,12 +110,23 @@ def _profile_vars(profile: str) -> Doc:
 _DEFAULTS: Final = _role_defaults()
 _PIN: Final = _DEFAULTS["devbox_packages"]["rift"]
 _WM_TASKS: Final = _task_list(WM_TASKS)
+_ASSET_NAME: Final = _PIN["asset"].replace("{version}", _PIN["version"])
+_RELEASE_SHA256: Final = hashlib.sha256(b"the archive GitHub reports a digest for").hexdigest()
+_RELEASE_ASSET: Final = {
+    "name": _ASSET_NAME,
+    "browser_download_url": f"https://downloads.example.test/assets/4242/{_ASSET_NAME}",
+    "digest": f"sha256:{_RELEASE_SHA256}",
+}
 
 
 def _to_bool(value: object) -> bool:
     if isinstance(value, str):
         return value.strip().lower() in {"true", "yes", "1", "on"}
     return bool(value)
+
+
+def _regex_replace(value: str, pattern: str, replacement: str) -> str:
+    return re.sub(pattern, replacement, value)
 
 
 def _render_env() -> Environment:
@@ -127,6 +139,7 @@ def _render_env() -> Environment:
     )
     filters = cast("dict[str, Callable[..., object]]", env.filters)
     filters["dirname"] = posixpath.dirname
+    filters["regex_replace"] = _regex_replace
     return env
 
 
@@ -922,6 +935,7 @@ def _base_context(machine: Machine) -> Doc:
         },
         "devbox_paths": {"dotfiles_root_dir": HOME},
         "devbox_packages": {"rift": _PIN},
+        "devbox_gh_release_asset": _RELEASE_ASSET,
     }
 
 
@@ -2477,6 +2491,7 @@ def _facts(home: str = HOME) -> dict[str, str]:
     context: Doc = {
         "ansible_facts": {"env": {"HOME": home, "PATH": "/usr/bin"}, "user_uid": USER_UID},
         "devbox_packages": {"rift": _PIN},
+        "devbox_gh_release_asset": _RELEASE_ASSET,
     }
     facts: dict[str, str] = {}
     for task in _FACT_TASKS:
@@ -2571,10 +2586,10 @@ class TestLaunchAgent:
 
 class TestPinAndInstaller:
     def test_the_pin_has_exactly_the_documented_fields(self) -> None:
-        assert set(_PIN) == {"repository", "version", "asset", "sha256"}
+        assert set(_PIN) == {"repository", "version", "asset"}
 
-    def test_sha256_is_64_lowercase_hex(self) -> None:
-        assert re.fullmatch(r"[0-9a-f]{64}", _PIN["sha256"])
+    def test_no_task_reads_a_digest_from_the_pin(self) -> None:
+        assert "rift.sha256" not in json.dumps(_WM_TASKS)
 
     def test_repository_is_owner_slash_name_and_version_is_a_release_number(self) -> None:
         assert re.fullmatch(r"[\w.-]+/[\w.-]+", _PIN["repository"])
@@ -2591,13 +2606,57 @@ class TestPinAndInstaller:
         assert "{" not in name
         assert _PIN["version"] in name
 
-    def test_the_download_url_is_the_pinned_release_asset_over_https(self) -> None:
-        facts = _facts()
+    def test_the_download_url_is_the_looked_up_asset_url_over_https(self) -> None:
+        url = _facts()["devbox_rift_url"]
 
-        assert facts["devbox_rift_url"] == (
-            f"https://github.com/{_PIN['repository']}/releases/download/v{_PIN['version']}/"
-            f"{facts['devbox_rift_asset_name']}"
-        )
+        assert url == _RELEASE_ASSET["browser_download_url"]
+        assert url.startswith("https://")
+
+    def test_the_sha256_is_the_looked_up_digest_without_its_algorithm_prefix(self) -> None:
+        assert _facts()["devbox_rift_sha256"] == _RELEASE_SHA256
+
+    @staticmethod
+    def _lookup() -> Doc:
+        return next(t for t in _WM_TASKS if "ansible.builtin.include_tasks" in t)
+
+    def test_the_lookup_asks_for_the_pinned_tag_and_the_resolved_asset_name(self) -> None:
+        facts = _facts()
+        env = _render_env()
+        context: Doc = {"devbox_packages": {"rift": _PIN}, **facts}
+
+        rendered = {
+            key: env.from_string(value).render(**context)
+            for key, value in self._lookup()["vars"].items()
+        }
+
+        assert rendered == {
+            "devbox_gh_release_repository": _PIN["repository"],
+            "devbox_gh_release_tag": f"v{_PIN['version']}",
+            "devbox_gh_release_asset_name": facts["devbox_rift_asset_name"],
+        }
+
+    def test_the_lookup_includes_the_shared_resolver_under_the_tags_the_install_runs_under(
+        self,
+    ) -> None:
+        lookup = self._lookup()
+        included = lookup["ansible.builtin.include_tasks"]
+
+        assert included["file"] == "{{ role_path }}/tasks/darwin/resolve_github_release_asset.yml"
+        assert set(lookup["tags"]) == {"wm", "rift"}
+        assert set(included["apply"]["tags"]) == {"wm", "rift"}
+
+    def test_the_facts_follow_the_lookup_and_precede_every_use_of_the_url_and_digest(self) -> None:
+        names = [str(t["name"]) for t in _WM_TASKS]
+        paths = names.index(next(n for n in names if "resolve Rift paths" in n))
+        lookup = names.index(self._lookup()["name"])
+        users = [
+            i
+            for i, t in enumerate(_WM_TASKS)
+            if re.search(r"devbox_rift_(url|sha256)\b", json.dumps(t))
+        ]
+
+        assert paths < lookup < users[0]
+        assert "ansible.builtin.set_fact" in _WM_TASKS[users[0]]
 
     def test_the_paths_resolve_under_home(self) -> None:
         facts = _facts()
@@ -2626,38 +2685,6 @@ class TestPinAndInstaller:
         assert all(env.compile_expression(expr)(**context) for expr in self._pin_guard())
 
     @pytest.mark.parametrize(
-        "sha256",
-        [
-            "",
-            "a" * 63,
-            "a" * 65,
-            "A" * 64,
-            "g" * 64,
-            "0x" + "a" * 62,
-            "sha256:" + "a" * 64,
-            "a" * 64 + "\n",
-        ],
-        ids=[
-            "empty",
-            "short",
-            "long",
-            "uppercase",
-            "non-hex",
-            "prefixed-0x",
-            "prefixed-sha256",
-            "trailing-newline",
-        ],
-    )
-    def test_a_malformed_sha256_is_refused(self, sha256: str) -> None:
-        env = _logic_env()
-        context: Doc = {
-            "devbox_packages": {"rift": {**_PIN, "sha256": sha256}},
-            "devbox_rift_asset_name": "rift.tar.gz",
-        }
-
-        assert not all(env.compile_expression(expr)(**context) for expr in self._pin_guard())
-
-    @pytest.mark.parametrize(
         "asset",
         [
             "",
@@ -2684,15 +2711,20 @@ class TestPinAndInstaller:
 
         assert not all(env.compile_expression(expr)(**context) for expr in self._pin_guard())
 
-    def test_the_download_checks_the_pinned_sha256(self) -> None:
+    def test_the_download_checks_the_looked_up_sha256_of_the_looked_up_url(self) -> None:
         download = next(
             t for t in self._install_block()["block"] if "ansible.builtin.get_url" in t
         )["ansible.builtin.get_url"]
         context: Doc = {"devbox_packages": {"rift": _PIN}, **_facts()}
         env = _render_env()
 
-        assert env.from_string(download["checksum"]).render(**context) == f"sha256:{_PIN['sha256']}"
-        assert env.from_string(download["url"]).render(**context) == _facts()["devbox_rift_url"]
+        assert env.from_string(download["checksum"]).render(**context) == (
+            f"sha256:{_RELEASE_SHA256}"
+        )
+        assert (
+            env.from_string(download["url"]).render(**context)
+            == (_RELEASE_ASSET["browser_download_url"])
+        )
         assert download.get("validate_certs", True) is True
         assert download["dest"].startswith("{{ devbox_rift_staging.path }}/")
 
@@ -2784,7 +2816,7 @@ class TestPinAndInstaller:
         assert in_place < cli < marker
         assert not any("ansible.builtin.copy" in t for t in block[marker + 1 :])
 
-    def test_the_marker_holds_the_pinned_digest(self) -> None:
+    def test_the_marker_holds_the_bare_looked_up_digest(self) -> None:
         block = self._install_block()["block"]
         marker = next(
             t
@@ -2793,12 +2825,10 @@ class TestPinAndInstaller:
         )
 
         content = (
-            _render_env()
-            .from_string(marker["ansible.builtin.copy"]["content"])
-            .render(devbox_packages={"rift": _PIN})
+            _render_env().from_string(marker["ansible.builtin.copy"]["content"]).render(**_facts())
         )
 
-        assert content == f"{_PIN['sha256']}\n"
+        assert content == f"{_RELEASE_SHA256}\n"
 
     def test_a_failed_install_puts_the_previous_bundle_back_and_fails_the_run(self) -> None:
         rescue = self._install_block()["rescue"]
@@ -2855,15 +2885,16 @@ class TestPinAndInstaller:
     @pytest.mark.parametrize(
         ("installed", "marker", "expected"),
         [
-            ((True, True), _PIN["sha256"] + "\n", "True"),
-            ((True, True), _PIN["sha256"], "True"),
+            ((True, True), _RELEASE_SHA256 + "\n", "True"),
+            ((True, True), _RELEASE_SHA256, "True"),
             ((True, True), "0" * 64 + "\n", "False"),
-            ((True, True), _PIN["sha256"].upper() + "\n", "False"),
-            ((True, True), _PIN["sha256"][:-1] + "\n", "False"),
+            ((True, True), _RELEASE_SHA256.upper() + "\n", "False"),
+            ((True, True), _RELEASE_SHA256[:-1] + "\n", "False"),
+            ((True, True), f"sha256:{_RELEASE_SHA256}\n", "False"),
             ((True, True), "", "False"),
-            ((True, False), _PIN["sha256"] + "\n", "False"),
-            ((False, True), _PIN["sha256"] + "\n", "False"),
-            ((False, False), _PIN["sha256"] + "\n", "False"),
+            ((True, False), _RELEASE_SHA256 + "\n", "False"),
+            ((False, True), _RELEASE_SHA256 + "\n", "False"),
+            ((False, False), _RELEASE_SHA256 + "\n", "False"),
         ],
         ids=[
             "current",
@@ -2871,6 +2902,7 @@ class TestPinAndInstaller:
             "other-digest",
             "uppercase",
             "truncated",
+            "algorithm-prefixed",
             "empty-marker",
             "cli-missing",
             "app-missing",
@@ -2883,7 +2915,7 @@ class TestPinAndInstaller:
         decide = next(t for t in _WM_TASKS if "decide whether" in t["name"])
         expression = decide["ansible.builtin.set_fact"]["devbox_rift_is_current"]
         context: Doc = {
-            "devbox_packages": {"rift": _PIN},
+            "devbox_rift_sha256": _RELEASE_SHA256,
             "devbox_rift_installed_files": {
                 "results": [{"stat": {"exists": flag}} for flag in installed]
             },
@@ -2896,7 +2928,7 @@ class TestPinAndInstaller:
         decide = next(t for t in _WM_TASKS if "decide whether" in t["name"])
         expression = decide["ansible.builtin.set_fact"]["devbox_rift_is_current"]
         context: Doc = {
-            "devbox_packages": {"rift": _PIN},
+            "devbox_rift_sha256": _RELEASE_SHA256,
             "devbox_rift_installed_files": {"results": [{"stat": {"exists": True}}] * 2},
             "devbox_rift_marker_content": {"failed": True, "msg": "file not found"},
         }

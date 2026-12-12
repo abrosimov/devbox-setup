@@ -1,0 +1,70 @@
+---
+# Looks up one asset of a GitHub release and sets devbox_gh_release_asset to
+# its release entry, which carries `browser_download_url` and the `digest`
+# (`sha256:<hex>`) GitHub computed when the asset was uploaded. The repository
+# pins only the release; the digest is taken from here, so a version bump is a
+# one-line change.
+#
+# Inputs (include vars):
+#   devbox_gh_release_repository  owner/name
+#   devbox_gh_release_tag         release tag, e.g. v1.2.3
+#   devbox_gh_release_asset_name  exact asset file name
+#
+# Release metadata is read through the authenticated `gh` CLI when it has a
+# github.com login: anonymous api.github.com calls share a 60-per-hour budget
+# per IP. A machine with no login yet falls back to the anonymous API.
+- name: "GitHub release — check gh authentication for {{ devbox_gh_release_repository }}"
+  ansible.builtin.command:
+    argv: [gh, auth, status, --active, --hostname, github.com]
+  environment:
+    PATH: "/opt/homebrew/bin:{{ ansible_facts['env']['PATH'] }}"
+  register: devbox_gh_release_auth
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  no_log: true
+
+- name: "GitHub release — read via gh: {{ devbox_gh_release_repository ~ '@' ~ devbox_gh_release_tag }}"
+  ansible.builtin.command:
+    argv:
+      - gh
+      - api
+      - "repos/{{ devbox_gh_release_repository }}/releases/tags/{{ devbox_gh_release_tag }}"
+  environment:
+    PATH: "/opt/homebrew/bin:{{ ansible_facts['env']['PATH'] }}"
+  register: devbox_gh_release_via_gh
+  changed_when: false
+  check_mode: false
+  when: devbox_gh_release_auth.rc == 0
+
+- name: "GitHub release — read anonymously: {{ devbox_gh_release_repository ~ '@' ~ devbox_gh_release_tag }}"
+  ansible.builtin.uri:
+    url: >-
+      https://api.github.com/repos/{{ devbox_gh_release_repository
+      }}/releases/tags/{{ devbox_gh_release_tag }}
+    headers:
+      Accept: "application/vnd.github+json"
+    return_content: true
+  register: devbox_gh_release_via_api
+  changed_when: false
+  check_mode: false
+  when: devbox_gh_release_auth.rc != 0
+
+- name: "GitHub release — select {{ devbox_gh_release_asset_name }}"
+  ansible.builtin.set_fact:
+    devbox_gh_release_asset: >-
+      {{ (devbox_gh_release_via_gh.stdout | from_json
+          if devbox_gh_release_auth.rc == 0
+          else devbox_gh_release_via_api.json).assets
+         | selectattr('name', 'equalto', devbox_gh_release_asset_name)
+         | first | default({}) }}
+
+- name: "GitHub release — require a sha256 digest for {{ devbox_gh_release_asset_name }}"
+  ansible.builtin.assert:
+    that:
+      - devbox_gh_release_asset.browser_download_url is defined
+      - (devbox_gh_release_asset.digest | default('')) is match('^sha256:[0-9a-f]{64}\Z')
+    fail_msg: >-
+      {{ devbox_gh_release_repository }}@{{ devbox_gh_release_tag }} has no asset
+      {{ devbox_gh_release_asset_name }} with a sha256 digest
+    quiet: true

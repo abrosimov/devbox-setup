@@ -12,6 +12,10 @@ devbox_rift_app_workspaces:
   - app_id: com.openai.codex                 # ChatGPT
     workspace: 7
 
+# kubectl stays on 1.32.5 on the work machine. Renovate tracks only the default
+# in roles/devbox/defaults/main/core.yml, so this pin is moved by hand.
+devbox_kubectl_version: "1.32.5"
+
 # Profile-specific extras (concatenated with base lists in task files).
 devbox_extra_brew:
   - oras

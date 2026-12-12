@@ -6,8 +6,8 @@
 # itself (`auto_updates true`) or ships as `version :latest` keeps doing so.
 # Pass `-e devbox_upgrade_mode=false` for an install-only run, e.g.
 #   make personal EXTRA_VARS='-e devbox_upgrade_mode=false'
-# Pinned artefacts (kubectl, TLA+, Tamias, otelbox edge) follow their pins
-# either way.
+# Pinned artefacts (kubectl, TLA+, Tamias, Weaver, Rift, otelbox edge) follow
+# their pins either way.
 devbox_upgrade_mode: true
 
 # Secrets flow: both `devbox_user.ssh_pass_phrase` and `devbox_sudo_password`
@@ -128,6 +128,10 @@ devbox_extra_mcp_http_servers: []
 # local.otelbox-edge.plist.j2), so the three signals may claim up to
 # 9 GiB per hour of disk during an outage.
 devbox_otelbox_edge_outage_hours: 72
+# kubectl release installed by darwin/install_kubectl.yml, the value of
+# devbox_packages.kubectl.version. Renovate bumps this default; a profile that
+# has to stay on an older release overrides it.
+devbox_kubectl_version: "1.37.3"
 # Private Go module proxy client (Tamias + go env), the value of
 # devbox_packages.tamias.enabled. Off unless a profile switches it on.
 devbox_tamias_enabled: false

@@ -30,22 +30,34 @@
       {{ devbox_packages.rift.asset | replace('{version}', devbox_packages.rift.version) }}
   tags: [wm, rift]
 
-# Separate set_fact: keys in one set_fact cannot see their siblings.
-- name: "Window manager — resolve the Rift download URL"
-  ansible.builtin.set_fact:
-    devbox_rift_url: >-
-      https://github.com/{{ devbox_packages.rift.repository }}/releases/download/v{{
-      devbox_packages.rift.version }}/{{ devbox_rift_asset_name }}
-  tags: [wm, rift]
-
 - name: "Window manager — refuse a malformed Rift pin"
   ansible.builtin.assert:
     that:
-      - devbox_packages.rift.sha256 is match('^[0-9a-f]{64}\\Z')
       - devbox_rift_asset_name is match('^[A-Za-z0-9._-]+\\Z')
     fail_msg: >-
-      devbox_packages.rift needs a 64-hex sha256 and a plain asset file name.
+      devbox_packages.rift needs a plain asset file name.
     quiet: true
+  tags: [wm, rift]
+
+# The repository pins the release only; the archive's sha256 is the digest
+# GitHub reports for the asset.
+- name: "Window manager — look up the Rift release asset"
+  ansible.builtin.include_tasks:
+    file: "{{ role_path }}/tasks/darwin/resolve_github_release_asset.yml"
+    apply:
+      tags: [wm, rift]
+  vars:
+    devbox_gh_release_repository: "{{ devbox_packages.rift.repository }}"
+    devbox_gh_release_tag: "v{{ devbox_packages.rift.version }}"
+    devbox_gh_release_asset_name: "{{ devbox_rift_asset_name }}"
+  tags: [wm, rift]
+
+# The marker keeps the bare hex digest it has always held, so an installed
+# Rift of the same release is not replaced.
+- name: "Window manager — resolve the Rift download URL and sha256"
+  ansible.builtin.set_fact:
+    devbox_rift_url: "{{ devbox_gh_release_asset.browser_download_url }}"
+    devbox_rift_sha256: "{{ devbox_gh_release_asset.digest | regex_replace('^sha256:', '') }}"
   tags: [wm, rift]
 
 - name: "Window manager — check for a Homebrew Rift"
@@ -107,7 +119,7 @@
       {{
         (devbox_rift_installed_files.results | selectattr('stat.exists') | list | length) == 2
         and ((devbox_rift_marker_content.content | default('') | b64decode | trim)
-             == devbox_packages.rift.sha256)
+             == devbox_rift_sha256)
       }}
   tags: [wm, rift]
 
@@ -138,7 +150,7 @@
       ansible.builtin.get_url:
         url: "{{ devbox_rift_url }}"
         dest: "{{ devbox_rift_staging.path }}/{{ devbox_rift_asset_name }}"
-        checksum: "sha256:{{ devbox_packages.rift.sha256 }}"
+        checksum: "sha256:{{ devbox_rift_sha256 }}"
         mode: "0644"
 
     - name: "Rift — unpack the archive in staging"
@@ -221,7 +233,7 @@
 
     - name: "Rift — record the installed release digest"
       ansible.builtin.copy:
-        content: "{{ devbox_packages.rift.sha256 }}\n"
+        content: "{{ devbox_rift_sha256 }}\n"
         dest: "{{ devbox_rift_marker }}"
         mode: "0644"
 

@@ -2,11 +2,18 @@
 # OpenTelemetry Weaver from its pinned GitHub release. Each version is unpacked
 # into its own directory under ~/.local/share/weaver/, and ~/.local/bin/weaver
 # points at the pinned one, so a version bump only adds a directory and moves
-# the link.
+# the link. The archive is checked against the sha256 GitHub reports for it.
 - name: "Weaver — resolve paths"
   ansible.builtin.set_fact:
     devbox_weaver_root: "{{ lookup('ansible.builtin.env', 'HOME') }}/.local/share/weaver"
     devbox_weaver_asset: "{{ devbox_packages.weaver.asset }}"
+
+- name: "Weaver — look up the release asset"
+  ansible.builtin.include_tasks: "{{ role_path }}/tasks/darwin/resolve_github_release_asset.yml"
+  vars:
+    devbox_gh_release_repository: "{{ devbox_packages.weaver.repository }}"
+    devbox_gh_release_tag: "v{{ devbox_packages.weaver.version }}"
+    devbox_gh_release_asset_name: "{{ devbox_weaver_asset }}.tar.xz"
 
 - name: "Weaver — create the version directory"
   ansible.builtin.file:
@@ -16,10 +23,8 @@
 
 - name: "Download Weaver v{{ devbox_packages.weaver.version }}"
   ansible.builtin.get_url:
-    url: >-
-      https://github.com/{{ devbox_packages.weaver.repository }}/releases/download/v{{
-      devbox_packages.weaver.version }}/{{ devbox_weaver_asset }}.tar.xz
-    checksum: "sha256:{{ devbox_packages.weaver.sha256 }}"
+    url: "{{ devbox_gh_release_asset.browser_download_url }}"
+    checksum: "{{ devbox_gh_release_asset.digest }}"
     dest: "{{ devbox_weaver_root }}/{{ devbox_packages.weaver.version }}/{{ devbox_weaver_asset }}.tar.xz"
     mode: "0644"
 

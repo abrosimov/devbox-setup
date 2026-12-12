@@ -44,6 +44,39 @@
       packageNameTemplate: "abrosimov/otelcol-otelbox",
       datasourceTemplate: "github-releases",
     },
+    {
+      // Weaver and Rift are installed from GitHub release assets, checked
+      // against the sha256 GitHub reports for the asset at install time, so the
+      // version is the only pin and a bump is a one-line change. Each match is
+      // confined to the lines of its own block in devbox_packages.
+      customType: "regex",
+      managerFilePatterns: ["/^roles\\/devbox\\/defaults\\/main\\/packages\\.yml$/"],
+      matchStrings: [
+        "\\n  weaver:\\n(?:    .*\\n)*?    version: \"(?<currentValue>[^\"]+)\"",
+      ],
+      packageNameTemplate: "open-telemetry/weaver",
+      datasourceTemplate: "github-releases",
+    },
+    {
+      customType: "regex",
+      managerFilePatterns: ["/^roles\\/devbox\\/defaults\\/main\\/packages\\.yml$/"],
+      matchStrings: [
+        "\\n  rift:\\n(?:    .*\\n)*?    version: \"(?<currentValue>[^\"]+)\"",
+      ],
+      packageNameTemplate: "acsandmann/rift",
+      datasourceTemplate: "github-releases",
+    },
+    {
+      // Only the default is tracked. A profile that overrides
+      // devbox_kubectl_version (work) holds its own pin on purpose.
+      customType: "regex",
+      managerFilePatterns: ["/^roles\\/devbox\\/defaults\\/main\\/core\\.yml$/"],
+      matchStrings: [
+        "\\ndevbox_kubectl_version: \"(?<currentValue>[^\"]+)\"",
+      ],
+      packageNameTemplate: "kubernetes/kubernetes",
+      datasourceTemplate: "github-releases",
+    },
   ],
 
   packageRules: [
@@ -64,6 +97,11 @@
       prBodyNotes: [
         "Reconcile `roles/devbox/files/.config/otelbox/edge/edge.yaml` with this release's `config/edge.yaml` before merging — the binary and the profile are one versioned contract, and `install_otelbox_edge.yml` validates them as a pair.",
       ],
+    },
+    {
+      // Same bare `v<version>` tags as above; the pins store the version only.
+      matchPackageNames: ["open-telemetry/weaver", "acsandmann/rift", "kubernetes/kubernetes"],
+      extractVersion: "^v(?<version>.*)$",
     },
   ],
 }

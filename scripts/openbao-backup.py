@@ -11,12 +11,14 @@ to the log. A Mac without the config does nothing.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import os
 import re
 import signal
 import subprocess
 import sys
+import time
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -24,14 +26,16 @@ from typing import TYPE_CHECKING, Protocol, TextIO
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
+    from types import FrameType
 
 TASK = "task"
 BACKUP_TASK = "providers:openbao:backup"
 TASKFILE = "Taskfile.yml"
-# The playbook's longest single wait is the 120 s snapshot request; the rest is a
-# few dozen SSH round trips and, after a lock change, a `uv` environment sync.
+# Ample for one snapshot plus a `uv` environment sync; a hung run must not block the
+# next day's.
 RUN_TIMEOUT_SECONDS = 900
 TERMINATE_GRACE_SECONDS = 10
+SESSION_POLL_SECONDS = 0.1
 EXIT_OK = 0
 EXIT_FAILED = 1
 EXIT_CONFIG = 2
@@ -49,6 +53,12 @@ class ConfigError(Exception):
 
 class ConfigMissingError(ConfigError):
     pass
+
+
+class StoppedBySignalError(Exception):
+    def __init__(self, signal_name: str) -> None:
+        super().__init__(signal_name)
+        self.signal_name = signal_name
 
 
 @dataclass(frozen=True)
@@ -73,32 +83,53 @@ class Runner(Protocol):
 
 class SubprocessRunner:
     def run(self, argv: Sequence[str], *, cwd: Path, output: TextIO, timeout: float) -> int:
-        # A session of its own, so a timeout stops ansible-playbook and ssh too,
-        # not only `task`.
-        process = subprocess.Popen(
-            list(argv),
-            cwd=cwd,
-            stdin=subprocess.DEVNULL,
-            stdout=output,
-            stderr=subprocess.STDOUT,
-            start_new_session=True,
-        )
+        # launchd stops the agent with SIGTERM to this process only; the handler turns it
+        # into an exception, so the task's session is stopped as on a timeout.
+        previous = signal.signal(signal.SIGTERM, _raise_stopped)
         try:
-            return process.wait(timeout=timeout)
-        except subprocess.TimeoutExpired:
-            _stop_session(process)
-            raise
+            # A session of its own, so a stop reaches ansible-playbook and ssh too,
+            # not only `task`.
+            process = subprocess.Popen(
+                list(argv),
+                cwd=cwd,
+                stdin=subprocess.DEVNULL,
+                stdout=output,
+                stderr=subprocess.STDOUT,
+                start_new_session=True,
+            )
+            try:
+                return process.wait(timeout=timeout)
+            except BaseException:
+                signal.signal(signal.SIGTERM, signal.SIG_IGN)
+                _stop_session(process)
+                raise
+        finally:
+            signal.signal(signal.SIGTERM, previous)
+
+
+def _raise_stopped(signum: int, _frame: FrameType | None) -> None:
+    signal.signal(signum, signal.SIG_IGN)
+    raise StoppedBySignalError(signal.Signals(signum).name)
 
 
 def _stop_session(process: subprocess.Popen[bytes]) -> None:
-    try:
-        os.killpg(process.pid, signal.SIGTERM)
+    deadline = time.monotonic() + TERMINATE_GRACE_SECONDS
+    _signal_session(process.pid, signal.SIGTERM)
+    with contextlib.suppress(subprocess.TimeoutExpired):
         process.wait(timeout=TERMINATE_GRACE_SECONDS)
-    except subprocess.TimeoutExpired:
-        os.killpg(process.pid, signal.SIGKILL)
-        process.wait()
+    # The leader may exit while another member of its session ignores SIGTERM.
+    while time.monotonic() < deadline and _signal_session(process.pid, 0):
+        time.sleep(SESSION_POLL_SECONDS)
+    _signal_session(process.pid, signal.SIGKILL)
+    process.wait()
+
+
+def _signal_session(session_id: int, signum: int) -> bool:
+    try:
+        os.killpg(session_id, signum)
     except ProcessLookupError:
-        process.wait()
+        return False
+    return True
 
 
 def load_config(path: Path) -> Config:
@@ -133,12 +164,16 @@ def load_config(path: Path) -> Config:
     raise ConfigError(message)
 
 
-def _absolute_path(value: str) -> Path | None:
+def _expand_user(value: str) -> Path | None:
     try:
-        path = Path(value).expanduser()
+        return Path(value).expanduser()
     except RuntimeError:  # ~user for a user that does not exist
         return None
-    return path if path.is_absolute() else None
+
+
+def _absolute_path(value: str) -> Path | None:
+    path = _expand_user(value)
+    return path if path is not None and path.is_absolute() else None
 
 
 def require_checkout(config: Config) -> None:
@@ -157,15 +192,21 @@ def back_up(config: Config, log: TextIO, runner: Runner) -> Outcome:
         code = runner.run(
             config.command, cwd=config.checkout, output=log, timeout=RUN_TIMEOUT_SECONDS
         )
-    except subprocess.TimeoutExpired:
-        return Outcome(EXIT_FAILED, f"timed out after {RUN_TIMEOUT_SECONDS} s; task stopped")
-    except FileNotFoundError:
-        return Outcome(EXIT_FAILED, f"{TASK} not found on PATH ({os.environ.get('PATH', '')})")
-    except OSError as error:
-        return Outcome(EXIT_FAILED, f"cannot start {TASK}: {error.strerror or error}")
+    except (subprocess.TimeoutExpired, StoppedBySignalError, OSError) as error:
+        return Outcome(EXIT_FAILED, _run_failure(error))
     if code == 0:
         return Outcome(EXIT_OK, "backup ok (exit code 0)")
     return Outcome(EXIT_FAILED, f"backup failed (exit code {code})")
+
+
+def _run_failure(error: subprocess.TimeoutExpired | StoppedBySignalError | OSError) -> str:
+    if isinstance(error, subprocess.TimeoutExpired):
+        return f"timed out after {RUN_TIMEOUT_SECONDS} s; task stopped"
+    if isinstance(error, StoppedBySignalError):
+        return f"stopped by signal {error.signal_name}; task stopped"
+    if isinstance(error, FileNotFoundError):
+        return f"{TASK} not found on PATH ({os.environ.get('PATH', '')})"
+    return f"cannot start {TASK}: {error.strerror or error}"
 
 
 def rotate_log(path: Path) -> None:
@@ -204,8 +245,12 @@ def main(
     stderr: TextIO = sys.stderr,
 ) -> int:
     arguments = _parse_arguments(argv)
-    config_path = Path(arguments.config).expanduser()
-    log_path = Path(arguments.log).expanduser()
+    config_path = _expand_user(arguments.config)
+    log_path = _expand_user(arguments.log)
+    if config_path is None or log_path is None:
+        value = arguments.config if config_path is None else arguments.log
+        print(f"openbao-backup: cannot expand {value}: no such user", file=stderr)
+        return EXIT_CONFIG
     try:
         config = load_config(config_path)
         if arguments.check_config:

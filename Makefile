@@ -148,7 +148,7 @@ endif
        audit audit-brewfile audit-brewfile-all audit-taps untap-stale \
        claude-diff claude-pull claude-pull-review \
        karabiner-diff karabiner-pull \
-       dotfiles-push shell-push mcp-sync local-push macos-defaults drive-backup-push drive-backup-now openbao-unseal-push openbao-unseal-now openbao-offline-age-key ssh-hybrid-keygen go-proxy-verify \
+       dotfiles-push shell-push mcp-sync local-push macos-defaults drive-backup-push drive-backup-now openbao-unseal-push openbao-unseal-now openbao-offline-age-key openbao-backup-push openbao-backup-now ssh-hybrid-keygen go-proxy-verify \
        sync-upstream-docs \
        test test-integration test-ai-config test-deploy test-claude-hooks test-claude-hooks-unit test-agy-hooks test-agy-hooks-unit test-git-hooks test-scripts test-skills test-otelbox test-drive-backup test-nvim test-fish test-json test-bash \
        test-live test-live-guard test-langfuse-e2e test-edge-bar-e2e \
@@ -207,6 +207,8 @@ help:
 	@echo "  make drive-backup-now  - run the drive backup now via launchd; log in ~/Library/Logs/drive-backup.log"
 	@echo "  make openbao-unseal-push - (re)install the OpenBao unattended unseal (SSH key + LaunchAgent) from the local overlay config"
 	@echo "  make openbao-unseal-now  - run the OpenBao unseal now via launchd; log in ~/Library/Logs/openbao-unseal.log"
+	@echo "  make openbao-backup-push - (re)install the daily OpenBao backup (LaunchAgent) from the local overlay config"
+	@echo "  make openbao-backup-now  - run the OpenBao backup now via launchd; log in ~/Library/Logs/openbao-backup.log"
 	@echo "  make openbao-offline-age-key - print a new offline age identity for the OpenBao break-glass copy; nothing is written to disk"
 	@echo "  make ssh-hybrid-keygen - create a hybrid post-quantum SSH key (mldsa44-ed25519) next to the Ed25519 one; never overwrites"
 	@echo "  make validate-claude  - validate Claude Code agent/skill library"
@@ -412,6 +414,7 @@ PY_PATHS_COMMON := \
   scripts/behaviour-evals.py scripts/behaviour_evals/ \
   scripts/codex-hook-trust.py scripts/codex_hook_trust/ \
   scripts/langfuse-codex-plugin-source.py \
+  scripts/openbao-backup.py \
   scripts/openbao-unseal.py \
   scripts/pub-mode-test.py \
   scripts/session-separate-spaces.py \
@@ -423,6 +426,7 @@ PY_PATHS_COMMON := \
   tests/scripts/test_otelbox_edge_*.py \
   tests/scripts/test_codex_hook_trust*.py \
   tests/scripts/test_langfuse_codex_plugin_source.py \
+  tests/scripts/test_openbao_backup.py \
   tests/scripts/test_openbao_unseal.py \
   tests/scripts/test_pub_lease.py \
   tests/scripts/test_kitty_quit_confirm.py \
@@ -984,6 +988,18 @@ openbao-unseal-push: $(COLLECTIONS_SENTINEL)
 openbao-unseal-now:
 	@launchctl kickstart "gui/$$(id -u)/local.openbao-unseal"
 	@echo "Started. Follow: tail -f ~/Library/Logs/openbao-unseal.log"
+
+# Fast-path: (re)install the daily OpenBao backup — scripts/openbao-backup.py and
+# the local.openbao-backup LaunchAgent. Deploys the local overlay first: its
+# ~/.config/openbao-backup/config.json is the on/off switch. No sudo.
+openbao-backup-push: $(COLLECTIONS_SENTINEL)
+	$(require_profile)
+	ANSIBLE_FORCE_COLOR=1 ansible-playbook --tags local,openbao-backup $(SLIM_OPTS) playbooks/openbao_backup.yml
+
+# Run one backup now, through launchd, with exactly the scheduled environment.
+openbao-backup-now:
+	@launchctl kickstart "gui/$$(id -u)/local.openbao-backup"
+	@echo "Started. Follow: tail -f ~/Library/Logs/openbao-backup.log"
 
 # Print a fresh age identity for the offline copy of the OpenBao break-glass
 # key. It goes to the terminal only, never to disk: the AGE-SECRET-KEY line is

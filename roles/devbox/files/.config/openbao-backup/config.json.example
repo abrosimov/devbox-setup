@@ -1,0 +1,4 @@
+{
+  "checkout": "~/Projects/remote_server_setup/base",
+  "inventory_host": "example-server"
+}

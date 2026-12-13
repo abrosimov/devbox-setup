@@ -514,6 +514,22 @@ The server keeps a break-glass copy of the unseal key encrypted to age recipient
 
 Once the copy is re-encrypted to the YubiKeys (`make rewrap-openbao-unseal-key` in the server repository), set `devbox_openbao_age_identity_enabled: false` in `profiles/personal.yml`: the next run removes this Mac's identity. Delete the offline item from Passwords by hand.
 
+## OpenBao Daily Backup
+
+A LaunchAgent (`local.openbao-backup`, daily at 13:00; launchd runs a slot missed while the Mac slept on the next wake) runs [`scripts/openbao-backup.py`](scripts/openbao-backup.py) with the system Python. The script runs `task providers:openbao:backup HOST=<inventory_host>` in the server repository's checkout, which takes the Raft snapshot, downloads it to `~/Backups/openbao/<inventory_host>/`, verifies it and prunes snapshots older than 7 days; the agent only schedules the run. Each run appends a start line, the task's output and a result line with the exit code to `~/Library/Logs/openbao-backup.log`; a run that takes over 15 minutes is stopped and logged as failed.
+
+It is installed only when both switches are on: the profile variable `devbox_openbao_backup_enabled` (true in `profiles/personal.yml` only) and the local-overlay config. A run with either off boots the agent out and removes it; snapshots and the log stay.
+
+```sh
+cp roles/devbox/files/.config/openbao-backup/config.json.example \
+   roles/devbox/local/.config/openbao-backup/config.json
+$EDITOR roles/devbox/local/.config/openbao-backup/config.json
+make openbao-backup-push   # or a full make personal
+make openbao-backup-now    # run once; tail ~/Library/Logs/openbao-backup.log
+```
+
+The config keys are `checkout` (the absolute path of the server repository's checkout, `~` allowed; it must hold `Taskfile.yml`) and `inventory_host` (the server's inventory host name). The agent runs with what a login session gives it and nothing else: Homebrew's `task` and `uv` on `PATH`, the login ssh-agent with the key that reaches the server's administrator account, the server's host key in `~/.ssh/known_hosts`, and the server repository's Ansible Vault password in the login Keychain. Nothing in a run may prompt; a missing one fails the run and shows in the log.
+
 ## Testing
 
 ```bash

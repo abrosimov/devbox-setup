@@ -63,6 +63,7 @@ make otelbox-edge-test       # liveness + delivery smoke: binary, launchd servic
 # Weekly drive backup (packages/drive-backup — standalone uv project, own lock/tests)
 make drive-backup-push       # (re)install project + LaunchAgent from the local overlay config
 make drive-backup-now        # launchctl kickstart the agent; log in ~/Library/Logs/drive-backup.log
+make test-drive-backup       # package pytest + ruff + pyrefly (strict) + example-config check
 
 # OpenBao unattended unseal (personal profile + local overlay config only)
 make openbao-unseal-push     # (re)install SSH key + script + local.openbao-unseal LaunchAgent
@@ -72,7 +73,6 @@ make openbao-offline-age-key # print a new offline age identity for the break-gl
 # OpenBao daily backup (personal profile + local overlay config only)
 make openbao-backup-push     # (re)install script + local.openbao-backup LaunchAgent
 make openbao-backup-now      # launchctl kickstart the agent; log in ~/Library/Logs/openbao-backup.log
-make test-drive-backup       # package pytest + ruff + pyrefly (strict) + example-config check
 
 # Claude config back-propagation (root files only — managed subdirs are one-way
 # rsynced from the repo, so there is nothing to pull back from them)

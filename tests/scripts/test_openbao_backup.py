@@ -5,6 +5,7 @@ import contextlib
 import importlib.util
 import json
 import os
+import re
 import signal
 import subprocess
 import sys
@@ -17,7 +18,7 @@ from typing import TYPE_CHECKING, TextIO
 import pytest
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Iterator, Sequence
     from types import ModuleType
 
 type JsonValue = bool | int | str | list[JsonValue] | dict[str, JsonValue] | None
@@ -74,16 +75,20 @@ class Setup:
     checkout: Path
 
 
-@pytest.fixture
-def setup(tmp_path: Path) -> Setup:
-    checkout = tmp_path / "server-repo"
+def _make_setup(root: Path) -> Setup:
+    checkout = root / "server-repo"
     checkout.mkdir()
     (checkout / backup.TASKFILE).write_text("version: '3'\n", encoding="utf-8")
-    config = tmp_path / "config.json"
+    config = root / "config.json"
     config.write_text(
         json.dumps({"checkout": str(checkout), "inventory_host": HOST}), encoding="utf-8"
     )
-    return Setup(config=config, log=tmp_path / "Logs" / "openbao-backup.log", checkout=checkout)
+    return Setup(config=config, log=root / "Logs" / "openbao-backup.log", checkout=checkout)
+
+
+@pytest.fixture
+def setup(tmp_path: Path) -> Setup:
+    return _make_setup(tmp_path)
 
 
 def _run(setup: Setup, runner: FakeRunner, *extra: str) -> tuple[int, list[str]]:
@@ -679,6 +684,161 @@ class TestSubprocessRunner:
         finally:
             for pid in pids:
                 _kill_quietly(pid)
+
+
+def _exists(pid: int) -> bool:
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    return True
+
+
+def _alive_after(pids: Sequence[int], seconds: float) -> list[int]:
+    deadline = time.monotonic() + seconds
+    alive = [pid for pid in pids if _exists(pid)]
+    while alive and time.monotonic() < deadline:
+        time.sleep(0.05)
+        alive = [pid for pid in alive if _exists(pid)]
+    return alive
+
+
+TASK_MARKER = "task-output-marker"
+SIGTERM_MARGIN_SECONDS = 2.0
+
+
+@dataclass
+class SigtermRun:
+    survivors: list[int]
+    log_lines: list[str]
+
+
+@pytest.fixture(scope="class")
+def sigterm_run(tmp_path_factory: pytest.TempPathFactory) -> Iterator[SigtermRun]:
+    root = tmp_path_factory.mktemp("sigterm")
+    run_setup = _make_setup(root)
+    leader_file = root / "leader.pid"
+    sleeper_file = root / "sleeper.pid"
+    bin_dir = root / "bin"
+    _install_task(
+        bin_dir,
+        f'echo $$ > "{leader_file}"\necho {TASK_MARKER}\nsleep 120 &\n'
+        f'echo $! > "{sleeper_file}"\nwait',
+    )
+    env = {**os.environ, "PATH": f"{bin_dir}:/usr/bin:/bin"}
+    process = subprocess.Popen(
+        [
+            sys.executable,
+            str(SCRIPT),
+            "--config",
+            str(run_setup.config),
+            "--log",
+            str(run_setup.log),
+        ],
+        env=env,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    pids: list[int] = []
+    try:
+        pids = [_read_pid(leader_file), _read_pid(sleeper_file)]
+        process.send_signal(signal.SIGTERM)
+        deadline = backup.TERMINATE_GRACE_SECONDS + SIGTERM_MARGIN_SECONDS
+        with contextlib.suppress(subprocess.TimeoutExpired):
+            process.wait(timeout=deadline)
+        survivors = _alive_after(pids, deadline)
+        lines = (
+            run_setup.log.read_text(encoding="utf-8").splitlines() if run_setup.log.exists() else []
+        )
+        yield SigtermRun(survivors=survivors, log_lines=lines)
+    finally:
+        if pids:
+            with contextlib.suppress(ProcessLookupError):
+                os.killpg(pids[0], signal.SIGKILL)
+        for pid in pids:
+            _kill_quietly(pid)
+        if process.poll() is None:
+            process.kill()
+        process.wait()
+
+
+class TestSigtermDuringRun:
+    def test_no_process_of_the_task_session_outlives_the_script(
+        self, sigterm_run: SigtermRun
+    ) -> None:
+        assert sigterm_run.survivors == []
+
+    def test_the_stop_is_logged_after_the_task_output(self, sigterm_run: SigtermRun) -> None:
+        lines = sigterm_run.log_lines
+
+        assert TASK_MARKER in lines
+        assert re.search(
+            rf" openbao-backup {HOST}: .*(stopped|signal|sigterm|terminated)",
+            lines[-1],
+            re.IGNORECASE,
+        ), lines
+
+
+class TestTimeoutWithSurvivingGroupMember:
+    def test_member_that_ignores_term_is_killed_after_the_leader_exits(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(backup, "TERMINATE_GRACE_SECONDS", 0.5)
+        inner = tmp_path / "inner.sh"
+        inner.write_text(
+            "#!/bin/sh\ntrap '' TERM\necho $$ > \"$1\"\nwhile :; do sleep 1; done\n",
+            encoding="utf-8",
+        )
+        inner_file = tmp_path / "inner.pid"
+        outer = 'sh "$1" "$2" &\nwait'
+        argv = ["sh", "-c", outer, "sh", str(inner), str(inner_file)]
+        pids: list[int] = []
+        try:
+            with (
+                (tmp_path / "out.log").open("w", encoding="utf-8") as output,
+                pytest.raises(subprocess.TimeoutExpired),
+            ):
+                backup.SubprocessRunner().run(argv, cwd=tmp_path, output=output, timeout=3)
+            pids = [_read_pid(inner_file)]
+
+            assert _alive_after(pids, 5.0) == []
+        finally:
+            for pid in pids:
+                _kill_quietly(pid)
+
+
+class TestTildeOfAnUnknownUserInArguments:
+    @pytest.mark.parametrize("option", ["--config", "--log"])
+    @pytest.mark.parametrize("check_config", [True, False], ids=["check-config", "run"])
+    def test_is_a_usage_error_not_a_traceback(
+        self, tmp_path: Path, option: str, *, check_config: bool
+    ) -> None:
+        run_setup = _make_setup(tmp_path)
+        empty_bin = tmp_path / "empty-bin"
+        empty_bin.mkdir()
+        bad = "~no-such-user-openbao-backup/c.json"
+        arguments = {"--config": str(run_setup.config), "--log": str(run_setup.log)}
+        arguments[option] = bad
+        argv = [sys.executable, str(SCRIPT)]
+        for name, value in arguments.items():
+            argv += [name, value]
+        if check_config:
+            argv.append("--check-config")
+
+        result = subprocess.run(
+            argv,
+            env={**os.environ, "HOME": str(tmp_path), "PATH": str(empty_bin)},
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
+        )
+
+        assert "Traceback" not in result.stderr
+        assert result.returncode == 2
+        assert result.stderr.startswith("openbao-backup:")
 
 
 def test_parses_as_python_39_for_the_system_interpreter() -> None:

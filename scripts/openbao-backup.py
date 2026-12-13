@@ -119,17 +119,26 @@ def load_config(path: Path) -> Config:
         raise ConfigError(message)
     unknown = sorted(str(key) for key in document if key not in CONFIG_KEYS)
     checkout = document.get("checkout")
+    checkout_path = _absolute_path(checkout) if isinstance(checkout, str) else None
     inventory_host = document.get("inventory_host")
     # inventory_host reaches argv as HOST=<value>; the pattern keeps it one plain word.
     if unknown:
         message = f"{path}: unknown keys {', '.join(unknown)}"
-    elif not isinstance(checkout, str) or not Path(checkout).expanduser().is_absolute():
+    elif checkout_path is None:
         message = f"{path}: checkout must be the absolute path of the server repository"
     elif not isinstance(inventory_host, str) or not INVENTORY_HOST.fullmatch(inventory_host):
         message = f"{path}: inventory_host must be the server's inventory host name"
     else:
-        return Config(checkout=Path(checkout).expanduser(), inventory_host=inventory_host)
+        return Config(checkout=checkout_path, inventory_host=inventory_host)
     raise ConfigError(message)
+
+
+def _absolute_path(value: str) -> Path | None:
+    try:
+        path = Path(value).expanduser()
+    except RuntimeError:  # ~user for a user that does not exist
+        return None
+    return path if path.is_absolute() else None
 
 
 def require_checkout(config: Config) -> None:

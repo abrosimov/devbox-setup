@@ -12,6 +12,8 @@ ignore: |
   .pyrefly_cache/
   .pytest_cache/
   .hypothesis/
+  .worktrees/
+  .claude/worktrees/
   debug/
   tests/generated/
   roles/devbox/local/

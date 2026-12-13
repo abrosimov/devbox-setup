@@ -1,0 +1,143 @@
+---
+# Daily backup of the remote OpenBao server: scripts/openbao-backup.py plus the
+# `local.openbao-backup` LaunchAgent that runs it once a day.
+#
+# Two switches, both required: the profile variable devbox_openbao_backup_enabled
+# (on only in `personal`) and the local-overlay config
+# ~/.config/openbao-backup/config.json (deployed by Block 6 of
+# install_configs.yml, which runs earlier). The config names the server
+# repository's checkout and the server's inventory host, so neither is in this
+# repository; the script reads it at run time. Both on → deploy the script,
+# validate the config and (re)bootstrap the agent. Otherwise → boot the agent
+# out and remove it and the script, so a `work` run leaves nothing running.
+#
+# The backup itself, its verification and its retention belong to the server
+# repository's `task providers:openbao:backup`; snapshots and the log stay.
+
+- name: "OpenBao backup — resolve paths"
+  ansible.builtin.set_fact:
+    devbox_openbao_backup_config: "{{ ansible_facts['env']['HOME'] }}/.config/openbao-backup/config.json"
+    devbox_openbao_backup_dir: "{{ ansible_facts['env']['HOME'] }}/.local/share/openbao-backup"
+    devbox_openbao_backup_log: "{{ ansible_facts['env']['HOME'] }}/Library/Logs/openbao-backup.log"
+    devbox_openbao_backup_plist: "{{ ansible_facts['env']['HOME'] }}/Library/LaunchAgents/local.openbao-backup.plist"
+    devbox_openbao_backup_service: "gui/{{ ansible_facts['user_uid'] }}/local.openbao-backup"
+  tags: [openbao-backup, launchagent]
+
+- name: "OpenBao backup — look for the local config"
+  ansible.builtin.stat:
+    path: "{{ devbox_openbao_backup_config }}"
+  register: devbox_openbao_backup_config_stat
+  tags: [openbao-backup, launchagent]
+
+- name: "OpenBao backup — decide whether this machine backs up"
+  ansible.builtin.set_fact:
+    devbox_openbao_backup_active: >-
+      {{ (devbox_openbao_backup_enabled | default(false) | bool)
+         and devbox_openbao_backup_config_stat.stat.exists }}
+  tags: [openbao-backup, launchagent]
+
+- name: "OpenBao backup — check LaunchAgent bootstrap status"
+  ansible.builtin.command:
+    argv: [/bin/launchctl, print, "{{ devbox_openbao_backup_service }}"]
+  register: devbox_openbao_backup_status
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  tags: [openbao-backup, launchagent]
+
+# --- disabled: profile off or no config → tear down ----------------------------
+
+- name: "OpenBao backup — tear down (profile off or no local config)"
+  when: not (devbox_openbao_backup_active | bool)
+  tags: [openbao-backup, launchagent]
+  block:
+    - name: "OpenBao backup — bootout LaunchAgent"
+      ansible.builtin.command:
+        argv: [/bin/launchctl, bootout, "{{ devbox_openbao_backup_service }}"]
+      when: devbox_openbao_backup_status.rc == 0
+      changed_when: true
+
+    - name: "OpenBao backup — remove LaunchAgent plist and script"
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+        - "{{ devbox_openbao_backup_plist }}"
+        - "{{ devbox_openbao_backup_dir }}"
+
+    - name: "OpenBao backup — report disabled"
+      ansible.builtin.debug:
+        msg: >-
+          {{ 'openbao-backup not configured: add
+          roles/devbox/local/.config/openbao-backup/config.json (see
+          roles/devbox/files/.config/openbao-backup/config.json.example) to enable.'
+          if (devbox_openbao_backup_enabled | default(false) | bool)
+          else 'openbao-backup is off for this profile.' }}
+
+# --- enabled -------------------------------------------------------------------
+
+- name: "OpenBao backup — install and schedule"
+  when: devbox_openbao_backup_active | bool
+  tags: [openbao-backup, launchagent]
+  block:
+    - name: "OpenBao backup — ensure directories exist"
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        mode: "0755"
+      loop:
+        - "{{ devbox_openbao_backup_dir }}"
+        - "{{ ansible_facts['env']['HOME'] }}/Library/LaunchAgents"
+        - "{{ ansible_facts['env']['HOME'] }}/Library/Logs"
+
+    - name: "OpenBao backup — deploy the script"
+      ansible.builtin.copy:
+        src: "{{ role_path }}/../../scripts/openbao-backup.py"
+        dest: "{{ devbox_openbao_backup_dir }}/openbao-backup.py"
+        mode: "0755"
+
+    # Fail the playbook, not every scheduled run, on a broken config or a missing
+    # checkout. The system interpreter is the one the agent runs.
+    - name: "OpenBao backup — validate the config"
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/python3
+          - "{{ devbox_openbao_backup_dir }}/openbao-backup.py"
+          - --check-config
+          - --config
+          - "{{ devbox_openbao_backup_config }}"
+      changed_when: false
+      when: not ansible_check_mode
+
+    - name: "OpenBao backup — deploy LaunchAgent plist"
+      ansible.builtin.template:
+        src: "{{ role_path }}/templates/darwin/Library/LaunchAgents/local.openbao-backup.plist.j2"
+        dest: "{{ devbox_openbao_backup_plist }}"
+        mode: "0644"
+      register: devbox_openbao_backup_plist_result
+
+    # bootstrap fails on an already-loaded service; a changed plist needs a
+    # bootout first to be picked up. A changed script needs nothing: every run
+    # is a fresh process. No kickstart: a provisioning run does not take a
+    # backup (make openbao-backup-now does).
+    - name: "OpenBao backup — bootout LaunchAgent (plist changed)"
+      ansible.builtin.command:
+        argv: [/bin/launchctl, bootout, "{{ devbox_openbao_backup_service }}"]
+      when:
+        - not ansible_check_mode
+        - devbox_openbao_backup_plist_result.changed
+        - devbox_openbao_backup_status.rc == 0
+      changed_when: true
+      failed_when: false
+
+    - name: "OpenBao backup — bootstrap LaunchAgent"
+      ansible.builtin.command:
+        argv:
+          - /bin/launchctl
+          - bootstrap
+          - "gui/{{ ansible_facts['user_uid'] }}"
+          - "{{ devbox_openbao_backup_plist }}"
+      when:
+        - not ansible_check_mode
+        - devbox_openbao_backup_plist_result.changed or devbox_openbao_backup_status.rc != 0
+      changed_when: true

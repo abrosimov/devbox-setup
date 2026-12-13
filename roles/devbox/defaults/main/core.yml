@@ -142,6 +142,9 @@ devbox_openbao_unseal_enabled: false
 # (darwin/configure_openbao_age_identity.yml), used until the copy moves to the
 # YubiKeys. Needs devbox_openbao_unseal_enabled too; off removes the identity.
 devbox_openbao_age_identity_enabled: false
+# Daily OpenBao backup (darwin/configure_openbao_backup.yml). Off unless a
+# profile switches it on; a run with it off removes an earlier installation.
+devbox_openbao_backup_enabled: false
 # Claude Code plugins added to devbox_claude_plugins (claude.yml); same entry shape.
 devbox_extra_claude_plugins: []
 # Lean AI mode (Claude Code only). Off: every agent, skill and command in dot_ai

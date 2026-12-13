@@ -127,7 +127,8 @@ def _stop_session(process: subprocess.Popen[bytes]) -> None:
 def _signal_session(session_id: int, signum: int) -> bool:
     try:
         os.killpg(session_id, signum)
-    except ProcessLookupError:
+    # macOS answers EPERM, not ESRCH, when every member left is an unreaped zombie.
+    except (ProcessLookupError, PermissionError):
         return False
     return True
 
@@ -192,21 +193,19 @@ def back_up(config: Config, log: TextIO, runner: Runner) -> Outcome:
         code = runner.run(
             config.command, cwd=config.checkout, output=log, timeout=RUN_TIMEOUT_SECONDS
         )
-    except (subprocess.TimeoutExpired, StoppedBySignalError, OSError) as error:
-        return Outcome(EXIT_FAILED, _run_failure(error))
-    if code == 0:
-        return Outcome(EXIT_OK, "backup ok (exit code 0)")
-    return Outcome(EXIT_FAILED, f"backup failed (exit code {code})")
-
-
-def _run_failure(error: subprocess.TimeoutExpired | StoppedBySignalError | OSError) -> str:
-    if isinstance(error, subprocess.TimeoutExpired):
-        return f"timed out after {RUN_TIMEOUT_SECONDS} s; task stopped"
-    if isinstance(error, StoppedBySignalError):
-        return f"stopped by signal {error.signal_name}; task stopped"
-    if isinstance(error, FileNotFoundError):
-        return f"{TASK} not found on PATH ({os.environ.get('PATH', '')})"
-    return f"cannot start {TASK}: {error.strerror or error}"
+    except subprocess.TimeoutExpired:
+        return Outcome(EXIT_FAILED, f"timed out after {RUN_TIMEOUT_SECONDS} s; task stopped")
+    except StoppedBySignalError as error:
+        return Outcome(EXIT_FAILED, f"stopped by signal {error.signal_name}; task stopped")
+    except FileNotFoundError:
+        return Outcome(EXIT_FAILED, f"{TASK} not found on PATH ({os.environ.get('PATH', '')})")
+    except OSError as error:
+        return Outcome(EXIT_FAILED, f"cannot start {TASK}: {error.strerror or error}")
+    return (
+        Outcome(EXIT_OK, "backup ok (exit code 0)")
+        if code == 0
+        else Outcome(EXIT_FAILED, f"backup failed (exit code {code})")
+    )
 
 
 def rotate_log(path: Path) -> None:

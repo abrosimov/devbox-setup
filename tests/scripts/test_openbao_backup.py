@@ -2,10 +2,10 @@ from __future__ import annotations
 
 import ast
 import contextlib
+import errno
 import importlib.util
 import json
 import os
-import re
 import signal
 import subprocess
 import sys
@@ -18,8 +18,8 @@ from typing import TYPE_CHECKING, TextIO
 import pytest
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator, Sequence
-    from types import ModuleType
+    from collections.abc import Callable, Iterator, Sequence
+    from types import FrameType, ModuleType
 
 type JsonValue = bool | int | str | list[JsonValue] | dict[str, JsonValue] | None
 
@@ -711,6 +711,7 @@ SIGTERM_MARGIN_SECONDS = 2.0
 class SigtermRun:
     survivors: list[int]
     log_lines: list[str]
+    exit_code: int | None
 
 
 @pytest.fixture(scope="class")
@@ -751,7 +752,7 @@ def sigterm_run(tmp_path_factory: pytest.TempPathFactory) -> Iterator[SigtermRun
         lines = (
             run_setup.log.read_text(encoding="utf-8").splitlines() if run_setup.log.exists() else []
         )
-        yield SigtermRun(survivors=survivors, log_lines=lines)
+        yield SigtermRun(survivors=survivors, log_lines=lines, exit_code=process.poll())
     finally:
         if pids:
             with contextlib.suppress(ProcessLookupError):
@@ -773,11 +774,10 @@ class TestSigtermDuringRun:
         lines = sigterm_run.log_lines
 
         assert TASK_MARKER in lines
-        assert re.search(
-            rf" openbao-backup {HOST}: .*(stopped|signal|sigterm|terminated)",
-            lines[-1],
-            re.IGNORECASE,
-        ), lines
+        assert lines[-1].endswith(f"openbao-backup {HOST}: stopped by signal SIGTERM; task stopped")
+
+    def test_the_script_exits_with_the_failure_code(self, sigterm_run: SigtermRun) -> None:
+        assert sigterm_run.exit_code == 1
 
 
 class TestTimeoutWithSurvivingGroupMember:
@@ -806,6 +806,106 @@ class TestTimeoutWithSurvivingGroupMember:
         finally:
             for pid in pids:
                 _kill_quietly(pid)
+
+
+def _kill_recorded(pid_file: Path) -> None:
+    text = pid_file.read_text(encoding="utf-8").strip() if pid_file.exists() else ""
+    if text:
+        _kill_quietly(int(text))
+
+
+@pytest.fixture
+def killpg_denied_after_sigterm(monkeypatch: pytest.MonkeyPatch) -> None:
+    real_killpg = os.killpg
+    terminated = False
+
+    def killpg(pgid: int, signum: int) -> None:
+        nonlocal terminated
+        if terminated:
+            raise PermissionError(errno.EPERM, "Operation not permitted")
+        terminated = terminated or signum == signal.SIGTERM
+        real_killpg(pgid, signum)
+
+    monkeypatch.setattr(backup.os, "killpg", killpg)
+    monkeypatch.setattr(backup, "TERMINATE_GRACE_SECONDS", 0.5)
+
+
+@pytest.mark.usefixtures("killpg_denied_after_sigterm")
+class TestStopWhenTheGroupHoldsOnlyZombies:
+    def test_the_runner_still_raises_the_timeout(self, tmp_path: Path) -> None:
+        pid_file = tmp_path / "task.pid"
+        argv = ["sh", "-c", 'echo $$ > "$1"; exec sleep 300', "sh", str(pid_file)]
+        try:
+            with (
+                (tmp_path / "out.log").open("w", encoding="utf-8") as output,
+                pytest.raises(subprocess.TimeoutExpired),
+            ):
+                backup.SubprocessRunner().run(argv, cwd=tmp_path, output=output, timeout=1)
+        finally:
+            _kill_recorded(pid_file)
+
+    def test_the_log_names_the_timeout_not_a_start_failure(
+        self, setup: Setup, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        pid_file = tmp_path / "task.pid"
+        _install_task(tmp_path / "bin", f'echo $$ > "{pid_file}"\nexec sleep 300')
+        monkeypatch.setenv("PATH", f"{tmp_path / 'bin'}:/usr/bin:/bin")
+        monkeypatch.setattr(backup, "RUN_TIMEOUT_SECONDS", 1)
+        try:
+            code = backup.main(
+                ["--config", str(setup.config), "--log", str(setup.log)], clock=lambda: TIMESTAMP
+            )
+        finally:
+            _kill_recorded(pid_file)
+
+        assert code == 1
+        lines = setup.log.read_text(encoding="utf-8").splitlines()
+        assert lines[-1] == f"{PREFIX}: timed out after 1 s; task stopped"
+
+
+class TestSigtermHandlerIsRestored:
+    @pytest.fixture
+    def sentinel(self) -> Iterator[Callable[[int, FrameType | None], None]]:
+        def handler(_signum: int, _frame: FrameType | None) -> None:
+            return None
+
+        original = signal.getsignal(signal.SIGTERM)
+        signal.signal(signal.SIGTERM, handler)
+        try:
+            yield handler
+        finally:
+            signal.signal(signal.SIGTERM, original if original is not None else signal.SIG_DFL)
+
+    @pytest.mark.parametrize(
+        ("argv", "timeout", "expected"),
+        [
+            pytest.param(["sh", "-c", "exit 0"], 30, None, id="exit-zero"),
+            pytest.param(["sleep", "300"], 0.5, subprocess.TimeoutExpired, id="timeout"),
+            pytest.param(
+                ["no-such-executable-openbao-backup"], 30, FileNotFoundError, id="missing-binary"
+            ),
+        ],
+    )
+    def test_the_previous_handler_is_back_after_the_run(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        sentinel: Callable[[int, FrameType | None], None],
+        argv: list[str],
+        timeout: float,
+        expected: type[Exception] | None,
+    ) -> None:
+        monkeypatch.setattr(backup, "TERMINATE_GRACE_SECONDS", 0.5)
+        with (tmp_path / "out.log").open("w", encoding="utf-8") as output:
+            if expected is None:
+                backup.SubprocessRunner().run(argv, cwd=tmp_path, output=output, timeout=timeout)
+            else:
+                with pytest.raises(expected):
+                    backup.SubprocessRunner().run(
+                        argv, cwd=tmp_path, output=output, timeout=timeout
+                    )
+
+        assert signal.getsignal(signal.SIGTERM) is sentinel
 
 
 class TestTildeOfAnUnknownUserInArguments:

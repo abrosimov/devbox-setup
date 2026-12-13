@@ -426,6 +426,7 @@ PY_PATHS_COMMON := \
   tests/scripts/test_otelbox_edge_*.py \
   tests/scripts/test_codex_hook_trust*.py \
   tests/scripts/test_langfuse_codex_plugin_source.py \
+  tests/scripts/test_openbao_backup.py \
   tests/scripts/test_openbao_unseal.py \
   tests/scripts/test_pub_lease.py \
   tests/scripts/test_kitty_quit_confirm.py \

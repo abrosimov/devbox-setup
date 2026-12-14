@@ -42,18 +42,20 @@
           sizing used. Since 2.8.0 the queue counts the zstd bytes it stores, so
           the same budget now holds several times that outage; the disk claimed
           stays bounded by the same numbers.
-          Queue = hours x 2 GiB/h (72 h: 144 GiB), less the 768 MiB in-flight
-          headroom under `batch` in edge.yaml. Storage is 1.5 x queue
-          (72 h: 216 GiB), the margin for bbolt page, freelist and churn
-          overhead that keeps the queue, not the file, the limit that refuses
-          admission. Both caps apply per signal file, and the WAL does not
-          preallocate: disk is claimed only as a backlog grows. Keep in step
-          with the validate task in install_otelbox_edge.yml.
+          Queue = hours x devbox_otelbox_edge_queue_gib_per_hour (72 h at
+          2 GiB/h: 144 GiB), less the 768 MiB in-flight headroom under `batch`
+          in edge.yaml. Storage is devbox_otelbox_edge_storage_percent_of_queue
+          of the queue (150%, 72 h: 216 GiB), the margin for bbolt page,
+          freelist and churn overhead that keeps the queue, not the file, the
+          limit that refuses admission. Both caps apply per signal file, and the
+          WAL does not preallocate: disk is claimed only as a backlog grows.
+          The constants live in defaults/main/core.yml; keep the expressions in
+          step with the validate task in install_otelbox_edge.yml.
         -->
         <key>OTELBOX_STORAGE_MAX_SIZE_BYTES</key>
-        <string>{{ (devbox_otelbox_edge_outage_hours | int) * 2 * 1073741824 * 3 // 2 }}</string>
+        <string>{{ (devbox_otelbox_edge_outage_hours | int) * devbox_otelbox_edge_queue_gib_per_hour * devbox_bytes_per_gib * devbox_otelbox_edge_storage_percent_of_queue // 100 }}</string>
         <key>OTELBOX_QUEUE_SIZE_BYTES</key>
-        <string>{{ (devbox_otelbox_edge_outage_hours | int) * 2 * 1073741824 }}</string>
+        <string>{{ (devbox_otelbox_edge_outage_hours | int) * devbox_otelbox_edge_queue_gib_per_hour * devbox_bytes_per_gib }}</string>
         <!--
           The gateway leg's wire codec. zstd is upstream's 2.x default and is
           safe only while both ends of the leg are this same binary: a gRPC codec

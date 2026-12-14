@@ -42,6 +42,18 @@ _otelbox_defaults: dict[str, Any] = yaml.safe_load(PACKAGES.read_text(encoding="
 
 _GATEWAY_TLS: dict[str, Any] = _edge["exporters"]["otlp_grpc/gateway"]["tls"]
 
+_SIZING_CONSTANTS: Final = (
+    "devbox_bytes_per_kib",
+    "devbox_bytes_per_gib",
+    "devbox_otelbox_edge_queue_gib_per_hour",
+    "devbox_otelbox_edge_signal_queues",
+    "devbox_otelbox_edge_storage_percent_of_queue",
+    "devbox_otelbox_edge_self_queue_bytes",
+)
+_core_defaults = yaml.safe_load(CORE.read_text(encoding="utf-8"))
+# The role defaults the sizing expressions read, as Ansible supplies them.
+_sizing: dict[str, int] = {name: int(_core_defaults[name]) for name in _SIZING_CONSTANTS}
+
 
 def _task(name_suffix: str) -> dict[str, Any]:
     return next(t for t in _tasks if t["name"].endswith(name_suffix))
@@ -50,9 +62,13 @@ def _task(name_suffix: str) -> dict[str, Any]:
 def _validate_environment(outage_hours: int = 72) -> dict[str, str]:
     environment = _task("validate the pinned profile before cleanup")["environment"]
     return {
-        key: Template(str(value), undefined=StrictUndefined).render(
-            devbox_otelbox_edge_outage_hours=outage_hours, devbox_langfuse_user_id="someone"
+        key: Template(str(value), undefined=StrictUndefined)
+        .render(
+            _sizing,
+            devbox_otelbox_edge_outage_hours=outage_hours,
+            devbox_langfuse_user_id="someone",
         )
+        .strip()
         for key, value in environment.items()
     }
 
@@ -471,6 +487,7 @@ def _render_plist(
     rendered = Template(
         PLIST_TEMPLATE.read_text(encoding="utf-8"), undefined=StrictUndefined
     ).render(
+        _sizing,
         ansible_facts={"env": {"HOME": "/Users/tester"}},
         devbox_packages={"otelbox_edge": {"upstream_compression": compression}},
         devbox_active_profile="personal",
@@ -578,3 +595,84 @@ def test_watch_is_removed_when_the_edge_is_disabled() -> None:
         "{{ devbox_otelbox_edge_watch_plist }}",
         "{{ devbox_otelbox_edge_watch_dir }}",
     ]
+
+
+_DF_HEADER = "Filesystem 1024-blocks Used Available Capacity Mounted on"
+_VOLUME_PROBE = "read free space on the WAL volume"
+_VOLUME_REPORT = "report queues the WAL volume cannot hold"
+
+
+def _volume_report(outage_hours: int, free_bytes: int) -> tuple[bool, str]:
+    """Render the report task as Ansible would: its vars, its `when`, its message."""
+    report = _task(_VOLUME_REPORT)
+    df_line = f"/dev/disk3s5 482344960 282066944 {free_bytes // 1024} 62% /System/Volumes/Data"
+    task_vars: dict[str, int | str] = dict(_sizing)
+
+    def render(text: str) -> str:
+        return Template(text, undefined=StrictUndefined).render(
+            task_vars,
+            devbox_otelbox_edge_outage_hours=outage_hours,
+            devbox_active_profile="work",
+            devbox_otelbox_edge_volume={"rc": 0, "stdout_lines": [_DF_HEADER, df_line]},
+        )
+
+    for name, expression in report["vars"].items():
+        task_vars[name] = render(str(expression))
+    conditions = [c for c in report["when"] if "otelbox_edge.enabled" not in c]
+    fires = all(render(f"{{{{ ({condition}) }}}}") == "True" for condition in conditions)
+    return fires, render(str(report["ansible.builtin.debug"]["msg"])).strip()
+
+
+def test_volume_probe_reads_the_wal_directory_without_changing_anything() -> None:
+    probe = _task(_VOLUME_PROBE)
+
+    assert probe["ansible.builtin.command"]["argv"] == [
+        "/bin/df",
+        "-Pk",
+        "{{ devbox_otelbox_edge_home }}/.local/state/otelbox/edge",
+    ]
+    assert probe["changed_when"] is False
+    assert probe["failed_when"] is False
+    assert probe["check_mode"] is False
+    assert probe["when"] == "devbox_packages.otelbox_edge.enabled | default(true)"
+
+
+def test_queues_larger_than_the_free_space_are_reported_at_deploy() -> None:
+    # 28 h: 3 x 56 GiB plus the 512 MiB self-metrics queue = 168.5 GiB.
+    fires, message = _volume_report(28, 168 * 1024**3)
+
+    assert fires
+    assert message == (
+        "otelbox edge: during a 28-hour gateway outage the queues may grow to 168.5 GiB, "
+        "but only 168.0 GiB is free on the WAL volume. Lower "
+        "devbox_otelbox_edge_outage_hours in profiles/work.yml (each hour claims 6 GiB) "
+        "or free disk space."
+    )
+
+
+def test_queues_that_fit_the_free_space_are_not_reported() -> None:
+    fires, _message = _volume_report(28, 200 * 1024**3)
+
+    assert not fires
+
+
+def test_self_queue_constant_matches_the_profile_default() -> None:
+    queue_size = _edge["exporters"]["otlp_grpc/gateway_self"]["sending_queue"]["queue_size"]
+
+    assert queue_size == (
+        f"${{env:OTELBOX_SELF_QUEUE_SIZE_BYTES:-{_sizing['devbox_otelbox_edge_self_queue_bytes']}}}"
+    )
+
+
+def test_one_queue_per_signal_pipeline_of_the_gateway_exporter() -> None:
+    signals = {
+        name.split("/")[0]
+        for name, pipeline in _edge["service"]["pipelines"].items()
+        if "otlp_grpc/gateway" in pipeline["exporters"]
+    }
+
+    assert len(signals) == _sizing["devbox_otelbox_edge_signal_queues"]
+
+
+def test_unreadable_free_space_is_not_reported() -> None:
+    assert "devbox_otelbox_edge_volume.rc == 0" in _task(_VOLUME_REPORT)["when"]

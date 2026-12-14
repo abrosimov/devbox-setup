@@ -2,7 +2,7 @@ devbox_projects_dir: "$HOME/Work"
 devbox_active_profile: "work"
 devbox_langfuse_user_id: "kirill@work"
 # A smaller disk: the edge holds a 28-hour gateway outage instead of 72, so the
-# three queues (3 x 56 GiB) stay within the free space the watcher checks.
+# three queues (3 x 56 GiB) stay within the free space the playbook checks.
 devbox_otelbox_edge_outage_hours: 28
 
 # Workspaces (as the bar names them) Rift pins these apps' windows to.

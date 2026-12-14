@@ -314,8 +314,12 @@
     OTELBOX_MEMORY_SPIKE_LIMIT_MIB: "512"
     OTELBOX_EXPORTER_CONSUMERS: "2"
     # The caps local.otelbox-edge.plist.j2 renders from the same variable.
-    OTELBOX_STORAGE_MAX_SIZE_BYTES: "{{ (devbox_otelbox_edge_outage_hours | int) * 2 * 1073741824 * 3 // 2 }}"
-    OTELBOX_QUEUE_SIZE_BYTES: "{{ (devbox_otelbox_edge_outage_hours | int) * 2 * 1073741824 }}"
+    OTELBOX_STORAGE_MAX_SIZE_BYTES: >-
+      {{ (devbox_otelbox_edge_outage_hours | int) * devbox_otelbox_edge_queue_gib_per_hour
+      * devbox_bytes_per_gib * devbox_otelbox_edge_storage_percent_of_queue // 100 }}
+    OTELBOX_QUEUE_SIZE_BYTES: >-
+      {{ (devbox_otelbox_edge_outage_hours | int) * devbox_otelbox_edge_queue_gib_per_hour
+      * devbox_bytes_per_gib }}
     # The value the LaunchAgent passes, so validation does not lean on the
     # profile's `unknown` default.
     OTELBOX_LANGFUSE_USER_ID: "{{ devbox_langfuse_user_id }}"
@@ -465,6 +469,51 @@
   when:
     - devbox_packages.otelbox_edge.enabled | default(true)
     - devbox_otelbox_edge_preflight_ready | bool
+  tags: [otel, otelbox-edge]
+
+# Whether the profile's queues fit the WAL volume is a property of the
+# configuration, so it is reported here, where devbox_otelbox_edge_outage_hours
+# takes effect. The runtime watcher reports only a volume that is nearly full or
+# a WAL growing fast enough to fill it.
+- name: "OpenTelemetry edge — read free space on the WAL volume"
+  ansible.builtin.command:
+    argv:
+      - /bin/df
+      - -Pk
+      - "{{ devbox_otelbox_edge_home }}/.local/state/otelbox/edge"
+  register: devbox_otelbox_edge_volume
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  when: devbox_packages.otelbox_edge.enabled | default(true)
+  tags: [otel, otelbox-edge]
+
+- name: "OpenTelemetry edge — report queues the WAL volume cannot hold"
+  ansible.builtin.debug:
+    msg: >-
+      otelbox edge: during a {{ devbox_otelbox_edge_outage_hours }}-hour gateway outage
+      the queues may grow to
+      {{ '%.1f' | format(devbox_otelbox_edge_wal_claim_bytes | float / devbox_bytes_per_gib) }} GiB,
+      but only
+      {{ '%.1f' | format(devbox_otelbox_edge_wal_free_bytes | float / devbox_bytes_per_gib) }} GiB
+      is free on the WAL volume. Lower devbox_otelbox_edge_outage_hours in
+      profiles/{{ devbox_active_profile }}.yml (each hour claims
+      {{ devbox_otelbox_edge_signal_queues * devbox_otelbox_edge_queue_gib_per_hour }} GiB)
+      or free disk space.
+  vars:
+    # Every signal queue as local.otelbox-edge.plist.j2 sizes it, plus the
+    # self-metrics queue.
+    devbox_otelbox_edge_wal_claim_bytes: >-
+      {{ devbox_otelbox_edge_signal_queues * (devbox_otelbox_edge_outage_hours | int)
+      * devbox_otelbox_edge_queue_gib_per_hour * devbox_bytes_per_gib
+      + devbox_otelbox_edge_self_queue_bytes }}
+    # `df -Pk` prints sizes in KiB; the last line's fourth field is the space available.
+    devbox_otelbox_edge_wal_free_bytes: >-
+      {{ (devbox_otelbox_edge_volume.stdout_lines[-1].split()[3] | int) * devbox_bytes_per_kib }}
+  when:
+    - devbox_packages.otelbox_edge.enabled | default(true)
+    - devbox_otelbox_edge_volume.rc == 0
+    - devbox_otelbox_edge_wal_free_bytes | int < devbox_otelbox_edge_wal_claim_bytes | int
   tags: [otel, otelbox-edge]
 
 - name: "OpenTelemetry edge — decide whether the collector can start"

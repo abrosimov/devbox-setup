@@ -463,11 +463,12 @@ def render_plist(template: Path, home: Path) -> dict[str, object]:
         undefined=StrictUndefined,
         autoescape=select_autoescape(enabled_extensions=(), default_for_string=False),
     )
+    # The core defaults as context, so the sizing constants the edge plist
+    # reads (devbox_bytes_per_gib and friends) resolve as they do in the role.
     rendered = jinja.from_string(template.read_text(encoding="utf-8")).render(
+        core,
         ansible_facts={"env": {"HOME": str(home)}},
         devbox_packages=defaults["devbox_packages"],
-        devbox_langfuse_user_id=core["devbox_langfuse_user_id"],
-        devbox_otelbox_edge_outage_hours=core["devbox_otelbox_edge_outage_hours"],
     )
     loaded = plistlib.loads(rendered.encode())
     if not isinstance(loaded, dict):

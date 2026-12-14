@@ -29,6 +29,8 @@ KEYCHAIN_ACCOUNT = "openbao"
 KEYCHAIN_SERVICE_PREFIX = "openbao-unseal-"
 # errSecItemNotFound, as `security` reports it in its exit status.
 KEYCHAIN_ITEM_NOT_FOUND = 44
+# Hybrid post-quantum key exchange only, as the server enforces: no classical fallback.
+KEX_ALGORITHMS = "mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com"
 CONNECT_TIMEOUT_SECONDS = 10
 RUN_TIMEOUT_SECONDS = 60
 SSH_CONNECTION_FAILED = 255
@@ -207,6 +209,8 @@ def ssh_command(config: Config, identity: Path) -> list[str]:
         "IdentitiesOnly=yes",
         "-o",
         "StrictHostKeyChecking=yes",
+        "-o",
+        f"KexAlgorithms={KEX_ALGORITHMS}",
         "-o",
         f"ConnectTimeout={CONNECT_TIMEOUT_SECONDS}",
         "-o",

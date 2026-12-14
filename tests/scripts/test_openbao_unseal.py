@@ -22,6 +22,12 @@ EXAMPLE = REPO_ROOT / "roles/devbox/files/.config/openbao-unseal/config.json.exa
 UNSEAL_KEY = "c2hhbWlyLWtleS1zaGFyZQ=="
 TIMESTAMP = "2026-11-26T10:00:00+01:00"
 SERVICE = "openbao-unseal-example-server"
+EXPECTED_KEX_ALGORITHMS = [
+    "mlkem768x25519-sha256",
+    "sntrup761x25519-sha512",
+    "sntrup761x25519-sha512@openssh.com",
+]
+EXPECTED_KEX_OPTION = f"KexAlgorithms={','.join(EXPECTED_KEX_ALGORITHMS)}"
 
 
 def _load_module() -> ModuleType:
@@ -213,6 +219,66 @@ class TestSsh:
 
         (call,) = runner.ssh_calls
         assert call.argv[call.argv.index("-p") + 1] == "2222"
+
+    @pytest.mark.parametrize("port", [None, 2222])
+    def test_key_exchange_is_limited_to_the_post_quantum_hybrids(
+        self, home: Path, port: int | None
+    ) -> None:
+        if port is not None:
+            config = home / "config.json"
+            document = json.loads(config.read_text(encoding="utf-8"))
+            config.write_text(json.dumps({**document, "ssh_port": port}), encoding="utf-8")
+        runner = FakeRunner(
+            keychain=_key_found(),
+            ssh=_done(0, _answer(sealed_before=False, sealed_after=False, action="none")),
+        )
+
+        _run(home, runner)
+
+        (call,) = runner.ssh_calls
+        argv = call.argv
+        options = [argv[index + 1] for index, value in enumerate(argv) if value == "-o"]
+        kex = [option for option in options if option.startswith("KexAlgorithms")]
+        assert kex == [EXPECTED_KEX_OPTION]
+
+    @pytest.mark.parametrize("port", [None, 2222])
+    def test_key_exchange_option_leaves_the_rest_of_the_command_unchanged(
+        self, home: Path, port: int | None
+    ) -> None:
+        if port is not None:
+            config = home / "config.json"
+            document = json.loads(config.read_text(encoding="utf-8"))
+            config.write_text(json.dumps({**document, "ssh_port": port}), encoding="utf-8")
+        runner = FakeRunner(
+            keychain=_key_found(),
+            ssh=_done(0, _answer(sealed_before=False, sealed_after=False, action="none")),
+        )
+
+        _run(home, runner)
+
+        (call,) = runner.ssh_calls
+        identity = str(home / "openbao_unseal_ed25519")
+        expected_port = [] if port is None else ["-p", str(port)]
+        assert call.argv == [
+            "/usr/bin/ssh",
+            *expected_port,
+            "-i",
+            identity,
+            "-T",
+            "-o",
+            "BatchMode=yes",
+            "-o",
+            "IdentitiesOnly=yes",
+            "-o",
+            "StrictHostKeyChecking=yes",
+            "-o",
+            EXPECTED_KEX_OPTION,
+            "-o",
+            "ConnectTimeout=10",
+            "-o",
+            "ClearAllForwardings=yes",
+            "unseal-account@server.example.invalid",
+        ]
 
     def test_missing_identity_fails_without_connecting(self, home: Path) -> None:
         (home / "openbao_unseal_ed25519").unlink()

@@ -17,6 +17,7 @@ import json
 import os
 import plistlib
 import re
+import shlex
 import subprocess
 import sys
 import time
@@ -1257,10 +1258,18 @@ class _Fakes:
     def run_together(
         self, script: str, count: int, *, sender: str, delta: str | None = None
     ) -> list[int]:
+        # Simultaneous events read one clock value. With the real clock a shell
+        # the runner schedules a second after the first is a later scroll, which
+        # the throttle rightly lets through, and the burst would switch twice.
+        assert script.count("/usr/bin/perl") == 1
+        clock = self.bin / "frozen-clock"
+        clock.write_text(f"#!/bin/sh\necho {_now_ms()}\n", encoding="utf-8")
+        clock.chmod(0o755)
+        frozen = script.replace("/usr/bin/perl", shlex.quote(str(clock)))
         env = self._env(sender=sender, name="ws.3", delta=delta)
         procs = [
             subprocess.Popen(
-                ["/bin/sh", "-c", script],
+                ["/bin/sh", "-c", frozen],
                 env=env,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,

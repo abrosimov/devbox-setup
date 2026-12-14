@@ -23,6 +23,14 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
 GIB = 1024**3
+MIB = 1024**2
+# Below this much free space the WAL can absorb little more of an outage,
+# whatever the queues' configured capacity.
+FREE_FLOOR_BYTES = 10 * GIB
+# A growing WAL is reported when, at its observed rate, the volume fills sooner
+# than this; the rate is trusted only once growth was seen for GROWTH_WINDOW.
+FILL_HORIZON_SECONDS = 24 * 60 * 60
+GROWTH_WINDOW_SECONDS = 15 * 60
 WARNING_FILL = 0.5
 CRITICAL_FILL = 0.8
 STALL_SECONDS = 30 * 60
@@ -57,10 +65,33 @@ class Drain:
 
 
 @dataclass
+class Backlog:
+    """Queued bytes since the WAL last stopped shrinking, and the latest sample."""
+
+    start: float
+    since: float
+    last: float
+
+    @classmethod
+    def parse(cls, document: object) -> Backlog | None:
+        if not isinstance(document, dict):
+            return None
+        start, since, last = (document.get(key) for key in ("start", "since", "last"))
+        if not (
+            isinstance(start, (int, float))
+            and isinstance(since, (int, float))
+            and isinstance(last, (int, float))
+        ):
+            return None
+        return cls(float(start), float(since), float(last))
+
+
+@dataclass
 class WatchState:
     last_run: float | None = None
     notified: dict[str, str] = field(default_factory=dict)
     drains: dict[str, Drain] = field(default_factory=dict)
+    backlog: Backlog | None = None
 
     @classmethod
     def load(cls, path: Path) -> WatchState:
@@ -88,6 +119,7 @@ class WatchState:
                 since = drain.get("since")
                 if isinstance(sent, int) and isinstance(since, (int, float)):
                     state.drains[str(signal)] = Drain(sent, float(since))
+        state.backlog = Backlog.parse(document.get("backlog"))
         return state
 
     def save(self, path: Path) -> None:
@@ -98,6 +130,13 @@ class WatchState:
             "drains": {
                 signal: {"sent": drain.sent, "since": drain.since}
                 for signal, drain in self.drains.items()
+            },
+            "backlog": None
+            if self.backlog is None
+            else {
+                "start": self.backlog.start,
+                "since": self.backlog.since,
+                "last": self.backlog.last,
             },
         }
         staging = path.with_name(f".{path.name}.tmp")
@@ -144,7 +183,7 @@ class Watch:
         alerts = {
             "queue_fill": self.queue_fill(series),
             "stall": self.stall(snapshot, series, state, now),
-            "disk": self.disk(series),
+            "disk": self.disk(series, state, now),
         }
         failed = False
         for condition, alert in alerts.items():
@@ -211,7 +250,15 @@ class Watch:
             "the gateway looks unreachable.",
         )
 
-    def disk(self, series: dict[str, tuple[float, float]]) -> Alert | None:
+    def disk(
+        self, series: dict[str, tuple[float, float]], state: WatchState, now: float
+    ) -> Alert | None:
+        # Unused queue capacity is not a risk by itself: whether the profile's
+        # queues fit the volume is reported when the playbook deploys them. Here
+        # only a volume that is already nearly full, or a WAL growing fast
+        # enough to fill it within FILL_HORIZON_SECONDS, is reported.
+        queued = sum(size for size, _capacity in series.values())
+        growth = self.track_backlog(queued, state, now)
         free = self.disk_free(self.storage_dir)
         if free is None:
             print(
@@ -219,14 +266,43 @@ class Watch:
                 file=self.stderr,
             )
             return None
-        headroom = sum(max(capacity - size, 0.0) for size, capacity in series.values())
-        if free >= headroom:
+        if free < FREE_FLOOR_BYTES:
+            return Alert(
+                "critical",
+                f"Only {human_bytes(free)} free on the WAL volume, which holds "
+                f"{human_bytes(queued)} of queued telemetry; "
+                "the edge cannot buffer an outage much longer.",
+            )
+        if growth is None or growth <= 0:
+            return None
+        seconds_left = free / growth
+        if seconds_left >= FILL_HORIZON_SECONDS:
             return None
         return Alert(
             "warning",
-            f"{free / GIB:.0f} GiB free on the WAL volume, but the queues may still claim "
-            f"{headroom / GIB:.0f} GiB; a long outage fills the disk first.",
+            f"The WAL holds {human_bytes(queued)} and grows {human_bytes(growth * 3600)}/h; "
+            f"at that rate the {human_bytes(free)} free on its volume runs out "
+            f"in about {seconds_left / 3600:.0f} h.",
         )
+
+    @staticmethod
+    def track_backlog(queued: float, state: WatchState, now: float) -> float | None:
+        """Record this sample; return bytes per second of sustained growth, if measured.
+
+        The measurement restarts whenever the WAL shrinks or runs were not
+        observed back to back (the Mac slept), so a draining queue or a jump
+        across sleep never reads as growth.
+        """
+        backlog = state.backlog
+        observed = state.last_run is not None and now - state.last_run <= OBSERVATION_GAP_SECONDS
+        if backlog is None or not observed or queued < backlog.last:
+            state.backlog = Backlog(queued, now, queued)
+            return None
+        backlog.last = queued
+        elapsed = now - backlog.since
+        if elapsed < GROWTH_WINDOW_SECONDS:
+            return None
+        return (queued - backlog.start) / elapsed
 
     def notify(self, message: str) -> bool:
         result = self.system.run(
@@ -243,6 +319,12 @@ class Watch:
             ]
         )
         return result.returncode == 0
+
+
+def human_bytes(count: float) -> str:
+    if count >= GIB:
+        return f"{count / GIB:.1f} GiB"
+    return f"{count / MIB:.0f} MiB"
 
 
 def signal_of(series_key: str) -> str:

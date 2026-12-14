@@ -206,25 +206,87 @@ class TestStalledDrain:
 
 
 class TestVolumeSpace:
-    def test_less_free_space_than_queue_headroom_warns(self, harness: WatchHarness) -> None:
-        harness.free = 200 * GIB
+    def test_unused_queue_capacity_beyond_free_space_is_quiet(self, harness: WatchHarness) -> None:
+        # 3 x 100 GiB of queue capacity against 168 GiB free, with a WAL that is
+        # not growing: nothing is at risk, so nothing is notified.
+        harness.free = 168 * GIB
+        for minute in range(0, 35, 5):
+            harness.run(exposition({"traces": 8 * 1024**2}, {"traces": minute}), at_minute=minute)
 
-        harness.run(exposition({"traces": 40 * GIB}), at_minute=0)
-        harness.run(exposition({"traces": 40 * GIB}), at_minute=5)
+        assert harness.system.calls == []
+        state = json.loads(harness.state_path.read_text(encoding="utf-8"))
+        assert state["notified"]["disk"] == "ok"
+
+    def test_free_space_below_the_floor_is_critical(self, harness: WatchHarness) -> None:
+        harness.free = 6 * GIB
+
+        harness.run(exposition({"traces": 512 * 1024**2}, {"traces": 1}))
 
         assert harness.system.messages == [
             (
-                "200 GiB free on the WAL volume, but the queues may still claim 260 GiB; "
-                "a long outage fills the disk first."
+                "Only 6.0 GiB free on the WAL volume, which holds 512 MiB of queued telemetry; "
+                "the edge cannot buffer an outage much longer."
+            )
+        ]
+        state = json.loads(harness.state_path.read_text(encoding="utf-8"))
+        assert state["notified"]["disk"] == "critical"
+
+    def test_growth_that_fills_the_disk_within_a_day_warns(self, harness: WatchHarness) -> None:
+        harness.free = 40 * GIB
+
+        for minute, queued in ((0, 0), (5, 1), (10, 1.5), (15, 2)):
+            harness.run(exposition({"traces": queued * GIB}), at_minute=minute)
+
+        assert harness.system.messages == [
+            (
+                "The WAL holds 2.0 GiB and grows 8.0 GiB/h; at that rate the 40.0 GiB free "
+                "on its volume runs out in about 5 h."
             )
         ]
 
-    def test_free_space_covering_the_headroom_is_quiet(self, harness: WatchHarness) -> None:
-        harness.free = 260 * GIB
+    def test_growth_that_leaves_more_than_a_day_is_quiet(self, harness: WatchHarness) -> None:
+        harness.free = 400 * GIB
 
-        harness.run(exposition({"traces": 40 * GIB}))
+        for minute, queued in ((0, 0), (5, 1), (10, 1.5), (15, 2)):
+            harness.run(exposition({"traces": queued * GIB}), at_minute=minute)
 
         assert harness.system.calls == []
+
+    def test_growth_seen_for_less_than_the_window_is_quiet(self, harness: WatchHarness) -> None:
+        harness.free = 40 * GIB
+
+        harness.run(exposition({}), at_minute=0)
+        harness.run(exposition({"traces": 2 * GIB}), at_minute=10)
+
+        assert harness.system.calls == []
+
+    def test_a_shrinking_backlog_restarts_the_measurement(self, harness: WatchHarness) -> None:
+        harness.free = 40 * GIB
+
+        harness.run(exposition({"traces": 2 * GIB}), at_minute=0)
+        harness.run(exposition({"traces": 3 * GIB}), at_minute=5)
+        harness.run(exposition({"traces": GIB}), at_minute=10)
+        harness.run(exposition({"traces": GIB + 64 * 1024**2}), at_minute=25)
+
+        assert harness.system.calls == []
+
+    def test_a_gap_between_runs_restarts_the_measurement(self, harness: WatchHarness) -> None:
+        harness.free = 40 * GIB
+
+        harness.run(exposition({}), at_minute=0)
+        harness.run(exposition({"traces": 8 * GIB}), at_minute=60)
+
+        assert harness.system.calls == []
+
+    def test_growth_that_stops_clears_the_warning(self, harness: WatchHarness) -> None:
+        harness.free = 40 * GIB
+        for minute, queued in ((0, 0), (5, 1), (10, 1.5), (15, 2)):
+            harness.run(exposition({"traces": queued * GIB}), at_minute=minute)
+
+        harness.run(exposition({"traces": GIB}), at_minute=20)
+
+        state = json.loads(harness.state_path.read_text(encoding="utf-8"))
+        assert state["notified"]["disk"] == "ok"
 
     def test_unreadable_free_space_is_reported_not_notified(self, harness: WatchHarness) -> None:
         harness.free = None

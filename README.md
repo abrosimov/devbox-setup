@@ -492,7 +492,7 @@ $EDITOR roles/devbox/local/.config/openbao-unseal/config.json
 make openbao-unseal-push   # or a full make personal
 ```
 
-The config keys are `ssh_host` (the address or `~/.ssh/config` alias whose host key is already in `~/.ssh/known_hosts`; SSH runs with `StrictHostKeyChecking=yes` and never learns a new key), `ssh_user`, the optional `ssh_port`, and `inventory_host` (the server's inventory host name, which names the Keychain item).
+The config keys are `ssh_host` (the address or `~/.ssh/config` alias whose host key is already in `~/.ssh/known_hosts`; SSH runs with `StrictHostKeyChecking=yes` and never learns a new key), `ssh_user`, the optional `ssh_port`, and `inventory_host` (the server's inventory host name, which names the Keychain item). SSH offers only the hybrid post-quantum key exchanges the server enforces (`KexAlgorithms=mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com`), so a server that stops offering them fails the run instead of falling back to a classical exchange.
 
 The first enabled run generates `~/.ssh/openbao_unseal_ed25519` (ed25519, no passphrase, mode 0600; never overwritten) and prints its public key. Add the contents of `~/.ssh/openbao_unseal_ed25519.pub` from each Mac to the server inventory variable `openbao_unseal_authorized_keys` and deploy the server. Then store the unseal key in the Keychain (prompted, so it never reaches the shell history):
 

@@ -939,11 +939,11 @@ print(encode(math.type(edge.summarise(DATA.text, {}).percent)))
 
         result = _summary_from_document(run_lua, STUCK_BODY, recorded.document)
 
-        assert recorded.notified == {"queue_fill": "ok", "stall": "warning", "disk": "warning"}
+        assert recorded.notified == {"queue_fill": "ok", "stall": "warning", "disk": "critical"}
         assert result == {
             "state": "ok",
             "percent": 0,
-            "level": "warning",
+            "level": "critical",
             "markers": ["stall", "disk"],
         }
 
@@ -962,7 +962,7 @@ print(encode(math.type(edge.summarise(DATA.text, {}).percent)))
     ) -> None:
         recorded = _watch_run(tmp_path, _stuck_runs(), free=0)
         assert recorded.document["last_run"] == WATCHER_CLOCK
-        assert recorded.notified == {"queue_fill": "ok", "stall": "warning", "disk": "warning"}
+        assert recorded.notified == {"queue_fill": "ok", "stall": "warning", "disk": "critical"}
 
         result = _summary_from_document(run_lua, STUCK_BODY, recorded.document, seconds_after=3600)
 
@@ -987,7 +987,7 @@ print(encode(math.type(edge.summarise(DATA.text, {}).percent)))
         )
 
         assert result["markers"] == markers
-        assert result["level"] == ("warning" if markers else "ok")
+        assert result["level"] == ("critical" if markers else "ok")
 
     def test_stale_verdicts_do_not_hide_a_full_queue(self, run_lua: RunLua, tmp_path: Path) -> None:
         recorded = _watch_run(tmp_path, _stuck_runs(), free=0)

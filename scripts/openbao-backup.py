@@ -117,7 +117,12 @@ class SecretIdStatus:
 @dataclass(frozen=True)
 class Finding:
     message: str
+    detail: str = ""
     notify: bool = True
+
+    @property
+    def log_text(self) -> str:
+        return f"{self.message} {self.detail}" if self.detail else self.message
 
 
 class Runner(Protocol):
@@ -329,36 +334,55 @@ def _parse_utc(path: Path, key: str, value: object) -> datetime:
 
 def assess_secret_id(status: SecretIdStatus, config: Config, now: datetime) -> list[Finding]:
     host = config.inventory_host
-    subject = f"The OpenBao automation secret ID of {host}"
+    subject = f"Automation secret ID of {host}"
     findings: list[Finding] = []
     if now - status.checked_at > timedelta(days=SECRET_ID_STATUS_MAX_AGE_DAYS):
         findings.append(
             Finding(
-                f"{subject} was last checked at {status.checked_at:{UTC_FORMAT}}, over "
-                f"{SECRET_ID_STATUS_MAX_AGE_DAYS} days ago: the backups have not been checking it."
+                f"Secret ID status of {host} is over {SECRET_ID_STATUS_MAX_AGE_DAYS} days old.",
+                f"It was last checked at {status.checked_at:{UTC_FORMAT}}: "
+                "the backups have not been checking it.",
             )
         )
-    rotate = (
-        f'In {config.checkout} run "{TASK} {BREAK_GLASS_TASK}", '
-        f'then "{TASK} {ROTATE_AUTOMATION_TASK} HOST={host}".'
-    )
+    # Each privileged task needs a fresh break-glass token, because each revokes it at the end.
+    reconcile = (BREAK_GLASS_TASK, f"{RECONCILE_POLICY_TASK} HOST={host}")
+    rotate = (BREAK_GLASS_TASK, f"{ROTATE_AUTOMATION_TASK} HOST={host}")
     if status.lookup_forbidden:
         findings.append(
             Finding(
-                f"The backup of {host} may not look up its automation secret ID. "
-                f'In {config.checkout} run "{TASK} {RECONCILE_POLICY_TASK} HOST={host}".'
+                f"Backup of {host} may not look up its secret ID: "
+                "reconcile the policy (steps in the log).",
+                _remedy(config, reconcile),
             )
         )
     elif status.expires_at is None:
-        findings.append(Finding(f"{subject} never expires. {rotate}"))
+        # Reconcile first: it pins the role's secret_id_ttl, so the rotated ID expires.
+        findings.append(
+            Finding(
+                f"{subject} never expires: "
+                "reconcile the policy, then rotate it (steps in the log).",
+                _remedy(config, reconcile + rotate),
+            )
+        )
     else:
         left = status.expires_at - now
-        expiry = f"{status.expires_at:{UTC_FORMAT}}"
+        expiry = f"It expires at {status.expires_at:{UTC_FORMAT}}. {_remedy(config, rotate)}"
         if left <= timedelta(0):
-            findings.append(Finding(f"{subject} expired at {expiry}. {rotate}"))
+            findings.append(
+                Finding(f"{subject} has expired: rotate it (steps in the log).", expiry)
+            )
         elif left <= timedelta(days=SECRET_ID_WARN_DAYS):
-            findings.append(Finding(f"{subject} expires {_in_days(left)}, at {expiry}. {rotate}"))
+            findings.append(
+                Finding(
+                    f"{subject} expires {_in_days(left)}: rotate it (steps in the log).", expiry
+                )
+            )
     return findings
+
+
+def _remedy(config: Config, tasks: Sequence[str]) -> str:
+    steps = ", then ".join(f'"{TASK} {task}"' for task in tasks)
+    return f"In {config.checkout} run {steps}."
 
 
 def _in_days(left: timedelta) -> str:
@@ -374,7 +398,7 @@ def secret_id_findings(path: Path, config: Config, now: datetime) -> list[Findin
         return [Finding(f"secret ID status not checked: {error}", notify=False)]
     except SecretIdStatusError as error:
         host = config.inventory_host
-        return [Finding(f"The OpenBao automation secret ID status of {host} is unusable: {error}")]
+        return [Finding(f"Secret ID status of {host} is unusable (reason in the log).", str(error))]
     return assess_secret_id(status, config, now)
 
 
@@ -465,15 +489,16 @@ def main(
     try:
         log = _open_log(log_path)
     except OSError as error:
-        subject = f"OpenBao backup of {config.inventory_host}"
-        return _report_unwritable_log(subject, log_path, error, notifier, stderr)
+        context = f"OpenBao backup of {config.inventory_host} did not run"
+        message = _unwritable_log_message(context, log_path, error)
+        return _report_unwritable_log(message, notifier, stderr)
     with log:
         _log_line(log, clock, prefix, f"start {' '.join(config.command)} in {config.checkout}")
         outcome = back_up(config, log, SubprocessRunner() if runner is None else runner)
         _log_line(log, clock, prefix, outcome.message)
         findings = secret_id_findings(status_path, config, utc_now())
         for finding in findings:
-            _log_line(log, clock, prefix, finding.message)
+            _log_line(log, clock, prefix, finding.log_text)
         for alert in _alerts(config, outcome, findings, log_path):
             _notify(notifier, alert, log, clock, prefix)
     return outcome.code
@@ -495,9 +520,14 @@ def _report_config_error(
     try:
         log = _open_log(log_path)
     except OSError as log_error:
-        # A Mac without the config stays silent, even when its log is unwritable.
-        alert_to = None if missing else notifier
-        return _report_unwritable_log("OpenBao backup", log_path, log_error, alert_to, stderr)
+        if missing:
+            # A Mac without the config stays silent, even when its log is unwritable.
+            reason = log_error.strerror or log_error
+            print(f"openbao-backup: cannot write the log {log_path}: {reason}", file=stderr)
+            return EXIT_FAILED
+        context = f"OpenBao backup config is invalid: {error}"
+        message = _unwritable_log_message(context, log_path, log_error)
+        return _report_unwritable_log(message, notifier, stderr)
     with log:
         _log_line(log, clock, "openbao-backup", str(error))
         if missing:
@@ -507,16 +537,16 @@ def _report_config_error(
     return EXIT_CONFIG
 
 
-def _report_unwritable_log(
-    subject: str, log_path: Path, error: OSError, notifier: Notifier | None, stderr: TextIO
-) -> int:
-    reason = f"cannot write the log {log_path}: {error.strerror or error}"
-    print(f"openbao-backup: {reason}", file=stderr)
-    if notifier is not None:
-        try:
-            notifier.notify(f"{subject}: {reason}.")
-        except NotificationError as notify_error:
-            print(f"openbao-backup: notification failed: {notify_error}", file=stderr)
+def _unwritable_log_message(context: str, log_path: Path, error: OSError) -> str:
+    return f"{context}; cannot write the log {log_path}: {error.strerror or error}."
+
+
+def _report_unwritable_log(message: str, notifier: Notifier, stderr: TextIO) -> int:
+    print(f"openbao-backup: {message}", file=stderr)
+    try:
+        notifier.notify(message)
+    except NotificationError as error:
+        print(f"openbao-backup: notification failed: {error}", file=stderr)
     return EXIT_FAILED
 
 

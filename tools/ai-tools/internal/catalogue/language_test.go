@@ -117,6 +117,8 @@ func (s *LanguageTestSuite) TestShebangs() {
 		{name: "bash through env -S", content: "#!/usr/bin/env -S bash -e\n", invalid: true},
 		{name: "bash through env with an assignment", content: "#!/usr/bin/env FOO=1 bash\n", invalid: true},
 		{name: "bash through env -i", content: "#!/usr/bin/env -i bash\n", invalid: true},
+		{name: "bash through env -S after a quoted assignment", content: "#!/usr/bin/env -S FOO='a b' bash\n", invalid: true},
+		{name: "bash through env -S as a quoted word", content: "#!/usr/bin/env -S \"bash\" -e\n", invalid: true},
 		{name: "perl with a version suffix", content: "#!/usr/bin/env perl5.36\n", invalid: true},
 		{name: "perl with a flag", content: "#!/usr/bin/perl -w\n", invalid: true},
 		{name: "ksh with a version suffix", content: "#!/bin/ksh93\n", invalid: true},

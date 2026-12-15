@@ -15,6 +15,7 @@ import stop_user_actions_guard as guard
 BIN_DIR = Path(__file__).resolve().parent
 CODEX_COPY = BIN_DIR.parents[1] / "dot_codex" / "bin" / "stop_user_actions_guard.py"
 FENCE = "```"
+RUNNABLE_INDEX_COMMAND = "go run github.com/abrosimov/devbox-setup/tools/ai-tools@latest index"
 # Russian cases live in a data file so this source stays ASCII (ruff RUF001).
 RU = json.loads(
     (BIN_DIR / "testdata" / "stop_user_actions_guard_ru.json").read_text(encoding="utf-8"),
@@ -104,7 +105,7 @@ class TestSectionCommandBlocks:
         assert "ai/tools/<area>/<slug>/" in reason
         assert "ai/tools/probes/<yyyy-mm>/<slug>/" in reason
         assert "tool.json" in reason
-        assert "ai-tools index" in reason
+        assert RUNNABLE_INDEX_COMMAND in reason
         assert "go.mod" not in reason
         assert "ai/scripts" not in reason
 

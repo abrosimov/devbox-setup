@@ -1,6 +1,8 @@
 package catalogue_test
 
 import (
+	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/stretchr/testify/suite"
@@ -37,6 +39,8 @@ func (s *LanguageTestSuite) TestLanguageField() {
 		{language: "csh", invalid: true},
 		{language: "tcsh", invalid: true},
 		{language: "perl", invalid: true},
+		{language: "perl5", invalid: true},
+		{language: "ksh93", invalid: true},
 		{language: "PERL", invalid: true},
 		{language: "pwsh", invalid: true},
 		{language: "powershell", invalid: true},
@@ -158,6 +162,33 @@ func (s *LanguageTestSuite) TestShebangLongerThanTheReadLimitStillIdentifiesTheI
 	s.Require().Equal([]string{toolPath("area/foo/entry")}, s.check())
 }
 
+func (s *LanguageTestSuite) TestSymlinkToAShellIsReportedAtTheLink() {
+	cases := []struct {
+		name   string
+		target func(dir string) string
+	}{
+		{name: "absolute path to sh", target: func(string) string { return "/bin/sh" }},
+		{name: "relative path to sh", target: func(dir string) string {
+			resolved, err := filepath.EvalSymlinks(dir)
+			s.Require().NoError(err)
+			rel, err := filepath.Rel(resolved, "/bin/sh")
+			s.Require().NoError(err)
+			return rel
+		}},
+		{name: "relative bash name", target: func(string) string { return "bash" }},
+	}
+	for _, tc := range cases {
+		s.Run(tc.name, func() {
+			s.addTool("area/foo", areaTool("foo"))
+			dir := filepath.Join(s.root, "ai", "tools", "area", "foo")
+			s.Require().NoError(os.Symlink(tc.target(dir), filepath.Join(dir, "run")))
+			s.git("add", "--", "ai/tools/area/foo/run")
+
+			s.Require().Equal([]string{toolPath("area/foo/run")}, s.check())
+		})
+	}
+}
+
 func (s *LanguageTestSuite) TestCommandInterpreters() {
 	cases := []struct {
 		name    string
@@ -203,6 +234,8 @@ func (s *LanguageTestSuite) TestCommandInterpreters() {
 		{name: "bash through env -a", argv: []string{"env", "-a", "name", "bash"}, invalid: true},
 		{name: "bash through env --block-signal", argv: []string{"env", "--block-signal", "bash"}, invalid: true},
 		{name: "bash through env --ignore-signal=SIG", argv: []string{"env", "--ignore-signal=INT", "bash"}, invalid: true},
+		{name: "bash through env -S with a single-quoted program", argv: []string{"env", "-S", "'bash' -c true"}, invalid: true},
+		{name: "bash through env -S with a double-quoted program", argv: []string{"env", "-S", "\"bash\" -c true"}, invalid: true},
 		{name: "bash through env -S with an option", argv: []string{"env", "-S", "-u HOME bash"}, invalid: true},
 		{name: "bash through env -S with an assignment", argv: []string{"env", "-S", "FOO=1 bash"}, invalid: true},
 		{name: "bash through env --split-string=", argv: []string{"env", "--split-string=bash -e"}, invalid: true},

@@ -305,7 +305,7 @@ def load_secret_id_status(path: Path) -> SecretIdStatus:
         message = f"{path} must hold a JSON object"
         raise SecretIdStatusError(message)
     lookup = document.get("lookup")
-    if lookup not in SECRET_ID_LOOKUPS:
+    if not isinstance(lookup, str) or lookup not in SECRET_ID_LOOKUPS:
         message = f"{path}: lookup must be one of {', '.join(sorted(SECRET_ID_LOOKUPS))}"
         raise SecretIdStatusError(message)
     if "expires_at" not in document:

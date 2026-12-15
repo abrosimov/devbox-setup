@@ -6,6 +6,10 @@ download, verification, retention) is `task providers:openbao:backup` in the ser
 repository's checkout; this script only reads the checkout and the inventory host from
 the local config, runs that task with a time limit and appends its output and result
 to the log. A Mac without the config does nothing.
+
+A failed run, an invalid config, a log that cannot be opened and every finding about the
+automation secret ID status that the server repository's backup writes next to the
+snapshots also raise a macOS notification.
 """
 
 from __future__ import annotations
@@ -20,7 +24,7 @@ import subprocess
 import sys
 import time
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol, TextIO
 
@@ -43,8 +47,22 @@ LOG_MAX_BYTES = 1_048_576
 CONFIG_KEYS = frozenset({"checkout", "inventory_host"})
 INVENTORY_HOST = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
 
+BREAK_GLASS_TASK = "providers:openbao:break-glass-root-token"
+ROTATE_AUTOMATION_TASK = "providers:openbao:rotate-automation-secret-id"
+RECONCILE_POLICY_TASK = "providers:openbao:reconcile-automation-policy"
+AUTOMATION_STATUS_FILE = "automation-secret-id.json"
+SECRET_ID_WARN_DAYS = 14
+SECRET_ID_STATUS_MAX_AGE_DAYS = 3
+SECRET_ID_LOOKUPS = frozenset({"ok", "forbidden"})
+UTC_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
+# Not datetime.UTC, which needs Python 3.11: the system interpreter is Python 3.9.
+UTC = timezone(timedelta(0))
+NOTIFICATION_TITLE = "OpenBao backup"
+NOTIFY_TIMEOUT_SECONDS = 5.0
+
 DEFAULT_CONFIG = "~/.config/openbao-backup/config.json"
 DEFAULT_LOG = "~/Library/Logs/openbao-backup.log"
+DEFAULT_BACKUPS = "~/Backups/openbao"
 
 
 class ConfigError(Exception):
@@ -52,6 +70,18 @@ class ConfigError(Exception):
 
 
 class ConfigMissingError(ConfigError):
+    pass
+
+
+class SecretIdStatusError(Exception):
+    pass
+
+
+class SecretIdStatusMissingError(SecretIdStatusError):
+    pass
+
+
+class NotificationError(Exception):
     pass
 
 
@@ -77,8 +107,64 @@ class Outcome:
     message: str
 
 
+@dataclass(frozen=True)
+class SecretIdStatus:
+    checked_at: datetime
+    lookup_forbidden: bool
+    expires_at: datetime | None
+
+
+@dataclass(frozen=True)
+class Finding:
+    message: str
+    detail: str = ""
+    notify: bool = True
+
+    @property
+    def log_text(self) -> str:
+        return f"{self.message} {self.detail}" if self.detail else self.message
+
+
 class Runner(Protocol):
     def run(self, argv: Sequence[str], *, cwd: Path, output: TextIO, timeout: float) -> int: ...
+
+
+class Notifier(Protocol):
+    def notify(self, message: str) -> None: ...
+
+
+class OsascriptNotifier:
+    def notify(self, message: str) -> None:
+        # The message travels as an argument, never as script text, so it cannot inject AppleScript.
+        argv = [
+            "/usr/bin/osascript",
+            "-e",
+            "on run argv",
+            "-e",
+            "display notification (item 1 of argv) with title (item 2 of argv)",
+            "-e",
+            "end run",
+            message,
+            NOTIFICATION_TITLE,
+        ]
+        try:
+            result = subprocess.run(
+                argv,
+                stdin=subprocess.DEVNULL,
+                capture_output=True,
+                text=True,
+                timeout=NOTIFY_TIMEOUT_SECONDS,
+                check=False,
+            )
+        except subprocess.TimeoutExpired as error:
+            reason = f"osascript timed out after {NOTIFY_TIMEOUT_SECONDS:g} s"
+            raise NotificationError(reason) from error
+        except OSError as error:
+            reason = f"cannot start osascript: {error.strerror or error}"
+            raise NotificationError(reason) from error
+        if result.returncode != 0:
+            reason = result.stderr.strip() or f"osascript exit code {result.returncode}"
+            raise NotificationError(reason)
 
 
 class SubprocessRunner:
@@ -208,6 +294,109 @@ def back_up(config: Config, log: TextIO, runner: Runner) -> Outcome:
     )
 
 
+def load_secret_id_status(path: Path) -> SecretIdStatus:
+    try:
+        document: object = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError as error:
+        message = f"no {path}"
+        raise SecretIdStatusMissingError(message) from error
+    except OSError as error:
+        message = f"cannot read {path}: {error.strerror or error}"
+        raise SecretIdStatusError(message) from error
+    except ValueError as error:
+        message = f"{path} is not valid JSON: {error}"
+        raise SecretIdStatusError(message) from error
+    if not isinstance(document, dict):
+        message = f"{path} must hold a JSON object"
+        raise SecretIdStatusError(message)
+    lookup = document.get("lookup")
+    if not isinstance(lookup, str) or lookup not in SECRET_ID_LOOKUPS:
+        message = f"{path}: lookup must be one of {', '.join(sorted(SECRET_ID_LOOKUPS))}"
+        raise SecretIdStatusError(message)
+    if "expires_at" not in document:
+        message = f"{path}: expires_at is missing"
+        raise SecretIdStatusError(message)
+    expires_at = document["expires_at"]
+    return SecretIdStatus(
+        checked_at=_parse_utc(path, "checked_at", document.get("checked_at")),
+        lookup_forbidden=lookup == "forbidden",
+        expires_at=None if expires_at is None else _parse_utc(path, "expires_at", expires_at),
+    )
+
+
+def _parse_utc(path: Path, key: str, value: object) -> datetime:
+    if isinstance(value, str):
+        with contextlib.suppress(ValueError):
+            return datetime.strptime(value, UTC_FORMAT).replace(tzinfo=UTC)
+    message = f"{path}: {key} must be a UTC time such as 2026-01-31T12:00:00Z"
+    raise SecretIdStatusError(message)
+
+
+def assess_secret_id(status: SecretIdStatus, config: Config, now: datetime) -> list[Finding]:
+    host = config.inventory_host
+    subject = f"Automation secret ID of {host}"
+    findings: list[Finding] = []
+    if now - status.checked_at > timedelta(days=SECRET_ID_STATUS_MAX_AGE_DAYS):
+        findings.append(
+            Finding(
+                f"Secret ID status of {host} is over {SECRET_ID_STATUS_MAX_AGE_DAYS} days old: "
+                "look for the failed runs in the log.",
+                f"It was last checked at {status.checked_at:{UTC_FORMAT}}: "
+                "the backups have not been checking it.",
+            )
+        )
+    # Each privileged task needs a fresh break-glass token, because each revokes it at the end.
+    # Every step names HOST: the server repository's tasks otherwise default to another server.
+    break_glass = f"{BREAK_GLASS_TASK} HOST={host}"
+    reconcile = (break_glass, f"{RECONCILE_POLICY_TASK} HOST={host}")
+    rotate = (break_glass, f"{ROTATE_AUTOMATION_TASK} HOST={host}")
+    if status.lookup_forbidden:
+        findings.append(
+            Finding(
+                f"Backup of {host} may not look up its secret ID: reconcile the policy.",
+                _remedy(config, reconcile),
+            )
+        )
+    elif status.expires_at is None:
+        # Reconcile first: it pins the role's secret_id_ttl, so the rotated ID expires.
+        findings.append(
+            Finding(
+                f"{subject} never expires: reconcile the policy, then rotate it.",
+                _remedy(config, reconcile + rotate),
+            )
+        )
+    else:
+        left = status.expires_at - now
+        expiry = f"It expires at {status.expires_at:{UTC_FORMAT}}. {_remedy(config, rotate)}"
+        if left <= timedelta(0):
+            findings.append(Finding(f"{subject} has expired: rotate it.", expiry))
+        elif left <= timedelta(days=SECRET_ID_WARN_DAYS):
+            findings.append(Finding(f"{subject} expires {_in_days(left)}: rotate it.", expiry))
+    return findings
+
+
+def _remedy(config: Config, tasks: Sequence[str]) -> str:
+    steps = ", then ".join(f'"{TASK} {task}"' for task in tasks)
+    return f"In {config.checkout} run {steps}."
+
+
+def _in_days(left: timedelta) -> str:
+    if left.days == 0:
+        return "in less than a day"
+    return f"in {left.days} day" if left.days == 1 else f"in {left.days} days"
+
+
+def secret_id_findings(path: Path, config: Config, now: datetime) -> list[Finding]:
+    try:
+        status = load_secret_id_status(path)
+    except SecretIdStatusMissingError as error:
+        return [Finding(f"secret ID status not checked: {error}", notify=False)]
+    except SecretIdStatusError as error:
+        host = config.inventory_host
+        return [Finding(f"Secret ID status of {host} is unusable.", str(error))]
+    return assess_secret_id(status, config, now)
+
+
 def rotate_log(path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     try:
@@ -221,12 +410,34 @@ def _timestamp() -> str:
     return datetime.now().astimezone().isoformat(timespec="seconds")
 
 
+def _utc_now() -> datetime:
+    return datetime.now(UTC)
+
+
+def _log_line(log: TextIO, clock: Callable[[], str], prefix: str, message: str) -> None:
+    log.write(f"{clock()} {prefix}: {message}\n")
+
+
+def _notify(
+    notifier: Notifier, message: str, log: TextIO, clock: Callable[[], str], prefix: str
+) -> None:
+    try:
+        notifier.notify(message)
+    except NotificationError as error:
+        _log_line(log, clock, prefix, f"notification failed: {error}")
+
+
 def _parse_arguments(argv: Sequence[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Back up the remote OpenBao server with the server repository's task."
     )
     parser.add_argument("--config", default=DEFAULT_CONFIG)
     parser.add_argument("--log", default=DEFAULT_LOG)
+    parser.add_argument(
+        "--backups",
+        default=DEFAULT_BACKUPS,
+        help="directory the server repository's backup writes one sub-directory per host into",
+    )
     parser.add_argument(
         "--check-config",
         action="store_true",
@@ -239,17 +450,20 @@ def main(
     argv: Sequence[str] | None = None,
     *,
     runner: Runner | None = None,
+    notifier: Notifier | None = None,
     clock: Callable[[], str] = _timestamp,
+    utc_now: Callable[[], datetime] = _utc_now,
     stdout: TextIO = sys.stdout,
     stderr: TextIO = sys.stderr,
 ) -> int:
     arguments = _parse_arguments(argv)
-    config_path = _expand_user(arguments.config)
-    log_path = _expand_user(arguments.log)
-    if config_path is None or log_path is None:
-        value = arguments.config if config_path is None else arguments.log
-        print(f"openbao-backup: cannot expand {value}: no such user", file=stderr)
+    values = (arguments.config, arguments.log, arguments.backups)
+    config_path, log_path, backups_path = (_expand_user(value) for value in values)
+    if config_path is None or log_path is None or backups_path is None:
+        unexpanded = next(value for value in values if _expand_user(value) is None)
+        print(f"openbao-backup: cannot expand {unexpanded}: no such user", file=stderr)
         return EXIT_CONFIG
+    notifier = OsascriptNotifier() if notifier is None else notifier
     try:
         config = load_config(config_path)
         if arguments.check_config:
@@ -258,10 +472,7 @@ def main(
         if arguments.check_config:
             print(f"openbao-backup: {error}", file=stderr)
             return EXIT_CONFIG
-        rotate_log(log_path)
-        with log_path.open("a", encoding="utf-8") as log:
-            log.write(f"{clock()} openbao-backup: {error}\n")
-        return EXIT_OK if isinstance(error, ConfigMissingError) else EXIT_CONFIG
+        return _report_config_error(error, log_path, notifier, clock, stderr)
     if arguments.check_config:
         print(
             f"openbao-backup: config ok ({config.inventory_host} from {config.checkout})",
@@ -269,12 +480,79 @@ def main(
         )
         return EXIT_OK
     prefix = f"openbao-backup {config.inventory_host}"
-    rotate_log(log_path)
-    with log_path.open("a", encoding="utf-8") as log:
-        log.write(f"{clock()} {prefix}: start {' '.join(config.command)} in {config.checkout}\n")
+    status_path = backups_path / config.inventory_host / AUTOMATION_STATUS_FILE
+    try:
+        log = _open_log(log_path)
+    except OSError as error:
+        context = f"OpenBao backup of {config.inventory_host} did not run"
+        message = _unwritable_log_message(context, log_path, error)
+        return _report_unwritable_log(message, notifier, stderr)
+    with log:
+        _log_line(log, clock, prefix, f"start {' '.join(config.command)} in {config.checkout}")
         outcome = back_up(config, log, SubprocessRunner() if runner is None else runner)
-        log.write(f"{clock()} {prefix}: {outcome.message}\n")
+        _log_line(log, clock, prefix, outcome.message)
+        findings = secret_id_findings(status_path, config, utc_now())
+        for finding in findings:
+            _log_line(log, clock, prefix, finding.log_text)
+        for alert in _alerts(config, outcome, findings, log_path):
+            _notify(notifier, alert, log, clock, prefix)
     return outcome.code
+
+
+def _open_log(path: Path) -> TextIO:
+    rotate_log(path)
+    return path.open("a", encoding="utf-8")
+
+
+def _report_config_error(
+    error: ConfigError,
+    log_path: Path,
+    notifier: Notifier,
+    clock: Callable[[], str],
+    stderr: TextIO,
+) -> int:
+    missing = isinstance(error, ConfigMissingError)
+    try:
+        log = _open_log(log_path)
+    except OSError as log_error:
+        if missing:
+            # A Mac without the config stays silent, even when its log is unwritable.
+            reason = log_error.strerror or log_error
+            print(f"openbao-backup: cannot write the log {log_path}: {reason}", file=stderr)
+            return EXIT_FAILED
+        context = f"OpenBao backup config is invalid: {error}"
+        message = _unwritable_log_message(context, log_path, log_error)
+        return _report_unwritable_log(message, notifier, stderr)
+    with log:
+        _log_line(log, clock, "openbao-backup", str(error))
+        if missing:
+            return EXIT_OK
+        message = f"The OpenBao backup config is invalid: {error}. See {log_path}."
+        _notify(notifier, message, log, clock, "openbao-backup")
+    return EXIT_CONFIG
+
+
+def _unwritable_log_message(context: str, log_path: Path, error: OSError) -> str:
+    return f"{context}; cannot write the log {log_path}: {error.strerror or error}."
+
+
+def _report_unwritable_log(message: str, notifier: Notifier, stderr: TextIO) -> int:
+    print(f"openbao-backup: {message}", file=stderr)
+    try:
+        notifier.notify(message)
+    except NotificationError as error:
+        print(f"openbao-backup: notification failed: {error}", file=stderr)
+    return EXIT_FAILED
+
+
+def _alerts(
+    config: Config, outcome: Outcome, findings: Sequence[Finding], log_path: Path
+) -> list[str]:
+    alerts = [f"{finding.message} See {log_path}." for finding in findings if finding.notify]
+    if outcome.code != EXIT_OK:
+        failure = f"OpenBao backup of {config.inventory_host}: {outcome.message}."
+        alerts.insert(0, f"{failure} See {log_path}.")
+    return alerts
 
 
 if __name__ == "__main__":

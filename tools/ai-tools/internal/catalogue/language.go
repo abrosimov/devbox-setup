@@ -5,8 +5,10 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"os"
 	"path"
+	"path/filepath"
 	"strings"
 )
 
@@ -15,6 +17,7 @@ const shebangReadLimit = 256
 const (
 	envShortOptionsWithValue = "CLPSUau"
 	envSplitString           = 'S'
+	envSplitWhitespace       = " \t\n\v\f\r"
 )
 
 var (
@@ -34,18 +37,23 @@ var (
 		"block-signal": 0, "default-signal": 0, "ignore-signal": 0, "list-signal-handling": 0,
 		"ignore-environment": 0, "null": 0, "debug": 0, "help": 0, "version": 0,
 	}
+	envControlEscapes = map[byte]byte{'f': '\f', 'n': '\n', 'r': '\r', 't': '\t', 'v': '\v'}
 )
 
 func forbiddenLanguage(language string) bool {
-	name := strings.ToLower(strings.TrimSpace(language))
+	name := programName(strings.TrimSpace(language))
 	return name == "shell" || forbiddenInterpreters[name]
 }
 
-// interpreterOf names the program an argument vector or shebang starts, looking through env,
-// and strips version suffixes so that perl5.36 and ksh93 are recognised.
+// programName strips a version suffix, so that perl5.36 and ksh93 are recognised.
+func programName(name string) string {
+	return strings.TrimRight(strings.ToLower(name), "0123456789.")
+}
+
+// interpreterOf names the program an argument vector or shebang starts, looking through env.
 func interpreterOf(argv []string) string {
 	for len(argv) > 0 {
-		name := strings.TrimRight(strings.ToLower(path.Base(argv[0])), "0123456789.")
+		name := programName(path.Base(argv[0]))
 		if name != "env" {
 			return name
 		}
@@ -85,10 +93,74 @@ func envCommand(args []string) []string {
 			value, args = args[0], args[1:]
 		}
 		if option == envSplitString {
-			args = append(strings.Fields(value), args...)
+			args = append(splitEnvString(value), args...)
 		}
 	}
 	return nil
+}
+
+// splitEnvString splits a -S value as GNU env does, leaving ${NAME} unexpanded. Strings GNU env
+// rejects are split leniently instead, so that a malformed string cannot hide a program name.
+func splitEnvString(s string) []string {
+	var (
+		args  []string
+		arg   strings.Builder
+		inArg bool
+		quote byte
+	)
+	endArg := func() {
+		if inArg {
+			args = append(args, arg.String())
+			arg.Reset()
+			inArg = false
+		}
+	}
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		switch {
+		case quote == '\'' && c == '\\' && i+1 < len(s) && (s[i+1] == '\\' || s[i+1] == '\''):
+			i++
+			arg.WriteByte(s[i])
+		case quote != 0 && c == quote:
+			quote = 0
+		case quote == '\'':
+			arg.WriteByte(c)
+		case quote == 0 && (c == '\'' || c == '"'):
+			quote = c
+			inArg = true
+		case quote == 0 && strings.IndexByte(envSplitWhitespace, c) >= 0:
+			endArg()
+		case quote == 0 && c == '#' && !inArg:
+			return args
+		case c == '\\':
+			if i+1 == len(s) {
+				continue
+			}
+			i++
+			switch e := s[i]; e {
+			case '_':
+				if quote == 0 {
+					endArg()
+					continue
+				}
+				arg.WriteByte(' ')
+			case 'c':
+				endArg()
+				return args
+			default:
+				if control, ok := envControlEscapes[e]; ok {
+					e = control
+				}
+				arg.WriteByte(e)
+			}
+			inArg = true
+		default:
+			arg.WriteByte(c)
+			inArg = true
+		}
+	}
+	endArg()
+	return args
 }
 
 func envShortOption(cluster string) (option byte, value string, attached bool) {
@@ -135,6 +207,15 @@ func checkLanguageOnDisk(root string, files []string, problems *problemSet) {
 			problems.add(repoPath(f), ext+" files are not allowed: shell and Perl are forbidden under "+ToolsDir)
 			continue
 		}
+		target, err := linkTarget(diskPath(root, f))
+		if err != nil {
+			problems.add(repoPath(f), err.Error())
+			continue
+		}
+		if forbiddenInterpreters[programName(filepath.Base(target))] {
+			problems.add(repoPath(f), "links to "+target+": shell and Perl are forbidden under "+ToolsDir)
+			continue
+		}
 		interpreter, err := shebangInterpreter(diskPath(root, f))
 		if err != nil {
 			problems.add(repoPath(f), err.Error())
@@ -144,6 +225,21 @@ func checkLanguageOnDisk(root string, files []string, problems *problemSet) {
 			problems.add(repoPath(f), "shebang runs "+interpreter+": shell and Perl are forbidden under "+ToolsDir)
 		}
 	}
+}
+
+func linkTarget(file string) (string, error) {
+	info, err := os.Lstat(file)
+	if err != nil {
+		return "", fmt.Errorf("inspecting file: %w", err)
+	}
+	if info.Mode()&fs.ModeSymlink == 0 {
+		return "", nil
+	}
+	target, err := os.Readlink(file)
+	if err != nil {
+		return "", fmt.Errorf("reading link: %w", err)
+	}
+	return target, nil
 }
 
 func shebangInterpreter(file string) (string, error) {

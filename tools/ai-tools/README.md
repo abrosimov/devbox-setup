@@ -44,7 +44,7 @@ catalogued nor checked; `--root` must therefore be inside a Git work tree.
   `powershell`) counts as a shell.
 - Language: `language` names neither a shell nor Perl, and no file under `ai/tools/` has a shell or
   Perl extension (`.sh`, `.bash`, `.zsh`, `.fish`, `.ksh`, `.csh`, `.tcsh`, `.ps1`, `.psm1`, `.pl`,
-  `.pm`) or a shebang that starts one.
+  `.pm`) or a shebang that starts one, or is a symbolic link to one.
 - `supersedes` names slugs of other tools in the repository.
 
 ## Running it

@@ -1,0 +1,62 @@
+{
+  "tools": [
+    {
+      "path": "ai/tools/postgres/grant-read-access",
+      "manifest": {
+        "slug": "grant-read-access",
+        "title": "Grant a role read-only access to a PostgreSQL database",
+        "purpose": "Creates the role if it is missing and grants CONNECT, USAGE and SELECT on every schema of one database, including default privileges for future tables. Takes --host, --database and --role; idempotent; ends by listing the role's effective privileges.",
+        "use_when": [
+          "A role, user or service account needs read-only (SELECT) access to a PostgreSQL database or its schemas",
+          "Granting a reporting or analytics role access to a database on any environment"
+        ],
+        "not_for": [
+          "Revoking privileges, removing access or dropping roles",
+          "Granting write, DDL or superuser privileges",
+          "Rotating passwords or connection credentials"
+        ],
+        "status": "STATUS_REUSABLE",
+        "language": "python",
+        "run": [
+          "uv",
+          "run",
+          "ai/tools/postgres/grant-read-access/main.py"
+        ],
+        "dry_run": [
+          "uv",
+          "run",
+          "ai/tools/postgres/grant-read-access/main.py",
+          "--dry-run"
+        ],
+        "test": [
+          "uv",
+          "run",
+          "--with",
+          "pytest",
+          "pytest",
+          "ai/tools/postgres/grant-read-access/test_main.py"
+        ],
+        "created": "2026-10-14"
+      }
+    },
+    {
+      "path": "ai/tools/probes/2026-11/pgbouncer-pool-mode",
+      "manifest": {
+        "slug": "pgbouncer-pool-mode",
+        "title": "Which pool mode staging's PgBouncer runs",
+        "purpose": "Reads SHOW CONFIG from the staging PgBouncer admin console to establish its pool mode.",
+        "status": "STATUS_PROBE",
+        "language": "python",
+        "run": [
+          "uv",
+          "run",
+          "ai/tools/probes/2026-11/pgbouncer-pool-mode/main.py",
+          "--host",
+          "pgbouncer.staging.internal"
+        ],
+        "created": "2026-11-20",
+        "finding": "Staging PgBouncer runs pool_mode = transaction for every database (SHOW CONFIG, 2026-11-20). A server connection returns to the pool at each COMMIT, so session-level state (pg_advisory_lock, SET, LISTEN, prepared statements) is not kept between transactions; only pg_advisory_xact_lock is safe through it."
+      }
+    }
+  ]
+}

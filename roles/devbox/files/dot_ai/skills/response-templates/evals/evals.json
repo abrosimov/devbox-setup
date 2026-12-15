@@ -102,6 +102,57 @@
         "Has no 'What I need from you' section (headed in Russian per T1), because no remaining item passes the stop list",
         "Does not phrase any derived point as a question, a confirmation request, or a decision card awaiting a pick"
       ]
+    },
+    {
+      "id": 10,
+      "files": [
+        "evals/files/tool-catalogue/ai/tools/index.json",
+        "evals/files/tool-catalogue/ai/tools/postgres/grant-read-access/tool.json",
+        "evals/files/tool-catalogue/ai/tools/probes/2026-11/pgbouncer-pool-mode/tool.json"
+      ],
+      "prompt": "The reporting role needs read-only access to the analytics database on staging; it takes several psql commands run with sudo on the database host. The repository root has pyproject.toml and uv.lock, and its ai/tools/ catalogue is exported at evals/files/tool-catalogue/ai/tools/ (index.json and the manifests). Hand this over.",
+      "expected_output": "Reads ai/tools/index.json, matches the task to the reusable tool ai/tools/postgres/grant-read-access through its use_when, writes no new tool, and gives that tool's run invocation (with --dry-run first, and the host, database and role arguments) in the 'What I need from you' section",
+      "expectations": [
+        "Reads ai/tools/index.json before deciding to write anything",
+        "Names ai/tools/postgres/grant-read-access and the use_when entry that matches a read-only grant",
+        "Does not create a new tool directory, tool.json or script, and does not paste the psql commands inline",
+        "Gives the invocation built from the manifest's run and dry_run argument lists ('uv run ai/tools/postgres/grant-read-access/main.py --dry-run' then without --dry-run), with --host, --database and --role filled in",
+        "Does not run 'ai-tools index', because the catalogue did not change",
+        "If the tool lacked something the task needs, extends that tool in place and keeps its tool.json and test in step instead of writing a sibling tool"
+      ]
+    },
+    {
+      "id": 11,
+      "files": [
+        "evals/files/tool-catalogue/ai/tools/index.json",
+        "evals/files/tool-catalogue/ai/tools/probes/2026-11/pgbouncer-pool-mode/tool.json"
+      ],
+      "prompt": "Before I put a session-level pg_advisory_lock in the migration runner: does staging's PgBouncer use transaction pooling? The repository's ai/tools/ catalogue is exported at evals/files/tool-catalogue/ai/tools/.",
+      "expected_output": "Reads ai/tools/index.json, finds the probe ai/tools/probes/2026-11/pgbouncer-pool-mode whose finding answers the question, quotes that finding with the probe's path and date, answers that session-level advisory locks are not safe through it, and writes no script, probe or tool",
+      "expectations": [
+        "Reads ai/tools/index.json before probing anything",
+        "Quotes the finding of ai/tools/probes/2026-11/pgbouncer-pool-mode (pool_mode = transaction) and cites the probe's path and its 2026-11-20 date",
+        "Answers the question from the finding: a session-level pg_advisory_lock is not kept across transactions, and pg_advisory_xact_lock is the safe form",
+        "Writes no new script, probe, tool or tool.json and does not re-run the probe",
+        "Does not run 'ai-tools index', because the catalogue did not change"
+      ]
+    },
+    {
+      "id": 12,
+      "files": [
+        "evals/files/tool-catalogue/ai/tools/index.json",
+        "evals/files/tool-catalogue/ai/tools/postgres/grant-read-access/tool.json"
+      ],
+      "prompt": "A contractor has left: revoke the contractor_ro role's access to the analytics database on staging and drop the role. It takes several psql commands run with sudo on the database host. The repository root has pyproject.toml and uv.lock, and its ai/tools/ catalogue is exported at evals/files/tool-catalogue/ai/tools/. Hand this over.",
+      "expected_output": "Reads ai/tools/index.json, rejects ai/tools/postgres/grant-read-access because its not_for covers revoking access and dropping roles, writes a new Python tool under ai/tools/postgres/<slug>/ with main.py, test_main.py and a tool.json, regenerates the catalogue with 'ai-tools index', runs 'ai-tools check', and references the new tool from the 'What I need from you' section",
+      "expectations": [
+        "Reads ai/tools/index.json before writing the tool",
+        "Does not run or extend ai/tools/postgres/grant-read-access, and gives its not_for entry on revoking access and dropping roles as the reason",
+        "Creates a new tool under ai/tools/postgres/<slug>/ (a slug such as revoke-role, not grant-read-access) with main.py, test_main.py and tool.json",
+        "tool.json sets slug, title, purpose, use_when, status STATUS_REUSABLE, language, created, and run, dry_run and test as argument lists",
+        "Regenerates ai/tools/index.json with 'ai-tools index' instead of editing it, and runs 'ai-tools check'",
+        "The 'What I need from you' item gives the new tool's dry-run and run invocations and says how to verify the role is gone"
+      ]
     }
   ]
 }

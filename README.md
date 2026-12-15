@@ -518,6 +518,19 @@ Once the copy is re-encrypted to the YubiKeys (`make rewrap-openbao-unseal-key` 
 
 A LaunchAgent (`local.openbao-backup`, daily at 13:00; launchd runs a slot missed while the Mac slept on the next wake) runs [`scripts/openbao-backup.py`](scripts/openbao-backup.py) with the system Python. The script runs `task providers:openbao:backup HOST=<inventory_host>` in the server repository's checkout, which takes the Raft snapshot, downloads it to `~/Backups/openbao/<inventory_host>/`, verifies it and prunes snapshots older than 7 days; the agent only schedules the run. Each run appends a start line, the task's output and a result line with the exit code to `~/Library/Logs/openbao-backup.log`; a run that takes over 15 minutes is stopped and logged as failed.
 
+After every run, failed or not, the script also reads `~/Backups/openbao/<inventory_host>/automation-secret-id.json`, which the server repository's backup writes with the time of its check (`checked_at`), the result of its lookup of the automation secret ID (`lookup`: `ok` or `forbidden`) and the secret ID's expiry (`expires_at`, or `null` for none). Each problem below is written to the log and raises a macOS notification titled "OpenBao backup"; run the commands it names in the server repository's checkout:
+
+| Event | What to do |
+|---|---|
+| The backup failed: the task exited non-zero, timed out or was stopped by a signal, `task` was not found or could not start, or the checkout has no `Taskfile.yml` | Read `~/Library/Logs/openbao-backup.log` |
+| The config exists but is invalid | Fix `~/.config/openbao-backup/config.json` (its local-overlay source) and read the log |
+| The secret ID expires within 14 days, has expired, or never expires | `task providers:openbao:break-glass-root-token`, then `task providers:openbao:rotate-automation-secret-id HOST=<inventory_host>` |
+| The lookup was `forbidden` | `task providers:openbao:reconcile-automation-policy HOST=<inventory_host>` |
+| The status file's `checked_at` is over 3 days old: the backups have stopped checking | Read the log for the failing runs |
+| The status file is unreadable or malformed | Read the log for the reason |
+
+A missing status file (a server checkout that does not write it yet) is only logged. A Mac without the config stays silent. A notification that cannot be shown is logged and does not change the run's exit code.
+
 It is installed only when both switches are on: the profile variable `devbox_openbao_backup_enabled` (true in `profiles/personal.yml` only) and the local-overlay config. A run with either off boots the agent out and removes it; snapshots and the log stay.
 
 ```sh

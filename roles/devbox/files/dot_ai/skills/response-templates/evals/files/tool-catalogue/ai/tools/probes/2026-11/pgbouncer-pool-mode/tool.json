@@ -1,0 +1,10 @@
+{
+  "slug": "pgbouncer-pool-mode",
+  "title": "Which pool mode staging's PgBouncer runs",
+  "purpose": "Reads SHOW CONFIG from the staging PgBouncer admin console to establish its pool mode.",
+  "status": "STATUS_PROBE",
+  "language": "python",
+  "run": ["uv", "run", "ai/tools/probes/2026-11/pgbouncer-pool-mode/main.py", "--host", "pgbouncer.staging.internal"],
+  "created": "2026-11-20",
+  "finding": "Staging PgBouncer runs pool_mode = transaction for every database (SHOW CONFIG, 2026-11-20). A server connection returns to the pool at each COMMIT, so session-level state (pg_advisory_lock, SET, LISTEN, prepared statements) is not kept between transactions; only pg_advisory_xact_lock is safe through it."
+}

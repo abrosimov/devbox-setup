@@ -228,6 +228,32 @@ jobs:
       - name: Bar edge item against the pinned edge
         run: make test-edge-bar-e2e ENGINES=otelbox-edge
 
+  # The ai-tools module and this repository's ai/tools/ catalogue: module tests,
+  # the catalogue check, every tool's declared test, and the committed proto
+  # bindings against a fresh generation.
+  ai-tools:
+    name: ai-tools
+    runs-on: ubuntu-latest
+    # ai-tools test sets no per-tool timeout; a hung tool test stops here.
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: tools/ai-tools/go.mod
+          cache-dependency-path: tools/ai-tools/go.sum
+
+      - name: Module tests, catalogue check and tool tests
+        run: make test-ai-tools
+
+      # buf needs a newer Go than the module's go directive; setup-go exports
+      # GOTOOLCHAIN=local, so let this step fetch the toolchain buf declares.
+      - name: Proto bindings are current
+        env:
+          GOTOOLCHAIN: auto
+        run: make check-ai-tools-generated
+
   # Scans the commits this change adds for secrets.
   gitleaks:
     name: gitleaks
@@ -241,7 +267,7 @@ jobs:
   required:
     name: required
     if: always()
-    needs: [lint, validate, test, hook-projects, langfuse-e2e, gitleaks]
+    needs: [lint, validate, test, hook-projects, langfuse-e2e, ai-tools, gitleaks]
     runs-on: ubuntu-latest
     steps:
       - name: All jobs passed

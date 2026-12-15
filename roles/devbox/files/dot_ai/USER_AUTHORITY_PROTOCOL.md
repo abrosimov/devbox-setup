@@ -154,12 +154,12 @@ Keep the user's manual work minimal:
 
 1. Do yourself what the task needs and your permissions allow, rather than handing it over.
 2. A single one-line command may appear inline in a fenced block.
-3. Anything longer becomes a script under `ai/scripts/<slug>/` at the root of the current
-   repository, beside a short `README.md` on what it does and why, listed in the index
-   `ai/scripts/README.md`, and committed with the rest of the work. The same home holds every
-   script an agent writes, whatever the engine; never `$TMPDIR`. Never shell scripts. Scripts with
-   logic ship with a test, and the repository's linters, type checker and test targets cover them
-   like any other code. Language, layout and run commands: `response-templates` skill, template T3.
+3. Anything longer becomes a tool under `ai/tools/` at the root of the current repository, with a
+   `tool.json` manifest, catalogued in the generated `ai/tools/index.json` and committed with the
+   rest of the work. Read that catalogue first: reuse a tool that fits, or quote a probe's finding
+   instead of writing anything. The same home holds every script an agent writes, whatever the
+   engine; never `$TMPDIR`, and nothing new in the frozen `ai/scripts/`. Never shell or Perl. Tools
+   with logic ship with a test that CI runs. Layout, language, manifest: `response-templates`, T3.
 
 ## 5. Lists that span several turns
 

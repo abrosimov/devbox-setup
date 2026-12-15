@@ -1,12 +1,13 @@
 // Command ensures every line in targetLines is present in a text file.
 //
-// Template for ai/scripts/<slug>/main.go. Replace the planning,
+// Template for ai/tools/<area>/<slug>/main.go. Replace the planning,
 // execution and verification bodies with the real task, keeping the shape:
 // plan (pure, tested) -> print plan -> execute unless -dry-run -> verify.
-// Add ai/scripts/<slug>/README.md and a line in ai/scripts/README.md.
+// Add ai/tools/<area>/<slug>/tool.json, then regenerate ai/tools/index.json
+// with `ai-tools index`.
 //
-// Run:  go run ./ai/scripts/<slug> [-dry-run] -file PATH
-// Test: go test ./ai/scripts/<slug>
+// Run:  go run ./ai/tools/<area>/<slug> [-dry-run] -file PATH
+// Test: go test ./ai/tools/<area>/<slug>
 package main
 
 import (

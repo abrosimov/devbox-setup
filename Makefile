@@ -143,6 +143,7 @@ endif
        git-identity git-identity-ensure \
        secrets-ready secrets-init sudo-reseed ssh-passphrase-reseed otelbox-edge-config otelbox-edge-test \
        langfuse-config \
+       test-ai-tools check-ai-tools-generated \
        pub-preflight pub-e2e \
        list-skills list-agents audit-budget \
        audit audit-brewfile audit-brewfile-all audit-taps untap-stale \
@@ -518,6 +519,24 @@ test-ai-scripts: $(DEV_SENTINEL) ## Pytest for agent-written scripts (ai/scripts
 	@set -e; for d in $(AI_SCRIPT_SLUGS); do \
 	  $(DEV_BIN)/pytest $$d -q; \
 	done
+
+# ai-tools is a standalone Go module (own go.mod) that every repository's CI can
+# run at a tag; here it is tested, then checks this repository's own ai/tools/
+# catalogue and runs each tool's declared test, whatever the tool's language.
+AI_TOOLS_DIR := tools/ai-tools
+
+test-ai-tools: ## ai-tools module tests, then check and test this repository's ai/tools/ catalogue
+	@go -C $(AI_TOOLS_DIR) vet ./...
+	@go -C $(AI_TOOLS_DIR) test -race ./...
+	@go -C $(AI_TOOLS_DIR) run . check --root $(CURDIR)
+	@go -C $(AI_TOOLS_DIR) run . test --root $(CURDIR)
+
+# The bindings are committed because `go run <module>@<version>` cannot run
+# go generate; this fails when they no longer match the proto.
+check-ai-tools-generated: ## Regenerate the ai-tools proto bindings and fail if they changed
+	@go -C $(AI_TOOLS_DIR) generate ./...
+	@git diff --exit-code -- $(AI_TOOLS_DIR)/gen
+	@test -z "$$(git status --porcelain -- $(AI_TOOLS_DIR)/gen)" || { git status --short -- $(AI_TOOLS_DIR)/gen; echo "uncommitted generated files under $(AI_TOOLS_DIR)/gen" >&2; exit 1; }
 
 test-deploy: $(DEV_SENTINEL) ## Pytest for dotfile-deploy structure (karabiner assets, hook interpreters, …)
 	@$(DEV_BIN)/pytest tests/deploy -q

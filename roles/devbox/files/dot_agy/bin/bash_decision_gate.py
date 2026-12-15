@@ -18,11 +18,12 @@ Three phases:
       nested in command substitutions, process substitutions, and the
       argument of ``bash -c`` recursively parsed), five checks:
         (a) interpreter inline-exec (python -c, eval, ...) → deny
-            with hint pointing at ai/scripts/<slug>/
+            with hint pointing at ai/tools/<area>/<slug>/ and its tool.json
         (b) shell inline-exec (bash -c) → recursive bashlex.parse on
             the inner script; inner failures propagate
         (c) system-protected path (~/.ssh, /etc/shadow, *.pem) → deny
-        (d) audit-dir protection — deleting/overwriting
+        (d) audit-dir protection — deleting/moving/overwriting
+            <repository root>/ai/tools/** or the frozen
             <repository root>/ai/scripts/** → deny
         (e) write-escape — known write commands targeting paths outside
             (effective_cwd, allowed_dirs, /tmp, $TMPDIR) → deny
@@ -185,6 +186,7 @@ SECRET_GLOBS: Final[tuple[str, ...]] = (
 )
 
 AUDIT_DIR_REL: Final[str] = "ai/scripts"
+TOOLS_DIR_REL: Final[str] = "ai/tools"
 
 # Commands whose argv targets are paths and which mutate the filesystem.
 # Conservative: known writes only; unknown commands skip (e) and fall through
@@ -781,11 +783,18 @@ def evaluate_phase1_legacy(cmd: str) -> _Phase1LegacyDecision:
 # ============================================================
 
 
+_NEW_TOOL_HINT: Final[str] = (
+    "A new tool goes in ai/tools/<area>/<slug>/ at the repository root, or "
+    "ai/tools/probes/<yyyy-mm>/<slug>/ for a one-off probe, with its tool.json "
+    "manifest; then regenerate the catalogue ai/tools/index.json with "
+    "`go run github.com/abrosimov/devbox-setup/tools/ai-tools@latest index` "
+    "instead of editing it."
+)
+
 _INTERP_DENY_REASON: Final[str] = (
     "Inline execution via an interpreter (-c/-e/-m) or eval/exec/source is not "
-    "allowed. Put the script in ai/scripts/<slug>/ at the repository root, with "
-    "its README.md and a line in the index ai/scripts/README.md, and run it by "
-    "path. Change an existing script there with the Edit/Write tools."
+    f"allowed. Write the code as a tool and run it by path. {_NEW_TOOL_HINT} "
+    "Change an existing tool with the Edit/Write tools."
 )
 
 _SENSITIVE_PATH_DENY_REASON: Final[str] = (
@@ -793,11 +802,17 @@ _SENSITIVE_PATH_DENY_REASON: Final[str] = (
     "/etc/shadow, /etc/sudoers). Чтение и запись запрещены."
 )
 
-_AUDIT_DENY_REASON: Final[str] = (
-    "Path '{path}' is inside ai/scripts/, the committed home of agent-written "
-    "scripts; deleting, moving or overwriting it from the shell is not allowed. "
-    "Change a script there with the Edit/Write tools; a new script goes in "
-    "ai/scripts/<slug>/ with its README.md and a line in ai/scripts/README.md."
+_SCRIPTS_DENY_REASON: Final[str] = (
+    "Path '{path}' is inside ai/scripts/, which is frozen: it keeps its existing "
+    "scripts and takes no new ones, and deleting, moving or overwriting them from "
+    "the shell is not allowed. Change a script there with the Edit/Write tools. "
+    f"{_NEW_TOOL_HINT}"
+)
+
+_TOOLS_DENY_REASON: Final[str] = (
+    "Path '{path}' is inside ai/tools/, the committed home of agent-written tools; "
+    "deleting, moving or overwriting it from the shell is not allowed. Change a "
+    f"tool there with the Edit/Write tools. {_NEW_TOOL_HINT}"
 )
 
 _WRITE_ESCAPE_REASON: Final[str] = (
@@ -1008,7 +1023,7 @@ def check_shell_inline_exec(
     argv: list[str],
     eff_cwd: Path,
     settings_allow: list[str],
-    audit_root: Path,
+    audit_dirs: tuple[AuditDir, ...],
     extra_writable: tuple[Path, ...],
     depth: int = 0,
 ) -> Decision | None:
@@ -1058,7 +1073,7 @@ def check_shell_inline_exec(
                 inner_argv,
                 cwd,
                 settings_allow,
-                audit_root,
+                audit_dirs,
                 extra_writable,
                 depth + 1,
             )
@@ -1119,7 +1134,13 @@ def _within(path: Path, ancestor: Path) -> bool:
         return True
 
 
-def _audit_root(eff_cwd: Path) -> Path:
+@dataclass(frozen=True, slots=True)
+class AuditDir:
+    root: Path
+    deny_reason: str
+
+
+def _repository_root(eff_cwd: Path) -> Path:
     for ancestor in (eff_cwd, *eff_cwd.parents):
         try:
             # .exists(), not .is_dir(): .git is a file in worktrees and submodules.
@@ -1127,15 +1148,23 @@ def _audit_root(eff_cwd: Path) -> Path:
         except OSError:
             is_repo_root = False
         if is_repo_root:
-            return (ancestor / AUDIT_DIR_REL).resolve(strict=False)
-    return (eff_cwd / AUDIT_DIR_REL).resolve(strict=False)
+            return ancestor
+    return eff_cwd
+
+
+def _audit_dirs(eff_cwd: Path) -> tuple[AuditDir, ...]:
+    repo_root = _repository_root(eff_cwd)
+    return (
+        AuditDir((repo_root / AUDIT_DIR_REL).resolve(strict=False), _SCRIPTS_DENY_REASON),
+        AuditDir((repo_root / TOOLS_DIR_REL).resolve(strict=False), _TOOLS_DENY_REASON),
+    )
 
 
 def check_audit_dir(
     cmd_node: object,
     argv: list[str],
     eff_cwd: Path,
-    audit_root: Path,
+    audit_dirs: tuple[AuditDir, ...],
 ) -> Decision | None:
     if not argv:
         return None
@@ -1176,12 +1205,13 @@ def check_audit_dir(
         if not t or t.startswith("-"):
             continue
         resolved = _resolve_arg_path(t, eff_cwd)
-        if _within(resolved, audit_root) or resolved == audit_root:
-            return Decision(
-                behavior="deny",
-                reason=_AUDIT_DENY_REASON.format(path=t),
-                rule="audit-dir",
-            )
+        for audit_dir in audit_dirs:
+            if _within(resolved, audit_dir.root):
+                return Decision(
+                    behavior="deny",
+                    reason=audit_dir.deny_reason.format(path=t),
+                    rule="audit-dir",
+                )
     return None
 
 
@@ -1355,7 +1385,7 @@ def _analyze_segment(
     argv: list[str],
     eff_cwd: Path,
     settings_allow: list[str],
-    audit_root: Path,
+    audit_dirs: tuple[AuditDir, ...],
     extra_writable: tuple[Path, ...],
     depth: int = 0,
 ) -> Decision | None:
@@ -1370,7 +1400,7 @@ def _analyze_segment(
         argv,
         eff_cwd,
         settings_allow,
-        audit_root,
+        audit_dirs,
         extra_writable,
         depth,
     )
@@ -1379,7 +1409,7 @@ def _analyze_segment(
     d = check_secret_path(argv)
     if d is not None:
         return d
-    d = check_audit_dir(cmd_node, argv, eff_cwd, audit_root)
+    d = check_audit_dir(cmd_node, argv, eff_cwd, audit_dirs)
     if d is not None:
         return d
     d = check_write_escape(cmd_node, argv, eff_cwd, extra_writable)
@@ -1459,7 +1489,7 @@ def _load_allowed_dirs() -> list[str]:
         return []
     val = data.get("permissions", {}).get("allowedDirectories", [])
     if isinstance(val, list):
-        return [str(v) for v in val if isinstance(v, str)]
+        return [v for v in val if isinstance(v, str)]
     return []
 
 
@@ -1592,7 +1622,7 @@ def evaluate(
         return DEFER_DECISION
 
     eff_cwd = Path(cwd).resolve()
-    audit_root = _audit_root(eff_cwd)
+    audit_dirs = _audit_dirs(eff_cwd)
     extra_writable = _writable_paths(allowed_dirs)
 
     segments: list[tuple[object, Path]] = []
@@ -1607,7 +1637,7 @@ def evaluate(
                 argv,
                 scwd,
                 settings_allow,
-                audit_root,
+                audit_dirs,
                 extra_writable,
             )
             if d is not None:

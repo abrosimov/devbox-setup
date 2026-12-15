@@ -1459,7 +1459,7 @@ def _load_allowed_dirs() -> list[str]:
         return []
     val = data.get("permissions", {}).get("allowedDirectories", [])
     if isinstance(val, list):
-        return [str(v) for v in val if isinstance(v, str)]
+        return [v for v in val if isinstance(v, str)]
     return []
 
 

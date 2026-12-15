@@ -33,7 +33,10 @@ PREFIX = f"{TIMESTAMP} openbao-backup {HOST}"
 STOP_DEADLINE_SECONDS = 15.0
 NOW = datetime(2026, 11, 26, 9, 0, 0, tzinfo=UTC)
 UTC_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
-BREAK_GLASS = "task providers:openbao:break-glass-root-token"
+BREAK_GLASS = f"task providers:openbao:break-glass-root-token HOST={HOST}"
+STALE_MESSAGE = (
+    f"Secret ID status of {HOST} is over 3 days old: look for the failed runs in the log."
+)
 RECONCILE = f"task providers:openbao:reconcile-automation-policy HOST={HOST}"
 ROTATE = f"task providers:openbao:rotate-automation-secret-id HOST={HOST}"
 
@@ -1075,6 +1078,10 @@ def _steps(setup: Setup, *tasks: str) -> str:
     return f"In {setup.checkout} run " + ", then ".join(f'"{task}"' for task in tasks) + "."
 
 
+def _alert(setup: Setup, message: str) -> str:
+    return f"{message} See {setup.log}."
+
+
 def _logged(message: str, detail: str) -> str:
     return f"{PREFIX}: {message} {detail}"
 
@@ -1201,10 +1208,10 @@ class TestExpiryFindings:
 
         code, lines, messages = _with_status(setup, _status_document(expires_at=expires_at))
 
-        message = f"{_subject()} expires {phrase}: rotate it (steps in the log)."
+        message = f"{_subject()} expires {phrase}: rotate it."
         detail = f"It expires at {expires_at}. {_steps(setup, BREAK_GLASS, ROTATE)}"
         assert code == 0
-        assert messages == [message]
+        assert messages == [_alert(setup, message)]
         assert lines[1] == f"{PREFIX}: backup ok (exit code 0)"
         assert lines[2:] == [_logged(message, detail)]
 
@@ -1238,22 +1245,22 @@ class TestExpiryFindings:
 
         code, lines, messages = _with_status(setup, _status_document(expires_at=expires_at))
 
-        message = f"{_subject()} has expired: rotate it (steps in the log)."
+        message = f"{_subject()} has expired: rotate it."
         detail = f"It expires at {expires_at}. {_steps(setup, BREAK_GLASS, ROTATE)}"
         assert code == 0
-        assert messages == [message]
+        assert messages == [_alert(setup, message)]
         assert lines[2:] == [_logged(message, detail)]
 
     def test_a_secret_id_that_never_expires_is_reconciled_then_rotated(self, setup: Setup) -> None:
         code, lines, messages = _with_status(setup, _status_document(expires_at=None))
 
-        message = (
-            f"{_subject()} never expires: reconcile the policy, then rotate it (steps in the log)."
-        )
+        message = f"{_subject()} never expires: reconcile the policy, then rotate it."
         detail = _steps(setup, BREAK_GLASS, RECONCILE, BREAK_GLASS, ROTATE)
         assert code == 0
-        assert messages == [message]
+        assert messages == [_alert(setup, message)]
         assert lines[2:] == [_logged(message, detail)]
+        assert lines[2].count("break-glass-root-token") == 2
+        assert lines[2].count(f"break-glass-root-token HOST={HOST}") == 2
 
     def test_a_failing_backup_with_an_expiring_secret_id_raises_both_failure_first(
         self, setup: Setup
@@ -1267,9 +1274,10 @@ class TestExpiryFindings:
         assert code == 1
         assert len(messages) == 2
         assert messages[0] == _failure_message(setup, "backup failed (exit code 2)")
-        assert messages[1] == f"{_subject()} expires in 2 days: rotate it (steps in the log)."
+        message = f"{_subject()} expires in 2 days: rotate it."
+        assert messages[1] == _alert(setup, message)
         assert lines[1] == f"{PREFIX}: backup failed (exit code 2)"
-        assert lines[2].startswith(f"{PREFIX}: {messages[1]} It expires at {expires_at}. ")
+        assert lines[2].startswith(f"{PREFIX}: {message} It expires at {expires_at}. ")
         assert len(lines) == 3
 
 
@@ -1289,13 +1297,12 @@ class TestForbiddenLookupFinding:
             setup, _status_document(lookup="forbidden", expires_at=expires_at)
         )
 
-        message = (
-            f"Backup of {HOST} may not look up its secret ID: "
-            "reconcile the policy (steps in the log)."
-        )
+        message = f"Backup of {HOST} may not look up its secret ID: reconcile the policy."
         assert code == 0
-        assert messages == [message]
+        assert messages == [_alert(setup, message)]
         assert lines[2:] == [_logged(message, _steps(setup, BREAK_GLASS, RECONCILE))]
+        assert lines[2].count("break-glass-root-token") == 1
+        assert lines[2].count(f"break-glass-root-token HOST={HOST}") == 1
 
     def test_a_stale_forbidden_status_raises_the_stale_and_the_forbidden_finding(
         self, setup: Setup
@@ -1306,12 +1313,12 @@ class TestForbiddenLookupFinding:
             setup, _status_document(lookup="forbidden", checked_at=_iso(checked_at))
         )
 
-        assert len(messages) == 2
-        assert messages[0] == f"Secret ID status of {HOST} is over 3 days old."
-        assert "may not look up its secret ID" in messages[1]
+        forbidden = f"Backup of {HOST} may not look up its secret ID: reconcile the policy."
+        assert messages == [_alert(setup, STALE_MESSAGE), _alert(setup, forbidden)]
         assert len(lines) == 4
+        assert lines[2].startswith(f"{PREFIX}: {STALE_MESSAGE} ")
         assert f"It was last checked at {_iso(checked_at)}" in lines[2]
-        assert lines[3].startswith(f"{PREFIX}: {messages[1]} ")
+        assert lines[3].startswith(f"{PREFIX}: {forbidden} ")
 
 
 class TestStaleStatus:
@@ -1327,11 +1334,10 @@ class TestStaleStatus:
 
         code, lines, messages = _with_status(setup, _status_document(checked_at=checked_at))
 
-        message = f"Secret ID status of {HOST} is over 3 days old."
         detail = f"It was last checked at {checked_at}: the backups have not been checking it."
         assert code == 0
-        assert messages == [message]
-        assert lines[2:] == [_logged(message, detail)]
+        assert messages == [_alert(setup, STALE_MESSAGE)]
+        assert lines[2:] == [_logged(STALE_MESSAGE, detail)]
 
     @pytest.mark.parametrize(
         "age",
@@ -1356,12 +1362,11 @@ class TestStaleStatus:
 
         _, lines, messages = _with_status(setup, document)
 
-        assert len(messages) == 2
-        assert messages[0] == f"Secret ID status of {HOST} is over 3 days old."
-        assert messages[1] == f"{_subject()} expires in 1 day: rotate it (steps in the log)."
+        expiring = f"{_subject()} expires in 1 day: rotate it."
+        assert messages == [_alert(setup, STALE_MESSAGE), _alert(setup, expiring)]
         assert len(lines) == 4
-        assert lines[2].startswith(f"{PREFIX}: {messages[0]} It was last checked at ")
-        assert lines[3].startswith(f"{PREFIX}: {messages[1]} It expires at ")
+        assert lines[2].startswith(f"{PREFIX}: {STALE_MESSAGE} It was last checked at ")
+        assert lines[3].startswith(f"{PREFIX}: {expiring} It expires at ")
 
 
 UNUSABLE_STATUS = [
@@ -1397,7 +1402,7 @@ UNUSABLE_STATUS = [
 ]
 
 
-UNUSABLE_MESSAGE = f"Secret ID status of {HOST} is unusable (reason in the log)."
+UNUSABLE_MESSAGE = f"Secret ID status of {HOST} is unusable."
 
 
 class TestUnusableStatus:
@@ -1410,7 +1415,7 @@ class TestUnusableStatus:
         code = _main(setup, runner=FakeRunner(), notifier=notifier)
 
         assert code == 0
-        assert notifier.messages == [UNUSABLE_MESSAGE]
+        assert notifier.messages == [_alert(setup, UNUSABLE_MESSAGE)]
         lines = _read_log(setup)
         assert len(lines) == 3
         assert lines[2].startswith(f"{PREFIX}: {UNUSABLE_MESSAGE} ")
@@ -1430,7 +1435,7 @@ class TestUnusableStatus:
         code = _main(setup, runner=FakeRunner(), notifier=notifier)
 
         assert code == 0
-        assert notifier.messages == [UNUSABLE_MESSAGE]
+        assert notifier.messages == [_alert(setup, UNUSABLE_MESSAGE)]
 
     def test_a_failing_backup_keeps_exit_one_and_adds_the_unusable_notification(
         self, setup: Setup
@@ -1444,7 +1449,7 @@ class TestUnusableStatus:
         assert code == 1
         assert len(notifier.messages) == 2
         assert notifier.messages[0] == _failure_message(setup, "backup failed (exit code 3)")
-        assert notifier.messages[1] == UNUSABLE_MESSAGE
+        assert notifier.messages[1] == _alert(setup, UNUSABLE_MESSAGE)
 
     def test_a_status_path_that_cannot_be_read_is_unusable(self, setup: Setup) -> None:
         setup.status.mkdir(parents=True)
@@ -1453,7 +1458,7 @@ class TestUnusableStatus:
         code = _main(setup, runner=FakeRunner(), notifier=notifier)
 
         assert code == 0
-        assert notifier.messages == [UNUSABLE_MESSAGE]
+        assert notifier.messages == [_alert(setup, UNUSABLE_MESSAGE)]
         assert _read_log(setup)[2].startswith(f"{PREFIX}: {UNUSABLE_MESSAGE} cannot read ")
 
 
@@ -1523,9 +1528,7 @@ class TestDefaultBackupsDirectory:
         )
 
         assert code == 0
-        assert notifier.messages == [
-            f"{_subject()} expires in 2 days: rotate it (steps in the log)."
-        ]
+        assert notifier.messages == [f"{_subject()} expires in 2 days: rotate it. See {setup.log}."]
 
 
 class TestNotificationFailure:
@@ -1536,8 +1539,9 @@ class TestNotificationFailure:
         code, lines = _run(setup, FakeRunner(), notifier=notifier)
 
         assert code == 0
-        assert len(notifier.messages) == 1
-        assert lines[2].startswith(f"{PREFIX}: {notifier.messages[0]} ")
+        message = f"{_subject()} expires in 2 days: rotate it."
+        assert notifier.messages == [_alert(setup, message)]
+        assert lines[2].startswith(f"{PREFIX}: {message} It expires at ")
         assert lines[3:] == [f"{PREFIX}: notification failed: osascript exit code 1"]
 
     def test_keeps_exit_one_for_a_failed_backup(self, setup: Setup) -> None:

@@ -260,5 +260,26 @@ func shebangInterpreter(file string) (string, error) {
 		return "", nil
 	}
 	line, _, _ = bytes.Cut(line, []byte("\n"))
-	return interpreterOf(strings.Fields(string(line))), nil
+	interpreter := interpreterOf(strings.Fields(string(line)))
+	if forbiddenInterpreters[interpreter] {
+		return interpreter, nil
+	}
+	if linux := interpreterOf(linuxShebangArgv(string(line))); forbiddenInterpreters[linux] {
+		return linux, nil
+	}
+	return interpreter, nil
+}
+
+// linuxShebangArgv splits a shebang line as the Linux kernel does: the interpreter path, then the
+// rest of the line as one argument, which env -S then splits with its quotes intact.
+func linuxShebangArgv(line string) []string {
+	line = strings.Trim(line, " \t")
+	if line == "" {
+		return nil
+	}
+	i := strings.IndexAny(line, " \t")
+	if i < 0 {
+		return []string{line}
+	}
+	return []string{line[:i], strings.TrimLeft(line[i+1:], " \t")}
 }

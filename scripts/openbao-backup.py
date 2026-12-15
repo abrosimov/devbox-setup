@@ -7,9 +7,9 @@ repository's checkout; this script only reads the checkout and the inventory hos
 the local config, runs that task with a time limit and appends its output and result
 to the log. A Mac without the config does nothing.
 
-A failed run, an invalid config and every finding about the automation secret ID status
-that the server repository's backup writes next to the snapshots also raise a macOS
-notification.
+A failed run, an invalid config, a log that cannot be opened and every finding about the
+automation secret ID status that the server repository's backup writes next to the
+snapshots also raise a macOS notification.
 """
 
 from __future__ import annotations
@@ -339,19 +339,21 @@ def assess_secret_id(status: SecretIdStatus, config: Config, now: datetime) -> l
     if now - status.checked_at > timedelta(days=SECRET_ID_STATUS_MAX_AGE_DAYS):
         findings.append(
             Finding(
-                f"Secret ID status of {host} is over {SECRET_ID_STATUS_MAX_AGE_DAYS} days old.",
+                f"Secret ID status of {host} is over {SECRET_ID_STATUS_MAX_AGE_DAYS} days old: "
+                "look for the failed runs in the log.",
                 f"It was last checked at {status.checked_at:{UTC_FORMAT}}: "
                 "the backups have not been checking it.",
             )
         )
     # Each privileged task needs a fresh break-glass token, because each revokes it at the end.
-    reconcile = (BREAK_GLASS_TASK, f"{RECONCILE_POLICY_TASK} HOST={host}")
-    rotate = (BREAK_GLASS_TASK, f"{ROTATE_AUTOMATION_TASK} HOST={host}")
+    # Every step names HOST: the server repository's tasks otherwise default to another server.
+    break_glass = f"{BREAK_GLASS_TASK} HOST={host}"
+    reconcile = (break_glass, f"{RECONCILE_POLICY_TASK} HOST={host}")
+    rotate = (break_glass, f"{ROTATE_AUTOMATION_TASK} HOST={host}")
     if status.lookup_forbidden:
         findings.append(
             Finding(
-                f"Backup of {host} may not look up its secret ID: "
-                "reconcile the policy (steps in the log).",
+                f"Backup of {host} may not look up its secret ID: reconcile the policy.",
                 _remedy(config, reconcile),
             )
         )
@@ -359,8 +361,7 @@ def assess_secret_id(status: SecretIdStatus, config: Config, now: datetime) -> l
         # Reconcile first: it pins the role's secret_id_ttl, so the rotated ID expires.
         findings.append(
             Finding(
-                f"{subject} never expires: "
-                "reconcile the policy, then rotate it (steps in the log).",
+                f"{subject} never expires: reconcile the policy, then rotate it.",
                 _remedy(config, reconcile + rotate),
             )
         )
@@ -368,15 +369,9 @@ def assess_secret_id(status: SecretIdStatus, config: Config, now: datetime) -> l
         left = status.expires_at - now
         expiry = f"It expires at {status.expires_at:{UTC_FORMAT}}. {_remedy(config, rotate)}"
         if left <= timedelta(0):
-            findings.append(
-                Finding(f"{subject} has expired: rotate it (steps in the log).", expiry)
-            )
+            findings.append(Finding(f"{subject} has expired: rotate it.", expiry))
         elif left <= timedelta(days=SECRET_ID_WARN_DAYS):
-            findings.append(
-                Finding(
-                    f"{subject} expires {_in_days(left)}: rotate it (steps in the log).", expiry
-                )
-            )
+            findings.append(Finding(f"{subject} expires {_in_days(left)}: rotate it.", expiry))
     return findings
 
 
@@ -398,7 +393,7 @@ def secret_id_findings(path: Path, config: Config, now: datetime) -> list[Findin
         return [Finding(f"secret ID status not checked: {error}", notify=False)]
     except SecretIdStatusError as error:
         host = config.inventory_host
-        return [Finding(f"Secret ID status of {host} is unusable (reason in the log).", str(error))]
+        return [Finding(f"Secret ID status of {host} is unusable.", str(error))]
     return assess_secret_id(status, config, now)
 
 
@@ -553,7 +548,7 @@ def _report_unwritable_log(message: str, notifier: Notifier, stderr: TextIO) -> 
 def _alerts(
     config: Config, outcome: Outcome, findings: Sequence[Finding], log_path: Path
 ) -> list[str]:
-    alerts = [finding.message for finding in findings if finding.notify]
+    alerts = [f"{finding.message} See {log_path}." for finding in findings if finding.notify]
     if outcome.code != EXIT_OK:
         failure = f"OpenBao backup of {config.inventory_host}: {outcome.message}."
         alerts.insert(0, f"{failure} See {log_path}.")

@@ -162,20 +162,28 @@ func (s *LanguageTestSuite) TestShebangLongerThanTheReadLimitStillIdentifiesTheI
 	s.Require().Equal([]string{toolPath("area/foo/entry")}, s.check())
 }
 
-func (s *LanguageTestSuite) TestSymlinkToAShellIsReportedAtTheLink() {
+func (s *LanguageTestSuite) TestSymlinks() {
 	cases := []struct {
-		name   string
-		target func(dir string) string
+		name    string
+		target  func(dir string) string
+		invalid bool
 	}{
-		{name: "absolute path to sh", target: func(string) string { return "/bin/sh" }},
+		{name: "absolute path to python3", target: func(string) string { return "/usr/bin/python3" }},
+		{name: "absolute path to sh", target: func(string) string { return "/bin/sh" }, invalid: true},
 		{name: "relative path to sh", target: func(dir string) string {
 			resolved, err := filepath.EvalSymlinks(dir)
 			s.Require().NoError(err)
 			rel, err := filepath.Rel(resolved, "/bin/sh")
 			s.Require().NoError(err)
 			return rel
-		}},
-		{name: "relative bash name", target: func(string) string { return "bash" }},
+		}, invalid: true},
+		{name: "relative bash name", target: func(string) string { return "bash" }, invalid: true},
+		{name: "absolute path to perl with a version suffix", target: func(string) string { return "/usr/bin/perl5.36" }, invalid: true},
+		{name: "existing file named perl with a version suffix", target: func(string) string {
+			s.write("area/foo/perl5.36", "print('x')\n")
+			return "perl5.36"
+		}, invalid: true},
+		{name: "dangling link", target: func(string) string { return "missing-target" }, invalid: true},
 	}
 	for _, tc := range cases {
 		s.Run(tc.name, func() {
@@ -184,7 +192,7 @@ func (s *LanguageTestSuite) TestSymlinkToAShellIsReportedAtTheLink() {
 			s.Require().NoError(os.Symlink(tc.target(dir), filepath.Join(dir, "run")))
 			s.git("add", "--", "ai/tools/area/foo/run")
 
-			s.Require().Equal([]string{toolPath("area/foo/run")}, s.check())
+			s.Require().Equal(expectedPaths(tc.invalid, toolPath("area/foo/run")), s.check())
 		})
 	}
 }
@@ -243,6 +251,14 @@ func (s *LanguageTestSuite) TestCommandInterpreters() {
 		{name: "bash through env after a lone dash", argv: []string{"env", "-", "bash"}, invalid: true},
 		{name: "bash through env through env", argv: []string{"env", "env", "bash"}, invalid: true},
 		{name: "bash through uppercase absolute env", argv: []string{"/usr/bin/ENV", "bash"}, invalid: true},
+		{name: "env -S backslash-underscore inside a word", argv: []string{"env", "-S", "a\\_bash"}},
+		{name: "env -S leading backslash-underscore", argv: []string{"env", "-S", "\\_bash"}, invalid: true},
+		{name: "env -S comment from the start", argv: []string{"env", "-S", "#bash"}},
+		{name: "env -S comment after a program", argv: []string{"env", "-S", "bash #x"}, invalid: true},
+		{name: "env -S backslash-c ends the string", argv: []string{"env", "-S", "bash\\c ignored"}, invalid: true},
+		{name: "env -S unterminated single quote", argv: []string{"env", "-S", "'bash"}, invalid: true},
+		{name: "env -S backslash before an ordinary letter", argv: []string{"env", "-S", "\\bash"}, invalid: true},
+		{name: "env -S quoted program name with a space", argv: []string{"env", "-S", "\"ba sh\""}},
 	}
 	fields := []struct {
 		name string

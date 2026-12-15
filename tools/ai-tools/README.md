@@ -40,10 +40,11 @@ catalogued nor checked; `--root` must therefore be inside a Git work tree.
   month, and it has a `test` or a non-empty `finding`; `STATUS_REUSABLE` and `STATUS_SHARED` tools
   live under an area and have a `test`.
 - Commands: `run`, `dry_run` and `test` are argument vectors executed without a shell; none may
-  start a shell or Perl, directly or through `env`.
+  start a shell or Perl, directly or through `env` and its options. PowerShell (`pwsh`,
+  `powershell`) counts as a shell.
 - Language: `language` names neither a shell nor Perl, and no file under `ai/tools/` has a shell or
-  Perl extension (`.sh`, `.bash`, `.zsh`, `.fish`, `.ksh`, `.csh`, `.tcsh`, `.pl`, `.pm`) or a
-  shebang that starts one.
+  Perl extension (`.sh`, `.bash`, `.zsh`, `.fish`, `.ksh`, `.csh`, `.tcsh`, `.ps1`, `.psm1`, `.pl`,
+  `.pm`) or a shebang that starts one.
 - `supersedes` names slugs of other tools in the repository.
 
 ## Running it

@@ -1,0 +1,219 @@
+package catalogue_test
+
+import (
+	"testing"
+
+	"github.com/stretchr/testify/suite"
+
+	aitoolsv1 "github.com/abrosimov/devbox-setup/tools/ai-tools/gen/aitools/v1"
+)
+
+type LanguageTestSuite struct {
+	CatalogueTestSuite
+}
+
+func TestLanguageTestSuite(t *testing.T) {
+	suite.Run(t, new(LanguageTestSuite))
+}
+
+func (s *LanguageTestSuite) TestLanguageField() {
+	cases := []struct {
+		language string
+		invalid  bool
+	}{
+		{language: "python"},
+		{language: "go"},
+		{language: "Python"},
+		{language: "typescript"},
+		{language: "shell", invalid: true},
+		{language: "Shell", invalid: true},
+		{language: "bash", invalid: true},
+		{language: "Bash", invalid: true},
+		{language: " zsh ", invalid: true},
+		{language: "sh", invalid: true},
+		{language: "dash", invalid: true},
+		{language: "fish", invalid: true},
+		{language: "ksh", invalid: true},
+		{language: "csh", invalid: true},
+		{language: "tcsh", invalid: true},
+		{language: "perl", invalid: true},
+		{language: "PERL", invalid: true},
+	}
+	for _, tc := range cases {
+		s.Run(tc.language, func() {
+			s.addTool("area/foo", areaTool("foo", func(t *aitoolsv1.Tool) { t.Language = tc.language }))
+
+			s.Require().Equal(expectedPaths(tc.invalid, manifestPath("area/foo")), s.check())
+		})
+	}
+}
+
+func (s *LanguageTestSuite) TestForbiddenFileExtensions() {
+	cases := []struct {
+		file    string
+		invalid bool
+	}{
+		{file: "run.py"},
+		{file: "main.go"},
+		{file: "notes.sh.txt"},
+		{file: "shell.py"},
+		{file: "run.sh", invalid: true},
+		{file: "run.bash", invalid: true},
+		{file: "run.zsh", invalid: true},
+		{file: "run.fish", invalid: true},
+		{file: "run.ksh", invalid: true},
+		{file: "run.csh", invalid: true},
+		{file: "run.tcsh", invalid: true},
+		{file: "run.pl", invalid: true},
+		{file: "run.pm", invalid: true},
+		{file: "run.PL", invalid: true},
+		{file: "run.Sh", invalid: true},
+		{file: "scripts/nested/run.fish", invalid: true},
+	}
+	for _, tc := range cases {
+		s.Run(tc.file, func() {
+			s.addTool("area/foo", areaTool("foo"))
+			s.write("area/foo/"+tc.file, "print('x')\n")
+
+			s.Require().Equal(expectedPaths(tc.invalid, toolPath("area/foo/"+tc.file)), s.check())
+		})
+	}
+}
+
+func (s *LanguageTestSuite) TestForbiddenExtensionAtTopLevelIsReported() {
+	s.write("setup.sh", "echo hi\n")
+
+	s.Require().Equal([]string{toolPath("setup.sh")}, s.check())
+}
+
+func (s *LanguageTestSuite) TestShebangs() {
+	cases := []struct {
+		name    string
+		content string
+		invalid bool
+	}{
+		{name: "no shebang", content: "print('x')\n"},
+		{name: "empty file", content: ""},
+		{name: "bare shebang marker", content: "#!"},
+		{name: "python3 through env", content: "#!/usr/bin/env python3\nprint('x')\n"},
+		{name: "python3 directly", content: "#!/usr/bin/python3\n"},
+		{name: "python through env -S with flags", content: "#!/usr/bin/env -S python3 -u\n"},
+		{name: "shell named only after the first line", content: "print('x')\n#!/bin/bash\n"},
+		{name: "shell named in a comment", content: "# runs bash later\n"},
+		{name: "bash", content: "#!/bin/bash\necho hi\n", invalid: true},
+		{name: "sh", content: "#!/bin/sh\n", invalid: true},
+		{name: "dash", content: "#!/bin/dash\n", invalid: true},
+		{name: "bash through env", content: "#!/usr/bin/env bash\n", invalid: true},
+		{name: "bash through env -S", content: "#!/usr/bin/env -S bash -e\n", invalid: true},
+		{name: "bash through env with an assignment", content: "#!/usr/bin/env FOO=1 bash\n", invalid: true},
+		{name: "bash through env -i", content: "#!/usr/bin/env -i bash\n", invalid: true},
+		{name: "perl with a version suffix", content: "#!/usr/bin/env perl5.36\n", invalid: true},
+		{name: "perl with a flag", content: "#!/usr/bin/perl -w\n", invalid: true},
+		{name: "ksh with a version suffix", content: "#!/bin/ksh93\n", invalid: true},
+		{name: "fish", content: "#!/usr/bin/fish\n", invalid: true},
+		{name: "space after the marker", content: "#! /bin/zsh\n", invalid: true},
+		{name: "uppercase interpreter", content: "#!/bin/BASH\n", invalid: true},
+		{name: "carriage return line ending", content: "#!/bin/bash\r\necho hi\r\n", invalid: true},
+		{name: "doubled space inside env line", content: "#!/usr/bin/env   bash\n", invalid: true},
+		{name: "shell shebang with no newline", content: "#!/bin/bash", invalid: true},
+	}
+	for _, tc := range cases {
+		s.Run(tc.name, func() {
+			s.addTool("area/foo", areaTool("foo"))
+			s.write("area/foo/entry", tc.content)
+
+			s.Require().Equal(expectedPaths(tc.invalid, toolPath("area/foo/entry")), s.check())
+		})
+	}
+}
+
+func (s *LanguageTestSuite) TestShellShebangIsFoundWhateverTheFileIsNamed() {
+	names := []string{"main.py", "entry", "run.txt", "données.py", "with space.py", "dir with space/x.py"}
+	for _, name := range names {
+		s.Run(name, func() {
+			s.addTool("area/foo", areaTool("foo"))
+			s.write("area/foo/"+name, "#!/bin/bash\n")
+
+			s.Require().Equal([]string{toolPath("area/foo/" + name)}, s.check())
+		})
+	}
+}
+
+func (s *LanguageTestSuite) TestShebangLongerThanTheReadLimitStillIdentifiesTheInterpreter() {
+	padding := make([]byte, 300)
+	for i := range padding {
+		padding[i] = 'x'
+	}
+	s.addTool("area/foo", areaTool("foo"))
+	s.write("area/foo/entry", "#!/bin/bash "+string(padding)+"\n")
+
+	s.Require().Equal([]string{toolPath("area/foo/entry")}, s.check())
+}
+
+func (s *LanguageTestSuite) TestCommandInterpreters() {
+	cases := []struct {
+		name    string
+		argv    []string
+		invalid bool
+	}{
+		{name: "python script", argv: []string{"python3", "x"}},
+		{name: "python through env", argv: []string{"env", "FOO=1", "python3", "x"}},
+		{name: "python through absolute env", argv: []string{"/usr/bin/env", "python3"}},
+		{name: "go run", argv: []string{"go", "run", "."}},
+		{name: "shell named only as an argument", argv: []string{"python3", "bash"}},
+		{name: "bash", argv: []string{"bash", "x"}, invalid: true},
+		{name: "sh -c", argv: []string{"/bin/sh", "-c", "echo hi"}, invalid: true},
+		{name: "zsh alone", argv: []string{"zsh"}, invalid: true},
+		{name: "fish", argv: []string{"fish", "x"}, invalid: true},
+		{name: "uppercase bash", argv: []string{"BASH", "x"}, invalid: true},
+		{name: "perl with a version suffix", argv: []string{"perl5.36", "x"}, invalid: true},
+		{name: "perl through env with an assignment", argv: []string{"env", "FOO=1", "perl", "x"}, invalid: true},
+		{name: "bash through absolute env", argv: []string{"/usr/bin/env", "bash"}, invalid: true},
+		{name: "bash through env after a separator", argv: []string{"env", "--", "bash"}, invalid: true},
+		{name: "bash through env -i", argv: []string{"env", "-i", "bash", "x"}, invalid: true},
+		{name: "bash through env -S string", argv: []string{"env", "-S", "bash -e"}, invalid: true},
+	}
+	fields := []struct {
+		name string
+		set  func(*aitoolsv1.Tool, []string)
+	}{
+		{name: "run", set: func(t *aitoolsv1.Tool, argv []string) { t.Run = argv }},
+		{name: "dry_run", set: func(t *aitoolsv1.Tool, argv []string) { t.DryRun = argv }},
+		{name: "test", set: func(t *aitoolsv1.Tool, argv []string) { t.Test = argv }},
+	}
+	for _, field := range fields {
+		for _, tc := range cases {
+			s.Run(field.name+"/"+tc.name, func() {
+				s.addTool("area/foo", areaTool("foo", func(t *aitoolsv1.Tool) { field.set(t, tc.argv) }))
+
+				s.Require().Equal(expectedPaths(tc.invalid, manifestPath("area/foo")), s.check())
+			})
+		}
+	}
+}
+
+// env options that take a value must not make the value look like the program env starts.
+func (s *LanguageTestSuite) TestEnvOptionWithAnArgumentDoesNotHideTheInterpreter() {
+	argvCases := []struct {
+		name string
+		argv []string
+	}{
+		{name: "env -u NAME bash", argv: []string{"env", "-u", "HOME", "bash", "x"}},
+		{name: "env -C DIR bash", argv: []string{"env", "-C", "/tmp", "bash", "x"}},
+		{name: "env -u NAME perl", argv: []string{"env", "-u", "HOME", "perl", "x"}},
+	}
+	for _, tc := range argvCases {
+		s.Run("argv "+tc.name, func() {
+			s.addTool("area/foo", areaTool("foo", func(t *aitoolsv1.Tool) { t.Run = tc.argv }))
+
+			s.Require().Equal([]string{manifestPath("area/foo")}, s.check())
+		})
+	}
+
+	s.Run("shebang env -u NAME bash", func() {
+		s.addTool("area/foo", areaTool("foo"))
+		s.write("area/foo/entry", "#!/usr/bin/env -u HOME bash\n")
+
+		s.Require().Equal([]string{toolPath("area/foo/entry")}, s.check())
+	})
+}

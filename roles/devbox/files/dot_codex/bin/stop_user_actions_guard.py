@@ -182,9 +182,11 @@ def find_violations(message: str) -> list[str]:
         if problems:
             violations.append(
                 f'R2: command block {number} in "{SECTION_TITLE}" {" and ".join(problems)}. '
-                "Turn it into a script under ai/scripts/<slug>/ (Go if go.mod is at "
-                "the repository root, else Python run via uv), with a test when it has logic, "
-                "and ask the user to run that single command.",
+                "Turn it into a tool under ai/tools/<area>/<slug>/ (ai/tools/probes/"
+                "<yyyy-mm>/<slug>/ for a one-off probe) with its tool.json, in a language "
+                "the repository's toolchain already builds and tests (never shell or Perl), "
+                "with a test when it has logic; regenerate ai/tools/index.json with "
+                "`ai-tools index`, and ask the user to run that single command.",
             )
     phrases = _user_action_phrases(parsed.prose_outside_section)
     if phrases:

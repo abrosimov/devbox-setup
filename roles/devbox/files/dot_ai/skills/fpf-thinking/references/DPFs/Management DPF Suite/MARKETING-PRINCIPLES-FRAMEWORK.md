@@ -147,7 +147,7 @@ Distribution makes the offering obtainable where, when and on the conditions tha
 
 Say what a channel carries or makes possible. The route by which somebody encounters a claim can differ from the route through which they buy and receive the contribution. One platform can provide both; one retailer can advertise, sell, hold stock and support use. Establish which functions the intermediary performs. The provider and a merchant intermediary have one exchange; the intermediary and its customer can have another. Each exchange needs its own offer, feasible performance and grounds for interpreting observations.
 
-These functions need not become separate departments, firms or levels of a system. One person can perform several, and several organisations can supply one. Decide that arrangement from the required results, authority, capability, timing and conflicts in the work. Marketing also depends on engineering, economics, operations, learning and community practice. Their contributions retain their own objects and conditions; commercial importance does not turn their Methods into sales techniques.
+These functions need not become separate departments, firms or levels of a system. One agent can perform several functions. Several providers can also share a function. Decide that arrangement from the required results, authority, capability, timing and conflicts in the work. Marketing also depends on engineering, economics, operations, learning and community practice. Their contributions retain their own objects and conditions; commercial importance does not turn their Methods into sales techniques.
 
 ### MKT.Reference:1.3 - Ground knowledge and change ways of working
 
@@ -235,7 +235,7 @@ Before relying on the account, trace the proposed or observed work from the cust
 - Can the whole programme fit its consequential resources and timing while keeping existing obligations?
 - Can an affected person decline, defer, obtain help, correct a mistake or end the arrangement on understandable terms?
 
-Several errors are invited by familiar marketing shorthand. A funnel can turn every pause into a sales failure even when the person has obtained useful help. A persona can substitute a stereotype for differences that actually change the offer. An experience concept can become a theme unrelated to work the provider supplies. Using one account score can make the team treat every opportunity as advanced after one contact. Correct the specific inference: recover the person's work, the actual difference, the supplied contribution or the independently changing opportunity. The direct bodies develop each correction and its ordinary stopping point.
+Several errors are invited by familiar marketing shorthand. A funnel can turn every pause into a sales failure even when the customer has already obtained useful help. A persona can substitute a stereotype for differences that actually change the offer. An experience concept can become a theme unrelated to work the provider supplies. Using one account score can make the team treat every opportunity as advanced after one contact. Correct the specific inference: recover the person's work, the actual difference, the supplied contribution or the independently changing opportunity. The direct bodies develop each correction and its ordinary stopping point.
 
 ## MKT.Reference:8 - Consequences - What changes in practice?
 
@@ -364,13 +364,13 @@ Qualify the difficulty and group cases only around differences that change a use
 
 Name the activity, the inadequate or unavailable result, the circumstances in which it matters and what presently happens instead. Use an actual account or an explicitly proposed case. “Need our platform” is a proposed answer. “A reporting operator must re-enter the same permitted data before the deadline” is a difficulty whose remedy remains open.
 
-Ask what would make addressing it worthwhile and for whom. Consider the result, transition effort, continuing burden and effects on people who do not make the purchasing decision. Use [FPF C.40.PC](../../FPF-Spec.md#c40pc---construct-a-worthwhile-problem-and-proposed-contribution) when the worthwhile problem or proposed contribution remains unresolved. It can return a supported problem, an attributed value claim, a hypothesis or rejection. Marketing must preserve that strength instead of treating every lead as established demand.
+Ask what would make addressing it worthwhile and for whom. Consider the result, transition effort, continuing burden and effects on users and other affected parties outside the purchasing decision. Use [FPF C.40.PC](../../FPF-Spec.md#c40pc---construct-a-worthwhile-problem-and-proposed-contribution) when the worthwhile problem or proposed contribution remains unresolved. It can return a supported problem, an attributed value claim, a hypothesis or rejection. Marketing must preserve that strength instead of treating every lead as established demand.
 
 The scope must be large enough to retain the result and small enough to investigate. Separate performing the underlying work from finding and acquiring a means to perform it. A purchasing obstacle can coexist with a well-served operational activity; an urgent operational need can coexist with no attainable purchase.
 
 #### MKT.1:4.2 - Recover the roles and the alternatives available to each
 
-Identify who does the work, chooses, pays, gives permission or maintains the offering, and who is materially affected. Record only distinctions that change the present question. One person may perform several roles. One organisation may contain several independent opportunities; its name is not a single goal or purchasing state.
+Identify who does the work, chooses, pays, gives permission or maintains the offering, and who is materially affected. Record only distinctions that change the present question. The same participant may choose, pay and use the result. One organisation may contain several independent opportunities; its name is not a single goal or purchasing state.
 
 For each consequential role, ask what useful result or protection matters, what effort or exposure it would accept, what it can decide, and what it would do without this proposal. Verify an attributed authority when the next action relies on it. A friendly contact may supply insight while having no ability to commit a budget or permit access.
 
@@ -839,7 +839,7 @@ Establish which decision is still open and what the buyer has already done. For 
 
 Define the attainable alternatives, including continuing the current way, another supplier, a narrower contribution and no action now. Investigate the reason for uncertainty when it can change the next move. [MKT.12](#mkt12---investigate-a-customer-or-market-question-for-a-decision) supplies a choice-history inquiry when the reported obstacle is not yet understood.
 
-If a reseller, agent or platform participates, establish the actual counterpart for this acquisition and who can make the consequential commitment. Separate the intermediary's upstream decision from the final customer's choice. A person able to change a placement or collect payment may lack authority to change delivery, activation or support. Obtain the competent party's answer through MKT.11 before presenting a negotiated condition as available.
+If a reseller, agent or platform participates, establish the actual counterpart for this acquisition and who can make the consequential commitment. Separate the intermediary's upstream decision from the final customer's choice. An intermediary able to change a placement or collect payment may lack authority to change delivery, activation or support. Obtain the competent party's answer through MKT.11 before presenting a negotiated condition as available.
 
 #### MKT.4:4.2 - Locate the condition that changes the next choice
 
@@ -985,7 +985,7 @@ A conversion target can encourage treating informed refusal as failure or hiding
 - Negotiable packages distinguish aspiration, discretion and acceptability, and their contributions remain jointly available.
 - Consequential terms, effort, timing and limits are understandable before the action that relies on them.
 - A trial has a question, bounded arrangement, end and honest continuation or refusal.
-- The next action is attainable. For a decision to decline or defer, the person making it can act on the answer. For an order that has taken effect, its terms reach the people responsible for provision.
+- The next action is attainable. For a decision to decline or defer, the party entitled to make that decision can act on the answer. For an order that has taken effect, its terms reach the parties responsible for delivery.
 - Changed conditions reopen the dependent choice without erasing unaffected work or existing obligations.
 
 ### MKT.4:8 - Common Anti-Patterns and How to Avoid Them
@@ -1059,7 +1059,7 @@ Develop a specific concept from the customer's context, connect it to the whole 
 
 #### MKT.5:4.1 - Recover the customer's wider activity and relevant expectations
 
-Start before the provider's first contact. Ask what the person is trying to accomplish, what other activities compete for attention, what preparation and other services are involved, and what happens after this contribution. Recover the conditions that could change the concept: urgency, access, prior experience, uncertainty, the need for independence or help, and the consequences of failure. Investigate these as practical differences, not demographic stereotypes.
+Start before the provider's first contact. Ask what the customer is trying to accomplish, which other activities compete for attention or resources, what preparation and other services are involved, and what happens after this contribution. Recover the conditions that could change the concept: urgency, access, prior experience, uncertainty, the need for independence or help, and the consequences of failure. Investigate these as practical differences, not demographic stereotypes.
 
 Use qualified existing evidence where it is sufficient. [MKT.12](#mkt12---investigate-a-customer-or-market-question-for-a-decision) can help resolve a consequential unknown about activity, expectations or experience. Specify whose account, which occasion and what time of recall it concerns. A survey after a whole service can answer a different question from a report during one encounter; neither automatically reconstructs the other.
 
@@ -2033,7 +2033,7 @@ For each exchange, establish who offers what to whom, who can accept or vary it,
 
 Identify the contributions that connect the exchanges. Who makes the item or capacity available, receives and confirms an order, supplies it, communicates a changed condition, resolves an unsuitable result and receives useful evidence from use? Establish what each participant can observe and is permitted to share. Distinguish an upstream order, a downstream acquisition, an activation, a return and a useful customer outcome. Settle the necessary meaning and receiving use of each observation before joining counts.
 
-Check the complete route against the customer’s usable result and the burden on the people who must provide it. For a design, establish that the needed work, rights and resources can be arranged under the stated conditions. For a comparison, apply the same requirements to the routes in question. A nearby intermediary can shorten the customer’s trip while adding preparation, stock and support costs. Use MKT.13 when ordinary repetition and economics remain in question. To rely on the route as an operating service, obtain its effective commitments through §4.2 and join them through §4.3. A settled satisfactory route needs only the affected condition checked.
+Check the complete route against the customer’s usable result and the burden on the agents that will provide it. For a design, establish that the needed work, rights and resources can be arranged under the stated conditions. For a comparison, apply the same requirements to the routes in question. A nearby intermediary can shorten the customer’s trip while adding preparation, stock and support costs. Use MKT.13 when ordinary repetition and economics remain in question. To rely on the route as an operating service, obtain its effective commitments through §4.2 and join them through §4.3. A settled satisfactory route needs only the affected condition checked.
 
 Suppose a museum board asks for a design for its evening audio tour. Tickets must come from the box office, which closes before the tour begins. The museum's rules let its duty manager give the evening attendant authority to issue audio players and replace failed ones. For the permitted group size, the attendant has time to verify tickets, issue and exchange devices, and a secure counter with enough charged players and spares can be provided until the tour ends. Visitors could buy a ticket before closing, present it at that counter and return there for a working replacement during the tour. This answers the brief for one workable route. If the board asks to compare it with a partner kiosk, establish the kiosk's ticket access, issue and replacement rights, staffing, stock and opening hours as well. Compare what each route costs the providers and what the visitor would have to do.
 
@@ -2073,7 +2073,7 @@ Observe performance where a difference changes action. A provider's delayed inpu
 
 For a design, return the connected route, its feasibility grounds and any decisions still needed for use. For a comparison, also return what distinguishes the routes under the requested criteria. For an operating promise, return what the parties are committed and able to supply, how the customer can obtain help and how the work continues. Communicate changes to those responsible for the offer and the work. Keep a condition visible for as long as another contribution relies on it. When a team's task finishes, identify which obligations remain under the applicable terms, who must fulfil them and which receiving contributions depend on them. Include obligations retained by the supplying team as well as those of receiving teams.
 
-Review the arrangement when a provider, customer requirement, support capability or relevant demand changes. Reuse current sufficient confirmations. A recurring mismatch can reopen the service construction or the commercial model through MKT.9/13; a changed scale of work with organisations can reopen MKT.14. The result remains an account of supported contributions, not a claim that the entire customer's outcome is under provider control.
+Review the arrangement when the provider, the customer’s intended use, the conditions of access or delivery, support capability or relevant demand changes. Reuse current sufficient confirmations. A recurring mismatch can reopen the service construction or the commercial model through MKT.9/13. Return to MKT.14 when a change in the opportunities, joint work or commitments with selected customer organisations calls for a sustained programme or for revising one. The result remains an account of supported contributions, not a claim that the entire customer's outcome is under provider control.
 
 ### MKT.11:5 - Archetypal Grounding
 
@@ -2669,7 +2669,7 @@ A wider programme maintains reliable information about named organisations and p
 
 #### MKT.14:5.3 - An educational community and an employer are different participants
 
-A learning community may help an employer explore a commercial offer for a particular work result. That programme concerns the employer's opportunity and agreed contributions. A learner's development and voluntary participation in the community retain their own purposes and conditions. Common educational material can be reused where appropriate, but participation does not imply purchasing authority or consent to an employer programme. HCD guides the learner’s development and Community Management helps organize voluntary participation; MKT.14 joins only the commercial work that has a justified place.
+A member of a voluntary evening study group asks for a worked example of reviewing a drawing. Her employer is also considering a paid trial for its design team. The organizer can send her the agreed example in response to her request. Would her request also book the employer's trial? The employer has placed no order and has given purchasing authority to its programme director. The director can consider a proposal for the design team. The organizer and the employer can book the trial once they agree on its work, resources and terms. The learner can use the example at her next group meeting whichever option the director chooses.
 
 ### MKT.14:6 - Bias-Annotation
 
@@ -2903,7 +2903,7 @@ The phrases recall the connections below. They are not compulsory buying stages.
 
 Start from the customer's situation and the result still missing. Use a recent episode, current comparison or failed attempt to establish the question. Keep a reported problem, a possible explanation and a warranted reason for action distinct. Reuse sufficient knowledge before asking the customer for it again.
 
-Set a concrete attainable objective for the encounter: obtain an introduction to the problem owner, clarify a consequential criterion, obtain permission for a sample, or agree who will prepare a proposed trial. “Build the relationship” does not say what the other person can use or what changed. The proposed objective must allow a useful correction, refusal or different next action.
+Set a concrete attainable objective for the encounter: obtain an introduction to the problem owner, clarify a consequential criterion, obtain permission for a sample, or agree who will prepare a proposed trial. “Build the relationship” does not say what the other party can use or what changed. The proposed objective must allow a useful correction, refusal or different next action.
 
 Prepare from the question backward. Recover facts available elsewhere; identify the relationship, consequence or alternative that needs the participant's knowledge; prepare questions and suitable material for that relationship. For a consequence, trace the proposed connection before asserting a benefit: which extra work follows from this difficulty, for whom, under what conditions? Ask what would defeat the explanation as well as what supports it. MKT.12 supplies needed inquiry and MKT.1 the qualified customer situation; a domain expert supplies a missing technical or operating account.
 
@@ -2959,7 +2959,7 @@ Raise a genuine impossibility when discovered. A data restriction or unavailable
 
 Preparation for useful use often begins before the order. Include the operators' knowledge, actual inputs, permitted data, preparation time, learning, support and a workable response to failure in the proposed arrangement. Customer participation supplies contributions and correction; it is not a device for making the customer feel responsible for a deficient product.
 
-In the warehouse, the trial must show that approved identifiers pass through the selected dispatch work with an available response to errors. It needs both a technically suitable configuration and people who can perform the relevant work with the permitted help. MKT.6 constructs this receiving result. MKT.11 obtains the provider's answer about support. OCE.6 addresses a missing assignment, access or authority; OCE.11 reconciles setup, practice and recovery with continuing dispatch when their demands conflict.
+In the warehouse, the trial must show that approved identifiers pass through the selected dispatch work with an available response to errors. It needs both a technically suitable configuration and performers able to do the work with the permitted help. MKT.6 constructs this receiving result. MKT.11 obtains the provider's answer about support. OCE.6 addresses a missing assignment, access or authority; OCE.11 reconciles setup, practice and recovery with continuing dispatch when their demands conflict.
 
 Establish how the shared resource is allocated before making the promise. If an expert is needed for both the trial and an existing obligation at the same time, two separate statements of feasibility do not establish the joint arrangement. Change timing, scope or provision, or defer. The Reference's purchase case develops this conflict and the selective return when support is lost.
 

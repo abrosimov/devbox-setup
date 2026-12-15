@@ -5,7 +5,7 @@
 > A pattern language for designing expressions that their users can interpret, manipulate, translate and use together.
 
 - **Author:** Anatoly Levenchuk, with AI-assisted development and review
-- **Version:** 22 November 2026
+- **Version:** 15 December 2026
 - **Status:** Eternal alpha: a repertoire open to correction and extension.
 - **License:** © 2026 Anatoly Levenchuk. Original framework text: [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). Cited sources retain their own terms.
 - **Publication:** [FPF Library repository](https://github.com/ailev/FPF)
@@ -348,7 +348,7 @@ Compare candidate notations on the selected operations under comparable conditio
 
 Keep both alternatives when they serve different necessary operations and the correspondence between them can be maintained. NOT.6 develops that arrangement. For a choice among alternatives, compare only characteristics that affect the work and state the selection criterion. A simple contrast can settle the local choice: one notation loses an answer that the other preserves.
 
-A second design team may reuse a documented observation when its notation, operation and working conditions still match. To compare two admitted profiles under a declared comparator, use A.19.CPM. A.19.SelectorMechanism governs selecting a set from those results. One notation may make a needed expression easier to read while another makes its next alteration easier to perform. Establish each advantage in the intended work. If the effort for one operation is still unknown and could change the ordering, indicate what remains open. The design team can use an established trade-off to choose for its use or retain both notations for their different uses. A trade-off vocabulary helps identify what to examine. Ground a claim about the reader’s ability in evidence of the operation under its intended conditions.
+Another designer can reuse a documented observation when the notation, operation and working conditions still match. To compare two admitted profiles under a declared comparator, use A.19.CPM. A.19.SelectorMechanism governs selecting a set from those results. One notation may make a needed expression easier to read while another makes its next alteration easier to perform. Establish each advantage in the intended work. If the effort for one operation is still unknown and could change the ordering, indicate what remains open. Whoever holds the choice can use an established trade-off to select a notation for the intended work, or retain both for their different uses. A trade-off vocabulary helps identify what to examine. Ground a claim about the reader’s ability in evidence of the operation under its intended conditions.
 
 Trying a candidate can reveal that the original question was incomplete. Revise the selected operations or cases when the newly visible distinction changes a useful next move. Then test the affected requirement again. This is a development of the problem and its proposed solution, for which C.40.CD supplies the common method.
 
@@ -1136,6 +1136,10 @@ Start with what the translation must deliver. For one expression, perform the ta
 
 Compare this result with what follows from the source under its declared interpretation. A mismatch locates a failed translation rule, a missing premise or a target operation that answers a different question. Repair the affected correspondence before relying on that answer.
 
+**Does the translation have to preserve a way of reaching the answer?** If so, start where the next choice is still open. Which participant can make it, using what information? Carry out the corresponding operation in the target notation. It may take several steps. Translate the result back at the next point where someone must choose, justify a step or revise it. Can the same participant still make the intended distinctions without using information that comes later? Follow each choice through its consequences. Two locally plausible translations can rely on incompatible earlier choices.
+
+Check both directions for the work at hand. Could the translation silently settle a choice the reader needed to make? Could it admit a continuation the source rules out? Keep alternative procedures when the commission leaves the procedure open. [A.6.3.RT.OE:4.3.1](https://fpf.tools/A.6.3.RT.OE:4.3.1) shows how to express and reconstruct the reasoning when that too matters.
+
 A target column can store real numbers and still carry whole counts exactly. Check which values the translated model admits and which result the recipient needs. Suppose the source permits counts from zero through three. A calculation over all real numbers from zero through three can establish that every admissible count is below four, because the bound holds throughout the larger range. Finding a value of one and a half in that range supplies no feasible count. To return a feasible choice, show that the proposed value belongs to the source and satisfies its other conditions.
 
 One successful expression establishes that case. A reusable translation needs an argument for its admitted family, such as a rule-by-rule construction over expressions. A separating example can refute a proposed general claim. Additional checking is warranted when its result can change the use or repair of the translation.
@@ -1185,7 +1189,11 @@ nodes: A, B, C, D
 direct-input pairs (supplier, receiver): (A, B), (B, C)
 ```
 
-The reading rule selects the pair whose receiver is C and returns its supplier, B. Translating back draws one node per declared name and one arrow per pair. This recovers the named directed structure, including isolated D. It need not recover the original layout.
+The reading rule selects the pair whose receiver is C and returns its supplier, B. Translating back draws one node per declared name and one arrow per pair. This recovers the named directed structure, including isolated D. It need not recover the original layout. A reader can say, “Here B is the supplier whose result C needs directly. Moving B’s box above C would change the picture only.” If A, B and C represent planned manufacturing operations, the drawing can tell the planner which input to arrange for C. The receiving worker or a handover record can establish whether the input actually arrived.
+
+**Example of two operations on the same pairs.** To trace where a change at B could propagate, start with B as supplier and follow its outputs. To find what must be ready for C, start with C as receiver and follow its inputs. Both readings visit the pair B→C. Showing that pair in the answer leaves the direction of inquiry open. Add the single pair D→C. Tracing possible effects from B still leads only to C. Tracing dependencies back from C now also leads to D.
+
+**Return to the translation.** If the recipient needs the inquiry itself, preserve its starting question and the rule for continuing from each pair.
 
 A list of node names alone fails. The second drawing with A→B and A→C would give the same list but a different answer for C. Retaining the pairs repairs that loss. Retaining only pairs would create a different loss: isolated D would disappear from a reconstructed drawing.
 
@@ -1401,7 +1409,6 @@ An accepted model revision changes B9's adopted length to 2.02 m while keeping t
 
 Suppose instead that 2.02 m is a new observation while the dimension note still describes a nominal 2.00 m design. Those values can coexist. Keep their different meanings and let the modeling work decide whether its adopted L changes. The correspondence does not itself turn an observation into a revised design.
 
-This example coordinates quantities and references. It establishes no claim that twenty segments are sufficient for a physical simulation; that is a separate modeling and computational question.
 
 ### NOT.6:6 - Bias-Annotation
 
@@ -1809,7 +1816,7 @@ A performer initially facing north reads `R; F(2)` as an eastward unit displacem
 
 Now the performer starts facing east. The same score yields one unit south and two units east, ending at (2, -1). Treating R as page-right would give a different route. If the intended task is to preserve the original ordered displacements in the grid frame regardless of orientation, choose a grid-relative notation or construct the appropriate body-relative instructions; keeping the marks unchanged does not meet that new task.
 
-The score leaves the speed and path within each displacement unspecified. It can guide a prepared person moving a token. Making a physical robot perform it additionally requires an applicable motion method and an account of its realization. Reading the endpoint establishes neither that method nor a performed movement.
+A player can use the score to move a token on the table. For a robot following the same score, its motion method supplies the speed and trajectory left open by each displacement.
 
 ### NOT.8:6 - Bias-Annotation
 

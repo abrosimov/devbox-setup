@@ -408,13 +408,13 @@ If n is fixed in the laboratory while only the body motion changes, retain that 
 
 #### PHY.4:5.3 - Exchange two participants
 
-Two identical chambers at the same temperature exchange one kind of particle through a symmetric passage. Let a and b be their current concentrations and let `J(a,b)` be the instantaneous mean transfer rate from the first chamber to the second. Assume the proposed regime needs no additional passage state, and the surroundings introduce no directional bias.
+Two identical chambers at the same temperature exchange one kind of particle through a symmetric passage. Let a and b be their concentrations. Let `J(a,b)` be the signed mean particle current. Count crossings from chamber 1 to chamber 2 positively and crossings from 2 to 1 negatively, then take the mean net rate. Assume this current depends on the two concentrations at that instant, with no additional passage state or directional bias from the surroundings.
 
 Keep the chamber labels and the positive counting direction fixed, and exchange the concentrations in the two preparations. Because the chambers and passage are symmetric and the surroundings supply no bias, this physical exchange predicts a reversed measured transfer rate:
 
 `J(b,a)=-J(a,b)`.
 
-At equal concentrations, `J(a,a)=0`. A proposed law `J(a,b)=k*(a-b)^2` with k>0 fails the interchange condition: it gives a positive rate in the same counted direction after the preparations are exchanged.
+At equal concentrations `J(a,a)=0`. Particles can continue crossing both ways at equal mean rates. A proposed net-current law `J(a,b)=k*(a-b)^2` with k>0 fails the interchange condition. At unequal concentrations it predicts a positive net current in the same counted direction after the exchange.
 
 Both `J(a,b)=k1*(a-b)` and `J(a,b)=k3*(a-b)^3` satisfy the interchange condition when their constants have the corresponding units. Symmetry has not chosen between them or determined their coefficients. Directional thermodynamic claims would additionally use the physical driving potentials and the applicable dissipation law.
 
@@ -638,6 +638,8 @@ For the stated values, this speed-departure bound at 0.05 s is about 0.026064 ra
 **Changed work.** For motor torque at the switching instant, use the initial current or a sufficient bound on it. For torque during the initial interval, retain or bound the electrical transient at the resolution the question requires. If the drive varies on the electrical relaxation time, recompute its departure instead of extending the slow-drive approximation. These returns change which physical response is retained.
 
 #### PHY.5:5.2 - Decide when a chain can be treated as a continuous medium
+
+A physicist deciding how much spatial detail a model must keep starts from the observable. Which wave patterns will the apparatus excite, and how accurately must the model predict the motion of a crest or the travel of a wave packet? Compare the predictions of the discrete and continuous models across the relevant wavelengths. Use the reference speed specified for the error allowance. The following chain gives different corrections for crest and packet speeds even though the continuous model gives them the same value.
 
 Consider an infinite ideal one-dimensional chain with identical masses m, spacing a and linear springs of stiffness kappa. Each mass moves a small distance u_j from its reference position. The balance is
 
@@ -1090,6 +1092,8 @@ If a computed consequence fails, locate whether the fault is the physical princi
 
 #### PHY.7:5.1 - Represent a constraint, then move its support
 
+How does a physicist derive the motion of an object whose support limits its movement? Choose coordinates that admit exactly the allowed configurations. Recover velocity in the physical frame from that description, include the interactions that do work in the allowed motion, and derive the resulting evolution. That choice of coordinates can spare us calculating an ideal support reaction when the desired result is angular acceleration. Moving the support changes the velocity even if we keep the same angle as our coordinate.
+
 A point mass m moves in a vertical plane on an ideal rigid, massless rod of length l. Its frictionless pivot is initially fixed. Gravity is uniform with acceleration g. Let theta be the angle from the downward vertical; relative to the pivot,
 
 `x=l*sin(theta);  y=-l*cos(theta)`.
@@ -1116,7 +1120,7 @@ With pivot acceleration `X_ddot=2 m/s^2` at the same angle, the angular accelera
 
 **Changed interaction.** For the fixed pivot, add an established damping torque `Q=-b*theta_dot`, with `b>=0`. The virtual-work equation gives `m*l^2*theta_ddot+b*theta_dot+m*g*l*sin(theta)=0`. The mechanical energy has derivative `-b*theta_dot^2`. Appending this dissipative torque to a conservative scalar potential would require a different physical account. PHY.6 supplies the corresponding balance and receiving energy form; a more elaborate dissipative action is useful only when the intended work needs it.
 
-The general move is to construct the allowed configuration and its velocities, derive the consequence, and rebuild only the affected contribution when the support or interaction changes.
+For another constrained system, ask what the support prescribes and which forces can do work in the permitted motion. A prescribed displacement can change the kinetic energy through velocity. An added dissipative force can change the work balance even when the allowed positions stay the same.
 
 #### PHY.7:5.2 - Recover an interaction that energy alone would miss
 
@@ -1866,23 +1870,9 @@ Build a simple source in thought: independently driven shuttles on a line move a
 
 The motion supplies a useful qualitative consequence. Starting at x=0, a shuttle travels path length `u*t` in elapsed time t; reversals can only reduce its distance from the start. Thus `abs(x(t)) <= u*t`. Reaching a point at distance d requires at least time `d/u`. An ideal diffusion law with positive diffusivity instead assigns positive probability beyond every finite distance at every positive time. These are different predictions even when their long-time spreading agrees. An arrival before `d/u` would contradict the proposed bounded-speed target mechanism under its stated speed and preparation. Whether an earliest-arrival observation would discriminate the mechanisms also depends on its resolution and on the probability predicted for such arrivals. The bound follows from the source motion. Its application to the particles depends on the proposed target mechanism.
 
-For a small interval dt, reversal has probability `lambda*dt` to first order. If p_plus and p_minus are the position densities of right-moving and left-moving shuttles, transport and exchange between the two states give:
+Release all the shuttles at the origin on an unbounded line, equally likely to start in either direction. The mean position stays zero. Let X be a shuttle’s position, S its direction (+1 or −1), and M(t) its mean squared displacement. Between reversals the shuttle moves at `dX/dt=u*S`. Thus `M′=2*u*E[X*S]`: spreading depends on how far the shuttles have gone and which way they now travel.
 
-~~~text
-partial_t p_plus  = -u*partial_x p_plus  - lambda*p_plus + lambda*p_minus
-partial_t p_minus = +u*partial_x p_minus + lambda*p_plus - lambda*p_minus.
-~~~
-
-The total density is `p=p_plus+p_minus` and the flux is `j=u*(p_plus-p_minus)`. Adding and subtracting the equations yields:
-
-~~~text
-partial_t p = -partial_x j
-partial_t j = -u^2*partial_x p - 2*lambda*j.
-~~~
-
-Direction is the additional state that lets the source retain motion between changes. Omitting it too early would erase the short-time effect under investigation.
-
-Release all shuttles at x=0 with equal probabilities of the two directions, on an unbounded line. The mean position stays zero. Multiplying the equations by x and `x^2` and integrating, with vanishing boundary terms, gives for the mean-square displacement M(t):
+Between reversals `X*S` increases at rate u. A reversal leaves X in place and changes `X*S` to `−X*S`. With reversals at rate lambda, `dE[X*S]/dt=u−2*lambda*E[X*S]`. Substitution gives the following equation and solution for M. To track the full position distribution, PHY.8:5.3 derives the density and current from the same motion.
 
 ~~~text
 M''(t) + 2*lambda*M'(t) = 2*u^2

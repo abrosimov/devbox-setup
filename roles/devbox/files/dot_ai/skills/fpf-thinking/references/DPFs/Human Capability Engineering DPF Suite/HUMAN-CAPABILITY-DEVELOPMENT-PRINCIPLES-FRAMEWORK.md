@@ -101,6 +101,8 @@ You can ask an assisting agent to explain or apply these methods in the language
 
 **Start with:** [HCD.28 - Construct and Revise a Whole Learning Product for a Future Audience](#hcd28---construct-and-revise-a-whole-learning-product-for-a-future-audience). Its solution explains how to join the contributions; the links below locate the suppliers.
 
+For a lesson on reasoning across fields, [show how a general category directs a professional question](#hcd61421---make-a-relation-in-the-next-explanation-noticeable). Give learners a chance to decide what to ask in their own project. When assessing independent recognition, [look at what the learner selected before a cue](#hcd1243---observe-the-first-attempt-under-its-declared-conditions).
+
 **Stop or return:** Stop with the construction needed for the design or offer decision. Use an applicable subject method. If a required criterion has yet to be established, return that question to the practice responsible for it. For a material defect, use HCD.19. Use HCD.7 to arrange available help or HCD.8 to obtain or build a missing contribution. For a named learner, use a suitable activity directly when its entry conditions and support fit the work. If the person needs a programme designed or compared, take the relevant options and requirements to HCD.2.
 
 Future diagnosticians may calculate an indicator correctly while choosing the wrong model. HCD.28 first checks whether the subject selection criterion is available, implicit in expert action or unresolved. With an adequate subject basis, HCD.5 and HCD.6 construct the learning mechanism and task; HCD.7 establishes available assistance, with HCD.8 used for a contribution that must be obtained or built. HCD.20 compares individual and group options, and HCD.22 constructs the selected shared task. An individual arrangement remains an option when it provides the needed practice. The [constructed whole-product application](#hcdapplication5---app-hcd-04---constructed-whole-learning-product-and-shared-task) shows how the complete load can change the design.
@@ -203,6 +205,8 @@ Use HCD when a person, manager or development practitioner needs to establish wh
 The recurring difficulty is connecting a development activity to the contribution it should change. A curriculum may cover every topic while leaving whole tasks out of reach. A good assisted answer may conceal the action the person still cannot supply. A once useful arrangement may become unsuitable after a tool, task or provider changes. Identify the contribution required and what available evidence establishes. If a development change is needed, compare candidate ways to make it and their feasibility. For a selected change, use or arrange the support it needs and assess what the subsequent observations establish.
 
 Begin with the question or decision at hand. Identify whose contribution matters, the later Work and its conditions, what is already known, and the finding or decision still needed. Then enter the relevant body through the [Practical entries](#practical-entries). The first useful result can be small: a demand hypothesis, two comparable task fragments, a corrected practice attempt, one qualified performance claim, or an exact missing contribution to obtain. Use what is already known about a person when it settles whether an activity fits. Use HCD.2 if choosing or designing a personal programme is the task. An author developing a product for a future audience can proceed directly to [HCD.28](#hcd28---construct-and-revise-a-whole-learning-product-for-a-future-audience).
+
+For a learner who understands familiar cases yet cannot decide what to look for in a new project, use HCD.6.1:4.2.1 to show how a general category directs a practical question. Design the explanation together with an opportunity to use it in the learner’s own work (HCD.6:4.2). Use HCD.12:4.2 when the intended judgement concerns their independent recognition.
 
 The main choices concern complete-task attainability, preservation of useful existing contributions, and the effort displaced by development. More practice, realism, independence, assessment or provider preparation can improve one condition while making the whole arrangement too burdensome or changing the task being judged. Select these contributions for the live question and compare their combined demands. The [programme and instrument application](#hcdapplication6---application-return-to-a-programme-and-instrument-designer) makes that whole-arrangement constraint concrete.
 
@@ -557,6 +561,8 @@ Ask “What must this person contribute in which later Work, under which conditi
 
 #### HCD.1:5.1 - Constructed Positive Case: ImpactReview-17
 
+Start with the later pump-controller review to decide what the engineer must be able to establish: which proposed impact follows from the current configuration, and which calls for specialist help.
+
 `ImpactReview-17` is a constructed case. Its answer key, `ImpactReview-17-Domain-Oracle-v1`, supplies the engineering correctness and criticality criteria for `PumpWorks-Config-Baseline-42` and `AI-Assist-M4`. The review events and evidence below are stipulated case data.
 
 The human holder is Engineer-P14. The later-Work family is independent review of AI-proposed change-impact claims for mixed physical/software pump-controller changes before separate integration, assurance, and release decisions. The constructed 2026-Q4 conditions include the named configuration and AI assistant, current source access, a forty-five-minute case limit, recoverable audit records, and bounded safety and maintenance specialist returns. Final integration, safety, release, and employment authority remain with their direct owners.
@@ -576,13 +582,13 @@ Within this example, the stipulated criteria and observations support `qualified
 
 #### HCD.1:5.2 - Missing Case: ReleaseWork-R9
 
-For Engineer-E27, the accepted architecture supports a **prospective demand hypothesis** for 2026-Q4 `ReleaseWork-R9`: AI-output challenge, configuration-impact reasoning, evidence return, specialist coordination, critical-error detection, and adaptation across unfamiliar mixed physical/software variants may be required. The architecture leaves open who will make the diagnostic choice on the first incoming case. These proposed requirements identify what to investigate.
+Who will choose the diagnostic check on the first incoming release? The accepted architecture for `ReleaseWork-R9` identifies work that may be needed in 2026-Q4. Someone may have to challenge AI output, trace configuration effects, return evidence, coordinate with a specialist, detect critical errors and adapt across unfamiliar changes involving both equipment and software. It leaves the diagnostic choice unassigned. For Engineer-E27 these possible duties constitute a **prospective demand hypothesis**. An authorized lead’s assignment can settle which contribution this engineer owes.
 
 Suppose the authorized lead now assigns E27 to choose the diagnostic check on that first case using the project reference and to send the conclusion to the lead. The order establishes **qualified current demand** for that contribution as soon as it takes effect. To determine who actually chose the check, how frequently such cases arrive or how well E27 handles them, use evidence for the corresponding question. In the original case the allocation remains open. The following gaps concern conclusions that rely on performance or on a supplier’s result.
 
 | Missing value | Blocked HCD.1 use | Non-substitute and retry |
 | --- | --- | --- |
-| `XRI-21-supplier-result-missing` | Any demand claim that consumes current engineering-culture enactment, its bounded practice-change decision, retained alternatives, or evidence gaps. | The current `SYSE.21` MethodDescription and its constructed PumpWorks demonstration can shape questions but are not the actual supplier result. Retry with a compatible actual `SYSE.21` result—or a receiver-permitted qualified direct substitute—for Engineer-E27, the Method, Work, period, and evidence use. |
+| `XRI-21-supplier-result-missing` | A conclusion about E27's duties that depends on which engineering practice is actually in use, a decision to change it, the alternatives retained or gaps in the evidence. | The `SYSE.21` method and its PumpWorks example can help you ask the question. To answer it about E27, obtain the actual `SYSE.21` finding or equivalent direct evidence that the recipient accepts. Check that it concerns the engineer, method, work and period relevant to the conclusion. |
 | `later-Work-occurrence-missing` | Treating ReleaseWork-R9 itself as current later-Work evidence. | A plan, architecture, MethodDescription, or constructed occurrence does not establish enactment. Retry when an admitted performed Work occurrence identifies Engineer-E27, configuration, period, and actual performer. |
 | `later-Work-result-claim-missing` | Any demand claim whose evidence consumes the occurrence-produced result, quality, error, or consequence. | A planned result or demonstration result is not the occurrence's result. Retry with the produced result or a supported direct claim tied to the admitted occurrence. |
 | `result-record-missing` | Any record-dependent inference about that occurrence or result. | An orphan document would not establish the Work or result. Retry when a current result record links the admitted Work occurrence to its produced result; omit this requirement where qualified direct observations are sufficient. |
@@ -806,6 +812,8 @@ Ask which explanation affects the warranted conclusion or the next Work, which e
 ### HCD.3:5 - Archetypal Grounding
 
 #### HCD.3:5.1 - Constructed Positive Case: ImpactReview-17
+
+The engineer sometimes accepts an unsupported impact claim. Compare the baseline review with neutral probes to distinguish a missing skill from a mistaken inference or a difficulty acting under these conditions.
 
 `ImpactReview-17` is a constructed case. `ImpactReview-17-Domain-Oracle-v1` supplies engineering correctness and criticality criteria for `PumpWorks-Config-Baseline-42` and `AI-Assist-M4`. The baseline observations and neutral-probe results below are stipulated case data.
 
@@ -1105,6 +1113,8 @@ Ask which contributions are supported under the stated conditions, which must be
 ### HCD.4:5 - Archetypal Grounding
 
 #### HCD.4:5.1 - Constructed Positive Case: ImpactReview-17
+
+Use the same pump-controller review to decide which abilities the engineer must exercise together. A reminder can prompt a counter-hypothesis while the engineer still has to construct and test it against this configuration.
 
 `ImpactReview-17` is a constructed case. `ImpactReview-17-Domain-Oracle-v1` supplies engineering correctness and criticality criteria for `PumpWorks-Config-Baseline-42` and `AI-Assist-M4`. The observations and decision conditions below are stipulated case data.
 
@@ -1415,6 +1425,10 @@ For HCD.2, the decision-bearing coordinates normally include:
 
 Use `dominated`, `non-dominated`, `beneficial`, `harmful`, or `indeterminate` only for the candidates, coordinates, horizon, conditions, and evidence actually compared. A programme is not non-dominated merely because it was generated, and one feasible candidate is not dominant merely because no rival is ready. HCD.2 supplies the comparison claim; `C.11` supplies any later bounded choice from the complete choice inputs.
 
+**Which programme could save this person time?** Start with work the person can already do, including what they can decide without being told which method to use. Across the intended uses, what could they carry over and what would they need to learn again? HCD.6.1:4.4 and HCD.10:4.5 help compare learning a new form of expression with learning when and how to change the way of reasoning. Include independent practice, correction and recovery after a break. Where extra preparation might pay for itself later, how many uses would it take? Are those uses likely for this person?
+
+Compare the person's estimated hours to reach the same quality across the same work with the same help. With fixed hours, compare what they could learn to do in that time. Check the effects of gaps, transfer and support (HCD.12–HCD.13). If using evidence about other learners, establish which had comparable starting skills, tasks, help and opportunities to practise. What does this person's own performance suggest about applying that estimate? Where the evidence leaves the choice open, try a short piece of the work on which the estimates differ. For a comparison of learning products for an audience, use HCD.28:4.5–4.6.
+
 #### HCD.2:4.5 - Return the Programme-Comparison Account
 
 Return an account of the scope and findings needed for the requested use. Include the following content where it bears on that conclusion.
@@ -1555,6 +1569,8 @@ Whole tasks reveal coordination and applicability, while identifying each contri
 The programme comparison combines sufficiently whole complex-task practice with expertise-sensitive support, explicit correction and retesting where those mechanisms fit, and configuration-relative finite comparison. The maintained [4C/ID model](https://www.4cid.org/about/) and its [fourth-edition presentation](https://www.4cid.org/readings/books/) supply the serious complex-task design candidate: whole learning tasks, support for non-routine reasoning, timely procedural information, and additional practice for recurrent parts. Paas and van Merriënboer's 2020 review ([`COG-05`](https://doi.org/10.1177/0963721420922183)) supports changing guidance with prior knowledge and task complexity. Winget and Persky's 2022 review ([`COG-06`](https://doi.org/10.5688/ajpe8906)) supplies the bounded formative-assessment, corrective-activity, retest, and threshold arrangement. HCD.2 adapts these contributions into §§4.2–4.3; none establishes later professional performance or the effect of a local programme.
 
 The serious ordinary alternative is a syllabus-first or branded-programme comparison: list content and hours, match them to a role profile, then prefer the most complete or familiar package. A syllabus is quick to describe; when it leaves complete-task closure, same-holder starting evidence, contribution allocations, provider dependence, displaced work, or unequal detail unclear for the decision, add the comparison needed to resolve them. A syllabus can describe a candidate when it shows how its content contributes to the required work.
+
+[Rexigel and colleagues, 2024](https://doi.org/10.1007/s10648-024-09958-y) found a small performance advantage for more than two external representations compared with two in STEM learning, with little observed difference in learning time. A programme for learning several ways to reason calls for a further comparison. Which ways did learners choose and use in later work, and how long did they spend learning to do that?
 
 `C.11.CRC` supplies the internal finite-comparison grammar used in §4.4. HCD.2 uses the expectations, applicable observations and further evidence needed to compare programmes. Use the relevant HCD methods to assess instruction, supported attempts, independent performance, transfer or retention under their own conditions. Bastani and colleagues' 2025 school-mathematics trial ([`AI-04`](https://doi.org/10.1073/pnas.2422633122)) is counterexample evidence that improved AI-assisted practice can fail to improve later unassisted performance; its population and task do not supply an adult workplace effect size or a universal AI prohibition. These limits produce the separate evidence states in §§4.3–4.6 rather than a promised causal programme effect.
 
@@ -1995,6 +2011,8 @@ Start from the explanation's subject relation. Use cases that expose the relatio
 
 Retain the learner's attempt, including a useful partial solution. In the later explanation, ask the learner to locate what their attempt captured, what another case exposed, and how the explained relation handles that case. A correct early solution can also be extended and connected to the explanation. Then give a fresh task that needs the relation, with assistance suited to the claim being observed.
 
+When teaching a way of thinking across domains, model the judgement in the language of the work. Put the object, its general type or role, and the local reason for the next action in one inference. Then show how to put the resulting question to a colleague in terms they use. HCD.6.1:4.2.1 works this move through a flight test. After the explanation, invite the learner to use it on an open question in their own project. Their field can supply different objects, names and evidence.
+
 For a learner who can follow a worked solution, an alternative is to supply its reasoning and ask the learner to explain why each consequential step is needed, test it against the contrasts and identify where a simpler rule fails. Both preparations lead into the later explanation and practice. Compare the whole arrangements, including material preparation, learner effort, available guidance and feedback. Select from the learner's entry evidence and available support; a harder preliminary task has no inherent advantage.
 
 If neither preparation is accessible, restore the limiting prerequisite or support. If the relation is already reliably used, address the remaining execution or coordination difficulty without repeating this preparation. Bound exploration so that time and help remain for explanation and correction. If the changed route exceeds the remaining allowance, revise the plan or obtain a new allocation.
@@ -2080,6 +2098,8 @@ Identify the relation the person must notice and act on, which help is legitimat
 
 #### HCD.6:5.1 - Pump Explanation and a Pressure Change
 
+The pump measurements supply material for designing a learning sequence. Compare what the teacher demonstrates about energy per unit volume with the choice of a discriminating observation the learner must make.
+
 The stipulated demonstration begins with a pump delivering 100 m³/h at 400 kPa and 20 kW. After a controller change, measured flow remains 100 m³/h and power becomes 22.4 kW, while comparable pressure data are absent. The worked explanation calculates the 12% rise in energy per volume and keeps resistance, regulation efficiency, and measurement error as rivals.
 
 The task supplies the domain comparison: at the same flow and previous efficiency, increased pressure requires greater power; reduced regulation efficiency can also increase electrical demand. A pressure value near 448 kPa would support increased resistance under those conditions, while a value near 400 kPa would direct attention toward regulation efficiency. Neither value establishes a unique cause by itself.
@@ -2092,6 +2112,8 @@ The learner must use the calculation to explain which causes remain plausible an
 
 #### HCD.6:5.2 - Ticket Load after Duplicate Removal
 
+When designing practice, choose something the learner can initially keep fixed, then change a condition that makes the old answer unsafe to reuse. In the help desk below, the teacher first lets the learner distinguish messages from the requests they represent. Next the teacher changes who needs the answer. A daily capacity decision can use an upper bound, while a coordinator allocating exact effort needs the actual count.
+
 Four people each have six active-processing hours per day. Incoming records rise from 50 to 80 and each distinct request takes 18 minutes. The initial worked case shows that 50 and 80 distinct requests require 15 and 24 person-hours. The queue can grow at the same per-request processing time, so growth alone does not establish lower individual productivity.
 
 In a stipulated variation, the 80 records include 20 duplicate messages attached to existing requests, leaving 60 distinct requests. The target action is to recognize that the unit of account changed before calculating 18 person-hours of active processing.
@@ -2100,11 +2122,13 @@ Now leave the duplicate count unknown and ask whether the day's requests fit the
 
 Change the receiving use to an allocation that needs the exact active-processing load of these requests. The upper bound no longer supplies that quantity. Stipulate an authorized existing request view and five minutes of available coordinator time to open it, resolve the duplicate labels and check the total. Correcting the allocation warrants that obtainable burden. Obtain the count for this use; until it is available, retain the upper bound with the exact allocation unresolved. If the view supplies 60 distinct requests, the processing load is 18 person-hours. Count the five coordinator minutes separately from the 18 person-hours of processing.
 
-These cases distinguish a changed unit, a sufficient bound and a receiving use that needs another quantity. A new practice case can vary the count, its availability or the receiving use to expose those differences.
+For an exercise in choosing a concept, give the learner a different job before naming a counting rule. An archivist must reserve shelf space for material delivered in several boxes. The packing lists may repeat a catalogue entry. What could the archivist count, what would they inspect, and when could they make the reservation? Two copies of the same book may occupy space twice. Two entries for one copy do not. An upper bound on the combined width can settle a sufficient-space question even before duplicates are resolved. Use the learner’s explanation to see which objects and which receiving decision guided the count. Give the worked reasoning after an independent attempt if that choice is being assessed. [E.7, grounding the reasoning in a practitioner’s decision](https://fpf.tools/E.7:4.1)
 
 #### HCD.6:5.3 - FW7 Refusal and FW8 Continuation
 
-The first engineering case supplies a vendor report for FW7 while the intended release configuration requires HW3/FW8/SCHED2. The correct action is to identify the mismatch and withhold that use. A correct financial calculation does not make the FW7 report applicable to FW8.
+A practice designer wants to find out whether a learner can recognise when an earlier refusal still applies. Keep the release decision open. Give the learner evidence for a different configuration, then evidence for the intended configuration. Once that evidence applies, vary the resources for the remaining work. The responses now distinguish checking the evidence from simply remembering which answer was previously correct.
+
+The first engineering case supplies a vendor report for FW7 while the intended release configuration requires HW3/FW8/SCHED2. The correct action is to identify the mismatch and withhold that use.
 
 The varied case supplies a report for HW3/FW8/SCHED2, confirms mandatory checks, and leaves 24 test hours. Ten changes in three homogeneous batches require 23 hours. The person can propose ten of the twelve requested changes. If ten are accepted and the other two stay open, identify the work that carries over. Repeating the earlier refusal is now wrong because compatible evidence is present. When available time falls to 22 hours, promising ten changes becomes unsupported again.
 
@@ -2219,7 +2243,7 @@ This section addresses task design for a named person or a future audience under
 - [ ] The domain facts and success criteria have a qualified basis or are explicitly stipulated for the teaching case. Conditions of actual use, including hazards and specialist authorization, have grounds suited to that use.
 - [ ] The task is sufficiently whole for the target action but omits complexity that changes neither action nor interpretation.
 - [ ] The result recipient, required work product, and use or conclusion it must support are identifiable. Include any subsequent operation that depends on it.
-- [ ] For each material contribution, the task identifies what the learner, other people and tools supply, and which environmental conditions, permissions or authority the task requires.
+- [ ] For each material contribution, the task identifies what the human learner contributes, what other agents carry out and what the permitted tools supply, and which environmental conditions, permissions or authority the task requires.
 - [ ] Permitted help is stated before each attempt, and answer-bearing cues are removed only where the target requires it.
 - [ ] When a demonstration or worked explanation is used, it exposes the action or reasoning needed. The task gives the learner an opportunity to use that help and the practitioner a way to observe the learner’s response.
 - [ ] Help and repetition fit the practice purpose. To judge recognition or selection, establish what the learner chose while the choice was open. Use a changed condition when adaptation is at issue or a remembered answer could explain the response. Suitable earlier work can supply the observation.
@@ -2348,6 +2372,14 @@ In HCD.6:5.7, keeping two batch times fixed while changing their request counts 
 
 When the contrast prepares an explanation, use the attempted solution in that explanation and a fresh application through HCD.6. A learner may notice the difference without yet knowing how to calculate with it; another may calculate correctly after help without having noticed it independently. Preserve that distinction when choosing the next action.
 
+When a learner must find their way in a new field, a general concept helps them decide what to look for before they know the answer. A demonstration can calculate the right result after the instructor has selected the objects and supplied the decisive observation. It then leaves the learner to guess how to make that selection in another job. Reopen the instructor’s choice. Which question did the concept prompt them to ask? Which particular objects might fill the roles in it? What would count as evidence that the relation holds here, and which answer would change the professional decision? Let the learner hear the instructor make that search. [E.7, grounding the reasoning in the professional judgement](https://fpf.tools/E.7:4.1) An instructor reasons aloud: “As a transport system on this route, the aircraft must carry the operator’s specified payload over the required distance. The service requirement gives me the pair the test must represent. I ask the pilot, ‘What load are we carrying today, and how far are we flying?’ I compare the conditions of this flight with that pair before using its result.” A pilot can give an accurate answer about an empty ferry flight. It answers the question about today’s flight and leaves the loaded service untested. A professional can keep those categories in mind while speaking to a colleague in that colleague’s own terms.
+
+Let the learner try this in the work they have actually been asked to do. A resident preparing a handover might say, “Our return-to-service rule requires a valid calibration of the fitted probe. This signed sheet records a calibration of probe P4. We fitted P9, so the sheet establishes P4’s calibration and I still need applicable evidence for P9 before releasing the instrument.” They can ask the technician, “Which probe did you calibrate, and which one did we fit?” Here *evidence* directs attention to what the record is evidence about. The resident supplies the project fact on which the decision turns. A classmate can use a different category if it serves their own open question. In a demonstration the instructor can supply the type and the mapping; for an independent choice, leave that choice to the learner.
+
+If the guide develops this way of thinking over time, use it again inside the main account when another decision calls for it. Let a later chapter supply fresh objects, grounds and consequences in its own professional language. The original flight example helped identify an operating requirement. The calibration case helps decide which measurement record applies. Show both decisions to readers who use the explanations alone. HCD.10:4.4 helps arrange a later opportunity for learners to recover and use the distinction themselves.
+
+Introduce each example through the thinking it teaches and the learner’s field material: “In this repair plan, how should we combine the durations of the two operations to estimate the elapsed time?” The next sentences must work the relation for these operations and this repair arrangement. When teaching a general concept, give the learner language for identifying its relation in their own subject. A tutor can say, “To plan the elapsed time from the start of the first operation until both operations finish, I need a **law of composition of durations**. In this workshop the two operations use the same jig and the second starts as soon as the first ends. Our composition law for this schedule is **addition**, so we must allow the full twenty plus thirty minutes. At the other workshop, separate jigs and crews make a simultaneous start feasible. If both start at the beginning of the repair and run uninterrupted for the stated durations, the planned time until both finish is **the longer duration**, thirty minutes. To report yesterday’s elapsed time I would first establish the actual starts and finishes.” The learner can now dispute whether a jig is occupied throughout an operation or whether both starts are possible. The tutor has demonstrated what the general term denotes, which field condition warrants it and what difference it makes. If an earlier example gave the formula, return in a later explanation to the choice of law or the sufficiency of its evidence, before asking the learner to do that work on a project. Use E.7:4.1 to inspect the actual wording.
+
 
 ##### HCD.6.1:4.2.2 - Learn a family of regularities without forcing a single rule
 
@@ -2377,6 +2409,14 @@ Keep recognition and performance distinguishable. A dancer may recognize that ba
 Keep the target relation while changing a feature that could have become an unintended cue. Alternatively, change the target while preserving that cue. Compare the responses to see what they support about dependence on that cue. Retain any competing explanation the comparison leaves open.
 
 Once the relevant distinctions are accessible, combine those needed together in the encompassing work. HCD.6 prepares sufficiently whole tasks; HCD.10 selects variation and support changes from their purpose. A focused contrast can isolate one difference for teaching. Restore relevant simultaneous changes when they bear on the encompassing work.
+
+**What carried over to another language or notation?** Give the learner a fresh task in the familiar form and leave the choice of method open. Keep the first attempt for comparison. If the learner succeeds, change the form and leave the choice open on comparable work where copying the earlier answer would fail (HCD.12:4.2). If the learner struggles in either form, name the operation and let them try it. If that helps, vary where the operation becomes useful. Include a task where the familiar sign occurs but another operation is called for. Could the learner recognize the occasion, carry out the operation and use its result in the rest of the work? Someone who has seen the suggested method can still demonstrate execution. A fresh task without a hint can reveal independent selection after that practice. It cannot recover what the learner would have chosen before it. [EXD.3:4.2](https://fpf.tools/EXD.3:4.2) helps detect work already done in preparing the new form.
+
+**What did the explanation assume the learner could already do?** Before preparing the lesson, try the work with the learner's available means. Identify the first operation they would have to supply to follow the proposed account ([EXD.3:4.1.1](https://fpf.tools/EXD.3:4.1.1)). Look for an adequate way to do the work that leaves them free to reason differently. Preserve the evidence, the unanswered question and the range of cases. If that way succeeds, you have grounds to examine an additional *reasoning prerequisite of the presentation*.
+
+To decide what to teach, distinguish three achievements. Can the learner solve the problem by a method of their choice? Can they reason as the explanation invites them to? If the second method is an intended gain, can they later recognize its advantage and choose it? Ask for the first choice before suggesting a method. Success by another method can establish the first achievement and leave the other two unknown.
+
+When performance differs, find where the attempts diverge. Offer the same way of reasoning in a different form if reading the notation could account for the difference. If recognizing the occasion is at issue, let the learner choose among familiar operations, then name the appropriate operation on a comparable task. With the choice supplied, you can observe how they carry it out. Where possible vary the order across comparable attempts or learners to check what earlier practice contributed. If the alternative removes a necessary decision or only works on the easier cases, repair the comparison before drawing a conclusion about the learner.
 
 Choose the next comparison from an actual confusion when one is available. Additional comparisons are useful when they reveal or correct a difference that matters. Use an existing sufficient response when it already answers the question.
 
@@ -2414,7 +2454,13 @@ A learner has recognized a shared dependency only when a diagram uses one color 
 
 The learner identifies which intermediate result both later steps need and explains what would become unavailable if it were removed. A drawing that changes both color and layout can reveal reliance on its presentation. To test dependence on color specifically, hold the layout fixed as color changes. Keeping familiar colors while changing the dependency tests whether the learner follows the relation.
 
-This task teaches noticing a relation already supplied by the subject account. Proving a new property of the construction remains another contribution.
+A learner reading a review diagram might explain, “This box stands for the test report. Because the report is a required input to both sign-offs under our procedure, neither reviewer can sign off while it is missing. Moving the box on the page leaves that requirement in place.” To determine whether either reviewer actually waited, use evidence from the reviews. This task teaches noticing a relation already supplied by the subject account. Proving a new property of the construction remains another contribution.
+
+**Example of choosing what to teach.** In the review above neither sign-off has yet been given. The learner can read each reviewer's written rule, identify which report it names and decide whose sign-off has to wait when that report is missing. A diagram expresses the same two rules. If the learner succeeds with the rules in words but stops at the diagram, ask which rule one arrow expresses. Mastering the arrows may matter if subsequent work comes in diagrams. Success with either form can settle the question about the two direct dependencies.
+
+**Example of a further inference.** Suppose the first sign-off is necessary for release. Without the report, the first reviewer cannot sign, so release must wait. Offer the learner the rules for a different product in words and in a diagram. Ask whether a missing report would prevent release. In this version, either the first sign-off or an independent approval suffices for release. Neither has been given. The independent reviewer has all the evidence needed and may approve without that report. The first route is blocked. The missing report alone no longer rules out release. Give the learner the opportunity to identify the other route before pointing it out.
+
+**Back to the teaching decision.** If later work calls for reasoning through indirect dependencies, teach how to trace the chain and check for alternatives. Then find out where learners choose to do so. Recognizing an arrow and recognizing when a missing input rules out a result are different achievements.
 
 #### HCD.6.1:5.4 - Reading what changed in a claim across projects
 
@@ -2425,8 +2471,6 @@ The learner then inspects two reports from another project. Both use different w
 A changed pair reverses which excerpt is longer and makes the cautious-sounding version overstate the evidence. Another pair contains genuinely separate observations under the stated independence conditions. The learner must identify what the evidence supports for each claim. Feedback can confirm a sound distinction or address one the learner missed. The learner then uses the grounds of their own case to preserve or narrow a claim, or return it for the support it needs.
 
 HCD.25 develops how to select and connect such permitted project cases; HCD.24 uses discernible differences in peer judgement. The contrast here prepares recognition. Neither identifying an overclaim nor reading the other project's report establishes competence to conduct its full investigation.
-
-These examples propose teaching tasks and illustrate possible responses. Claims about what a learner did or learned need observations of that learner.
 
 ### HCD.6.1:6 - Bias-Annotation
 
@@ -2647,6 +2691,8 @@ Identify which contribution must reach which learner or task, who can supply it 
 
 #### HCD.7:5.1 - Twelve Participants and the 240-Hour Teacher Account
 
+The programme’s 240 teacher-hours are a capacity budget. Work out what part goes to group teaching, checking and individual contact before interpreting a cost allocation per participant.
+
 The FoundationsProgramme class design has twelve participants, thirty-two ordinary weeks, and two final weeks. An ordinary week allocates 1.5 teacher hours to group review, 3 hours to checking twelve short results, 1 hour to case and source preparation, and 1 hour to individual difficulties and assessment calibration: 6.5 hours. Each final week requires 16 hours, including individual reading, conversations, subgroup review, calibration, repeat checks, and a small delay or disagreement reserve.
 
 The total is `32 × 6.5 + 2 × 16 = 240` teacher hours. The costing allocation is 20 hours per participant. Individual-contact time depends on the scheduled work. For the arrangement to be enabled, both sixteen-hour peaks must be reserved and ordinary feedback must be deliverable before the next two-week block.
@@ -2661,7 +2707,7 @@ Provide accessible cases, preparation in the criteria and time for the peer to r
 
 For the consequential assessment, the teacher or designated assessor applies the domain criteria. Peer preparation may reduce search and coordination work. Establish the size of any saving from the work performed. The peer exchange has its own learning purpose.
 
-For the final attempt, allocate time for reading, the individual conversation and any needed correction and calibrated repeat check. A prepared colleague can replace an unavailable teacher if their competence, authority, access and time fit this assessment. If the commissioned assessment accepts existing evidence, a qualified assessor may use suitable prior work. If the required meeting cannot be staffed on time, apply any authorized scheduling rule or return the conflict to the person who can change the date.
+For the final attempt, allocate time for reading, the individual conversation and any needed correction and calibrated repeat check. A prepared colleague can replace an unavailable teacher if their competence, authority, access and time fit this assessment. If the commissioned assessment accepts existing evidence, a qualified assessor may use suitable prior work. If the required meeting cannot be staffed on time, apply any authorized scheduling rule or return the conflict to the holder of scheduling authority.
 
 #### HCD.7:5.3 - AI Search and Critique with Human Checking
 
@@ -3484,6 +3530,12 @@ Identify the repeated action, later-use horizon, feasible practice windows and t
 
 A prior comparable delayed attempt can guide the initial gap. Check intervening use and conditions when interpreting what remained accessible. Without suitable prior evidence, choose a feasible separated return early enough to detect difficulty and permit repair before later use. Spread the remaining opportunities over the available period, retaining a later return if the horizon matters. An immediate successful retry shows performance on that retry. Estimating a personal forgetting curve requires evidence across delays.
 
+In a guide meant for use over several weeks, let the author demonstrate the recurring judgement in the main explanations as new decisions arise. In an early chapter, the engineer uses revision C of the drawing as the specification for the replacement because the order calls for revision C. In a later chapter, the inspection record identifies replacement unit 41. When the job record identifies unit 52 as the one installed, the engineer looks up its inspection result before accepting it. The record for unit 41 remains available for the job that uses unit 41. In each setting name the item and its role in the same inference, identify what entitles the engineer to use it that way, and carry the inference to the decision. Someone reading both chapters receives two worked explanations. A learner who chooses what to inspect in their own project before receiving the later example provides different evidence. Use HCD.6.1:4.2.1 to design the explanation and HCD.12 when the question concerns transfer.
+
+Return to a general distinction where its use changes. In a history course a tutor might explain, “Marta and Lee each copied the same identified printed page. Their cards are **two reports of what that edition prints**. When I trace the spelling back from either card, I reach that one page. The editor could have preserved the manuscript spelling or regularised it. Until I establish where this printed reading came from, the two cards leave the manuscript spelling open.” Later an archive marking and the surrounding passage identify a photograph as showing the relevant manuscript leaf and line. The final letter of the surname is clearly n there, where the edition prints m. The catalogue can record the manuscript reading and retain the printed variant with its own attribution. The evidence question recurs while the available evidence and the decision change. The demonstration supplies the question about evidence and chooses the documents to inspect. Practise making that choice on later occasions. At the next session a museum editor asks, “Can we give 1842 as the date of this object?” Give the learner the request and access to the collection. Before identifying any relevant item, let them choose an approach and ask for what they think could settle it. For the instructor, two catalogue entries copied from one sale list and a dated photograph that may show a different object make source dependence and identity consequential. The learner may find a sound different basis. If a cue is needed, record which part it supplied, let the learner finish the investigation and use the result for feedback.
+
+After intervening work, give a fresh request without the method title, the earlier case beside it or a display that picks out the evidence: “A customer wants to collect a repaired camera this afternoon. What can we tell them?” The shop’s ordinary staff and records are available. The learner can decide what the customer needs to know, which camera and work status to check, and whether a collection time is supportable. A job record for that camera and an effective collection appointment could settle it; a copied progress message alone might leave it open. Bring this way of reasoning back in a later question from the learner’s own work, alongside cases better served by another approach. The progress to look for is the learner selecting a general relation, using it to find the relevant local facts and defending the answer on those facts. Preserve the resources that the real job permits. Withdraw the cue that chose the operation for the learner. [E.7, showing the search and its professional grounds](https://fpf.tools/E.7:4.1)
+
 When using a return to judge access after the interval, preserve the learner’s first response before new feedback or answer-bearing help. Keep the sources and tools permitted for the target task. Record relevant omissions and errors, response time if the criterion requires it, intervening practice, help received and its use where that can be established. Use the evidence to plan another opportunity when that decision is needed.
 
 | Observed response under comparable conditions | Next practice decision |
@@ -3516,6 +3568,8 @@ If the learner misses a shared relation across instances of one category, group 
 If the learner confuses similar categories or methods, place contrasting instances close enough to compare the deciding difference. Then mix further instances without announcing the required route. Ask for the discriminating choice or action. If explanation is part of the target or would settle what the choice means, ask which condition makes one route applicable and how it bears on a serious alternative. Avoid a predictable alternation that gives the answer away.
 
 A within-category block, a close comparison across categories and a mixed set answer different difficulties. Use subsequent responses to choose the next arrangement. If the common basis remains hidden, another within-category comparison may help. If the learner still confuses alternatives, a cross-category comparison may help. When the basic operation is unavailable, a worked example or stable supported practice may be needed before adding selection demands.
+
+**Which parts can the learner skip the second time?** When two languages or notations serve related work, compare what the learner can already do across them (HCD.6.1:4.4). Practise the missing operation where the learner can follow the rest of the work. If the learner can perform each operation once named, mix tasks in which the learner has to decide when to switch. Check whether moving to the other form still leaves that decision to the learner. Before starting, consider the reverse order and learning both together. Once a learner has tried one route, the other starts with whatever that practice changed. HCD.2:4.4 helps compare the total time.
 
 Keep cases together or close in time when the learner needs to perceive their relation. Choose the gap before revisiting the practice separately under §4.4. Long gaps between the members of one comparison can obscure what they share or change. Preserve legitimate tools and support. Once the learner performs the work, use their response to judge the order.
 
@@ -3590,7 +3644,7 @@ Normal pattern and AI access remains permitted for the programme’s main task. 
 
 #### HCD.10:5.3 - Vary the Release Case instead of Rewarding Refusal
 
-One episode supplies a report about FW7 when the release requires FW8. Refuse reliance on that report for this release. A later case supplies compatible HW3/FW8/SCHED2 evidence and 24 test hours. Ten changes in three homogeneous batches need 23 hours. The available testing time supports proposing ten changes in this release. If twelve enter the queue per week and ten leave, its size increases by two that week. Releasing the ten changes requires the release manager’s authorization. With only 22 hours the promise of ten changes becomes unsupported again.
+In [HCD.6:5.3](https://fpf.tools/HCD.6:5.3) the first task calls for setting aside a report for the wrong firmware. The next task supplies a compatible report and 24 hours for 23 hours of testing. Proposing ten changes now fits the window. With only 22 hours, that proposal needs revision. The release manager decides whether to authorize the release.
 
 The learner needs to recognize the configuration covered by the evidence and apply the capacity bound separately. Under the current conditions, either refusal, continuation or revision of the constraint can be warranted.
 
@@ -3923,6 +3977,8 @@ Preserve the target requirement or state how it has changed. If the new task req
 #### HCD.12:4.2 - Design a discriminating unfamiliar task
 
 Choose a task the person has not rehearsed in the aspect being tested, or use evidence from a suitable unfamiliar task already performed. Identify the changed condition, which response it should alter or preserve, the criterion and the permitted means. Check whether copying the old answer, refusing indiscriminately or guessing could satisfy the criterion.
+
+When testing the ability to bring a transdisciplinary distinction into unfamiliar work, record who chose the object and its type. “Treat the instrument as a measuring system” supplies a classification the learner can then use well. To observe whether they choose a useful classification themselves, give them a genuine unresolved question and the information normally accessible on the project. Look at what they identify, where they seek grounds, and which practical answer follows. An alternative defensible classification can support the same decision. If the brief itself specifies the distinction, credit its application and keep independent choice open.
 
 Where the work requires both action and restraint, include sufficient-evidence and insufficient-evidence cases. A useful small comparison may be one condition that supports action and another that changes its limit. For a broader claim, establish coverage of the material variation it includes.
 
@@ -4486,7 +4542,7 @@ For a concrete programme or instrument, the Learning Product holder can authoriz
 
 **Use this when** a programme ends, a development assumption changes or a successful work episode raises a worthwhile question about a particular person’s contribution. The question may concern what happened, what to retain or what the person will need as the work, tools or qualification conditions change.
 
-Begin with the person, the later work and the question the evidence opens. Section 4.2.1 can also help the person find a worthwhile question in a successful episode and learn what to retain. If continuing development is needed, specify what should trigger it, the practice and support contributions, the evidence and reassessment, the responsible performers and decision holders, the protected conditions, the burden, and when to resume or stop.
+Begin with the person, the later work and the question the evidence opens. Section 4.2.1 can also help the person find a worthwhile question in a successful episode and learn what to retain. If the aim includes choosing what to develop next, use [C.40.NP](https://fpf.tools/C.40.NP) to follow whose question is taken up and who starts the work. If continuing development is needed, specify what should trigger it, the practice and support contributions, the evidence and reassessment, the responsible performers and decision holders, the protected conditions, the burden, and when to resume or stop.
 
 Retain what the evidence supports. Reopen the part affected by a change and obtain evidence sufficient for its intended use. Credit, attendance, membership and a booked session can each establish a different fact about participation or access.
 
@@ -4637,6 +4693,8 @@ Distinguish the proposed arrangement, its authorization, development work perfor
 
 #### HCD.15:5.1 - A constructed continuation arrangement for Engineer-E27
 
+Follow Engineer E27 from one supported release review to the conditions under which independent review can continue when assistance or the configuration changes.
+
 Engineer-E27, `CapabilityDevelopmentTeam-E27`, `ReleaseWork-R9` and the observations in this example are constructed. For operational reliance, use the applicable engineering, safety, release, employment or specialist findings and decisions.
 
 The intended later-Work family is independent review of AI-assisted mixed physical/software release claims. The work may require configuration-impact reasoning, challenge of plausible wrong AI output, auditable evidence return, justified action or refusal, and bounded safety and maintenance specialist use. The constructed 2026-Q4 window preserves the current configuration, permitted AI conditions, current sources, critical-error criteria, and specialist-return boundary.
@@ -4672,7 +4730,7 @@ An annual credit requirement can establish a qualification or re-entry condition
 
 #### HCD.15:5.3 - Continue when time and support are available
 
-Consider a separate constructed variant of E27. The programme owner has authorized a thirty-minute simulation and eighteen practitioner minutes, including preparation and the result record. A qualified practitioner has a compatible case-practice Method and a checked pack of short cases whose reading and feedback fit those windows. The Method calls for a first explanation, feedback, correction, a contrast and a fresh attempt. Current sources, accessibility arrangements and the permitted AI configuration are available. These allocations belong to this variant. Section 5.1 has no such allocation.
+A practitioner deciding whether a development arrangement can continue needs to see what the person did, what the coach supplied, and whether a later attempt still fits the time and support actually available. Consider E27, the engineer practising how to challenge a configuration claim produced by an AI. The programme owner has authorized a thirty-minute simulation and eighteen practitioner minutes, including preparation and the result record. A qualified practitioner has a compatible case-practice Method and a checked pack of short cases whose reading and feedback fit those windows. The Method calls for a first explanation, feedback, correction, a contrast and a fresh attempt. Current sources, accessibility arrangements and the permitted AI configuration are available. These allocations belong to this variant. Section 5.1 has no such allocation.
 
 The domain owner supplies the simulated criterion: a review claim needs a report for the proposed configuration and all required checks; an out-of-scope safety question returns to the specialist. E27 is to challenge the AI claim in simulation. An operational release would require separate authority. The constructed episode unfolds as follows:
 
@@ -4734,7 +4792,7 @@ A laboratory engineer and a reference-search assistant produce an acceptable pla
 
 At the next occasion, a different instrument's apparent error varies with load and operating mode. The engineer has the normal manuals and reference assistant. Before receiving a proposed comparison, she identifies the confounding, requests the missing measurement limits, constructs a matched comparison and explains what outcome would challenge each account. The record supports her own adaptation of the matched-comparison method. Applying the resulting instrument procedure to real readings and interpreting its result supplies evidence about her diagnostic work. If the assistant had supplied the critical comparison again, independent selection would remain open.
 
-To examine her way of learning a further method, choose a difficulty whose explanation requires a relation she has yet to use. Earlier work establishes that she can control current load and operating mode, while dependence on the instrument’s prior states is unfamiliar. The instrument manual supplies a relation between retained state and later response. She works out that the same present load can produce different readings after different histories. Before receiving a proposed test, she specifies the histories, predicts the difference and obtains the readings needed to check it. Her record identifies the relation learned from the manual, the comparison she constructed and the consequence she checked. This supports that application of her way of learning. Use HCD.12 for further variation and HCD.13 for an observation after a relevant retention interval when a broader capability claim requires them.
+To examine her way of learning a further method, choose a difficulty whose explanation requires a relation she has yet to use. Earlier work establishes that she can control current load and operating mode, while dependence on the instrument’s prior states is unfamiliar. The instrument manual supplies a relation between retained state and later response. She works out that the same present load can produce different readings after different histories. Before receiving a proposed test, she specifies the histories, predicts the difference and obtains the readings needed to check it. Her record identifies the relation learned from the manual, the comparison she constructed and the consequence she checked. This supports that application of her way of learning. Suppose that after the instrument is back in service she notices that the manual gives no settling time after a change of mode. She asks whether the wait can be shortened and begins comparing readings at two delays under the same load. That episode shows her choosing and taking up a further question. If the supervisor set it, examine instead what she worked out in response. Use HCD.12 for further variation and HCD.13 for an observation after a relevant retention interval when a broader capability claim requires them.
 
 ### HCD.15:6 - Bias-Annotation
 
@@ -4942,6 +5000,8 @@ When several exact already grounded members must be declared for one selector-fa
 ### HCD.16:5 - Archetypal Grounding
 
 #### HCD.16:5.1 - A constructed E27 repertoire decision
+
+Use E27’s review exercises to decide which development method the team can already rely on and which proposed change still needs a trial.
 
 The E27 repertoire, its stipulated Method and candidate statuses, and the observations in this case are constructed.
 
@@ -5180,6 +5240,8 @@ If a needed status, work occurrence, relation, participant, observation, authori
 ### HCD.17:5 - Archetypal Grounding
 
 #### HCD.17:5.1 - A constructed E27 cultural-continuation branch
+
+E27 may learn to challenge a plausible impact claim. To find out whether the teaching practice continues across the provider group, trace what the other trainers take up.
 
 This hypothetical example concerns CapabilityDevelopmentTeam-E27, its trainers and Engineer-E27. The participants, records and decisions are stipulated.
 
@@ -5451,7 +5513,7 @@ The subject criteria are stipulated before an attempt: active effort sums the na
 | Concurrent people | A works on X 09:00–10:00; B works on Y 09:00–11:00; both are available 09:00–11:00. Return consumed effort 3 person-hours, available effort 4 person-hours, and elapsed window 2 hours. Compare 3 with 4, not 3 with 2. |
 | Correction and continuation | Preserve the first report answer, then ask which intervals contain report work and which belong to the incident. Ask the reader to correct or defend the answer and apply the distinction to the concurrent-people task. A repeated answer without a reason does not show that feedback enabled correction. |
 
-The interruption separates report effort from turnaround. The concurrent case separates person-time from elapsed duration. Both distinctions are required by the handout’s stated promise.
+After an attempt, the teacher might explain, “The incident from 09:30 to 11:30 falls inside the report’s turnaround. Because those 120 minutes were incident work, I count them against the incident when I total this person’s effort.” For the concurrent case the teacher can ask, “Whose work are you counting from 09:00 to 10:00?” A’s hour on X and B’s hour on Y together contribute two person-hours during the same clock hour. The handout promises to teach both distinctions.
 
 Time-use S1 selects six characteristics on the profile’s ordinal repair/use scale, with higher values better for this use. Its local rule requires evidence of at least 4 on every selected property for a supported-use conclusion. A high value elsewhere cannot offset a failed requirement. Missing evidence leaves supported use unestablished. Identify the supported results and the missing evidence. An existing observation or an attainable, worthwhile controlled probe may supply it. An established failure of one necessary property already rules out this use if none of the permitted sources or help supplies the missing contribution. A commission to evaluate all six properties still requires a disposition for each.
 
@@ -5478,7 +5540,7 @@ One adequate **constructed** arrangement combines M1 with a worked concurrent co
 
 The claim “this reader will retain the distinction independently next month” concerns a person. S1 returns an outside-use finding. Assess retention under HCD.13 if it is the question.
 
-Inspection identifies the defective rule in M0. The corrected definition in M1 resolves that defect. Explanatory and feedback adequacy under S1 need evidence of a reader working under the stated conditions. A claim that a person learned the distinction needs evidence about that person’s change.
+[HCD.19:5](https://fpf.tools/HCD.19:5) applies this specification to the actual answers and the help the reader received.
 
 ### HCD.18:6 - Bias-Annotation
 
@@ -5706,7 +5768,7 @@ For one person's interrupted report, the first response was:
 
 The reader explained that it brought the active/elapsed distinction and person-time meaning from prior knowledge. M0 supplied the intervals and start-to-handoff wording; its uninterrupted example could not distinguish the two quantities.
 
-The supported diagnosis is a material defect despite reader success. The central instruction assigns elapsed turnaround to a question about consumed effort. The subject criterion identifies the defect directly; the observed response shows expert correction of it. Neither observation establishes how a less-prepared human would perform.
+The criterion asks how much of the person’s time the report consumed. Following M0’s instruction would charge the whole 180 minutes to the report, including the two hours spent on the incident. The prepared reader supplied the missing distinction. The evaluator can return the instruction for repair.
 
 The repair M1 states that active effort sums the intervals in which the named person works on the task, while elapsed turnaround runs from first start to handoff. It distinguishes person, task, active intervals, person-time, first start and handoff in the record. It works the interrupted example and gives the rule for comparing available and consumed person-time across people. A worked concurrent-person comparison is still missing.
 
@@ -5714,15 +5776,15 @@ The repair M1 states that active effort sums the intervals in which the named pe
 
 After the first answer had been preserved, the reader received a teacher’s question about which intervals contained the person’s active work and whether two assigned tasks could consume the same minute of that person’s effort. The reader then received M1 with the numerical answer to the interrupted example.
 
-Its answer remained correct. It identified what M1 now supplied and declined to claim a learning gain: the distinction was already present in its first response, and the worked example supplied the same case's numbers. The result is a supported walkthrough of the repair.
+With M1 the reader could point to the rule for adding active intervals. Its first response had already distinguished active work from elapsed time. The teacher then drew attention to the intervals, and M1 gave the numbers for the same case. This pass established what the repair put into the handout.
 
 The later task changed the population. A worked on X from 09:00 to 10:00; B worked on Y from 09:00 to 11:00. Both were available from 09:00 to 11:00, and A did no other work in the remaining hour. The material and calculator remained available; no additional teacher cue was supplied.
 
 The reader returned 1 person-hour for X, 2 for Y, 3 consumed person-hours in total, 4 available person-hours, and a 2-hour clock window. It compared 3 with 4 and identified M1’s rule for the population denominator. The reader applied that rule to numbers the worked example had not supplied.
 
-The changed case distinguishes adding person-hours across two people from limiting the total to one elapsed interval. It supplies bounded evidence that this prepared reader used the repaired rule on a new population condition. It does not show novice learning, delayed retention, experienced burden, or a causal advantage over another explanation.
+Here the choice of denominator matters. The two people together had four person-hours available during two clock hours. The prepared reader used M1 to compare three person-hours of work with those four available. This calculation shows how the rule supplied by M1 applies to a different group.
 
-C.2.8 makes the structural interpretation precise. M0's correct first answer does not show that M0 expressed the active-effort distinction: the prepared reader supplied the correction. M1 makes corrected relations available, but the teacher cue and same-case answer intervene before its use. The later population task supports recovery with M1 at that changed condition; it does not increase an amount at the initial condition. These facts qualify the structural question without replacing the profile's material-use and repair values or establishing new learning.
+For the C.2.8 comparison, keep the conditions of each result with it. On the first task the reader drew on prior knowledge. On the repeated task the teacher had supplied a cue and M1 included the answer. On the two-person task the reader used M1 with fresh numbers and no further cue. The observation extends the range of situations in which this reader used the rule. The evaluation profile retains its separate judgements about the handout and its repair. Claims about novice learning, delayed retention, reader burden or the advantage of one explanation over another would require evidence of those outcomes.
 
 #### HCD.19:5.3 - Return a complete disposition without inventing a complete success
 
@@ -6952,7 +7014,7 @@ Three adults in a distributed programme compare permitted fragments from their p
 | A: release capacity | A checked rule of two active hours per change plus one hour per batch of at most four, ten changes that can share preparation in groups of four, four and two, 24 available hours and unchanged inputs | For another review of the same plan, reuse the checked 23-hour calculation on its stated conditions. Recalculating from those same inputs supplies no independent observation of capacity. |
 | B: instrument installation | A qualified measurement from the previous installation and an available measurement procedure. A relevant installation condition has changed. | To judge the new installation, use applicable current evidence. If a new observation is needed, reuse the qualified measurement procedure where it applies. The old measurement still supports a question about the earlier installation. |
 
-The learners notice that both projects have an earlier successful report. In A the rule and inputs for the capacity calculation still apply. B needs evidence of the present installation; the old measurement covers the former one. For another project, establish whether the conditions for using the earlier result still hold and what further evidence the receiving question requires.
+Both projects have an earlier successful report. A learner could explain the difference this way: “For our release review, the 23 hours are a calculated requirement. The same work and batching rule still apply, so I can reuse that estimate today. As a measurement of the instrument in its earlier installation, that reading can tell me what was observed there. What lets me carry it over to this installation after the change?” A qualified account of the change together with the earlier observation might bound the present reading closely enough for the new question. If it does not, identify the current evidence the decision still needs. For an independent comparison, leave the choice of this correspondence to the learner before showing the worked answer.
 
 Available specialist time in A falls to 22 hours. Ten changes still need 23 hours, so the plan no longer fits. Nine need three batches and 21 hours, so at most nine fit. This calculation uses the supplied rate; estimating a worker’s actual productivity would require observations of their work. If B asks only whether an earlier measurement was transcribed correctly, its original record can settle that use without a new installation observation.
 
@@ -7474,11 +7536,13 @@ For a comparison, use a common intended outcome, audience assumptions, assistanc
 
 Estimate the learner’s search, orientation, preparation, participation, practice, correction and time waiting, along with authoring, production, provider preparation, delivery, checking, coordination, recovery and updates. Distinguish active and elapsed time and the work of each participant. Money, scarce expert time and displaced work can affect the comparison differently.
 
-Count shared development once over the planned uses and recurring checks where they occur. Six minutes of help within a booked mentor session are part of that booking. If a peer supplies the help, count the peer’s time and establish whether it meets the need. Include tool charges alongside the work needed to use and check their output.
+Count shared development once over the planned uses and recurring checks where they occur. For example, six minutes of help within a booked mentor session are part of that booking. If a peer supplies the help instead, count the peer’s time and establish whether the help meets the need. Across the alternatives, include tool charges alongside the work needed to use the tools and check their output.
 
-Alongside the totals, check peak demand. Find when the input for help will exist, which qualified provider can respond then and when the learner can use that response. Count movement or connection time and preserve each required personal action. Tomorrow’s mentor window cannot supply feedback needed today. If the window fails, consider another qualified provider, staggered starts, a changed task or a narrower offer as appropriate. State what each changes for learning or timing.
+Alongside the totals, check peak demand. Find when the input for help will exist, which qualified provider can respond then and when the learner can use that response. Count movement or connection time and preserve each required personal action. For example, a mentor available only tomorrow cannot supply feedback needed today. Whenever help would arrive too late, consider another qualified provider, staggered starts, a changed task or a narrower offer as appropriate. State what each changes for learning or timing.
 
 Ask what the offer promises. One feasible schedule can establish that the stated cohort can receive the required support in time under the specified conditions. For service to every admitted cohort, include the combinations of arrivals and recovery needs the offer permits. Keep the demands on each shared provider in the same account. If plans must differ, identify the information and authority the organizer will have before committing the slots. For a stated risk limit, establish an appropriate rate or bound under the covered admission and workload conditions.
+
+**If the question is which design saves learners time**, compare how much time each learner takes to reach the same standard of performance on fresh tasks with the same permitted help. Include practice outside class, corrections and recovery after breaks. Keep learner hours separate from elapsed time, provider effort and the time needed to do the job once learned. For a fixed time budget, compare the range and quality of work reached. At each time limit, account for everyone who started. What proportion reached the target by then? Who needed more practice, who stopped early and whose later performance is unknown? A mean among successful learners alone can favour a design in which few succeed. Before attributing a difference to the design, examine differences in prior preparation, help and assessment (§4.6, HCD.16:4.4).
 
 When a construction cannot meet the requirements, return the constraint and any surviving options. If a revised offer omits practice or checking the original outcome required, identify what the revised offer can still deliver.
 

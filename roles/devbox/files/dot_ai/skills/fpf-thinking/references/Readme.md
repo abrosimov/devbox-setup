@@ -4,7 +4,7 @@
 
 FPF Library brings together the **First Principles Framework (FPF Core)** and domain frameworks for people, AI agents, teams and organizations. Its methods connect reasoning, research, design, management and learning. Each is explained as a pattern: a recognizable difficulty, the conditions in which it arises, a way to obtain a useful result, worked cases and limits.
 
-**Use FPF with the AI assistant and workflow you already have.** Start with one method when it fits. When the job calls for several kinds of expertise, work out what each practice can contribute and where the contributions must fit together. Ask what a difference in their assumptions would change for the people who use the result. Include learning when the team needs new skills for later work. You can use one method for one calculation, design, decision or learning need and stop there.
+**Use FPF with the AI assistant and workflow you already have.** Start with one method when it fits. When the job calls for several kinds of expertise, work out what each practice can contribute and where the contributions must fit together. Ask what a difference in their assumptions would change for the recipients who use the result. Include learning when the team needs new skills for later work. You can use one method for one calculation, design, decision or learning need and stop there.
 
 Obtaining a result, acquiring the capability to produce it, and improving how you develop further capabilities call for different work and evidence. FPF helps connect them: engineering can establish what will work, management can organize its delivery, and learning methods can help the intended performers acquire what they need. Choose the contributions your work requires.
 
@@ -31,6 +31,8 @@ Bring a situation and a decision, result or opportunity worth exploring. You can
 | Diagnose why an AI agent repeatedly fails and choose what to change | [AI capability and execution (Library.Reference:9.3.4)](https://fpf.tools/Library.Reference:9.3.4). Start with the work the agent was asked to do and the result it actually delivered. Ask what would explain the recurrence and distinguish the repairs that follow. The instructions, information available at the time or conditions of execution may supply the relevant evidence. |
 | Find a way to obtain a result when the familiar answer is insufficient | [Find and develop a way to obtain a result (FPF C.39)](https://fpf.tools/C.39). It connects existing answers, missing constructions and the use that needs the result. |
 | Work out what question to answer, bring a finding back to it, or explain how a whole works | [Return results to the original question (C.39.QR)](https://fpf.tools/C.39.QR) helps you choose the work before your first reply. Ask what could have the property or undergo the change the recipient wants to understand, and how the material in front of you bears on it. [Develop an account of the whole subject (C.39.WA)](https://fpf.tools/C.39.WA) shows how to explain its organization and the contributions of its parts. |
+| Choose words that carry an engineering explanation from a general principle to a real decision | [The naming mantra and a worked decision (F.18:4.3.1)](FPF-Spec.md#f18431---try-the-names-in-the-reasoning-they-must-carry). Try a sentence in which the reader needs the general relation, a subject they know and a local condition together. |
+| Teach someone to use a general category in their own field | [Explain the practitioner’s inference (E.7:5)](FPF-Spec.md#e75---archetypal-grounding-for-e7) and [design an opportunity to notice and use the distinction (HCD.6.1:4.2.1)](https://fpf.tools/HCD.6.1:4.2.1). The flight-test example shows what to ask a pilot and why an empty flight leaves the loaded route untested. |
 | Develop your own, a team's or an organization's ability to continue beyond its present limits | [Construct and continue open-ended development (FPF C.40.OD)](https://fpf.tools/C.40.OD), together with the domain methods needed for the change. |
 | Design, acquire, integrate or maintain a functioning system | [Engineering](DPFs/Engineering%20DPF%20Suite/). |
 | Make direction, promises, resources and collective work fit together | [Management](DPFs/Management%20DPF%20Suite/). |
@@ -47,7 +49,13 @@ Before applying a method, read [Using FPF Library](USING-FPF.md). It explains ho
 
 The **[control mantra (FPF C.43)](https://fpf.tools/C.43)** connects assessment of the situation, possible continuations, comparison and choice, realization, examination of what happened and revision. Its full Method explains how observations can change later choices, how means and timing constrain them, and how an intervention can develop the capability to address further problems. Technical control, economic choices and developmental recommendation retain their particular mechanisms.
 
-A mantra presents logical dependencies in an order useful for explanation and recall. The present problem determines the order of thinking and work. The [Library's account of connected reasoning (Library.Reference:1.1)](FPF-LIBRARY-REFERENCE.md#libraryreference11---long-mantras-and-connected-reasoning) leads to developed connections in several fields. Read the full account to understand and adapt the method; use the short formula to recall it.
+A mantra presents logical dependencies in an order useful for explanation and recall. The present problem determines the order of thinking and work. The [Library's account of connected reasoning (Library.Reference:1.1)](FPF-LIBRARY-REFERENCE.md#libraryreference11---long-mantras-and-connected-reasoning) leads to developed connections in several fields. Read the full account to understand and adapt the method. Use the short formula to recall it.
+
+**[Which question should I ask first?](FPF-LIBRARY-REFERENCE.md#libraryreference113---which-question-should-i-ask-first)** A first answer can tell you where to look next. If you have to request evidence before you know which part you will need, work out how much of an earlier answer to keep. When taking over someone else's work, find out who used to select the evidence.
+
+**[What should I find out before putting things right?](FPF-LIBRARY-REFERENCE.md#libraryreference116---what-should-i-find-out-before-putting-things-right)** An intervention can settle a question or erase the evidence needed to answer it. Try to reconstruct what happened from what will remain. Work back to the last opportunity to observe a difference that matters.
+
+**[Find and use a synthesis from the question you face](FPF-LIBRARY-REFERENCE.md#libraryreference112---find-and-use-a-synthesis-from-the-question-you-face).** Start from a difficulty, a familiar school or a method you have already tried. For example, when partners change, how can you keep several ways of working without allowing their choices to conflict? Follow the same decision through control, cultural evolution and a change in how you reason.
 
 ## From a useful result to further development
 
@@ -63,22 +71,26 @@ A person working with an AI, several collaborating teams and a company with a de
 
 ## Check whether it helps your work
 
+A shared method can earn its place in a handover. A colleague or AI agent may use it to understand why a decision was made and what to reconsider when conditions change. After a successful project, the team may recognize a problem it can now tackle, or colleagues may adapt the method to a different job. Experiences like these can guide what you keep using. A deliberate comparison is worth the effort when its outcome could change that choice.
+
 Choose a task for which you can judge whether the answer lets someone do the work they asked for. Compare your usual workflow with and without the selected FPF methods. Keep the agent, tools, starting information and task conditions comparable and account for what the first attempt could teach the second. Before reading the answers, decide which mistakes would prevent the recipient from doing the commissioned work or change the decision. Count those still present and record your time spent selecting, reading, supplying and applying the methods, checking the answers and making corrections. When judging the team’s total effort, include the other participants’ work.
 
 To judge the effect on the same tasks, compare results under conditions that matter and account for how often those tasks occur and what their errors and corrections cost. To decide whether to adopt the workflow, include the work each arrangement would create or remove, such as review, training or repeated corrections. A result on one task may already expose a defect or settle that task. To make a claim across the workload, use evidence or justified bounds covering the differences that could change the decision. [Design a comparison for its intended use](https://fpf.tools/G.9:4.2).
 
+Recent editions and what they change for readers are recorded in the [FPF Library changelog](CHANGELOG.md).
+
 ## What is available
 
-**FPF Core** contains 408 patterns in 19.338 million characters. It supplies transdisciplinary concepts and methods, including methodological work, architecture construction and comparison, and open-ended development. **36 Domain Principle Frameworks (DPFs)** supply subject-specific methods: 26 belong to four Suites, and ten have their own files directly in the DPF catalogue.
+**FPF Core** contains 412 patterns in 20.085 million characters. It supplies transdisciplinary concepts and methods, including methodological work, architecture construction and comparison, and open-ended development. **36 Domain Principle Frameworks (DPFs)** supply subject-specific methods: 26 belong to four Suites, and ten have their own files directly in the DPF catalogue.
 
 A DPF describes one field through a connected pattern language. A **Suite** describes a composite discipline through its constituent fields and their relations. An **Architectural Reference** explains how the relevant language is arranged and why: within a framework, across a Suite, or across the Library.
 
 | DPF Suite | Working subject | DPFs | Patterns | Text, M characters |
 | --- | --- | ---: | ---: | ---: |
-| [Engineering](DPFs/Engineering%20DPF%20Suite/) | Designing, realizing, changing and maintaining systems; knowledge access, semantic integration and control architecture design. | 5 | 99 | 2.999 |
-| [Management](DPFs/Management%20DPF%20Suite/) | Direction, goals, commitments, operations, resources, markets, communities and organizational change. | 14 | 201 | 5.799 |
-| [Foundational Thinking](DPFs/Foundational%20Thinking%20DPF%20Suite/) | Mathematical and physical accounts, models, algorithms and usable notation. | 5 | 71 | 2.070 |
-| [Human Capability Engineering](DPFs/Human%20Capability%20Engineering%20DPF%20Suite/) | Human learning and somatic change, connected to capability in later work. | 2 | 34 | 1.307 |
+| [Engineering](DPFs/Engineering%20DPF%20Suite/) | Designing, realizing, changing and maintaining systems; knowledge access, semantic integration and control architecture design. | 5 | 99 | 3.306 |
+| [Management](DPFs/Management%20DPF%20Suite/) | Direction, goals, commitments, operations, resources, markets, communities and organizational change. | 14 | 201 | 5.827 |
+| [Foundational Thinking](DPFs/Foundational%20Thinking%20DPF%20Suite/) | Mathematical and physical accounts, models, algorithms and usable notation. | 5 | 71 | 2.096 |
+| [Human Capability Engineering](DPFs/Human%20Capability%20Engineering%20DPF%20Suite/) | Human learning and somatic change, connected to capability in later work. | 2 | 34 | 1.328 |
 
 The [DPF catalogue](DPFs/) lists the ten further frameworks and opens each Suite's files. Suite totals sum their constituent framework texts; separate Suite References and README pages are excluded. Character counts include spaces and original line breaks.
 
@@ -106,7 +118,9 @@ An assistant can retrieve methods, calculate, compare alternatives, draft and ch
 
 The README pages help you locate a method. Its full pattern gives the grounds for using it. A maintained comparison can also explain competing approaches, failures and limits.
 
-When you write a guide or a pattern, start with the work its reader should be able to do. Someone asked to design a way of working needs grounds for choosing an operation or arrangement. If several contributions must work together, explain what connects them and supports the result. The same decision can require different information for the person making it and for the people who must carry it out. Choose each account from the work its reader has to do. An example can show how one author made those choices. Give the reader the means to make them in their own work, and preserve that opportunity in any assignment issued separately. [Explanation Design](https://fpf.tools/EXD.Reference:3) · [FPF pattern authoring](https://fpf.tools/E.8) · [Developing a domain framework](https://fpf.tools/E.4.DPF) · [Choosing viewpoints](https://fpf.tools/E.17.0:4.8)
+If you are inventing a method, [what should you keep from an unsuccessful attempt?](https://fpf.tools/Library.Reference:7.3.5) You can use the same record to construct a method in stages or to discover why you need another observation before you act.
+
+When you write a guide or a pattern, start with the work its reader should be able to do. [Before writing or revising, choose a way the reader can reason](https://fpf.tools/Library.Reference:7.3.4). What would someone have to learn just to follow your explanation? Someone asked to design a way of working needs grounds for choosing an operation or arrangement. If several contributions must work together, explain what connects them and supports the result. The same decision can require different information for the decision maker and for the agents that will carry it out. Choose each account from the work its reader has to do. An example can show how one author made those choices. Give the reader the means to make them in their own work, and preserve that opportunity in any assignment issued separately. [Explanation Design](https://fpf.tools/EXD.Reference:3) · [FPF pattern authoring](https://fpf.tools/E.8) · [Developing a domain framework](https://fpf.tools/E.4.DPF) · [Choosing viewpoints](https://fpf.tools/E.17.0:4.8)
 
 For a precise reference, retain the complete PatternID or section address and enough context to identify the publication. [Using FPF Library: resolve a portable reference](USING-FPF.md#resolve-a-portable-reference) explains how this works across files, search and MCP. You need not learn document codes before choosing what to read.
 

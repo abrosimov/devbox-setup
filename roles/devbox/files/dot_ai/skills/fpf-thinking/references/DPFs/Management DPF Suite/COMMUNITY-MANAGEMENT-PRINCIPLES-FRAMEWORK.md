@@ -111,7 +111,7 @@ The four Parts group related questions so you can start where you need help. You
 
 Community Management concerns building, sustaining, changing and ending arrangements for useful participation, relationships and joint contributions. Its Methods serve organisers and participants, including people who do this work without a community-manager position. The word management grants no authority over participants: the permissions in force, accepted commitments and common mandate determine who can decide what.
 
-A community can support a wider cultural purpose. That purpose can also be served by people or agents who obtain and use a practice independently. A population carrying a practice need not communicate, identify with a community or act as one decision-making body. C.36 and C.36.RP address that wider cultural question directly; this framework supplies the community contribution and the qualified alternatives described in its patterns.
+A community can support a wider cultural purpose. That purpose can also be served by agents using the practice independently, including people, software agents and organizations. A population carrying a practice need not communicate, identify with a community or act as one decision-making body. C.36 and C.36.RP address that wider cultural question directly; this framework supplies the community contribution and the qualified alternatives described in its patterns.
 
 Use these methods to construct or change such contributions in professional networks, employee and customer communities, voluntary groups, communities of practice and other shared activities. The immediate difficulty may be an unclear offer, an unanswered request, inaccessible participation, exhausted organisers, a disputed rule, a missing shared resource, a practice that nobody can reuse, or a collective view that cannot reach a decision. People may also want more of an already useful activity. The framework helps turn that intent into a contribution people can obtain and sustain.
 
@@ -119,7 +119,7 @@ Begin by distinguishing the intended change. A repairer may want a justified dia
 
 An employee community and the organization employing its participants are different ways of considering their relations. Assignment authority over a job does not automatically settle a community's participation terms; a community mandate does not authorize changes to the employer's production commitments. A provider can contribute to several communities without controlling them. Distinguish these relations when a proposed contribution relies on them.
 
-Use an existing satisfactory arrangement without re-engineering it. When one person needs a dependable professional answer, obtain the service. When an adequate explanation or learning provision lets people perform independently, that can be the whole cultural contribution. When there is no usable professional method, develop or obtain that method before promising its benefits. Community activity can help that work, but does not supply the missing domain knowledge by itself.
+Use an existing satisfactory arrangement without re-engineering it. When a participant needs a dependable professional answer, obtain the service. When an adequate explanation or learning provision lets people perform independently, that can be the whole cultural contribution. When there is no usable professional method, develop or obtain that method before promising its benefits. Community activity can help that work, but does not supply the missing domain knowledge by itself.
 
 ## CB.Reference:2 - What makes the choice difficult
 
@@ -289,7 +289,7 @@ Start with the use the offer must support. A single request may end with a usabl
 
 #### CB.1:4.1 - Recover the situation from people's work and experience
 
-Ask a person who might use the arrangement to describe a recent relevant occasion. What were they trying to do or experience? What happened? Where did they turn, what did they receive, and what remained difficult? For an opportunity without a recent occurrence, retain the proposed situation as a hypothesis and say what makes it worth exploring.
+Recover a recent occasion from a prospective participant, directly or through a representative or a work record that can answer the question. For an account of someone’s experience, ask whose experience the account describes. What were they trying to do or experience? What happened? Where did they turn, what did they receive, and what remained difficult? For an opportunity without a recent occurrence, retain the proposed situation as a hypothesis and say what makes it worth exploring.
 
 Follow the detail that can change the proposal. A repairer saying “I need a community” may need help interpreting an unusual observation. Another may already know the diagnostic method but lack access to equipment data. A third may want colleagues with whom uncertainty can be discussed without embarrassment. These situations support different contributions even when all three people use the same occupational label.
 
@@ -516,7 +516,7 @@ Keep the exchange voluntary in its actual terms. A person may ask without yet be
 
 #### CB.2:4.3 - Prepare the request, material and participation conditions
 
-For a joint activity, agree what participants will do together and what each needs to prepare. When one person is seeking help, help them formulate a request a suitable contributor can act on. For a case discussion, include the situation, what has already been tried, the uncertainty or choice, the permitted material and the requested kind of response. Distinguish an observation from its interpretation. Remove detail that burdens the exchange without changing the question, while preserving conditions that change the answer.
+For a joint activity, agree what participants will do together and what each needs to prepare. When a participant seeks help, help them formulate a request a suitable contributor can act on. For a case discussion, include the situation, what has already been tried, the uncertainty or choice, the permitted material and the requested kind of response. Distinguish an observation from its interpretation. Remove detail that burdens the exchange without changing the question, while preserving conditions that change the answer.
 
 Confirm that the contributors have the necessary material and understand the requested result. If they need preparation, include it in their time commitment. Offer a smaller or different contribution when the whole request is too demanding. An explicit refusal or unavailable contribution is useful information about the arrangement.
 
@@ -687,15 +687,15 @@ Use this pattern when a person wants to enter, return to, or change their partic
 
 The organiser helps the person obtain a form of participation that fits their purpose and present conditions. That can mean reading a useful resource, receiving help, making a small contribution, taking responsibility for an activity, or leaving a previous responsibility with a workable handover. Support can begin before any visible contribution.
 
-**First useful result:** the person can choose and attempt an understandable next action, knows where a response or help will come from, and can reduce or decline the proposed involvement. An identified unavailable condition is a useful return when it prevents that action.
+**First useful result:** the prospective participant can choose and attempt an understandable next action, knows where a response or help will come from, and can reduce or decline the proposed involvement. An identified unavailable condition is a useful return when it prevents that action.
 
-The organiser needs a credible account of what the arrangement offers, such as CB.1 supplies, and access to the people who can provide the promised help. The person's relevant domain knowledge may already be sufficient; difficulty entering a space does not establish a need for professional training.
+The organiser needs a credible account of what the arrangement offers, such as CB.1 supplies, and access to participants able to provide the promised help. The person's relevant domain knowledge may already be sufficient; difficulty entering a space does not establish a need for professional training.
 
 **Ordinary non-use.** If the person already has a suitable way to participate and is using it, leave it available. If the central question is whether the community contribution is worthwhile, use CB.1. If an established organisational contribution has failed and its cause is unclear, OCE.10 supplies the deeper inquiry into the work episode.
 
 ### CB.3:2 - Problem
 
-An invitation may be easy to send and difficult to accept. The person may face unfamiliar language, a public-disclosure demand, inaccessible material, uncertain permission, an unsuitable schedule or a commitment larger than they can sustain. An organiser can misread any of these as lack of motivation.
+An invitation may be easy to send and difficult to accept. A prospective participant may face unfamiliar language, a public-disclosure demand, inaccessible material, uncertain permission, an unsuitable schedule or a commitment larger than they can sustain. An organiser can misread any of these as lack of motivation.
 
 How can the organiser make useful participation obtainable while allowing people to contribute differently, receive help first, change their involvement and return after absence?
 
@@ -711,7 +711,7 @@ How can the organiser make useful participation obtainable while allowing people
 
 ### CB.3:4 - Solution
 
-Establish what the person wants to do and what conditions affect it. Offer a manageable way to start. If you promise a response, provide it or tell the person what you can supply. Support a change of involvement or a return after absence. For an order to provide access, establish that the person can use the offered route. For a question about actual participation, follow their attempt and change any obstacle it exposes.
+Establish what the participant wants to do and what conditions affect it. Offer a manageable way to start. If you promise a response, provide it or let the participant know what you can supply. Support a change of involvement or a return after absence. For an order to provide access, establish that the recipient can use the offered route. For a question about actual participation, follow their attempt and change any obstacle it exposes.
 
 
 
@@ -767,7 +767,7 @@ Check both the usefulness of the help and its experienced terms. A completed int
 
 When a person takes a different responsibility, explain the work it adds, the decisions they may make, the help they can obtain and how they can stop or hand it over. Skill in the community's subject does not automatically supply facilitation, moderation or maintenance capability. Obtain the missing preparation through a capable colleague or the relevant HCD contribution.
 
-For a bounded first attempt, agree what the person will do, what support will remain present and what result or difficulty they will return. Choose that attempt from the work the responsibility involves. Someone preparing to host a case exchange can rehearse opening the question, separating clarification from advice and closing with the recipient's next step. The support provider remains responsible for the help they accepted.
+For a bounded first attempt, agree what the participant will do, what support will remain present and what result or difficulty they will return. Choose that attempt from the work the responsibility involves. Someone preparing to host a case exchange can rehearse opening the question, separating clarification from advice and closing with the recipient's next step. The support provider remains responsible for the help they accepted.
 
 Use OCE.6 when a real organisational appointment, resource allocation, permission or enabling relation must be established. A community invitation can propose the contribution; the appropriate owner establishes the relevant authority and access. For informal voluntary activity, a clear accepted arrangement can suffice where no formal assignment is required.
 
@@ -1151,7 +1151,7 @@ Obtain the material, tools, access and permissions needed for the chosen work. O
 
 Provide the preparation the contributor needs. A peer can help formulate a case or inspect an example. A qualified HCD contribution can develop a missing human capability. If the underlying professional method is unavailable, return that development or inquiry question to Method Engineering or Research Method Practice.
 
-Identify the receiving work. For a contribution promised to a particular person or team, establish who will receive it and any response that is due. A public reference can serve a defined class of users through a place they can reach. Making an entry available there can complete a publication request before any individual uses it. If people are invited to submit work for a decision, arrange who can inspect it and on what terms contributors can expect a reply.
+Identify the receiving work. For a contribution promised to a particular recipient, establish who will receive it and any response that is due. A public reference can serve a defined class of users through a place they can reach. Making an entry available there can complete a publication request before any individual uses it. If people are invited to submit work for a decision, arrange who can inspect it and on what terms contributors can expect a reply.
 
 #### CB.5:4.3 - Choose the work and its acceptance conditions
 
@@ -1390,7 +1390,7 @@ Decide whether the present need is to make the contribution's effect visible, co
 
 Begin with the least elaborate response that fits. A private message explaining a concrete use may be more valuable than a generic public accolade. Returning a recipient's permitted account of what changed can give the contributor information that the organiser could not supply alone.
 
-For a public acknowledgement or offered opportunity, establish the terms that apply to the people, material and audience involved. An existing preference, agreement or authorised representative can settle the decision within its scope. Ask the person when the choice is theirs and still open. They may welcome a named example, prefer collective credit or decline publicity. If an award itself grants access under its terms, establish what the recipient can obtain and when.
+For a public acknowledgement or offered opportunity, establish the terms that apply to the contributors, material and audience involved. An existing preference, agreement or authorised representative can settle the decision within its scope. When the choice remains open, ask the party entitled to make it. They may welcome a named example, prefer collective credit or decline publicity. If an award itself grants access under its terms, establish what the recipient can obtain and when.
 
 People can contribute because they enjoy the activity, because they value its outcome, because they accept a responsibility or because provision is paid. A fitting response does not require the organiser to declare one motive authentic and the others defective. Ask whether the response respects the person's choice and helps them understand their contribution.
 
@@ -1404,9 +1404,9 @@ The options below are examples.
 | --- | --- | --- |
 | Specific acknowledgement and returned use | Name the contribution, explain a supported effect and let the recipient respond or correct the account. | The effect is unknown, the wording misattributes joint work, or the person prefers a different audience. |
 | Agreed credit or public recognition | Describe what the person supplied, obtain the relevant consent and use an audience for whom the account has meaning. | Visibility exposes protected material, creates an unwanted association or overstates the person's qualification. |
-| A useful connection | Establish why both parties might benefit, obtain their agreement and prepare the introduction around a real question. | The other person is unavailable, does not wish to participate or cannot supply the expected help. |
+| A useful connection | Establish why both parties might benefit, obtain their agreement and prepare the introduction around a real question. | The other party is unavailable, does not wish to participate or cannot supply the expected help. |
 | Access to a useful activity or resource | State what is offered, obtain the provider's commitment and make the participation and selection conditions understandable. | The person lacks needed preparation, the resource is unavailable or the selection would remove access someone is already entitled to. |
-| A material benefit | Choose something the person can use, explain any terms and provide it without an unannounced obligation. | Receipt creates expense, unsuitable conditions, disclosure or a burden greater than its value. |
+| A material benefit | Choose something the recipient can use, explain any terms and provide it without an unannounced obligation. | Receipt creates expense, unsuitable conditions, disclosure or a burden greater than its value. |
 
 A badge or title can carry an accurate statement, such as contribution to a particular resource. Make its meaning recoverable. If it is likely to be read as assessed professional competence or decision authority, either obtain that separate basis or change the description.
 
@@ -1492,7 +1492,7 @@ A fitting response establishes:
 
 - what the contributor supplied and the supported account of its value;
 - the purpose and audience of recognition;
-- a form the person can accept;
+- a form the recipient can accept;
 - feasible provision of any offered benefit;
 - proportionate criteria and correction where opportunities depend on them;
 - a way to change an unwanted, misleading or distorting response.
@@ -1631,7 +1631,7 @@ For a service working under agreed terms, establish what it undertakes and which
 
 Use evidence appropriate to the contribution. A potential host can work through a representative session; a prospective moderator can explain how they would respond to a difficult case; a maintenance organiser can show how they obtain and return a correction. Assess the needed work, rather than using visible enthusiasm or friendship as its proxy.
 
-Select preparation and support from the gaps revealed. One person may need the local access procedure, another practice in giving a brief, and another a qualified colleague for a domain judgement. A person who can welcome members need not be able to teach the practice or decide a complaint. Obtain those separate contributions where needed.
+Select preparation and support from the gaps revealed. One person may need the local access procedure, another practice in giving a brief, and another a qualified colleague for a domain judgement. A participant able to welcome members need not be able to teach the practice or decide a complaint. Obtain those separate contributions where needed.
 
 Make selection understandable when several people seek a role. State the work criteria, who selects, how relevant conflicts are handled and how an unsuccessful applicant can obtain a useful explanation. Keep the inquiry proportionate: a small voluntary hosting task may need one working conversation, while a role with consequential decisions requires the relevant mandate and preparation.
 
@@ -1744,9 +1744,9 @@ For an ordinary next contribution, ask:
 - Why is the proposed organiser suitable and willing, and what preparation, if any, is needed?
 - Are their authority, access, time and help sufficient for the next occasion?
 - Which choices are local, and where does an unresolved exception go?
-- What establishes that the assigned people can carry the agreed responsibilities with the available support? For a claim about a performed episode, what organising work did they actually do?
+- What establishes that the designated organizers can carry the agreed responsibilities with the available support? For a claim about a performed episode, what organising work did they actually do?
 - If a temporary participant group is used, can it confer, act within its scope and return a useful response before its assignment ends?
-- Can the people carrying the work meet the continuing commitment, including after a required handover? If it changed, what gave that change effect?
+- Can those responsible for the work meet the continuing commitment, including after a required handover? If it changed, what gave that change effect?
 
 A stronger claim about professional competence, influence or cultural continuation requires evidence appropriate to that claim. The ordinary result here is the obtained organising contribution and its supported next use.
 
@@ -1858,7 +1858,7 @@ Retain adequate existing rules. Revise an unclear or ineffective rule through th
 
 #### CB.8:4.2 - Provide a workable receiving and decision route
 
-Identify who receives a concern, what that person can do immediately and who may make a consequential decision. State how someone can report a problem privately and how urgent problems are routed while the usual receiver is absent. Give a realistic response window.
+Identify who receives a concern, what action the receiver can take immediately and who may make a consequential decision. Give participants a private reporting route and an alternative for urgent reports when the usual receiver is unavailable. Give a realistic response window.
 
 Test access from the position of a person who has been excluded, has left the venue or does not use the main platform. A route outside the restricted space can be essential. State who sees a report and the practical limits of confidentiality before inviting sensitive details.
 
@@ -1896,7 +1896,7 @@ Choose the response from the difficulty, seriousness, recurrence and foreseeable
 
 Consider whether a support or design defect contributed. An inaccessible posting rule, an unclear boundary between critique and personal comment, or an overloaded channel may need a repair alongside any individual response. A communication difficulty alone is not evidence of hostile intent.
 
-Explain the decision to the people concerned. State the conduct or uncertainty on which it rests, the rule and scope, what changes now, how long a restriction lasts or what condition ends it, and how review can be requested. Give practical instructions for continuing permitted participation where that remains possible.
+Explain the decision to the affected participants. State the conduct or uncertainty on which it rests, the rule and scope, what changes now, how long a restriction lasts or what condition ends it, and how review can be requested. Give practical instructions for continuing permitted participation where that remains possible.
 
 Use direct conversation when it can help and the people concerned can take part freely. Do not make a person confront the subject of their complaint as the price of receiving a response. A written exchange, an intermediary or separate conversations may be more workable. Choose the form that preserves the needed account and usable participation.
 
@@ -1904,15 +1904,15 @@ Make the selected response effective. Confirm the actual change to access, event
 
 #### CB.8:4.5 - Make appeal and correction possible
 
-Offer a review route proportionate to the decision's consequence. Explain the grounds that can change it, such as relevant new facts, mistaken application of a rule, an excessive response or a conflict in the original judgement. Provide the person with enough reason to formulate the request and a route they can still reach.
+Offer a review route proportionate to the decision's consequence. Explain the grounds that can change it, such as relevant new facts, mistaken application of a rule, an excessive response or a conflict in the original judgement. Give each party entitled to seek review enough information to formulate its request and a route it can still reach.
 
 Have the challenge examined by a reviewer with the authority and ability to reconsider the case. For a consequential disputed judgement, obtain a reviewer independent of the challenged decision-maker. The original moderator can supply the reasoning and evidence behind the decision. If the review arrangement is missing or contested, use CB.13 to establish who can review the case.
 
 Compare the decision with the relevant rule, facts and protected interests. The outcome may retain, change or reverse it, or return a missing inquiry. Explain the result and any further review route available. Repeated identical submissions need not reopen settled facts indefinitely; a material new fact or a newly established conflict can reopen the affected question.
 
-Correct what the mistake changed. Restore appropriate access, remove an unsupported public implication, revise an incorrect record and inform the people who relied on it. Restoring a post does not require redisclosing private material; provide a corrected permitted version when necessary.
+Correct what the mistake changed. Restore appropriate access, remove an unsupported public implication, revise an incorrect record and notify those who relied on it, using a channel they can act on. Restoring a post does not require redisclosing private material; provide a corrected permitted version when necessary.
 
-Where return after a justified restriction is offered, agree the next expected conduct and support from the participation problem that led to it. Apply the agreed condition for return. A time-limited restriction may expire of its own accord. For a technical access change or a return conditional on specified conduct, establish the change or conduct on which the person’s next action depends. Retain the original reason where it still holds; a useful return need not reverse the earlier judgement. If access ends, state the scope and settle remaining practical matters through the applicable arrangements.
+Where return after a justified restriction is offered, agree the next expected conduct and support from the participation problem that led to it. Apply the agreed condition for return. A time-limited restriction may expire of its own accord. For a technical access change or a return conditional on specified conduct, establish the change or conduct on which the affected participant’s next action depends. Retain the original reason where it still holds; a useful return need not reverse the earlier judgement. If access ends, state the scope and settle remaining practical matters through the applicable arrangements.
 
 #### CB.8:4.6 - Learn from cases without making the case public
 
@@ -2200,7 +2200,7 @@ The arrangement can support reliance when the contributions, permissions and ter
 | Failure | Better move |
 | --- | --- |
 | Count a grant as complete provision | Recover the qualified work, access and timing that the money still needs to obtain. |
-| Treat donated time as unlimited | Agree a contribution and its limit with the person who will perform it. |
+| Treat donated time as unlimited | Agree a contribution and its limit with the agent undertaking the work. |
 | Promise every department a different benefit from one organiser | Reconcile the receiving results and provide the work each requires. |
 | Use gratitude to carry a continuing service deficit | Obtain cover or establish what the agreement provides for when the service falls short. |
 | Count an allocated cost reduction as spendable cash | Obtain the actual capacity and payment consequences through the applicable MA and OPS methods. |
@@ -2406,7 +2406,7 @@ A walking group exists partly for companionship. Members describe feeling welcom
 
 #### CB.10:5.5 - Sufficient evidence for an ordinary decision
 
-A host needs a room for the next meeting. Confirmed attendance and the venue's capacity answer the booking question. The host uses them without starting a value investigation. If attendance remains high while people report that the meeting is unhelpful, that different decision reopens this pattern.
+To decide whether an available room seats the confirmed participants, the host can compare the headcount with the room’s capacity. If attendance remains high while people report that the meeting is unhelpful, ask what they wanted from it and what they obtained.
 
 ### CB.10:6 - Bias-Annotation
 
@@ -2421,7 +2421,7 @@ For the intended decision, check that:
 - The available accounts, observations or records establish the connections that matter for the receiver’s decision, at the extent claimed.
 - Useful contrary observations, burdens and unsuccessful uses are included where they can change the judgement.
 - Reports, observed occurrences, contribution explanations and causal claims retain their different evidence requirements.
-- A recommendation reaches the person who can use it. When the change is to be tried or introduced, its permissions, people and resources are available.
+- A recommendation reaches the intended decision maker. When the change is to be tried or introduced, its permissions, people and resources are available.
 - The recipient obtains the commissioned finding. Where people contributed accounts, give them the agreed return. Further collection has a reason.
 
 A coherent local account can support a bounded improvement. A broader claim needs evidence with the corresponding reach.
@@ -2520,7 +2520,7 @@ Determine what users still need and what has changed. Compare feasible arrangeme
 
 Name the concrete trigger and its timing. A sponsor may withdraw funding at the end of a period; a host may stop volunteering next month; members may want different activities. Separate what is already decided from a proposal, concern or unexplained drop in participation.
 
-Recover the affected arrangement. Which work will stop or change? Who relies on it? Which resource, access or authority will disappear? Ask both the people doing visible activity and those obtaining quieter benefits, including independent users of maintained material.
+Recover the affected arrangement. Which work will stop or change? Who relies on it? Which resource, access or authority will disappear? Trace the change with those who contribute visibly and those who rely on the result, including independent users of maintained material.
 
 Distinguish control over components. A platform owner can decide what it provides; an organiser can end their own contribution; an authorised community body can decide matters within its mandate. Independent participants still decide what they are willing and able to do together. Use CB.13 when the collective decision arrangement itself is missing or disputed.
 
@@ -2551,7 +2551,7 @@ Construct alternatives that answer the change at hand. The following forms have 
 | Separate into different arrangements | Each group can operate its chosen contribution, and any remaining shared resource or mandate has workable terms. |
 | End the organised activity | Current obligations are settled and worthwhile reusable contributions have an appropriate destination or a clear ending. |
 
-Compare benefit, burden, timing and transition loss with the people affected. Include retaining the arrangement when its difficulty can be repaired. Include ending when no worthwhile and feasible continuation is available. Growth, retention of every participant and a larger institution are not universal completion conditions.
+Compare benefit, burden, timing and transition loss with the parties affected. Include retaining the arrangement when its difficulty can be repaired. Include ending when no worthwhile and feasible continuation is available. Growth, retention of every participant and a larger institution are not universal completion conditions.
 
 Separate a promising alternative from a provided one. A person interested in taking over may still lack time, capability or resource permission. Use CB.7 to develop willing organising work and CB.9 to obtain support. If the needed support ends, revise what you can offer and tell people relying on it. For an existing commitment, establish what the parties can still deliver and use the terms of the agreement to settle any change.
 
@@ -3004,7 +3004,7 @@ For a question about a current mandate, apply its governing basis to the subject
 
 Name the intended common result and decisions needed to obtain it. For a joint event, these may concern its programme, common spending and use of a shared name. A local club's recurring schedule can remain outside that common subject.
 
-Identify whose work, resources, access or accepted commitments each decision would change. Include people who supply upkeep or bear an effect without attending the central meeting. Ask what their participation can change: providing facts, proposing an option, consenting to use of their resource or making the shared choice.
+Identify whose work, resources, access or accepted commitments each decision would change. Include the parties that supply upkeep or bear an effect without attending the central meeting. Ask what their participation can change: providing facts, proposing an option, consenting to use of their resource or making the shared choice.
 
 Distinguish a community preference from a separate permission or professional judgement. A group can prefer a venue while its owner determines whether it is available. Members can choose a service aim while a qualified provider determines whether a particular promised performance is supportable. When the decision needs permission or a professional judgement, use one that already applies or obtain it from the rights holder or qualified provider, respectively.
 
@@ -3045,7 +3045,7 @@ Specify the mandate's subject, limits and term. A representative may have discre
 
 Give representatives a feasible way to obtain concerns and return reasons. Ask for relevant differences and minority positions. Where people decline to share a view or cannot be reached, preserve that limitation. Being affected and being represented through the established arrangement remain different facts.
 
-Provide a means to replace or recall the representative under an intelligible rule. State who can initiate it, who decides, how the person can respond and what happens to current work during a vacancy. A recall procedure that no eligible person can reach adds little practical control.
+Provide a means to replace or recall the representative under an intelligible rule. State who can initiate it, who decides, how the representative can respond and what happens to current work during a vacancy. A recall procedure that eligible participants cannot reach adds little practical control.
 
 For local autonomy, state the decisions retained by each group and the specific matters delegated to the common body. Provide a route for overlapping effects: a shared resource, a claim made in all groups' names or an activity that changes another group's commitments. Bring the affected groups into that question without requiring central approval of every unrelated local choice.
 
@@ -3650,7 +3650,7 @@ The first route account remains useful even if the larger project is deferred.
 
 #### CB.15:5.4 - An answer can finish the connection
 
-An organiser asks a neighbouring club how to make its registration instructions clearer. The club supplies a permitted example and explains the relevant choice. The organiser adapts it and returns the useful result. The small connection has met its purpose and ends there.
+In the archive visit in CB.15:5.2, one visitor needed the date in their own accession register. Once the visitor has that date and the hosts have received the agreed account of the visit, the groups can close the exchange. They can decide separately whether another collection needs help with its register.
 
 ### CB.15:6 - Bias-Annotation
 
@@ -3773,7 +3773,7 @@ If the decision is already closed, establish what can still change: implementati
 
 #### CB.16:4.2 - Recover positions and affected differences
 
-Define whose position is needed for this contribution. Use actual membership and constituency arrangements where they exist. Include people affected by the proposed action even when they do not attend ordinary meetings. CB.1 and OCE.2 help recover missing participants and different interests.
+Define whose position is needed for this contribution. Use actual membership and constituency arrangements where they exist. Include the interests of those affected by the proposed action, even when they have no representative at ordinary meetings. CB.1 and OCE.2 help recover missing participants and different interests.
 
 Provide enough of the proposal and its consequences for people to respond. Ask for the change they want, the case or reason behind it, what they can accept and what would make the proposal unworkable. Choose accessible routes and timing proportionate to the decision; one open meeting may not reach dispersed or less confident contributors.
 
@@ -3999,7 +3999,7 @@ C.36 distinguishes obtaining the practice, performing it, continuing to use it a
 
 No communication among the learners is required for these results. If unusual cases later need mutual interpretation, CB.2 becomes a serious additional option. If a newcomer wants occasional company, a voluntary activity can serve that separate purpose. If the professional method itself fails in a changed equipment context, work guided by Core's Method-development patterns and, when research is needed, RMP becomes current; enlarging the learner population would not resolve that question.
 
-Later, the association replaces the website hosting the guide. Using CB.11, it obtains permission to move the material and a capable person who accepts correction requests. It updates the directory links it controls and notifies existing users through their usual information channel. After the old host closes, an independent user follows the updated directory, reaches the moved guide and reports a missing example reference; the new maintainer restores it. The practice remains obtainable through this provision.
+Later, the association replaces the website hosting the guide. Using CB.11, it obtains permission to move the material and an agreement with the editorial team to receive and resolve correction requests. It updates the directory links it controls and notifies existing users through their usual information channel. After the old host closes, an independent user follows the updated directory, reaches the moved guide and reports a missing example reference; the new maintainer restores it. The practice remains obtainable through this provision.
 
 ## CB.Application:4 - Application 4 - Separate customer help, learning and provider commitments
 

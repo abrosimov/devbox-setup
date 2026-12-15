@@ -102,7 +102,7 @@ Second, construct evidence of achievement in GOALS.2. Asking how a result would 
 
 Third, determine reliance and make the demands fit together. An ambition guides a worthwhile search beyond the current expectation. A forecast describes what is expected under stated conditions. The effective terms of a commitment establish what another participant may rely on. GOALS.3 compares new proposals with continuing service, existing duties and the available windows for shared work. A gap in provision changes the forecast and may require recovery or an authorized change. Apply the existing terms to what is already due.
 
-Fourth, people and agents carry out subject work. GOALS.6 helps a person connect an adopted aim to suitable action, competing aims and assistance. GOALS.7 does the corresponding assignment and continuation work for an AI system under its actual capabilities and authority. The subject methods produce the result. [C.39 in FPF](../../FPF-Spec.md) develops a missing way of working. [HCD](<../Human Capability Engineering DPF Suite/HUMAN-CAPABILITY-DEVELOPMENT-PRINCIPLES-FRAMEWORK.md>) supplies development of a human contribution when that is needed.
+Fourth, agents perform the work through which a goal can be achieved. The holder may be an individual, an AI agent or an organization acting through an assigned unit. GOALS.6 helps a person connect an adopted aim to suitable action, competing aims and assistance. GOALS.7 does the corresponding assignment and continuation work for an AI system under its actual capabilities and authority. The subject methods produce the result. [C.39 in FPF](../../FPF-Spec.md) develops a missing way of working. [HCD](<../Human Capability Engineering DPF Suite/HUMAN-CAPABILITY-DEVELOPMENT-PRINCIPLES-FRAMEWORK.md>) supplies development of a human contribution when that is needed.
 
 Fifth, GOALS.4 connects observation to diagnosis and a warranted continuation. It uses [C.43](../../FPF-Spec.md), which supplies the full connection of observation, choice and action. The domain addition here concerns which goal-related meaning changes: a forecast, a means hypothesis, an achievement test, a resource allocation, an aspiration or a commitment. An adverse observation can leave the goal sound; a goal can become obsolete while every indicator is green.
 
@@ -484,7 +484,7 @@ Combine demands at the times the means must be available. Include preparation, c
 
 #### GOALS.3:4.3 - Compare complete alternatives
 
-Compare the incumbent continuation with changes in scope, sequence, method, provider, support or commitment. Trace what each preserves, what it displaces and where it moves burden or risk. For a known set of contributions, a schedule that meets every deadline can establish feasibility. To offer a choice for future work, determine who may choose what and when, what combinations their rights allow, and which information reaches the person allocating the work in time. Show how that person can meet the promised result across those combinations. Keep binding conditions in force and compare remaining preferences through the decision owner's judgement. Use a weighted score only where the trade-offs and evidence justify it.
+Compare the incumbent continuation with changes in scope, sequence, method, provider, support or commitment. Trace what each preserves, what it displaces and where it moves burden or risk. For a known set of contributions, a schedule that meets every deadline can establish feasibility. To offer a choice for future work, determine who may choose what and when, what combinations their rights allow, and what information reaches the allocator before the work must be assigned. Show how the available allocation decisions can deliver the promise across those combinations. Keep binding conditions in force and compare remaining preferences through the decision owner's judgement. Use a weighted score only where the trade-offs and evidence justify it.
 
 A limited agenda follows from this comparison. Select a small enough active set for the needed contributions to fit, rather than adopting a universal goal count. An unchosen worthwhile aim can remain a future option with a reason to reconsider. If a short inquiry could change the priority, compare its attainable benefit and full cost through C.11.DUA. Use an adequate present answer when further inquiry would not change the choice.
 
@@ -524,7 +524,7 @@ The comparison can favor visible billable work over maintenance, care, recovery 
 
 **Focus by hiding BAU:** keep a short change agenda while preserving the full decision-changing workload and service conditions.
 
-**Alignment by cascading numbers:** translate direction through the receiving contribution and verify the horizontal dependencies.
+**Alignment by cascading numbers:** identify what each team contributes and check which results the other teams need from it.
 
 **Borrowed capacity counted repeatedly:** compare simultaneous demands and the dates at which each result is needed. Re-sequence only when those dates permit it.
 
@@ -538,7 +538,7 @@ The set, rather than the individual target, is the right comparison object when 
 
 ### GOALS.3:11 - SoTA-Echoing
 
-Doerr's alignment cases, cross-functional resource guide and accounts of late dependencies motivate concrete horizontal agreement. The alternative of purely top-down numerical cascading is retained only where it accurately represents contributions. OPS.19 and LDR.2 supply stronger present methods for shared work and complete proposals. New evidence about the actual dependency or capacity reopens the arrangement without requiring another organization-wide goal-setting exercise.
+Doerr's alignment cases, cross-functional resource guide and accounts of late dependencies motivate agreements between the teams that supply and use each result. The alternative of purely top-down numerical cascading is retained only where it accurately represents contributions. OPS.19 and LDR.2 supply stronger present methods for shared work and complete proposals. New evidence about the actual dependency or capacity reopens the arrangement without requiring another organization-wide goal-setting exercise.
 
 ### GOALS.3:12 - Relations
 
@@ -618,7 +618,7 @@ Visible targets can focus attention away from people who bear the cost or from o
 
 ### GOALS.4:7 - Conformance Checklist
 
-- Does the observation establish the commissioned result? Where action is still needed, can the person responsible receive and use the observation in time?
+- Does the observation establish the commissioned result? Where action is still needed, can the agent responsible receive and use the observation in time to act?
 - When an explanation is needed, does the evidence distinguish the grounds that matter to it or to the ensuing action?
 - Where a choice of continuation remains, what distinguishes the feasible courses under current conditions, other goals and outstanding commitments?
 - Is a pause, completion, cancellation or revised promise reported with its actual meaning?
@@ -663,7 +663,7 @@ The intended users are leaders, teams and supporting practitioners able to obtai
 
 ### GOALS.5:2 - Problem
 
-Copying an objective template is easy. Making the selected changes happen together requires useful goals, adequate KRs, shared capacity, truthful reporting, response decisions and people able to use the practice. An organization can display an extensive OKR tree while concealing priorities, resource conflicts and unfinished results. Conversely, insisting that every useful piece of work become an OKR can burden adequate service and learning.
+Copying an objective template is easy. Making the selected changes happen together requires useful goals, adequate KRs, shared capacity, truthful reporting, response decisions and agents able to apply the practice under the agreed mandates. An organization can display an extensive OKR tree while concealing priorities, resource conflicts and unfinished results. Conversely, insisting that every useful piece of work become an OKR can burden adequate service and learning.
 
 ### GOALS.5:3 - Forces
 
@@ -752,7 +752,7 @@ The practice can overrepresent participants who write persuasive objectives or c
 
 **No failures because targets keep moving:** allow justified revisions while preserving the earlier basis and affected commitments.
 
-**Individual-only alignment:** retain horizontal contribution agreements and joint capacity even where individual goals are useful.
+**Individual-only alignment:** agree what teams supply to one another and check their combined capacity even where individual goals are useful.
 
 ### GOALS.5:9 - Consequences
 
@@ -1077,7 +1077,7 @@ GOALS.2 supplies the achievement evidence and GOALS.4 its changing context. LDR.
 
 ### GOALS.9:1 - Problem frame
 
-**Use this when** people or an organization need to acquire or sustain a goal practice, repeated failures persist, or the present practice should change or end. The result depends on the decision at hand. For a proposed launch, establish how the participants could provide the practice. For an appointment, establish the contribution available under the intended conditions. For a report that the practice has continued, use evidence of its use in the period claimed.
+**Use this when** the agents responsible for the work need to establish or sustain a goal practice, repeated failures persist, or the present practice should change or end. The result depends on the decision at hand. For a proposed launch, establish how the participants could provide the practice. For an appointment, establish the contribution available under the intended conditions. For a report that the practice has continued, use evidence of its use in the period claimed.
 
 If competent participants supply the needed result under current conditions, use that contribution. Add an intervention only for a contribution that is missing.
 
@@ -1185,7 +1185,7 @@ The practitioner synthesis is John Doerr, *Measure What Matters* (Portfolio/Peng
 | Focus and limited priorities; chapters 4–6 and Resource 1 | GOALS.3 and GOALS.5 retain a focused change agenda while accounting for current service and full demand. | Deciding how a different organization joins strategic direction and local initiative. |
 | Objectives and collectively adequate KRs; Resource 1, tracking and stretch cases | GOALS.2 tests both useful purpose and evidence of achievement; outputs retain their actual role. | A KR proposal appears successful while the recipient result can remain absent. |
 | Committed and aspirational work; chapters 12–14 and Resource 1 | GOALS.1 and GOALS.5 separate modes, forecasts and downstream reliance. | Adapting stretch where some contributions must be dependable. |
-| Cross-team alignment; chapters 7–9, 17 and Resource 1 | GOALS.3 and GOALS.5 obtain horizontal contributions and reconcile shared capacity. | Numerical cascading hides how one team uses another's result. |
+| Cross-team alignment; chapters 7–9, 17 and Resource 1 | GOALS.3 and GOALS.5 identify what teams contribute to one another and reconcile their use of shared capacity. | Numerical cascading hides how one team uses another's result. |
 | Tracking, adaptation, scoring and reflection; chapter 10 and Resource 1 | GOALS.4 interprets evidence and distinguishes completion, changed means, revision and retirement. | A local scoring or carryover convention changes what is claimed. |
 | CFR and personnel separation; chapter 15 and Resource 3 | GOALS.8 connects help, recognition and qualified personnel uses. | A conversation, score or learning observation is given a new consequence. |
 | Acquisition, participation and continuing use; chapters 16–21 and Resources 2, 4 and 5 | GOALS.9 develops the capability and support needed for actual use. | A rollout or first facilitated result is being generalized to sustained practice. |

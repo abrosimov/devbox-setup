@@ -196,8 +196,8 @@ Script conventions:
 - **Prints what it will do** before doing it.
 - **Ends with a verification result** (`VERIFY OK` / `VERIFY FAILED`) and a non-zero exit on failure.
 - **Tested when it has logic** — branches, parsing, loops, API calls. `ai-tools check` also requires
-  a `test` on every reusable or shared tool; only a probe, whose `finding`
-  records the answer, or a superseded tool may go without one.
+  a `test` on every reusable or shared tool; only a probe, whose `finding` records the answer, or a
+  superseded tool may go without one.
 
 Start from the skeletons in `templates/python/` and `templates/go/`: a pure `plan` function (unit
 tested), an `execute` step, a `verify` step, and the flags above. Show the user how to run the test.

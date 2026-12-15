@@ -38,6 +38,9 @@ func (s *LanguageTestSuite) TestLanguageField() {
 		{language: "tcsh", invalid: true},
 		{language: "perl", invalid: true},
 		{language: "PERL", invalid: true},
+		{language: "pwsh", invalid: true},
+		{language: "powershell", invalid: true},
+		{language: "PowerShell", invalid: true},
 	}
 	for _, tc := range cases {
 		s.Run(tc.language, func() {
@@ -68,6 +71,9 @@ func (s *LanguageTestSuite) TestForbiddenFileExtensions() {
 		{file: "run.pm", invalid: true},
 		{file: "run.PL", invalid: true},
 		{file: "run.Sh", invalid: true},
+		{file: "run.ps1", invalid: true},
+		{file: "run.PS1", invalid: true},
+		{file: "mod.psm1", invalid: true},
 		{file: "scripts/nested/run.fish", invalid: true},
 	}
 	for _, tc := range cases {
@@ -116,6 +122,8 @@ func (s *LanguageTestSuite) TestShebangs() {
 		{name: "carriage return line ending", content: "#!/bin/bash\r\necho hi\r\n", invalid: true},
 		{name: "doubled space inside env line", content: "#!/usr/bin/env   bash\n", invalid: true},
 		{name: "shell shebang with no newline", content: "#!/bin/bash", invalid: true},
+		{name: "pwsh through env", content: "#!/usr/bin/env pwsh\n", invalid: true},
+		{name: "bash through env through env", content: "#!/usr/bin/env /usr/bin/env bash\n", invalid: true},
 	}
 	for _, tc := range cases {
 		s.Run(tc.name, func() {
@@ -172,6 +180,36 @@ func (s *LanguageTestSuite) TestCommandInterpreters() {
 		{name: "bash through env after a separator", argv: []string{"env", "--", "bash"}, invalid: true},
 		{name: "bash through env -i", argv: []string{"env", "-i", "bash", "x"}, invalid: true},
 		{name: "bash through env -S string", argv: []string{"env", "-S", "bash -e"}, invalid: true},
+		{name: "env -u with no value", argv: []string{"env", "-u"}},
+		{name: "env -u NAME python", argv: []string{"env", "-u", "HOME", "python3"}},
+		{name: "env command named after an assignment", argv: []string{"env", "FOO=1", "-i", "bash"}},
+		{name: "pwsh", argv: []string{"pwsh", "x"}, invalid: true},
+		{name: "powershell", argv: []string{"powershell", "x"}, invalid: true},
+		{name: "pwsh by absolute path", argv: []string{"/usr/local/bin/pwsh"}, invalid: true},
+		{name: "mixed case PowerShell", argv: []string{"PowerShell", "x"}, invalid: true},
+		{name: "pwsh through env", argv: []string{"env", "pwsh"}, invalid: true},
+		{name: "bash through env -u attached value", argv: []string{"env", "-uHOME", "bash"}, invalid: true},
+		{name: "bash through env -iu", argv: []string{"env", "-iu", "HOME", "bash"}, invalid: true},
+		{name: "bash through env -iu attached value", argv: []string{"env", "-iuHOME", "bash"}, invalid: true},
+		{name: "bash through env --unset=NAME", argv: []string{"env", "--unset=HOME", "bash"}, invalid: true},
+		{name: "bash through env --chdir=DIR", argv: []string{"env", "--chdir=/tmp", "bash"}, invalid: true},
+		{name: "bash through env --argv0=NAME", argv: []string{"env", "--argv0=x", "bash"}, invalid: true},
+		{name: "bash through env --unset NAME", argv: []string{"env", "--unset", "HOME", "bash"}, invalid: true},
+		{name: "bash through env --chdir DIR", argv: []string{"env", "--chdir", "/tmp", "bash"}, invalid: true},
+		{name: "bash through env abbreviated --uns", argv: []string{"env", "--uns", "HOME", "bash"}, invalid: true},
+		{name: "bash through env -P", argv: []string{"env", "-P", "/bin", "bash"}, invalid: true},
+		{name: "bash through env -L", argv: []string{"env", "-L", "user", "bash"}, invalid: true},
+		{name: "bash through env -U", argv: []string{"env", "-U", "user", "bash"}, invalid: true},
+		{name: "bash through env -a", argv: []string{"env", "-a", "name", "bash"}, invalid: true},
+		{name: "bash through env --block-signal", argv: []string{"env", "--block-signal", "bash"}, invalid: true},
+		{name: "bash through env --ignore-signal=SIG", argv: []string{"env", "--ignore-signal=INT", "bash"}, invalid: true},
+		{name: "bash through env -S with an option", argv: []string{"env", "-S", "-u HOME bash"}, invalid: true},
+		{name: "bash through env -S with an assignment", argv: []string{"env", "-S", "FOO=1 bash"}, invalid: true},
+		{name: "bash through env --split-string=", argv: []string{"env", "--split-string=bash -e"}, invalid: true},
+		{name: "bash through env after a separator and an assignment", argv: []string{"env", "--", "FOO=1", "bash"}, invalid: true},
+		{name: "bash through env after a lone dash", argv: []string{"env", "-", "bash"}, invalid: true},
+		{name: "bash through env through env", argv: []string{"env", "env", "bash"}, invalid: true},
+		{name: "bash through uppercase absolute env", argv: []string{"/usr/bin/ENV", "bash"}, invalid: true},
 	}
 	fields := []struct {
 		name string

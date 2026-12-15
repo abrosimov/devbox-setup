@@ -37,7 +37,9 @@ func helperProcess(args []string) int {
 	}
 	switch args[0] {
 	case "ok":
-		fmt.Fprintln(os.Stdout, "helper-stdout")
+		if _, err := fmt.Fprintln(os.Stdout, "helper-stdout"); err != nil {
+			return 4
+		}
 		fmt.Fprintln(os.Stderr, "helper-stderr")
 		return 0
 	case "fail":
@@ -47,7 +49,9 @@ func helperProcess(args []string) int {
 		if err != nil {
 			return 4
 		}
-		fmt.Fprintln(os.Stdout, "cwd="+wd)
+		if _, err := fmt.Fprintln(os.Stdout, "cwd="+wd); err != nil {
+			return 4
+		}
 		return 0
 	case "touch":
 		if len(args) < 2 || os.WriteFile(args[1], nil, 0o644) != nil {

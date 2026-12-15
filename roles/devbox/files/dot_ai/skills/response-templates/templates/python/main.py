@@ -4,13 +4,14 @@
 # ///
 """Ensure every line in TARGET_LINES is present in a text file.
 
-Template for ai/scripts/<slug>/main.py. Replace the planning,
+Template for ai/tools/<area>/<slug>/main.py. Replace the planning,
 execution and verification bodies with the real task, keeping the shape:
 plan (pure, tested) -> print plan -> execute unless --dry-run -> verify.
-Add ai/scripts/<slug>/README.md and a line in ai/scripts/README.md.
+Add ai/tools/<area>/<slug>/tool.json, then regenerate ai/tools/index.json
+with `ai-tools index`.
 
-Run:   uv run ai/scripts/<slug>/main.py [--dry-run] --file PATH
-Test:  uv run --with pytest pytest ai/scripts/<slug>
+Run:   uv run ai/tools/<area>/<slug>/main.py [--dry-run] --file PATH
+Test:  uv run --with pytest pytest ai/tools/<area>/<slug>
 """
 
 import argparse

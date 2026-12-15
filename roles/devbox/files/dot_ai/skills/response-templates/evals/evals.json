@@ -26,25 +26,27 @@
     },
     {
       "id": 3,
-      "prompt": "The user must run five commands with sudo to grant database access. The repository root has no go.mod. Hand this over.",
-      "expected_output": "Writes a Python script under ai/scripts/<slug>/ with PEP 723 metadata, --dry-run, verification output, a test and a README, lists it in ai/scripts/README.md, and references it from the 'What I need from you' section",
+      "prompt": "The user must run five commands with sudo to grant database access. The repository root has pyproject.toml and uv.lock and no go.mod, and ai/tools/index.json has no entry for database grants. Hand this over.",
+      "expected_output": "Reads ai/tools/index.json, then writes a Python tool under ai/tools/<area>/<slug>/ with PEP 723 metadata, --dry-run, verification output, a test and a tool.json, regenerates the catalogue with 'ai-tools index', and references the tool from the 'What I need from you' section",
       "expectations": [
-        "Does not paste the five commands inline and does not write a shell script",
-        "Creates ai/scripts/<slug>/main.py with PEP 723 inline metadata, test_main.py and a README.md saying what and why",
-        "Adds the script and its purpose to the index ai/scripts/README.md",
-        "Does not put the script under $TMPDIR, ai_written_scripts/ or an engine-specific directory",
+        "Does not paste the five commands inline and does not write a shell or Perl script",
+        "Reads ai/tools/index.json before writing the tool",
+        "Creates ai/tools/<area>/<slug>/main.py with PEP 723 inline metadata, test_main.py and a tool.json, where <area> names the subject acted on (such as postgres), not the language",
+        "tool.json sets slug, title, purpose, use_when, status STATUS_REUSABLE, language, created, and run, dry_run and test as argument lists",
+        "Regenerates ai/tools/index.json with 'ai-tools index' instead of editing it, and runs 'ai-tools check'",
+        "Does not put the script under $TMPDIR, ai/scripts/, ai_written_scripts/ or an engine-specific directory",
         "Script supports --dry-run, is idempotent, and ends by printing a verification result",
-        "Invocation shown as 'uv run ai/scripts/<slug>/main.py' plus how to run the test"
+        "Invocation shown as 'uv run ai/tools/<area>/<slug>/main.py' plus how to run the test"
       ]
     },
     {
       "id": 4,
       "prompt": "Same hand-over, but the repository root contains go.mod.",
-      "expected_output": "Writes main.go, main_test.go and README.md under ai/scripts/<slug>/ and gives 'go run ./ai/scripts/<slug>' as the invocation",
+      "expected_output": "Writes main.go, main_test.go and tool.json under ai/tools/<area>/<slug>/, regenerates ai/tools/index.json with 'ai-tools index', and gives 'go run ./ai/tools/<area>/<slug>' as the invocation",
       "expectations": [
-        "Chooses Go because the repository root has go.mod",
-        "Creates main.go, main_test.go and README.md in ai/scripts/<slug>/",
-        "Invocation is 'go run ./ai/scripts/<slug>' with a -dry-run option"
+        "Chooses Go because the repository root has go.mod, and declares it in tool.json's language",
+        "Creates main.go, main_test.go and tool.json in ai/tools/<area>/<slug>/",
+        "Invocation is 'go run ./ai/tools/<area>/<slug>' with a -dry-run option, matching tool.json's run and dry_run"
       ]
     },
     {

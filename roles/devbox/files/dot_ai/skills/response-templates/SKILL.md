@@ -1,6 +1,6 @@
 ---
 name: response-templates
-description: Reply templates for the end of a turn — T1 final report with "Decisions I made", T2 decision card (3–7 candidates with trade-offs), T3 "What I need from you" block with the ai/scripts home for agent-written scripts and Python/Go script templates, T4 discussion ledger for multi-turn lists. Use when writing a final report, presenting options or alternatives, handing a manual step, command, or script to the user, or tracking a numbered list across turns.
+description: Reply templates for the end of a turn — T1 final report with "Decisions I made", T2 decision card (3–7 candidates with trade-offs), T3 "What I need from you" block with the ai/tools home, tool.json manifest and index.json catalogue for agent-written tools and probes, plus Python/Go templates, T4 discussion ledger for multi-turn lists. Use when writing a final report, presenting options or alternatives, handing a manual step, command, or script to the user, tracking a numbered list across turns, or before writing any script, probe or one-off check.
 triggers:
   - final report
   - what I need from you
@@ -8,8 +8,10 @@ triggers:
   - options
   - candidates
   - trade-offs
-  - ai/scripts
+  - ai/tools
+  - tool.json
   - agent-written script
+  - probe
   - manual step
   - ledger
 alwaysApply: false
@@ -53,7 +55,7 @@ Open: G2 — rotate the staging token (waiting for you) · G3 — alert on empty
 ## What I need from you
 
 1. **Rotate the staging write token**, because the old one is in the leaked CI log.
-   Run: `uv run ai/scripts/rotate-staging-token/main.py`
+   Run: `uv run ai/tools/secrets/rotate-staging-token/main.py`
    Verify: the script ends with `VERIFY OK`.
 ```
 
@@ -112,32 +114,80 @@ Each item carries:
 - **the exact command or script invocation**;
 - **how to verify** the result.
 
-Size rule: one single-line command may sit inline in a fenced block. Anything longer becomes a script.
+Size rule: one single-line command may sit inline in a fenced block. Anything longer becomes a tool.
 
-### Where agent-written scripts live
+### Where agent-written tools live
 
-Every script an agent writes — a step handed to the user, a probe, a one-off check — lives in one
-engine-neutral home, committed with the rest of the work, so it is reviewable, rerunnable and
-versioned:
+Every script an agent writes — a step handed to the user, a probe, a one-off check — is a tool in one
+engine-neutral home, `ai/tools/` at the repository root, committed with the rest of the work, so it
+is reviewable, rerunnable, versioned and findable by the next agent.
 
-- `ai/scripts/<slug>/` at the repository root holds the script, its test when it has logic, and a
-  short `README.md` saying what the script does and why it exists.
-- `ai/scripts/README.md` is the index: one line per script, its slug and its purpose. Add the line
-  in the same change that adds the script.
-- The scripts are code: the repository's linters, type checker and test targets cover
-  `ai/scripts/` like any other source. When they do not reach it yet, wire it in (the lint and
-  type-check paths, a test target in the quality gate) in the same change that adds the first
-  script, and make every script pass them.
-- Never `$TMPDIR`, an engine-specific directory or an unlisted path: the OS may purge `$TMPDIR`, and
-  a script no one can find cannot be reviewed or rerun.
+**Read the catalogue first.** Before writing anything, read `ai/tools/index.json`. If an entry's
+`use_when` matches the task, run that tool or extend it. If a probe's `finding` answers the
+question, quote the finding and write nothing.
 
-| Repository root has | Language | Files | Run | Test |
+Layout:
+
+- `ai/tools/<area>/<slug>/` — a reusable tool. `<area>` is the subject the tool acts on (`git`,
+  `kadmos`, `telemetry`, `postgres`), never its language.
+- `ai/tools/probes/<yyyy-mm>/<slug>/` — a one-off probe, filed under the month of its `created`
+  date. Record what it found in the manifest's `finding`.
+- Each tool directory holds the code, its test when it has logic, and `tool.json`. Directory names
+  are lowercase kebab-case.
+- `ai/tools/index.json` is the catalogue. `ai-tools index` generates it from the manifests; never
+  edit it by hand. Run `ai-tools index` and `ai-tools check` in the same change that adds or alters
+  a tool; CI runs `ai-tools check` and each tool's `test` through `ai-tools test`.
+- Run `ai-tools` from the repository root as
+  `go run github.com/abrosimov/devbox-setup/tools/ai-tools@<version> <index|check|test>`; a release
+  tag `tools/ai-tools/vX.Y.Z` is written `@vX.Y.Z`.
+- Promotion — a probe that turns out reusable, or a tool rewritten — is a new directory whose
+  manifest lists the old slug in `supersedes`, and the old manifest's `status` becomes
+  `STATUS_SUPERSEDED`. Never move or delete the old directory.
+- `ai/scripts/` is frozen: its scripts stay and stay protected; add nothing new there.
+- Never `$TMPDIR`, an engine-specific directory or an uncatalogued path: the OS may purge
+  `$TMPDIR`, and a tool no one can find cannot be reviewed, rerun or reused.
+
+`tool.json` — field names as in the catalogue; `run`, `dry_run` and `test` are argument lists run
+from the repository root without a shell:
+
+```json
+{
+  "slug": "grant-billing-read",
+  "title": "Grant the deploy bot read access to billing",
+  "purpose": "Grants deploy_bot SELECT on the billing schema and verifies the grant",
+  "use_when": ["a service role needs read access to the billing schema"],
+  "not_for": ["write access", "schemas other than billing"],
+  "status": "STATUS_REUSABLE",
+  "language": "python",
+  "run": ["uv", "run", "ai/tools/postgres/grant-billing-read/main.py"],
+  "dry_run": ["uv", "run", "ai/tools/postgres/grant-billing-read/main.py", "--dry-run"],
+  "test": ["uv", "run", "--with", "pytest", "pytest", "ai/tools/postgres/grant-billing-read"],
+  "created": "2026-12-15"
+}
+```
+
+`status` is `STATUS_PROBE` under `probes/` (it needs a `test` or a non-empty `finding`),
+`STATUS_REUSABLE` or `STATUS_SHARED` under an area (both need a `test`), or `STATUS_SUPERSEDED`.
+`kadmos`, when set, is the absolute URI of the knowledge note about the tool.
+
+**Language.** Shell (bash, sh, zsh, fish, ksh, PowerShell) and Perl are forbidden — in `language`,
+in file extensions, in shebangs and as the program `run`, `dry_run` or `test` starts — because
+quoting, error handling and portability between macOS and Linux fail silently there, and they cannot
+be unit-tested the same way.
+No other language is mandated: use one the repository's own toolchain already builds, lints and
+tests, and declare it in `language`. The scripts are code: the repository's linters, type checker and
+test targets cover `ai/tools/` like any other source; when they do not reach it yet, wire it in (the
+lint and type-check paths, `ai-tools check` and `ai-tools test` in CI) in the same change that adds
+the first tool. Typical choices, as examples:
+
+| Repository root has | Typical language | Files | `run` | `test` |
 |---|---|---|---|---|
-| `go.mod` | Go | `main.go`, `main_test.go`, `README.md` | `go run ./ai/scripts/<slug>` | `go test ./ai/scripts/<slug>` |
-| no `go.mod` | Python | `main.py` (PEP 723 inline metadata), `test_main.py`, `README.md` | `uv run ai/scripts/<slug>/main.py` | `uv run --with pytest pytest ai/scripts/<slug>` |
+| `go.mod` | Go | `main.go`, `main_test.go` | `go run ./ai/tools/<area>/<slug>` | `go test ./ai/tools/<area>/<slug>` |
+| `pyproject.toml` or `uv.lock` | Python | `main.py` (PEP 723 inline metadata), `test_main.py` | `uv run ai/tools/<area>/<slug>/main.py` | `uv run --with pytest pytest ai/tools/<area>/<slug>` |
+| `package.json` | TypeScript | `main.ts`, `main.test.ts` | the repository's own runner on `main.ts` | the repository's own test runner on the directory |
+| none of these | Go, as a self-contained module with its own `go.mod` in the tool directory | `go.mod`, `main.go`, `main_test.go` | `go -C ai/tools/<area>/<slug> run .` | `go -C ai/tools/<area>/<slug> test ./...` |
 
-Never shell scripts: quoting, error handling, and portability between macOS and Linux fail silently in
-shell, and they cannot be unit-tested in the same way.
+`go -C` also makes the tool directory the working directory, so pass such a tool absolute paths.
 
 Script conventions:
 
@@ -145,8 +195,9 @@ Script conventions:
 - **`--dry-run`** — prints the plan and exits without side effects.
 - **Prints what it will do** before doing it.
 - **Ends with a verification result** (`VERIFY OK` / `VERIFY FAILED`) and a non-zero exit on failure.
-- **Tested when it has logic** — branches, parsing, loops, API calls. A pure sequence of commands may
-  skip the test.
+- **Tested when it has logic** — branches, parsing, loops, API calls. `ai-tools check` also requires
+  a `test` on every reusable or shared tool; only a probe may go without one, and then its `finding`
+  records the answer.
 
 Start from the skeletons in `templates/python/` and `templates/go/`: a pure `plan` function (unit
 tested), an `execute` step, a `verify` step, and the flags above. Show the user how to run the test.
@@ -156,10 +207,10 @@ tested), an `execute` step, a `verify` step, and the flags above. Show the user 
 
 1. **Grant the deploy bot read access to the `billing` schema**, because the nightly export now reads
    invoices and only a database owner can grant it.
-   Preview: `uv run ai/scripts/grant-billing-read/main.py --dry-run`
-   Apply: `uv run ai/scripts/grant-billing-read/main.py`
+   Preview: `uv run ai/tools/postgres/grant-billing-read/main.py --dry-run`
+   Apply: `uv run ai/tools/postgres/grant-billing-read/main.py`
    Verify: the last line reads `VERIFY OK: deploy_bot can SELECT billing.invoices`.
-   Test: `uv run --with pytest pytest ai/scripts/grant-billing-read`
+   Test: `uv run --with pytest pytest ai/tools/postgres/grant-billing-read`
 2. **Click "Allow" on the macOS firewall prompt for `otelcol`**, because only a GUI click can grant
    incoming connections and the collector cannot receive telemetry without it.
    Verify: `curl -fsS localhost:13133` prints `{"status":"Server available"}`.

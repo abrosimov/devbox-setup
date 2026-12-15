@@ -560,7 +560,7 @@ Roll the forecast forward using actual receipts and payments. Explain material d
 
 ### FIN.2:5 - Archetypal Grounding
 
-A constructed order brings 1,200 on day 28 and requires payments of 440 on day 0 and 100 on day 7. The otherwise unchanged whole-business baseline has cash of 500 at each relevant date after all other flows. The operating account already establishes a favorable incremental contribution of 660 and feasible capacity.
+The operating account says that this order is worthwhile. Can the company make each payment when it falls due? Follow usable cash through the payment dates, starting with what the rest of the business leaves available. The constructed order brings 1,200 on day 28 and requires payments of 440 on day 0 and 100 on day 7. The otherwise unchanged whole-business baseline has cash of 500 at each relevant date after all other flows. The operating account already establishes a favorable incremental contribution of 660 and feasible capacity.
 
 | Event | Cash without financing |
 | --- | ---: |
@@ -579,7 +579,7 @@ While preparing this case's payment plan, an analyst solves d − 3 = 40, where 
 
 Raise the required reserve from zero to 10: the same funding operation now requires d − 3 = 50, giving 53. Correctly repeating the old equation would no longer perform the needed sizing. Conversely, someone who can subtract amounts but cannot translate a withheld fee into net proceeds lacks a constituent operation needed for this plan. They can obtain an explanation and practise that operation, or obtain a qualified calculation whose conditions they can use. More repetitions of an unexplained spreadsheet formula do not supply the missing connection.
 
-Solving for the draw and preparing the liquidity plan describe the analyst's work at different levels. When costing this work, count the time spent on the calculation once. The lender's transfer is a different occurrence whose availability the plan relies on. Sending the completed account to a decision maker is a subsequent use.
+In preparing this liquidity plan, the analyst performed the sizing calculation as part of that work. Its time counts once in the preparation cost. The plan relies on the lender being able to transfer the funds. A dated promise to pay can support that planning premise. The bank’s record of the completed transfer, identifying this payment, can establish that it occurred. Delivery of the account gives the decision maker access to the figures. To establish that they informed the financing choice, examine what the decision maker relied on.
 
 
 
@@ -1437,7 +1437,7 @@ Return the interest, value or range, significant assumptions and condition that 
 
 ### FIN.7:5 - Archetypal Grounding
 
-Suppose two years of FCFF are 10 each, the matching WACC is 10%, and continuing year-3 FCFF is sustainably 10 with zero growth. Terminal value at year 2 is 100. Operating enterprise value is 10/1.1 + (10+100)/1.1² = 100. If debt with a market value of 30 remains outstanding in the acquired company and the company includes excess cash of 10 that is freely transferable after closing, with no other claim adjustment, standalone equity value is 80. FIN.9 compares that interest's value with the price. A price of 100 for the equity is not made reasonable by calling the operating business worth 100.
+A buyer is pricing the equity. First value the operations from the cash available to all capital providers, then identify the claims and freely available assets that come with the shares. Suppose two years of FCFF are 10 each, the matching WACC is 10%, and continuing year-3 FCFF is sustainably 10 with zero growth. Terminal value at year 2 is 100. Operating enterprise value is 10/1.1 + (10+100)/1.1² = 100. If debt with a market value of 30 remains outstanding in the acquired company and the company includes excess cash of 10 that is freely transferable after closing, with no other claim adjustment, standalone equity value is 80. FIN.9 compares that interest's value with the price. A price of 100 for the equity is not made reasonable by calling the operating business worth 100.
 
 Now suppose a separately supported continuing forecast reaches year-3 after-tax operating profit 12. With a qualified supplied new-capital return of 15%, growth of 3% and stable existing productivity, reinvestment is 3%/15% = 20% of profit, or 2.4 in year 3; FCFF is 9.6. At terminal WACC 10%, year-2 continuing value is 9.6/(0.10−0.03) = 137.14. Retaining explicit-year FCFF of 10 and 10 and the 10% intervening return gives enterprise value 130.70 and equity value 110.70 with the same claims.
 
@@ -1616,7 +1616,7 @@ The practical conclusion can be to pay for flexibility, commit now, choose a che
 
 ### FIN.8:5 - Archetypal Grounding
 
-A constructed European call has exercise price 100. Its tradable underlying is worth 100 now and can be worth 120 or 80 in one period, with no interim payout. Risk-free growth is 1.05; the stated idealized model permits replication without transaction frictions. Payoffs are 20 and zero. The risk-neutral up weight is (1.05−0.8)/(1.2−0.8) = 0.625, so option value is 0.625×20/1.05 = 11.90. The weight is a pricing device under these assumptions, not a forecast that the up state occurs with probability 62.5%. To see the replication, buy 0.5 units of the underlying and borrow 40/1.05 = 38.10. The initial outlay is 50 − 38.10 = 11.90; at expiry the position pays 60 − 40 = 20 or 40 − 40 = 0. If those trades or terms are unavailable, this particular replication no longer establishes a price.
+What present price follows if the trader can reproduce the option’s two possible payments using the underlying and borrowing? A constructed European call has exercise price 100. Its tradable underlying is worth 100 now and can be worth 120 or 80 in one period, with no interim payout. Risk-free growth is 1.05; the stated idealized model permits replication without transaction frictions. Payoffs are 20 and zero. The two option payments differ by 20; one unit of the underlying differs by 120 − 80 = 40 between states. Buy 20/40 = 0.5 units. This pays 60 or 40, which is 40 too much in either state. Borrow 40/1.05 = 38.10 now and repay 40 at expiry. The replicating position pays 20 or zero and costs 50 − 38.10 = 11.90 today. The same price can be written using the risk-neutral up weight (1.05−0.8)/(1.2−0.8) = 0.625: option value is 0.625×20/1.05 = 11.90. No frequency of up states was needed. If those trades or terms are unavailable, this particular replication no longer establishes a price.
 
 For a different, nontraded expansion, suppose the decision date has two stated scenarios: an expansion costing 60 then produces value 90 in the favorable case and 40 in the adverse case. Exercising would net 30 in the favorable case and −20 in the adverse case. If the corporation can observe the state before choosing at that date, it can exercise in the favourable state and decline for zero in the adverse state. If the state becomes known later, the decision has to use the information available before exercise. A price today additionally needs the cost of preserving the choice and justified timing and risk grounds; the two scenario numbers alone do not establish it.
 
@@ -2626,7 +2626,7 @@ Preserve viable value while respecting time, cash urgency, claimant differences 
 #### FIN.22:4.1 - Establish what must be kept alive, and until when
 
 
-Begin with the debtor's immediate payments and the time available to make a different route possible. FIN.2 supplies the dated cash need; FIN.12 supplies binding conditions, affected actions and remedy deadlines. Identify essential operations, people, assets and relationships that would be lost if funding stopped. A valuation of future recoveries is unusable as a survival plan if the debtor cannot reach the date at which they arise.
+Begin with the debtor's immediate payments and the time available to make a different route possible. FIN.2 supplies the dated cash need; FIN.12 supplies binding conditions, affected actions and remedy deadlines. Identify essential operations, the parties capable of performing them, assets and relationships that would be lost if funding stopped. A valuation of future recoveries is unusable as a survival plan if the debtor cannot reach the date at which they arise.
 
 Keep an immediate stabilization action distinct from the eventual restructuring. A short agreed extension or interim facility may buy time to investigate and negotiate; it does not establish that the business is viable. Include its price, security, consents and fallback if the wider plan fails. An assumption of continued supply or creditor forbearance needs grounds that cover the proposed period. Obtain applicable legal advice about duties, procedure and authority when those determine the available action.
 
@@ -4300,7 +4300,7 @@ Use an appropriate comparison for the financial consequence and preserve other m
 
 Return the selected or proposed arrangement in terms its participants can use. State which conflict it resolves, the financial limit and dates, what each participant now does differently and where the next allocation or exception goes. Preserve routine actions that remain adequately supported. An arrangement may require one changed interface rather than a new complete organization model.
 
-For an authorized change, obtain its actual enabling conditions. A person assigned to coordinate a treasury exception still needs the information, time, relevant authority and provider access required for that contribution. OCE.6 distinguishes those conditions and can return the specific missing one. Naming the person is not evidence that all of them obtain. Where the change only schedules existing work or resources, use the appropriate operating coordination instead.
+For an authorized change, obtain its actual enabling conditions. The party assigned to coordinate a treasury exception needs the information, time, relevant authority and provider access required for that contribution. OCE.6 distinguishes those conditions and can return the specific missing one. Check that those conditions are in place before relying on the assignment. Where the change only schedules existing work or resources, use the appropriate operating coordination instead.
 
 Try a representative commitment and a consequential exception with the actual participants or an explicitly prospective walkthrough, according to the needed conclusion. Can the two capital uses still rely on the same free amount? Can a changed receipt reach the allocation before another payment becomes binding? Does a local emergency have a supported route? A walkthrough can expose a missing connection, while evidence of a performed occurrence is needed to claim that the arrangement has operated.
 
@@ -4461,7 +4461,7 @@ Separate a one-time mistake, a method defect and a recurring way of using the me
 #### FIN.20:4.3 - Recover how the variants are learned and selected
 
 
-When the decision depends on how participants acquire the operation, trace the practice they encounter. They may copy a colleague's working file, imitate what succeeds in a meeting, follow a provider's default or learn from a worked case. Actual instructions and records of use can establish that path. Ask the people involved when their account is needed to resolve the difference between the written policy and the practice being copied.
+When the decision depends on how participants acquire the operation, trace the practice they encounter. They may copy a colleague's working file, imitate what succeeds in a meeting, follow a provider's default or learn from a worked case. Actual instructions and records of use can establish that path. Ask the actual participants when their account is needed to resolve the difference between the written policy and the practice being copied.
 
 Identify what makes one variant acceptable or attractive. A forecast that reveals an unwelcome funding need may be praised for early warning, ignored because it creates work, or changed because its author is judged against the target. A local variant can spread because it is quicker even if it omits a condition important to the receiver. A cumbersome but legitimate control can also motivate workarounds. Recover the actual selection pressure before choosing another reminder or template.
 

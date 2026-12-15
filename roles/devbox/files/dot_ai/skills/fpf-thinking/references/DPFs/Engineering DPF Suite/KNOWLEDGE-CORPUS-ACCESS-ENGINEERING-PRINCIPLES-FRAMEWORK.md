@@ -258,7 +258,7 @@ Frequent similar requests reward preparation; rare novel requests reward flexibl
 
 Ask who will use the result, for which action, with which resources and under whose authority. Read an agreed request or procedure, or observe or reconstruct an episode when what happened matters. Identify a difference that would change the action or the grounds the recipient needs. For example, today's retry advice follows the governing edition and destination configuration. An explanation of an old incident may need the edition then available. When designing for a class of requests, vary those circumstances over the promised uses. Work back from the differing actions to the source units, relationships and reader support that must be available in each. One governing rule can settle several uses when its conditions hold throughout.
 
-Separate the contribution supplied by access from the later domain operation. An access system may return a governing clause and comparison evidence; a qualified domain engineer still approves an equipment change. If the user expects the system to perform that approval, the arrangement needs the relevant capability and authority, not merely a better source link. For each result, establish whether a person, software or a coordinated combination will supply it.
+Separate the contribution supplied by access from the later domain operation. An access system may return a governing clause and comparison evidence; a qualified domain engineer still approves an equipment change. If the user expects the system to perform that approval, the arrangement needs the relevant capability and authority, not merely a better source link. For each result, identify its provider and any contributors whose capability or authority it relies on.
 
 #### KCAE.USE:4.2 - Establish the source and authority boundary
 
@@ -291,6 +291,8 @@ Use a break-even calculation only for commensurable quantities. Suppose A costs 
 The result identifies the chosen or proposed arrangement, first usable result, any alternative needed to justify the selection, unknown premises and observations that would change the choice. Feed source requirements to KCAE.SOURCE, discovery requirements to KCAE.INDEX, delivery capability to KCAE.DELIVER and adoption questions to KCAE.EVAL. One concise account can carry this design basis across the requests in the workload.
 
 ### KCAE.USE:5 - Archetypal Grounding
+
+To choose a way of searching CedarBench’s support material, compare the kinds of questions each arrangement can answer with the rules on where its records may be processed.
 
 CedarBench receives repeated unfamiliar-language support requests over a large corpus. Persistent full-body semantic retrieval is selected for comparison from that workload, alongside lexical and exact routes. The installed protocol remains local; only public text and an authorized abstract query may leave the organization. In a second use, an analyst asks which of three known documents was available during an earlier incident. A dated release register that covers the analyst's access conditions can settle which editions were available. Read the relevant edition to establish what it said. To determine which edition the analyst actually used, look for evidence of that use. The same source collection supports two different access choices because the receiving operation changed.
 
@@ -485,6 +487,8 @@ Publish each view with its source generation, covered subset and build configura
 Test complementary retrieval on cases independently authored from the working needs. Choose situations that could defeat a promised use, such as a rare identifier, a late exception or a required source absent from every summary. A source inventory and inspection of an exact lookup may already settle a bounded coverage question. Measure sufficient contributions recovered within the recipient's budget, not just union size. Remove a redundant route if its maintenance and query cost earn no useful difference. Add or replace a route when a repeated consequential gap exposes a different required distinction.
 
 ### KCAE.INDEX:5 - Archetypal Grounding
+
+A corpus-access engineer must make material findable even when the customer knows the symptom and the manual uses another name. Compare ways the missing material could be reached. An exact identifier may lead straight to the source, while a description of the work can bring in candidates whose wording differs. Keep enough source context to distinguish the candidates for the customer’s actual question. Here is how that choice plays out as a support collection changes.
 
 CedarBench has a hypothetical snapshot of 6,000 documents and 32,000 retrieval units. Many support requests use customer vocabulary absent from the English manual. The engineer builds a lexical field preserving product identifiers, a dense field from complete source units, structural parent/reference relations and an exact reader. The query “our analyst removes double reports every morning” yields a throughput article lexically and a receipt-reconciliation note semantically. The pool retains both and opens their conditions.
 
@@ -717,7 +721,7 @@ For a claim about a collection, decide what coverage, unit definition and aggreg
 
 #### KCAE.ASSESS:4.3 - Select the performer and output contract
 
-Use deterministic code for an exact edition match, permitted identifier, numeric calculation or enumerated rule once its semantic inputs have been established. Use a person or language model for interpretation where needed. A typed assessor can answer bounded questions repeatedly at low cost; a generative reader can extract and explain the grounds. A domain specialist may be required for a disputed interpretation. Choose a performer who can carry out the operation and provide the evidence this use needs.
+Use deterministic code for an exact edition match, permitted identifier, numeric calculation or enumerated rule once its semantic inputs have been established. For interpretation, choose an assessor able to resolve the question under the applicable vocabulary and evidence requirements. A specialist, an AI agent with access to the relevant edition, or an assessment service can qualify on those grounds. A typed assessor can answer bounded questions repeatedly at low cost; a generative reader can extract and explain the grounds. A domain specialist may be required for a disputed interpretation. Choose a performer who can carry out the operation and provide the evidence this use needs.
 
 A useful machine contract returns the criterion, relevant source addresses, established and unknown premises, proposed contribution, result kind and model/rule version where applicable. A brief human answer can express the same information in ordinary prose. If the assessor cannot generate evidence spans, pair it with a separate retrieval/extraction operation and inspect their agreement. The numerical output alone does not supply provenance.
 
@@ -885,7 +889,7 @@ A.3.1.DR, A.3.1.QM, C.32.MWA.PP and A.3.1.FT supply recovery, qualification, arc
 
 ### KCAE.COMPOSE:12 - Relations
 
-KCAE.ASSESS supplies qualified contributions. KCAE.SEARCH can find a source or an alternative already documented in the corpus. When the work needs a new observation or a grant of permission, obtain it from someone able to make the observation or grant that permission. KCAE.DELIVER carries the selected whole to its recipient. KCAE.MEMORY retains conditional links; KCAE.CHANGE reopens dependent links. C.39 supplies the general construction and repair of connected contributions. E.11.PUR governs coordination when the contributions are FPF patterns; CMP.4 supports computational search where its exclusions can be justified.
+KCAE.ASSESS supplies qualified contributions. KCAE.SEARCH can find a source or an alternative already documented in the corpus. When the work needs a new observation, find a source able to make it. When it needs permission, obtain the decision from the party empowered to grant it. KCAE.DELIVER carries the selected whole to its recipient. KCAE.MEMORY retains conditional links; KCAE.CHANGE reopens dependent links. C.39 supplies the general construction and repair of connected contributions. E.11.PUR governs coordination when the contributions are FPF patterns; CMP.4 supports computational search where its exclusions can be justified.
 
 ### KCAE.COMPOSE:End
 
@@ -896,7 +900,7 @@ KCAE.ASSESS supplies qualified contributions. KCAE.SEARCH can find a source or a
 
 ### KCAE.DELIVER:1 - Problem frame
 
-**Use this when** a found contribution must cross to another person, model call, tool or later occasion, and its source conditions may not survive that crossing. A brief search excerpt is enough to choose what to open; it may be insufficient to use the method safely or explain its result.
+**Use this when** a found contribution must reach another recipient or remain usable on a later occasion, and its source conditions may not survive that crossing. A brief search excerpt is enough to choose what to open; it may be insufficient to use the method safely or explain its result.
 
 Give the reader the material, context and access needed for the intended contribution. When the reader already has and understands a sufficient source, use it directly without building a packet. Do not require exhaustive source delivery when a bounded result with recoverable grounds meets the receiving use.
 
@@ -1178,7 +1182,7 @@ Before a delayed suggestion is released, check that it still concerns the same e
 
 #### KCAE.ENCOUNTER:4.5 - Test the complete encounter and adjust its burden
 
-For a proposed arrangement, trace an authorized occasion to the intended recipient under the conditions that could change its use. At a handover, establish who can raise the question, whether the information can reach the person in time, how the person can use it and what the agreement permits if the meeting is missed. Inspect silence, unavailable sources, withdrawn permission and retry or recovery behaviour where these affect the promise. A procedure and its operating conditions can establish what should happen. For a claim about an actual encounter, inspect evidence of its occurrence, delivery or effects as required. Perform a newly commissioned trial under the agreed conditions.
+For a proposed arrangement, trace an authorized occasion to the intended recipient under the conditions that could change its use. At a handover, establish who can raise the question, whether the intended recipient can receive and use the information in time, and what the agreement permits if the handover fails. Inspect silence, unavailable sources, withdrawn permission and retry or recovery behaviour where these affect the promise. A procedure and its operating conditions can establish what should happen. For a claim about an actual encounter, inspect evidence of its occurrence, delivery or effects as required. Perform a newly commissioned trial under the agreed conditions.
 
 Measure the work imposed by false suggestions and by obtaining missing facts. Preserve dismissed or unhelpful suggestions only to the extent justified by the retention policy and improvement use. If the same suggestion has become familiar, reduce or remove it. If the cue is understood but the action remains unavailable, obtain support or an appropriate learning method; repeated notices do not supply capability.
 

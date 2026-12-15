@@ -89,6 +89,8 @@ In CAD.5, a *channel* is a realizable observation alternative with a measurement
 
 In CAD.1–CAD.4, *planner*, *tracker* and *layer* name functional contributions in a control organization. To decide how far to follow one, start with the behavior due at the plant. Which decisions supply it, which control laws implement them and which physical controllers perform them in time? Several functions may share a processor or one function may use several processors. To identify a constituent of the design Method, establish which operation its construction requires. An engineer may instead use the result of an earlier supplier test. To claim that a particular controller executed a command, use evidence of that execution. These relations let the designer change an allocation while retaining the parts of the model on which the required behavior still depends.
 
+When the issue is timing, specify the measured quantity. A sensor may deliver a sample every 100 ms. A requirement that a valve begin opening within 300 ms of a pressure drop concerns an event and a physical response. It also depends on when the observation becomes usable, how and when the controller chooses, and when the actuator starts moving. A plotting convention that puts a slower trace above a faster trace establishes their display order. To claim a planning and a tracking layer in service, identify which implementation supplies the target and which uses it to correct deviations. For a proposed design, state that allocation as a design choice and test it against the timing requirement.
+
 Choose the detail of each model for the control question. If two plant states have the same planning description, could they require incompatible commands or give different answers about admissibility? Keep the distinction, establish a bound that settles the question for both, or identify the information needed before acting. When the decisions interact, check whether distinctions removed from their separate models determine which states, commands and delays are possible together. This gives the engineer grounds for using a reduced model at a particular layer. Control layers can use models of comparable detail or models that preserve different distinctions.
 
 | Recurring design question | What its Method constructs | Why the result can be needed independently |
@@ -224,7 +226,7 @@ An engineer asked to increase speed can start at CAD.3. Hold the implementation 
 
 An engineer moving the same software onto shared computing hardware starts at CAD.4. A model of independent task execution is no longer the implementation premise. Establish the shared scheduling and communication behavior; if it changes the admitted timing, return that timing to CAD.2. A new hardware name alone does not require every control theorem to be reproved, but an unbounded delay removes the old timing-dependent conclusion.
 
-An engineer with a simple controller meeting the requirement can stop before any of these expansions. That controller is the baseline if alternatives are compared. Conversely, a proven lower law does not justify stopping when the upper layer can issue commands outside its qualified envelope.
+An engineer with a simple controller that already serves the intended use can stop before any of these expansions. That controller is the baseline if alternatives are compared. In a layered design, a guarantee for the tracking loop applies only to commands within that loop’s qualified range. Check what the planner can issue.
 
 #### CAD.Reference:4.5.1 - Keep a qualified loop and govern its commands
 
@@ -582,7 +584,7 @@ For a specified arrangement, explain what the available observations and retaine
 
 #### CAD.5:5.1 - A rapid partial observation and a delayed complete observation
 
-Consider two normalized deviation coordinates:
+A control engineer has to choose sensors and decide which earlier measurements and inputs the controller should retain. A fresh measurement of only part of the state and an older measurement of the whole state can each leave a relevant uncertainty. The following design compares using either source alone and using them together against the same state, input and budget limits. The plant has two normalized deviation coordinates:
 
 $$
 x_{k+1}=
@@ -1030,6 +1032,8 @@ For a design, determine the effect of boundary events admitted by the interface 
 
 #### CAD.2:5.1 - A held reference
 
+A planner updates the actuator’s reference less often than its feedback loop runs. Use the jump between two held references to derive how much tracking error the interface must allow.
+
 For the constructed plant $x_{k+1}=x_k+u_k$, choose
 
 $$
@@ -1042,13 +1046,13 @@ $$
 e_{j+1,0}=a^Ne_{j,0}-\Delta r_j.
 $$
 
-For $|\Delta r_j|\leq\delta$, the interval $|e|\leq E$ is invariant at block starts if
+To check a proposed tracking tolerance $E$ for every reference jump $|\Delta r_j|\leq\delta$, start with an error of at most $E$ at the current block start. At the next block start the old error contributes at most $a^N E$ and the new jump contributes at most $\delta$. The interval is therefore invariant if
 
 $$
-E\geq a^NE+\delta,\quad\text{hence}\quad E=\frac{\delta}{1-a^N}.
+a^N E+\delta\leq E,\qquad\text{equivalently}\qquad E\geq E_{\min}=\frac{\delta}{1-a^N}.
 $$
 
-It also bounds intermediate fast instants because $|a|\leq1$. The initialization condition is $|e_{0,0}|\leq E$. With $N=4,\delta=0.1$, $E=8/75$. The reference jump, not instability of the fast law, determines this worst-case envelope.
+Here $a=1/2$. The fast steps between jumps contract the error, so this check covers them too, provided $|e_{0,0}|\leq E$. With $N=4$ and $\delta=0.1$, the least radius meeting the inequality is $8/75$. A tolerance of $0.12$ also passes with an initial error within that tolerance.
 
 #### CAD.2:5.2 - A continuous reference segment
 
@@ -1398,21 +1402,21 @@ The resulting control architecture returns to SYSE.6 with its feasible domain, p
 
 #### CAD.4:5.1 - Compare rates at the same requested progression
 
-For the discrete actuator example, assume a dedicated planner resource needs two fast ticks per result. The fast controller has a separate resource. Commands are prepared for their applicability interval; initialization supplies the first segment. The table reports model results using these assumed timings.
+**Example of comparing update periods for the same average rate of reference motion.** Use the sampled axis of CAD.2:5 with $x_{k+1}=x_k+u_k$, $u_k=(r_k-x_k)/2$, $|u_k|\leq0.06$ and $|x_k|\leq1$. Assume exact current position, no disturbance or actuation delay, and initial alignment before the first command. Keep $|r_k|\leq0.9$ in all cases. Since $x_{k+1}=(x_k+r_k)/2$, each new position lies between the previous position and the target. This preserves the position limit without the conservative restriction of CAD.3:5. The planner takes two ticks to produce each command, one at a time, on a separate processor. Initialization supplies the first command. To use a new command every $N$ ticks the planner must finish the next one within those $N$ ticks.
 
-At progression 0.025 per fast tick, a held reference changes by $\delta=N/40$. At progression 0.05 it changes by $\delta=N/20$. The sufficient error and input bounds are derived from CAD.2, with $a=1/2$.
+Keep the fast tick fixed. Every $N$ ticks the planner sends a new target to hold or a segment to follow. Compare the allowed advance of the reference over each block, within the available travel. With the same advance per tick $v$, the jump for a held target can be as large as $Nv$. CAD.2:5.1 gives an error bound $E=Nv/(1-2^{-N})$ and an input bound $E/2$. A joined segment with increments at most $v$ gives $E=2v$ (CAD.2:5.2). These errors are relative to the references each arrangement actually applies. If the task specifies the position at each tick, compare both motions with that same timed trajectory.
 
 | Command and demand | N | Error bound E | Input bound | Two-tick planning time fits? |
 | --- | ---: | ---: | ---: | --- |
 | Held, 0.025 per tick | 1 | 0.05 | 0.025 | No |
-| Held, 0.025 per tick | 2 | 0.066667 | 0.033333 | Yes |
-| Held, 0.025 per tick | 4 | 0.106667 | 0.053333 | Yes |
+| Held, 0.025 per tick | 2 | 1/15 | 1/30 | Yes |
+| Held, 0.025 per tick | 4 | 8/75 | 4/75 | Yes |
 | Held, 0.05 per tick | 1 | 0.1 | 0.05 | No |
-| Held, 0.05 per tick | 2 | 0.133333 | 0.066667 | Yes |
-| Held, 0.05 per tick | 4 | 0.213333 | 0.106667 | Yes |
+| Held, 0.05 per tick | 2 | 2/15 | 1/15 | Yes |
+| Held, 0.05 per tick | 4 | 16/75 | 8/75 | Yes |
 | Joined segment, increment at most 0.05 per tick | 4 | 0.1 | 0.05 | Yes |
 
-At the original demand, two held-command arrangements pass this sufficient input test; their compute use and tracking behavior can be compared. At doubled demand, neither of the considered held arrangements that fits the planning time passes it. The N=4 case also has the direct violating first jump shown in CAD.3. For N=2, two successive positive changes of 0.1 from rest produce an input of 1/16 = 0.0625 at the second change, also above the limit.
+At the original demand, the held targets at $N=2$ and $N=4$ pass both the timing and input tests. Compare their computing costs and the resulting motion. At twice the rate, both schedules still leave enough planning time, but each permits a command that exceeds the input limit. For $N=4$, the first jump can already do so (CAD.3:5). For $N=2$, two successive positive changes of 0.1 from rest produce an input of 1/16 = 0.0625 at the second change, also above the limit.
 
 The segment arrangement admits the higher demand under the stated sampled model and margins. It adds a clocked reference generator and continuity checks. The comparison covers the held and joined commands tested here. It leaves the benefit of additional layers open.
 

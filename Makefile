@@ -536,6 +536,7 @@ test-ai-tools: ## ai-tools module tests, then check and test this repository's a
 check-ai-tools-generated: ## Regenerate the ai-tools proto bindings and fail if they changed
 	@go -C $(AI_TOOLS_DIR) generate ./...
 	@git diff --exit-code -- $(AI_TOOLS_DIR)/gen
+	@test -z "$$(git status --porcelain -- $(AI_TOOLS_DIR)/gen)" || { git status --short -- $(AI_TOOLS_DIR)/gen; echo "uncommitted generated files under $(AI_TOOLS_DIR)/gen" >&2; exit 1; }
 
 test-deploy: $(DEV_SENTINEL) ## Pytest for dotfile-deploy structure (karabiner assets, hook interpreters, …)
 	@$(DEV_BIN)/pytest tests/deploy -q

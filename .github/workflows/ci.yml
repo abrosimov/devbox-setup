@@ -234,6 +234,8 @@ jobs:
   ai-tools:
     name: ai-tools
     runs-on: ubuntu-latest
+    # ai-tools test sets no per-tool timeout; a hung tool test stops here.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -245,7 +247,11 @@ jobs:
       - name: Module tests, catalogue check and tool tests
         run: make test-ai-tools
 
+      # buf needs a newer Go than the module's go directive; setup-go exports
+      # GOTOOLCHAIN=local, so let this step fetch the toolchain buf declares.
       - name: Proto bindings are current
+        env:
+          GOTOOLCHAIN: auto
         run: make check-ai-tools-generated
 
   # Scans the commits this change adds for secrets.

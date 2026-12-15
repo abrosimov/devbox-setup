@@ -95,7 +95,18 @@ class TestSectionCommandBlocks:
         reason = _reason(message, tmp_path)
         assert "R2" in reason
         assert "holds 2 command lines" in reason
-        assert "ai/scripts/<slug>/" in reason
+        assert "ai/tools/<area>/<slug>/" in reason
+        assert "tool.json" in reason
+
+    def test_r2_names_the_tool_home_and_mandates_no_language(self, tmp_path: Path) -> None:
+        message = _section(f"{FENCE}bash\nmake lint\nmake test\n{FENCE}")
+        reason = _reason(message, tmp_path)
+        assert "ai/tools/<area>/<slug>/" in reason
+        assert "ai/tools/probes/<yyyy-mm>/<slug>/" in reason
+        assert "tool.json" in reason
+        assert "ai-tools index" in reason
+        assert "go.mod" not in reason
+        assert "ai/scripts" not in reason
 
     def test_tilde_fence_is_recognised(self, tmp_path: Path) -> None:
         message = _section("~~~sh\nmake lint\nmake test\n~~~")

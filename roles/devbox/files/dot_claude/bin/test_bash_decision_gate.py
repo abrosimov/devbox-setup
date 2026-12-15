@@ -231,7 +231,10 @@ def test_interp_inline_exec_denies(cmd: str) -> None:
     d = _eval(cmd)
     assert d.behavior == "deny"
     assert d.rule == "interp-inline-exec"
-    assert "ai/scripts/<slug>/" in (d.reason or "")
+    reason = d.reason or ""
+    assert "ai/tools/<area>/<slug>/" in reason
+    assert "tool.json" in reason
+    assert "ai/scripts" not in reason
 
 
 @pytest.mark.parametrize("cmd", ['eval "$x"', "exec /bin/sh", "source ./script.sh", ". ./x.sh"])
@@ -414,13 +417,124 @@ def test_audit_dir_falls_back_to_cwd_without_a_repository(tmp_path: Path) -> Non
     assert d.rule == "audit-dir"
 
 
-def test_audit_dir_deny_reason_names_edit_write_and_index_readme() -> None:
+def test_audit_dir_deny_reason_says_scripts_are_frozen_and_points_new_tools_at_ai_tools() -> None:
     d = _eval("rm ai/scripts/some-slug/main.py")
     assert d.rule == "audit-dir"
     reason = d.reason or ""
+    assert "ai/scripts/some-slug/main.py" in reason
+    assert "frozen" in reason
     assert "Edit/Write" in reason
-    assert "ai/scripts/README.md" in reason
+    assert "ai/tools/<area>/<slug>/" in reason
+    assert "ai-tools index" in reason
     assert "audit trail" not in reason
+
+
+@pytest.mark.parametrize(
+    "cmd",
+    [
+        "rm ai/tools/area/slug/main.py",
+        "rm ./ai/tools/index.json",
+        "rm -r ai/tools",
+        "rm -r ai/tools/area",
+        "rmdir ai/tools/area/slug",
+        "echo hi > ai/tools/area/slug/main.py",
+        "echo hi >> ai/tools/area/slug/tool.json",
+        "echo hi > ai/tools/index.json",
+        "echo content | tee ai/tools/area/slug/main.py",
+        "sed -i 's/a/b/' ai/tools/area/slug/main.py",
+        "mv ai/tools/area/slug/main.py build/main.py",
+        "mv build/main.py ai/tools/area/slug/main.py",
+        "git rm ai/tools/area/slug/main.py",
+        "git mv ai/tools/area/slug/main.py ai/tools/area/other.py",
+        "find ai/tools -name '*.pyc' -delete",
+        "cp build/main.py ai/tools/area/slug/main.py",
+    ],
+)
+def test_shell_mutation_of_ai_tools_denies(cmd: str) -> None:
+    d = _eval(cmd)
+    assert d.behavior == "deny"
+    assert d.rule == "audit-dir"
+
+
+def test_tools_deny_reason_names_the_path_and_not_the_frozen_scripts_directory() -> None:
+    d = _eval("rm ai/tools/area/slug/main.py")
+    assert d.rule == "audit-dir"
+    reason = d.reason or ""
+    assert "ai/tools/area/slug/main.py" in reason
+    assert "Edit/Write" in reason
+    assert "ai/tools/<area>/<slug>/" in reason
+    assert "ai-tools index" in reason
+    assert "tool.json" in reason
+    assert "frozen" not in reason
+    assert "ai/scripts" not in reason
+
+
+@pytest.mark.parametrize(
+    "cmd",
+    [
+        "rm ai/toolsx/a.py",
+        "rm ai/tool/a.py",
+        "echo x > ai/toolsx/a.py",
+        "echo x > ai/tool/a.py",
+        "mv build/a.py ai/toolsx/a.py",
+        "cp build/a.py ai/tool/a.py",
+    ],
+)
+def test_directories_next_to_ai_tools_are_not_the_audit_dir(cmd: str) -> None:
+    d = _eval(cmd)
+    assert d.rule != "audit-dir"
+    assert d.behavior == "allow"
+
+
+@pytest.mark.parametrize(
+    "cmd",
+    [
+        "mkdir -p ai/tools/area/slug",
+        "cat ai/tools/index.json",
+        "ls ai/tools",
+        "ai-tools index",
+    ],
+)
+def test_creating_reading_and_indexing_ai_tools_is_not_an_audit_dir_decision(cmd: str) -> None:
+    d = _eval(cmd)
+    assert d.rule != "audit-dir"
+    assert d.behavior != "deny"
+
+
+def test_ai_tools_is_anchored_at_repository_root_not_cwd(tmp_path: Path) -> None:
+    cwd = _repo_with_git_dir(tmp_path)
+    d = _eval("rm ../../ai/tools/x/y.py", cwd=str(cwd))
+    assert d.behavior == "deny"
+    assert d.rule == "audit-dir"
+
+
+def test_ai_tools_below_a_subdirectory_is_not_the_audit_dir(tmp_path: Path) -> None:
+    cwd = _repo_with_git_dir(tmp_path)
+    d = _eval("rm ai/tools/x/y.py", cwd=str(cwd))
+    assert d.rule != "audit-dir"
+
+
+def test_ai_tools_uses_nearest_repository_when_repositories_are_nested(
+    tmp_path: Path,
+) -> None:
+    (tmp_path / ".git").mkdir()
+    inner = tmp_path / "inner"
+    (inner / ".git").mkdir(parents=True)
+    cwd = inner / "sub"
+    cwd.mkdir()
+
+    inner_target = _eval("rm ../ai/tools/x.py", cwd=str(cwd))
+    assert inner_target.behavior == "deny"
+    assert inner_target.rule == "audit-dir"
+
+    outer_target = _eval("rm ../../ai/tools/x.py", cwd=str(cwd))
+    assert outer_target.rule != "audit-dir"
+
+
+def test_ai_tools_falls_back_to_cwd_without_a_repository(tmp_path: Path) -> None:
+    d = _eval("rm ai/tools/x/main.py", cwd=str(tmp_path))
+    assert d.behavior == "deny"
+    assert d.rule == "audit-dir"
 
 
 # ============================================================
@@ -795,7 +909,9 @@ def test_main_unsafe_command_emits_deny_json_with_reason(
     assert "BLOCKED" in stderr
     payload = json.loads(stdout)
     assert payload["hookSpecificOutput"]["permissionDecision"] == "deny"
-    assert "ai/scripts/<slug>/" in payload["hookSpecificOutput"]["permissionDecisionReason"]
+    reason = payload["hookSpecificOutput"]["permissionDecisionReason"]
+    assert "ai/tools/<area>/<slug>/" in reason
+    assert "tool.json" in reason
 
 
 # ============================================================

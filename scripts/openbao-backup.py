@@ -453,14 +453,7 @@ def main(
         if arguments.check_config:
             print(f"openbao-backup: {error}", file=stderr)
             return EXIT_CONFIG
-        rotate_log(log_path)
-        with log_path.open("a", encoding="utf-8") as log:
-            _log_line(log, clock, "openbao-backup", str(error))
-            if isinstance(error, ConfigMissingError):
-                return EXIT_OK
-            message = f"The OpenBao backup config is invalid: {error}. See {log_path}."
-            _notify(notifier, message, log, clock, "openbao-backup")
-        return EXIT_CONFIG
+        return _report_config_error(error, log_path, notifier, clock, stderr)
     if arguments.check_config:
         print(
             f"openbao-backup: config ok ({config.inventory_host} from {config.checkout})",
@@ -469,8 +462,12 @@ def main(
         return EXIT_OK
     prefix = f"openbao-backup {config.inventory_host}"
     status_path = backups_path / config.inventory_host / AUTOMATION_STATUS_FILE
-    rotate_log(log_path)
-    with log_path.open("a", encoding="utf-8") as log:
+    try:
+        log = _open_log(log_path)
+    except OSError as error:
+        subject = f"OpenBao backup of {config.inventory_host}"
+        return _report_unwritable_log(subject, log_path, error, notifier, stderr)
+    with log:
         _log_line(log, clock, prefix, f"start {' '.join(config.command)} in {config.checkout}")
         outcome = back_up(config, log, SubprocessRunner() if runner is None else runner)
         _log_line(log, clock, prefix, outcome.message)
@@ -480,6 +477,47 @@ def main(
         for alert in _alerts(config, outcome, findings, log_path):
             _notify(notifier, alert, log, clock, prefix)
     return outcome.code
+
+
+def _open_log(path: Path) -> TextIO:
+    rotate_log(path)
+    return path.open("a", encoding="utf-8")
+
+
+def _report_config_error(
+    error: ConfigError,
+    log_path: Path,
+    notifier: Notifier,
+    clock: Callable[[], str],
+    stderr: TextIO,
+) -> int:
+    missing = isinstance(error, ConfigMissingError)
+    try:
+        log = _open_log(log_path)
+    except OSError as log_error:
+        # A Mac without the config stays silent, even when its log is unwritable.
+        alert_to = None if missing else notifier
+        return _report_unwritable_log("OpenBao backup", log_path, log_error, alert_to, stderr)
+    with log:
+        _log_line(log, clock, "openbao-backup", str(error))
+        if missing:
+            return EXIT_OK
+        message = f"The OpenBao backup config is invalid: {error}. See {log_path}."
+        _notify(notifier, message, log, clock, "openbao-backup")
+    return EXIT_CONFIG
+
+
+def _report_unwritable_log(
+    subject: str, log_path: Path, error: OSError, notifier: Notifier | None, stderr: TextIO
+) -> int:
+    reason = f"cannot write the log {log_path}: {error.strerror or error}"
+    print(f"openbao-backup: {reason}", file=stderr)
+    if notifier is not None:
+        try:
+            notifier.notify(f"{subject}: {reason}.")
+        except NotificationError as notify_error:
+            print(f"openbao-backup: notification failed: {notify_error}", file=stderr)
+    return EXIT_FAILED
 
 
 def _alerts(

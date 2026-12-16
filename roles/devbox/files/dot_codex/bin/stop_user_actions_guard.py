@@ -186,7 +186,7 @@ def find_violations(message: str) -> list[str]:
                 "<yyyy-mm>/<slug>/ for a one-off probe) with its tool.json, in a language "
                 "the repository's toolchain already builds and tests (never shell or Perl), "
                 "with a test when it has logic; regenerate ai/tools/index.json with "
-                "`go run github.com/abrosimov/devbox-setup/tools/ai-tools@latest index`, "
+                "`go run github.com/abrosimov/mechane/ai-tools@latest index`, "
                 "and ask the user to run the new tool with a single command.",
             )
     phrases = _user_action_phrases(parsed.prose_outside_section)

@@ -1,7 +1,8 @@
--- The Rift keybindings cheat sheet: reads ~/.config/rift/config.toml as text
+-- The Rift part of the keys help: reads ~/.config/rift/config.toml as text
 -- and turns its [keys] section and every [binding_modes.<name>] section into
--- groups of rows, then into one self-contained HTML page. The page is built
--- from the deployed file every time, so it cannot drift from the bindings.
+-- groups of rows, then into HTML. It also owns the page around every part of
+-- the help (M.page, the shared style), so the app's menu shortcuts
+-- (keys_help_menus) look the same.
 --
 -- Pure Lua (no hs.*), so it runs under plain `lua` in the tests.
 --
@@ -868,35 +869,26 @@ local STYLE = table.concat({
 	"td.key{white-space:nowrap;padding-right:14px;color:" .. C.accent .. "}",
 	"td.action{color:" .. C.fg .. "}",
 	".error{color:" .. C.warn .. ";font-size:14px}",
+	".note{color:" .. C.dim .. ";font-size:14px}",
+	"main+header,p+header{margin-top:10px}",
 })
 
-local function page(body)
-	return '<!DOCTYPE html>\n<html><head><meta charset="utf-8"><title>Rift keys</title><style>'
+-- A complete document around `body`, which must already be escaped HTML.
+function M.page(title, body)
+	return '<!DOCTYPE html>\n<html><head><meta charset="utf-8"><title>'
+		.. M.escape(title)
+		.. "</title><style>"
 		.. STYLE
 		.. "</style></head><body>"
 		.. body
 		.. "</body></html>\n"
 end
 
--- A self-contained page for the model: no external resources, every text
--- HTML-escaped.
-function M.html(model)
-	model = type(model) == "table" and model or M.error_model("No keys to show.")
-	local out = { "<header><h1>Rift keys</h1>" }
-	if model.super_display ~= nil then
-		out[#out + 1] = '<span class="super">Super = ' .. M.escape(model.super_display) .. "</span>"
-	end
-	out[#out + 1] = '<span class="hint">Esc to close</span></header>'
-	if model.error ~= nil then
-		out[#out + 1] = '<p class="error">' .. M.escape(model.error) .. "</p>"
-		return page(table.concat(out))
-	end
-	if #(model.groups or {}) == 0 then
-		out[#out + 1] = '<p class="error">The Rift config has no key bindings.</p>'
-		return page(table.concat(out))
-	end
-	out[#out + 1] = "<main>"
-	for _, group in ipairs(model.groups) do
+-- `<main>` with one section per group of { title, mode, rows = { { key_text,
+-- action } } }; a group with a mode gets the mode class.
+function M.groups_html(groups)
+	local out = { "<main>" }
+	for _, group in ipairs(groups) do
 		out[#out + 1] = group.mode ~= nil and '<section class="mode">' or "<section>"
 		out[#out + 1] = "<h2>" .. M.escape(group.title) .. "</h2><table>"
 		for _, row in ipairs(group.rows) do
@@ -909,7 +901,32 @@ function M.html(model)
 		out[#out + 1] = "</table></section>"
 	end
 	out[#out + 1] = "</main>"
-	return page(table.concat(out))
+	return table.concat(out)
+end
+
+-- The Rift part of the page (header and groups, or the error), without the
+-- document around it, so that it can be cached and combined with others.
+function M.body(model)
+	model = type(model) == "table" and model or M.error_model("No keys to show.")
+	local out = { "<header><h1>Rift keys</h1>" }
+	if model.super_display ~= nil then
+		out[#out + 1] = '<span class="super">Super = ' .. M.escape(model.super_display) .. "</span>"
+	end
+	out[#out + 1] = '<span class="hint">Esc to close</span></header>'
+	if model.error ~= nil then
+		out[#out + 1] = '<p class="error">' .. M.escape(model.error) .. "</p>"
+	elseif #(model.groups or {}) == 0 then
+		out[#out + 1] = '<p class="error">The Rift config has no key bindings.</p>'
+	else
+		out[#out + 1] = M.groups_html(model.groups)
+	end
+	return table.concat(out)
+end
+
+-- A self-contained page for the model: no external resources, every text
+-- HTML-escaped.
+function M.html(model)
+	return M.page("Rift keys", M.body(model))
 end
 
 return M

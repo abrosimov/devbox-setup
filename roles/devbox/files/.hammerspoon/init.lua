@@ -6,7 +6,6 @@ spoon.SpoonInstall.use_syncinstall = true
 -- Generate API annotations before starting filesystem watchers.
 spoon.SpoonInstall:andUse("EmmyLua")
 
-spoon.SpoonInstall:andUse("KSheet", { hotkeys = { toggle = { { "ctrl", "alt" }, "/" } } })
 spoon.SpoonInstall:andUse("RecursiveBinder")
 spoon.SpoonInstall:andUse("Cherry")
 spoon.SpoonInstall:andUse("Seal", {

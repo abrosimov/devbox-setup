@@ -1,14 +1,17 @@
-"""Behaviour of the Rift keybindings cheat sheet for Hammerspoon.
+"""Behaviour of the Hammerspoon keys help: Rift bindings and the frontmost app's menu shortcuts.
 
 keys_help_model is plain Lua with no hs.* calls, so it runs under the `lua` interpreters that
 tests/deploy/conftest.py finds: Rift config text goes in, the model and the HTML page come out as
-JSON. keys_help is the hs side; it runs against a fake `hs` that records what the module asked
-Hammerspoon to do. The real Rift config template is rendered the way test_rift_deploy.py
-renders it, so a binding added there has to appear on the sheet.
+JSON. keys_help is the hs side; it runs against the fake `hs` of lua/keys_help_hs.lua, which
+records what the module asked Hammerspoon to do, answers getMenuItems only when a step says so and
+keeps one fake clock. The pure app-menu part is tested in test_keys_help_menus_lua.py. The real Rift
+config template is rendered the way test_rift_deploy.py renders it, so a binding added there has
+to appear on the sheet.
 """
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 from typing import Final, Protocol
@@ -1462,146 +1465,58 @@ class TestHtml:
     def test_a_model_without_a_groups_field_has_no_bindings(self, run_lua: RunLua) -> None:
         assert "has no key bindings" in _html(run_lua, "{}")
 
+    @pytest.mark.parametrize(
+        "model",
+        ["m.build(DATA.text)", "m.error_model('boom')", "nil", "'text'", "{}", "{ groups = {} }"],
+    )
+    def test_the_html_of_a_model_is_the_rift_keys_page_around_its_body(
+        self, run_lua: RunLua, model: str
+    ) -> None:
+        text = _render_rift()
+        page = _html(run_lua, model, text=text)
+        body = _text(_eval(run_lua, f"m.body({model})", text=text))
+
+        assert page == _text(_eval(run_lua, f"m.page('Rift keys', m.body({model}))", text=text))
+        assert page.endswith(f"</style></head><body>{body}</body></html>\n")
+        assert "<title>Rift keys</title>" in page
+
+    def test_the_body_is_a_fragment_without_the_document_around_it(self, run_lua: RunLua) -> None:
+        body = _text(_eval(run_lua, "m.body(m.build(DATA.text))", text=_render_rift()))
+
+        assert body.startswith("<header><h1>Rift keys</h1>")
+        assert "Esc to close" in body
+        assert body.endswith("</main>")
+        for document_part in ("<!DOCTYPE", "<html", "<title", "<style", "<body"):
+            assert document_part not in body
+
+    def test_the_page_escapes_its_title_and_takes_its_body_as_it_is(self, run_lua: RunLua) -> None:
+        page = _text(
+            _eval(run_lua, "m.page(DATA.title, DATA.body)", title="<b>&'\"x", body="<p>kept</p>")
+        )
+
+        assert page.startswith("<!DOCTYPE html>\n")
+        assert "<title>&lt;b&gt;&amp;&#39;&quot;x</title>" in page
+        assert "<b>&" not in page
+        assert page.endswith("<body><p>kept</p></body></html>\n")
+        assert not EXTERNAL_REFERENCE.search(page)
+
+    def test_the_style_covers_the_note_and_the_header_of_the_app_part(
+        self, run_lua: RunLua
+    ) -> None:
+        page = _text(_eval(run_lua, "m.page('t', '')"))
+
+        assert ".note{" in page
+        assert "main+header" in page
+
     def test_the_page_for_a_text_that_was_not_a_string_says_it_could_not_be_read(
         self, run_lua: RunLua
     ) -> None:
         assert "could not be read" in _html(run_lua, "m.build(42)")
 
 
-HS_SCRIPT: Final = """
-package.path = DATA.root .. "/?.lua"
-package.cpath = ""
-
-local printed, views, hotkeys, by_key = {}, {}, {}, {}
-print = function(...)
-  local parts = {}
-  for i = 1, select("#", ...) do parts[i] = tostring((select(i, ...))) end
-  printed[#printed + 1] = table.concat(parts, "\\t")
-end
-
-local real_getenv = os.getenv
-os.getenv = function(name)
-  if name == "HOME" then return DATA.home end
-  return real_getenv(name)
-end
-
-local function new_hotkey(mods, key, callback, enabled)
-  local hotkey = { mods = mods, key = key, callback = callback, enabled = enabled, deleted = false }
-  function hotkey:enable() self.enabled = true return self end
-  function hotkey:disable() self.enabled = false return self end
-  function hotkey:delete() self.enabled = false self.deleted = true end
-  hotkeys[#hotkeys + 1] = hotkey
-  by_key[key] = hotkey
-  return hotkey
-end
-
-local function new_view(frame)
-  local view = { frame = frame, deleted = false, shown = false }
-  function view:windowStyle(style) self.style = style return self end
-  function view:level(level) self.window_level = level return self end
-  function view:allowTextEntry(allowed) self.text_entry = allowed return self end
-  function view:shadow(on) self.has_shadow = on return self end
-  function view:html(page) self.page = page return self end
-  function view:show() self.shown = true return self end
-  function view:delete() self.deleted = true end
-  views[#views + 1] = view
-  return view
-end
-
-local main_screen = { frame = function() return DATA.main_frame end }
-local other_screen = { frame = function() return DATA.other_frame end }
-
-hs = {
-  hotkey = {
-    new = function(mods, key, callback) return new_hotkey(mods, key, callback, false) end,
-    bind = function(mods, key, callback) return new_hotkey(mods, key, callback, true) end,
-  },
-  webview = { new = new_view },
-  window = {
-    focusedWindow = function()
-      if DATA.focused then return { screen = function() return other_screen end } end
-      return nil
-    end,
-  },
-  screen = { mainScreen = function() return main_screen end },
-  geometry = { rect = function(x, y, w, h) return { x = x, y = y, w = w, h = h } end },
-  drawing = { windowLevels = { floating = "floating-level" } },
-  fnutils = {
-    contains = function(list, value)
-      for _, item in ipairs(list) do
-        if item == value then return true end
-      end
-      return false
-    end,
-  },
-}
-
-local keys_help = require("modules.keys_help")
-
-local function hotkey_state(hotkey)
-  if hotkey == nil then return nil end
-  return { enabled = hotkey.enabled, deleted = hotkey.deleted }
-end
-
-local function snapshot()
-  local live = 0
-  for _, view in ipairs(views) do
-    if not view.deleted then live = live + 1 end
-  end
-  return {
-    live_views = live,
-    created_views = #views,
-    escape = hotkey_state(by_key["escape"]),
-    toggle = hotkey_state(by_key["/"]),
-  }
-end
-
-local snaps = {}
-for _, step in ipairs(DATA.steps) do
-  local op = step.op
-  if op == "start" then
-    keys_help.start()
-  elseif op == "stop" then
-    keys_help.stop()
-  elseif op == "toggle" then
-    by_key["/"].callback()
-  elseif op == "escape" then
-    by_key["escape"].callback()
-  elseif op == "write" then
-    local file = assert(io.open(DATA.home .. "/.config/rift/config.toml", "w"))
-    file:write(step.text)
-    file:close()
-  elseif op == "break_build" then
-    require("modules.keys_help_model").build = function() error("boom", 0) end
-  else
-    error("unknown step " .. tostring(op))
-  end
-  snaps[#snaps + 1] = snapshot()
-end
-
-local views_out, hotkeys_out = {}, {}
-for i, view in ipairs(views) do
-  views_out[i] = {
-    frame = view.frame,
-    style = view.style,
-    level = view.window_level,
-    text_entry = view.text_entry,
-    shadow = view.has_shadow,
-    page = view.page,
-    shown = view.shown,
-    deleted = view.deleted,
-  }
-end
-for i, hotkey in ipairs(hotkeys) do
-  hotkeys_out[i] = {
-    mods = hotkey.mods,
-    key = hotkey.key,
-    enabled = hotkey.enabled,
-    deleted = hotkey.deleted,
-  }
-end
-io.write(encode({ snaps = snaps, views = views_out, hotkeys = hotkeys_out, printed = printed }))
-"""
+HS_SCRIPT: Final = (Path(__file__).resolve().parent / "lua/keys_help_hs.lua").read_text(
+    encoding="utf-8"
+)
 
 MAIN_FRAME: Final[Doc] = {"x": 0, "y": 0, "w": 1000, "h": 800}
 OTHER_FRAME: Final[Doc] = {"x": 2000, "y": 100, "w": 1600, "h": 900}
@@ -1609,7 +1524,13 @@ START: Final[Doc] = {"op": "start"}
 TOGGLE: Final[Doc] = {"op": "toggle"}
 ESCAPE: Final[Doc] = {"op": "escape"}
 STOP: Final[Doc] = {"op": "stop"}
-FALLBACK_MODIFIERS: Final = ["ctrl", "alt", "shift"]
+RELOAD: Final[Doc] = {"op": "reload"}
+FALLBACK_MODIFIERS: Final = ["ctrl", "alt"]
+
+CLOCK: Final = 1_000_000
+REFRESH_SECONDS: Final = 600
+GLYPHS: Final[list[JsonValue]] = [[36, "↩"], [100, LEFT]]
+KEYS_DIR: Final = Path(".local/state/hammerspoon/keys-help")
 
 
 def _drive(
@@ -1620,7 +1541,7 @@ def _drive(
     config: str | None = None,
     focused: bool = False,
 ) -> Doc:
-    (home / ".config/rift").mkdir(parents=True)
+    (home / ".config/rift").mkdir(parents=True, exist_ok=True)
     if config is not None:
         (home / ".config/rift/config.toml").write_text(config, encoding="utf-8")
     data: Doc = {
@@ -1630,6 +1551,8 @@ def _drive(
         "focused": focused,
         "main_frame": MAIN_FRAME,
         "other_frame": OTHER_FRAME,
+        "clock": CLOCK,
+        "glyphs": GLYPHS,
     }
     return _doc(run_lua(HS_SCRIPT, data))
 
@@ -1664,8 +1587,155 @@ def _printed(result: Doc) -> list[str]:
     return [_text(line) for line in _items(result["printed"])]
 
 
+EDITOR_ID: Final = "com.example.Editor"
+BROWSER_ID: Final = "com.example.Browser"
+EDITOR_VERSION: Final = "1.0 (100)"
+EDITOR: Final[Doc] = {
+    "bundle_id": EDITOR_ID,
+    "name": "Editor",
+    "path": "/Applications/Editor.app",
+    "info": {"CFBundleShortVersionString": "1.0", "CFBundleVersion": "100"},
+}
+BROWSER: Final[Doc] = {
+    "bundle_id": BROWSER_ID,
+    "name": "Browser",
+    "path": "/Applications/Browser.app",
+    "info": {"CFBundleShortVersionString": "7", "CFBundleVersion": "7"},
+}
+SAVE_ROW: Final = '<td class="key">Cmd + S</td><td class="action">Save</td>'
+REDO_ROW: Final = '<td class="key">Shift + Cmd + Z</td><td class="action">Redo</td>'
+LOADING: Final = "Loading menu shortcuts"
+FILE_GROUPS: Final[list[JsonValue]] = [
+    {
+        "title": "File",
+        "rows": [
+            {"key_text": "Cmd + S", "action": "Save"},
+            {"key_text": "Cmd + W", "action": "Close"},
+        ],
+    },
+    {"title": "Edit", "rows": [{"key_text": "Cmd + Z", "action": "Undo"}]},
+]
+EDITED_GROUPS: Final[JsonValue] = [
+    FILE_GROUPS[0],
+    {
+        "title": "Edit",
+        "rows": [
+            {"key_text": "Cmd + Z", "action": "Undo"},
+            {"key_text": "Shift + Cmd + Z", "action": "Redo"},
+        ],
+    },
+]
+
+
+def _item(
+    title: str,
+    char: str | None = None,
+    *,
+    mods: list[JsonValue] | None = None,
+    glyph: int | None = None,
+) -> Doc:
+    return {
+        "AXTitle": title,
+        "AXMenuItemCmdChar": char,
+        "AXMenuItemCmdModifiers": mods,
+        "AXMenuItemCmdGlyph": glyph,
+    }
+
+
+def _menu(title: str, *items: Doc) -> Doc:
+    children: list[JsonValue] = [*items]
+    return {"AXTitle": title, "AXChildren": [children]}
+
+
+def _tree(*menus: Doc) -> list[JsonValue]:
+    return [*menus]
+
+
+CMD: Final[list[JsonValue]] = ["cmd"]
+FILE_TREE: Final = _tree(
+    _menu("File", _item("Save", "S", mods=CMD), _item("Close", "W", mods=CMD)),
+    _menu("Edit", _item("Undo", "Z", mods=CMD), _item("Cut")),
+    _menu("Help", _item("Search")),
+)
+EDITED_TREE: Final = _tree(
+    _menu("File", _item("Save", "S", mods=CMD), _item("Close", "W", mods=CMD)),
+    _menu("Edit", _item("Undo", "Z", mods=CMD), _item("Redo", "Z", mods=["cmd", "shift"])),
+)
+
+
+def _front(app: Doc | None = None) -> Doc:
+    return {"op": "front", "app": app}
+
+
+def _app(**changes: JsonValue) -> Doc:
+    return {**EDITOR, **changes}
+
+
+def _deliver(tree: JsonValue = None, index: int | None = None) -> Doc:
+    return {"op": "deliver", "tree": tree, "index": index}
+
+
+def _advance(seconds: int) -> Doc:
+    return {"op": "advance", "seconds": seconds}
+
+
+def _op(name: str, **fields: JsonValue) -> Doc:
+    return {"op": name, **fields}
+
+
+def _cache_file(home: Path, bundle_id: str = EDITOR_ID) -> Path:
+    return home / KEYS_DIR / f"{bundle_id}.json"
+
+
+def _record(
+    bundle_id: str = EDITOR_ID,
+    version: str | None = EDITOR_VERSION,
+    groups: JsonValue = FILE_GROUPS,
+    *,
+    age: int = 0,
+    format_: int = 1,
+) -> Doc:
+    return {
+        "format": format_,
+        "bundle_id": bundle_id,
+        "version": version,
+        "app": "Editor",
+        "fetched_at": CLOCK - age,
+        "groups": groups,
+    }
+
+
+def _seed(home: Path, text: str, bundle_id: str = EDITOR_ID) -> None:
+    path = _cache_file(home, bundle_id)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
+def _seed_record(home: Path, record: Doc | None = None) -> None:
+    stored = record if record is not None else _record()
+    _seed(home, json.dumps(stored), _text(stored["bundle_id"]))
+
+
+def _stored(home: Path, bundle_id: str = EDITOR_ID) -> Doc:
+    return _doc(json.loads(_cache_file(home, bundle_id).read_text(encoding="utf-8")))
+
+
+def _count(snap: Doc, name: str) -> int:
+    value = snap[name]
+    assert isinstance(value, int), value
+    return value
+
+
+def _page_at(result: Doc, index: int) -> str:
+    return _text(_snap(result, index)["last_page"])
+
+
+def _pages(result: Doc, index: int = 0) -> list[str]:
+    return [_text(page) for page in _items(_view(result, index)["pages"])]
+
+
 class TestKeysHelpModule:
-    def test_start_binds_super_shift_slash_and_holds_a_disabled_escape(
+    def test_start_binds_super_slash_and_holds_a_disabled_escape(
         self, run_lua: RunLua, tmp_path: Path
     ) -> None:
         result = _drive(run_lua, tmp_path, [START], config=_render_rift())
@@ -1681,14 +1751,15 @@ class TestKeysHelpModule:
     @pytest.mark.parametrize(
         ("super_text", "modifiers"),
         [
-            ("Ctrl + Alt", ["ctrl", "alt", "shift"]),
-            ("Cmd + Alt", ["cmd", "alt", "shift"]),
-            ("Meta", ["cmd", "shift"]),
+            ("Ctrl + Alt", ["ctrl", "alt"]),
+            ("Cmd + Alt", ["cmd", "alt"]),
+            ("Meta", ["cmd"]),
             ("Ctrl + Shift", ["ctrl", "shift"]),
             ("Shift", ["shift"]),
+            ("Alt + Alt + Ctrl", ["alt", "ctrl"]),
         ],
     )
-    def test_the_toggle_uses_the_configured_super_plus_shift_once(
+    def test_the_toggle_uses_the_configured_super_alone_without_adding_shift(
         self, run_lua: RunLua, tmp_path: Path, super_text: str, modifiers: list[str]
     ) -> None:
         config = _render_rift(devbox_rift_super=super_text)
@@ -1715,7 +1786,8 @@ class TestKeysHelpModule:
 
         assert _hotkey(result, "/")["mods"] == FALLBACK_MODIFIERS
         (message,) = _printed(result)
-        assert "Ctrl+Opt+Shift+/" in message
+        assert "Ctrl+Opt+/" in message
+        assert "Shift" not in message
         assert str(tmp_path / ".config/rift/config.toml") in message
 
     def test_showing_opens_one_borderless_floating_view_on_the_main_screen(
@@ -1746,7 +1818,9 @@ class TestKeysHelpModule:
         result = _drive(run_lua, tmp_path, [START, TOGGLE], config=_render_rift())
 
         page = _text(_view(result)["page"])
-        assert "<title>Rift keys</title>" in page
+        assert "<title>Keys</title>" in page
+        assert "<title>Rift keys</title>" not in page
+        assert "<h1>Rift keys</h1>" in page
         assert f"switch to workspace 1{ELLIPSIS}9" in page
         assert "Super = Ctrl + Opt" in page
 
@@ -1791,7 +1865,9 @@ class TestKeysHelpModule:
         assert _snap(result, 3)["live_views"] == 1
         assert _snap(result, 3)["created_views"] == 2
 
-    def test_the_config_is_read_again_on_every_show(self, run_lua: RunLua, tmp_path: Path) -> None:
+    def test_a_changed_config_is_read_again_on_the_next_show(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
         first = _keys('"super + J" = { move_focus = "left" }')
         second = _keys('"super + K" = "toggle_fullscreen"')
         steps = [START, TOGGLE, TOGGLE, _write(second), TOGGLE]
@@ -1818,16 +1894,8 @@ class TestKeysHelpModule:
         self, run_lua: RunLua, tmp_path: Path
     ) -> None:
         (tmp_path / ".config/rift/config.toml").mkdir(parents=True)
-        data: Doc = {
-            "root": str(HAMMERSPOON),
-            "home": str(tmp_path),
-            "steps": [START, TOGGLE],
-            "focused": False,
-            "main_frame": MAIN_FRAME,
-            "other_frame": OTHER_FRAME,
-        }
 
-        result = _doc(run_lua(HS_SCRIPT, data))
+        result = _drive(run_lua, tmp_path, [START, TOGGLE])
 
         page = _text(_view(result)["page"])
         assert "Cannot read the Rift config" in page
@@ -1884,3 +1952,735 @@ class TestKeysHelpModule:
 
         assert _snap(result, 3)["live_views"] == 1
         assert _state(_snap(result, 3), "toggle") == {"enabled": True, "deleted": False}
+
+
+class TestAppMenusOnThePage:
+    def test_a_show_without_a_cache_says_loading_then_the_callback_fills_the_open_view(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        steps = [START, _front(EDITOR), TOGGLE, _deliver(FILE_TREE)]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        loading = _page_at(result, 2)
+        assert "<h1>Editor</h1>" in loading
+        assert LOADING in loading
+        assert SAVE_ROW not in loading
+        assert _count(_snap(result, 2), "undelivered") == 1
+        filled = _page_at(result, 3)
+        assert SAVE_ROW in filled
+        assert LOADING not in filled
+        assert _count(_snap(result, 3), "created_views") == 1
+        assert _pages(result) == [loading, filled]
+        assert result["fetch_log"] == [EDITOR_ID]
+
+    def test_the_page_is_titled_keys_and_lists_the_rift_part_before_the_app_part(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        steps = [START, _front(EDITOR), TOGGLE, _deliver(FILE_TREE)]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        page = _page_at(result, 3)
+        assert "<title>Keys</title>" in page
+        assert page.index("<h1>Rift keys</h1>") < page.index("<h1>Editor</h1>")
+        assert page.index(f"switch to workspace 1{ELLIPSIS}9") < page.index(SAVE_ROW)
+        assert "<h2>File</h2>" in page
+        assert "<h2>Edit</h2>" in page
+        assert "<h2>Help</h2>" not in page
+
+    def test_the_menus_are_stored_as_one_json_record_written_through_a_rename(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        steps = [START, _front(EDITOR), TOGGLE, _deliver(FILE_TREE)]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        cache = _cache_file(tmp_path)
+        assert _stored(tmp_path) == _record()
+        (rename,) = (_doc(item) for item in _items(result["renames"]))
+        assert rename["from"] == f"{cache}.tmp"
+        assert rename["to"] == str(cache)
+        assert json.loads(_text(rename["content"])) == _record()
+        assert not Path(f"{cache}.tmp").exists()
+        assert [path.name for path in cache.parent.iterdir()] == [cache.name]
+
+    def test_a_second_show_makes_no_fetch_and_renders_the_menus_at_once(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        steps = [START, _front(EDITOR), TOGGLE, _deliver(FILE_TREE), TOGGLE, TOGGLE]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert result["fetch_log"] == [EDITOR_ID]
+        assert _count(_snap(result, 5), "created_views") == 2
+        assert SAVE_ROW in _page_at(result, 5)
+        assert LOADING not in _page_at(result, 5)
+        assert _pages(result, 1) == [_page_at(result, 5)]
+
+    def test_after_a_reload_the_menus_come_from_the_disk_without_a_fetch(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        steps = [START, _front(EDITOR), TOGGLE, _deliver(FILE_TREE), TOGGLE, RELOAD, TOGGLE]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert result["fetch_log"] == [EDITOR_ID]
+        assert SAVE_ROW in _page_at(result, 6)
+        assert LOADING not in _page_at(result, 6)
+
+    def test_a_record_already_on_the_disk_is_shown_at_once(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        _seed_record(tmp_path)
+
+        result = _drive(run_lua, tmp_path, [START, _front(EDITOR), TOGGLE], config=_render_rift())
+
+        assert SAVE_ROW in _page_at(result, 2)
+        assert '<td class="key">Cmd + Z</td><td class="action">Undo</td>' in _page_at(result, 2)
+        assert LOADING not in _page_at(result, 2)
+        assert result["fetch_log"] == []
+
+    def test_a_new_version_of_the_app_is_fetched_again_and_replaces_the_record(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        upgraded = _app(info={"CFBundleShortVersionString": "2.0", "CFBundleVersion": "200"})
+        steps = [
+            START,
+            _front(EDITOR),
+            TOGGLE,
+            _deliver(FILE_TREE),
+            TOGGLE,
+            _front(upgraded),
+            TOGGLE,
+            _deliver(EDITED_TREE),
+        ]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert LOADING in _page_at(result, 6)
+        assert SAVE_ROW not in _page_at(result, 6)
+        assert result["fetch_log"] == [EDITOR_ID, EDITOR_ID]
+        assert REDO_ROW in _page_at(result, 7)
+        assert _stored(tmp_path)["version"] == "2.0 (200)"
+
+    @pytest.mark.parametrize(
+        "path_and_info",
+        [{}, {"path": "/Applications/Editor.app"}],
+        ids=["no path", "no Info.plist"],
+    )
+    def test_an_app_without_a_version_is_cached_like_any_other(
+        self, run_lua: RunLua, tmp_path: Path, path_and_info: Doc
+    ) -> None:
+        unversioned: Doc = {k: v for k, v in EDITOR.items() if k not in {"path", "info"}}
+        app = {**unversioned, **path_and_info}
+        steps = [START, _front(app), TOGGLE, _deliver(FILE_TREE), TOGGLE, TOGGLE]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert result["fetch_log"] == [EDITOR_ID]
+        assert SAVE_ROW in _page_at(result, 5)
+        assert "version" not in _stored(tmp_path)
+
+    @pytest.mark.parametrize(
+        "stored",
+        [
+            "not json {",
+            "",
+            "[]",
+            '"text"',
+            "null",
+            json.dumps(_record(format_=2)),
+            json.dumps(_record(version="0.9")),
+            json.dumps(_record(version=None)),
+            json.dumps(_record(bundle_id=BROWSER_ID)),
+            json.dumps({**_record(), "fetched_at": "yesterday"}),
+            json.dumps({**_record(), "groups": "none"}),
+            json.dumps(_record(groups=[{"title": "File"}])),
+            json.dumps(_record(groups=[{"title": "File", "rows": [{"key_text": "Cmd + S"}]}])),
+        ],
+        ids=[
+            "garbage",
+            "empty file",
+            "empty array",
+            "a string",
+            "null",
+            "other format",
+            "other version",
+            "no version",
+            "other bundle",
+            "bad fetched_at",
+            "bad groups",
+            "group without rows",
+            "row without action",
+        ],
+    )
+    def test_a_corrupt_or_foreign_cache_file_is_a_miss_and_the_menus_are_fetched(
+        self, run_lua: RunLua, tmp_path: Path, stored: str
+    ) -> None:
+        _seed(tmp_path, stored)
+
+        result = _drive(
+            run_lua,
+            tmp_path,
+            [START, _front(EDITOR), TOGGLE, _deliver(FILE_TREE)],
+            config=_render_rift(),
+        )
+
+        assert LOADING in _page_at(result, 2)
+        assert result["fetch_log"] == [EDITOR_ID]
+        assert SAVE_ROW in _page_at(result, 3)
+        assert _stored(tmp_path) == _record()
+
+    def test_a_cache_path_that_cannot_be_read_is_a_miss(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        _cache_file(tmp_path).mkdir(parents=True)
+
+        result = _drive(run_lua, tmp_path, [START, _front(EDITOR), TOGGLE], config=_render_rift())
+
+        assert LOADING in _page_at(result, 2)
+        assert result["fetch_log"] == [EDITOR_ID]
+
+    def test_an_app_without_menu_shortcuts_says_so_and_is_cached_as_empty(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        bare = _tree(_menu("Help", _item("Search")), _menu("Window", _item("Minimise")))
+        steps = [START, _front(EDITOR), TOGGLE, _deliver(bare), TOGGLE, RELOAD, TOGGLE]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert "No menu shortcuts." in _page_at(result, 3)
+        assert _stored(tmp_path)["groups"] == []
+        assert "No menu shortcuts." in _page_at(result, 6)
+        assert result["fetch_log"] == [EDITOR_ID]
+
+    def test_menu_glyphs_of_the_application_module_name_keys_without_a_character(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        tree = _tree(_menu("Edit", _item("New Line", glyph=36, mods=CMD), _item("Back", glyph=7)))
+        steps = [START, _front(EDITOR), TOGGLE, _deliver(tree)]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        page = _page_at(result, 3)
+        assert f'<td class="key">Cmd + {ENTER}</td><td class="action">New Line</td>' in page
+        assert "Back" not in page
+
+    def test_the_app_name_and_every_menu_text_are_escaped(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        tree = _tree(
+            _menu("<script>x</script>", _item("<img src=x>", "&", mods=CMD)),
+        )
+        steps = [START, _front(_app(name="<Ed&itor>")), TOGGLE, _deliver(tree)]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        page = _page_at(result, 3)
+        assert "<h1>&lt;Ed&amp;itor&gt;</h1>" in page
+        assert "<h2>&lt;script&gt;x&lt;/script&gt;</h2>" in page
+        assert '<td class="key">Cmd + &amp;</td><td class="action">&lt;img src=x&gt;</td>' in page
+        assert "<script" not in page
+        assert "<img" not in page
+
+    def test_a_bundle_id_cannot_write_outside_the_cache_directory(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        app = _app(bundle_id="../../escape")
+        steps = [START, _front(app), TOGGLE, _deliver(FILE_TREE)]
+
+        _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert sorted(path.relative_to(tmp_path) for path in tmp_path.rglob("*.json")) == [
+            KEYS_DIR / ".._.._escape.json"
+        ]
+        assert not (tmp_path / "escape.json").exists()
+
+    def test_two_apps_keep_separate_records(self, run_lua: RunLua, tmp_path: Path) -> None:
+        steps = [
+            START,
+            _front(EDITOR),
+            TOGGLE,
+            _deliver(FILE_TREE),
+            TOGGLE,
+            _front(BROWSER),
+            TOGGLE,
+            _deliver(EDITED_TREE),
+        ]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert result["fetch_log"] == [EDITOR_ID, BROWSER_ID]
+        assert _stored(tmp_path)["groups"] == FILE_GROUPS
+        assert _stored(tmp_path, BROWSER_ID)["bundle_id"] == BROWSER_ID
+        assert _stored(tmp_path, BROWSER_ID)["groups"] == EDITED_GROUPS
+        assert "<h1>Browser</h1>" in _page_at(result, 7)
+        assert REDO_ROW in _page_at(result, 7)
+
+    def test_no_frontmost_app_shows_the_rift_part_and_says_so_without_a_fetch(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        result = _drive(run_lua, tmp_path, [START, TOGGLE], config=_render_rift())
+
+        page = _page_at(result, 1)
+        assert "No app is frontmost." in page
+        assert "<h1>Frontmost app</h1>" in page
+        assert f"switch to workspace 1{ELLIPSIS}9" in page
+        assert result["fetch_log"] == []
+        assert _state(_snap(result, 1), "escape")["enabled"] is True
+
+    @pytest.mark.parametrize(
+        ("name", "message"),
+        [
+            ("Ghost", "Ghost has no bundle id, so its menus are not read."),
+            (None, "The frontmost app has no bundle id, so its menus are not read."),
+        ],
+    )
+    def test_an_app_without_a_bundle_id_is_named_and_not_read(
+        self, run_lua: RunLua, tmp_path: Path, name: str | None, message: str
+    ) -> None:
+        app: Doc = {"name": name, "path": "/Applications/Ghost.app"}
+
+        result = _drive(run_lua, tmp_path, [START, _front(app), TOGGLE], config=_render_rift())
+
+        assert message in _page_at(result, 2)
+        assert result["fetch_log"] == []
+        assert list(tmp_path.rglob("*.json")) == []
+
+    def test_an_app_without_a_name_is_read_under_a_generic_header(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        nameless: Doc = {k: v for k, v in EDITOR.items() if k != "name"}
+        steps = [START, _front(nameless), TOGGLE, _deliver(FILE_TREE)]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert "<h1>Frontmost app</h1>" in _page_at(result, 2)
+        assert SAVE_ROW in _page_at(result, 3)
+        assert _stored(tmp_path)["groups"] == FILE_GROUPS
+
+
+class TestAppMenuFetchFailures:
+    @pytest.mark.parametrize(
+        "tree", [None, "text", 42, True], ids=["nil", "string", "number", "bool"]
+    )
+    def test_an_answer_that_is_not_a_tree_becomes_a_message_and_nothing_stays_fetching(
+        self, run_lua: RunLua, tmp_path: Path, tree: JsonValue
+    ) -> None:
+        steps = [START, _front(EDITOR), TOGGLE, _deliver(tree), TOGGLE, TOGGLE]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        failed = _page_at(result, 3)
+        assert "Cannot read the menus: the app did not answer" in failed
+        assert LOADING not in failed
+        assert not _cache_file(tmp_path).exists()
+        assert result["fetch_log"] == [EDITOR_ID, EDITOR_ID]
+        assert LOADING in _page_at(result, 5)
+
+    def test_a_get_menu_items_that_raises_becomes_a_message_and_the_next_show_tries_again(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        app = _app(fetch_error="Accessibility is off")
+        steps = [START, _front(app), TOGGLE, TOGGLE, TOGGLE]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert "Cannot read the menus: Accessibility is off" in _page_at(result, 2)
+        assert LOADING not in _page_at(result, 2)
+        assert result["fetch_log"] == [EDITOR_ID, EDITOR_ID]
+        assert "Cannot read the menus: Accessibility is off" in _page_at(result, 4)
+
+    def test_a_callback_that_raises_becomes_a_message_and_the_next_show_tries_again(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        steps = [
+            START,
+            _front(EDITOR),
+            TOGGLE,
+            _op("clock_raises", on=True),
+            _deliver(FILE_TREE),
+            _op("clock_raises", on=False),
+            TOGGLE,
+            TOGGLE,
+        ]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert "Cannot read the menus: clock unavailable" in _page_at(result, 4)
+        assert not _cache_file(tmp_path).exists()
+        assert result["fetch_log"] == [EDITOR_ID, EDITOR_ID]
+        assert LOADING in _page_at(result, 7)
+
+    @pytest.mark.parametrize(
+        "broken",
+        [".local", "keys-help"],
+        ids=["parent is a file", "cache directory is a file"],
+    )
+    def test_a_cache_that_cannot_be_written_is_printed_and_the_menus_still_show(
+        self, run_lua: RunLua, tmp_path: Path, broken: str
+    ) -> None:
+        target = tmp_path / ".local" if broken == ".local" else tmp_path / KEYS_DIR
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text("in the way", encoding="utf-8")
+        steps = [START, _front(EDITOR), TOGGLE, _deliver(FILE_TREE), TOGGLE, TOGGLE]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        (message,) = _printed(result)
+        assert message.startswith(f"keys_help: cannot cache the menus of {EDITOR_ID}: ")
+        assert SAVE_ROW in _page_at(result, 3)
+        assert result["fetch_log"] == [EDITOR_ID]
+        assert SAVE_ROW in _page_at(result, 5)
+
+
+class TestAppMenuCallbacks:
+    def test_a_callback_after_the_view_was_closed_leaves_the_view_alone_but_keeps_the_menus(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        steps = [START, _front(EDITOR), TOGGLE, TOGGLE, _deliver(FILE_TREE), TOGGLE]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert _count(_snap(result, 4), "html_calls") == _count(_snap(result, 3), "html_calls")
+        assert _pages(result) == [_page_at(result, 2)]
+        assert _stored(tmp_path) == _record()
+        assert SAVE_ROW in _page_at(result, 5)
+        assert result["fetch_log"] == [EDITOR_ID]
+
+    def test_a_callback_for_another_app_does_not_touch_the_view_of_the_one_shown(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        steps = [
+            START,
+            _front(EDITOR),
+            TOGGLE,
+            TOGGLE,
+            _front(BROWSER),
+            TOGGLE,
+            _deliver(FILE_TREE, index=1),
+            _deliver(EDITED_TREE, index=2),
+        ]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert result["fetch_log"] == [EDITOR_ID, BROWSER_ID]
+        assert _count(_snap(result, 6), "html_calls") == _count(_snap(result, 5), "html_calls")
+        assert LOADING in _page_at(result, 6)
+        assert _stored(tmp_path)["groups"] == FILE_GROUPS
+        assert _count(_snap(result, 7), "html_calls") == _count(_snap(result, 6), "html_calls") + 1
+        assert REDO_ROW in _page_at(result, 7)
+        assert "<h1>Browser</h1>" in _page_at(result, 7)
+
+    def test_a_failed_refresh_keeps_the_menus_on_the_page_and_the_next_show_refreshes_again(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        _seed_record(tmp_path, _record(age=REFRESH_SECONDS))
+        steps = [START, _front(EDITOR), TOGGLE, _deliver(None), TOGGLE, TOGGLE]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert SAVE_ROW in _page_at(result, 3)
+        assert "Cannot read" not in _page_at(result, 3)
+        assert _count(_snap(result, 3), "html_calls") == 1
+        assert result["fetch_log"] == [EDITOR_ID, EDITOR_ID]
+        assert SAVE_ROW in _page_at(result, 5)
+
+    def test_a_fetch_in_flight_is_not_started_twice_and_the_new_view_gets_its_answer(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        steps = [START, _front(EDITOR), TOGGLE, TOGGLE, TOGGLE, _deliver(FILE_TREE)]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert result["fetch_log"] == [EDITOR_ID]
+        assert LOADING in _page_at(result, 4)
+        assert _count(_snap(result, 4), "undelivered") == 1
+        assert len(_pages(result, 0)) == 1
+        assert SAVE_ROW in _page_at(result, 5)
+        assert len(_pages(result, 1)) == 2
+
+    def test_a_refresh_in_flight_is_not_started_twice_and_the_new_view_gets_the_changes(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        _seed_record(tmp_path, _record(age=REFRESH_SECONDS))
+        steps = [START, _front(EDITOR), TOGGLE, TOGGLE, TOGGLE, _deliver(EDITED_TREE)]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert result["fetch_log"] == [EDITOR_ID]
+        assert SAVE_ROW in _page_at(result, 4)
+        assert REDO_ROW not in _page_at(result, 4)
+        assert REDO_ROW in _page_at(result, 5)
+        assert len(_pages(result, 0)) == 1
+
+
+class TestAppMenuFetchTimeout:
+    FETCH_TIMEOUT_SECONDS: Final = 30
+
+    @pytest.mark.parametrize(
+        ("waited", "restarted"),
+        [
+            (FETCH_TIMEOUT_SECONDS - 1, False),
+            (FETCH_TIMEOUT_SECONDS, True),
+            (FETCH_TIMEOUT_SECONDS + 1, True),
+            (REFRESH_SECONDS, True),
+        ],
+        ids=["one second early", "at the timeout", "past it", "far past it"],
+    )
+    def test_a_read_that_never_answers_blocks_a_new_one_only_until_the_timeout(
+        self, run_lua: RunLua, tmp_path: Path, waited: int, *, restarted: bool
+    ) -> None:
+        steps = [START, _front(EDITOR), TOGGLE, TOGGLE, _advance(waited), TOGGLE]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert _count(_snap(result, 3), "fetches") == 1
+        assert _count(_snap(result, 5), "fetches") == (2 if restarted else 1)
+        assert result["fetch_log"] == ([EDITOR_ID, EDITOR_ID] if restarted else [EDITOR_ID])
+        assert LOADING in _page_at(result, 5)
+
+    def test_the_timeout_is_counted_from_the_start_of_the_read_not_from_each_show(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        half = self.FETCH_TIMEOUT_SECONDS // 2
+        steps = [
+            START,
+            _front(EDITOR),
+            TOGGLE,
+            TOGGLE,
+            _advance(half),
+            TOGGLE,
+            TOGGLE,
+            _advance(half),
+            TOGGLE,
+        ]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert _count(_snap(result, 5), "fetches") == 1
+        assert _count(_snap(result, 8), "fetches") == 2
+
+    @pytest.mark.parametrize("step_back", [1, 3600], ids=["one second", "one hour"])
+    def test_a_clock_that_goes_backwards_does_not_block_a_new_read_forever(
+        self, run_lua: RunLua, tmp_path: Path, step_back: int
+    ) -> None:
+        steps = [START, _front(EDITOR), TOGGLE, TOGGLE, _advance(-step_back), TOGGLE]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert _count(_snap(result, 3), "fetches") == 1
+        assert _count(_snap(result, 5), "fetches") == 2
+
+    def test_the_late_answer_of_an_abandoned_read_leaves_the_newer_read_in_flight(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        steps = [
+            START,
+            _front(EDITOR),
+            TOGGLE,
+            TOGGLE,
+            _advance(self.FETCH_TIMEOUT_SECONDS + 1),
+            TOGGLE,
+            _deliver(None, index=1),
+            TOGGLE,
+            TOGGLE,
+            _deliver(FILE_TREE, index=2),
+        ]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert _count(_snap(result, 5), "fetches") == 2
+        assert _count(_snap(result, 5), "undelivered") == 2
+        assert _count(_snap(result, 6), "undelivered") == 1
+        assert _count(_snap(result, 8), "fetches") == 2
+        assert result["fetch_log"] == [EDITOR_ID, EDITOR_ID]
+        assert _count(_snap(result, 8), "undelivered") == 1
+        assert _count(_snap(result, 9), "undelivered") == 0
+        assert SAVE_ROW in _page_at(result, 9)
+        assert _stored(tmp_path) == _record(age=-(self.FETCH_TIMEOUT_SECONDS + 1))
+
+    def test_the_answer_of_the_newer_read_is_not_undone_by_a_later_answer_of_the_abandoned_one(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        steps = [
+            START,
+            _front(EDITOR),
+            TOGGLE,
+            TOGGLE,
+            _advance(self.FETCH_TIMEOUT_SECONDS + 1),
+            TOGGLE,
+            _deliver(EDITED_TREE, index=2),
+            _deliver(None, index=1),
+        ]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert REDO_ROW in _page_at(result, 6)
+        assert _count(_snap(result, 7), "html_calls") == _count(_snap(result, 6), "html_calls")
+        assert _page_at(result, 7) == _page_at(result, 6)
+        assert _stored(tmp_path)["groups"] == EDITED_GROUPS
+
+
+class TestAppMenuRefresh:
+    @pytest.mark.parametrize(
+        ("age", "refreshed"),
+        [
+            (0, False),
+            (REFRESH_SECONDS - 1, False),
+            (REFRESH_SECONDS, True),
+            (REFRESH_SECONDS + 1, True),
+            (-1, True),
+        ],
+        ids=["fresh", "one second early", "at the interval", "past it", "clock went back"],
+    )
+    def test_a_cached_app_is_read_again_in_the_background_only_when_due(
+        self, run_lua: RunLua, tmp_path: Path, age: int, *, refreshed: bool
+    ) -> None:
+        _seed_record(tmp_path, _record(age=age))
+
+        result = _drive(run_lua, tmp_path, [START, _front(EDITOR), TOGGLE], config=_render_rift())
+
+        assert SAVE_ROW in _page_at(result, 2)
+        assert LOADING not in _page_at(result, 2)
+        assert result["fetch_log"] == ([EDITOR_ID] if refreshed else [])
+
+    def test_a_refresh_that_finds_the_same_menus_leaves_the_page_and_stamps_the_record(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        _seed_record(tmp_path, _record(age=REFRESH_SECONDS))
+        steps = [START, _front(EDITOR), TOGGLE, _deliver(FILE_TREE)]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert _count(_snap(result, 3), "html_calls") == 1
+        assert _pages(result) == [_page_at(result, 2)]
+        assert _stored(tmp_path) == _record(age=0)
+
+    def test_a_refresh_that_finds_other_menus_updates_the_open_page_and_the_record(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        _seed_record(tmp_path, _record(age=REFRESH_SECONDS))
+        steps = [START, _front(EDITOR), TOGGLE, _deliver(EDITED_TREE)]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert REDO_ROW not in _page_at(result, 2)
+        assert REDO_ROW in _page_at(result, 3)
+        assert SAVE_ROW in _page_at(result, 3)
+        assert _count(_snap(result, 3), "created_views") == 1
+        assert _count(_snap(result, 3), "html_calls") == 2
+        assert _stored(tmp_path)["groups"] == EDITED_GROUPS
+        assert _stored(tmp_path)["fetched_at"] == CLOCK
+
+    def test_the_interval_is_counted_on_the_fake_clock_from_the_stamp_of_the_last_fetch(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        steps = [
+            START,
+            _front(EDITOR),
+            TOGGLE,
+            _deliver(FILE_TREE),
+            TOGGLE,
+            _advance(REFRESH_SECONDS - 1),
+            TOGGLE,
+            TOGGLE,
+            _advance(1),
+            TOGGLE,
+            _deliver(FILE_TREE),
+            TOGGLE,
+            TOGGLE,
+        ]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert _count(_snap(result, 6), "fetches") == 1
+        assert _count(_snap(result, 9), "fetches") == 2
+        assert _stored(tmp_path)["fetched_at"] == CLOCK + REFRESH_SECONDS
+        assert _count(_snap(result, 12), "fetches") == 2
+
+
+class TestRiftPartCache:
+    FIRST = _keys('"super + J" = { move_focus = "left" }')
+    SAME_SIZE = _keys('"super + K" = { move_focus = "left" }')
+    LONGER = _keys('"super + K" = { move_focus = "left" }', '"super + L" = "balance"')
+
+    def test_the_config_is_parsed_again_only_when_its_modification_time_or_size_changes(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        steps = [
+            START,
+            TOGGLE,
+            TOGGLE,
+            TOGGLE,
+            TOGGLE,
+            _write(self.SAME_SIZE),
+            TOGGLE,
+            TOGGLE,
+            _op("mtime", value=2),
+            TOGGLE,
+            TOGGLE,
+            _write(self.LONGER),
+            TOGGLE,
+        ]
+
+        result = _drive(run_lua, tmp_path, steps, config=self.FIRST)
+
+        built = [_count(_snap(result, index), "build_calls") for index in range(len(steps))]
+        assert built[1] == built[0] + 1
+        assert built[3] == built[1]
+        assert "Super + J" in _page_at(result, 3)
+        assert built[6] == built[3]
+        assert "Super + J" in _page_at(result, 6)
+        assert "Super + K" not in _page_at(result, 6)
+        assert built[9] == built[6] + 1
+        assert "Super + K" in _page_at(result, 9)
+        assert built[12] == built[9] + 1
+        assert "Super + L" in _page_at(result, 12)
+
+    @pytest.mark.parametrize("mode", ["nil", "raise"])
+    def test_the_rift_part_is_not_cached_when_the_attributes_fail(
+        self, run_lua: RunLua, tmp_path: Path, mode: str
+    ) -> None:
+        steps = [
+            START,
+            _op("attributes", mode=mode),
+            TOGGLE,
+            TOGGLE,
+            _write(self.SAME_SIZE),
+            TOGGLE,
+        ]
+
+        result = _drive(run_lua, tmp_path, steps, config=self.FIRST)
+
+        assert (
+            _count(_snap(result, 2), "build_calls") == _count(_snap(result, 0), "build_calls") + 1
+        )
+        assert "Super + J" in _page_at(result, 2)
+        assert (
+            _count(_snap(result, 5), "build_calls") == _count(_snap(result, 2), "build_calls") + 1
+        )
+        assert "Super + K" in _page_at(result, 5)
+        assert "Super + J" not in _page_at(result, 5)
+
+    def test_a_config_that_appears_after_an_error_is_shown_on_the_next_show(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        steps = [START, TOGGLE, TOGGLE, _write(self.FIRST), TOGGLE]
+
+        result = _drive(run_lua, tmp_path, steps, config=None)
+
+        assert "Cannot read the Rift config" in _page_at(result, 1)
+        assert "Cannot read the Rift config" not in _page_at(result, 4)
+        assert "Super + J" in _page_at(result, 4)
+
+    def test_the_rift_part_is_the_same_for_every_app_and_is_not_rebuilt_per_app(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        steps = [START, _front(EDITOR), TOGGLE, TOGGLE, _front(BROWSER), TOGGLE]
+
+        result = _drive(run_lua, tmp_path, steps, config=self.FIRST)
+
+        assert _count(_snap(result, 5), "build_calls") == _count(_snap(result, 2), "build_calls")
+        assert "Super + J" in _page_at(result, 5)

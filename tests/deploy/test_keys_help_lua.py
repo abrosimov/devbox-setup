@@ -2416,6 +2416,113 @@ class TestAppMenuCallbacks:
         assert len(_pages(result, 0)) == 1
 
 
+class TestAppMenuFetchTimeout:
+    FETCH_TIMEOUT_SECONDS: Final = 30
+
+    @pytest.mark.parametrize(
+        ("waited", "restarted"),
+        [
+            (FETCH_TIMEOUT_SECONDS - 1, False),
+            (FETCH_TIMEOUT_SECONDS, True),
+            (FETCH_TIMEOUT_SECONDS + 1, True),
+            (REFRESH_SECONDS, True),
+        ],
+        ids=["one second early", "at the timeout", "past it", "far past it"],
+    )
+    def test_a_read_that_never_answers_blocks_a_new_one_only_until_the_timeout(
+        self, run_lua: RunLua, tmp_path: Path, waited: int, *, restarted: bool
+    ) -> None:
+        steps = [START, _front(EDITOR), TOGGLE, TOGGLE, _advance(waited), TOGGLE]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert _count(_snap(result, 3), "fetches") == 1
+        assert _count(_snap(result, 5), "fetches") == (2 if restarted else 1)
+        assert result["fetch_log"] == ([EDITOR_ID, EDITOR_ID] if restarted else [EDITOR_ID])
+        assert LOADING in _page_at(result, 5)
+
+    def test_the_timeout_is_counted_from_the_start_of_the_read_not_from_each_show(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        half = self.FETCH_TIMEOUT_SECONDS // 2
+        steps = [
+            START,
+            _front(EDITOR),
+            TOGGLE,
+            TOGGLE,
+            _advance(half),
+            TOGGLE,
+            TOGGLE,
+            _advance(half),
+            TOGGLE,
+        ]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert _count(_snap(result, 5), "fetches") == 1
+        assert _count(_snap(result, 8), "fetches") == 2
+
+    @pytest.mark.parametrize("step_back", [1, 3600], ids=["one second", "one hour"])
+    def test_a_clock_that_goes_backwards_does_not_block_a_new_read_forever(
+        self, run_lua: RunLua, tmp_path: Path, step_back: int
+    ) -> None:
+        steps = [START, _front(EDITOR), TOGGLE, TOGGLE, _advance(-step_back), TOGGLE]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert _count(_snap(result, 3), "fetches") == 1
+        assert _count(_snap(result, 5), "fetches") == 2
+
+    def test_the_late_answer_of_an_abandoned_read_leaves_the_newer_read_in_flight(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        steps = [
+            START,
+            _front(EDITOR),
+            TOGGLE,
+            TOGGLE,
+            _advance(self.FETCH_TIMEOUT_SECONDS + 1),
+            TOGGLE,
+            _deliver(None, index=1),
+            TOGGLE,
+            TOGGLE,
+            _deliver(FILE_TREE, index=2),
+        ]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert _count(_snap(result, 5), "fetches") == 2
+        assert _count(_snap(result, 5), "undelivered") == 2
+        assert _count(_snap(result, 6), "undelivered") == 1
+        assert _count(_snap(result, 8), "fetches") == 2
+        assert result["fetch_log"] == [EDITOR_ID, EDITOR_ID]
+        assert _count(_snap(result, 8), "undelivered") == 1
+        assert _count(_snap(result, 9), "undelivered") == 0
+        assert SAVE_ROW in _page_at(result, 9)
+        assert _stored(tmp_path) == _record(age=-(self.FETCH_TIMEOUT_SECONDS + 1))
+
+    def test_the_answer_of_the_newer_read_is_not_undone_by_a_later_answer_of_the_abandoned_one(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        steps = [
+            START,
+            _front(EDITOR),
+            TOGGLE,
+            TOGGLE,
+            _advance(self.FETCH_TIMEOUT_SECONDS + 1),
+            TOGGLE,
+            _deliver(EDITED_TREE, index=2),
+            _deliver(None, index=1),
+        ]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert REDO_ROW in _page_at(result, 6)
+        assert _count(_snap(result, 7), "html_calls") == _count(_snap(result, 6), "html_calls")
+        assert _page_at(result, 7) == _page_at(result, 6)
+        assert _stored(tmp_path)["groups"] == EDITED_GROUPS
+
+
 class TestAppMenuRefresh:
     @pytest.mark.parametrize(
         ("age", "refreshed"),

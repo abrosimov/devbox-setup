@@ -778,7 +778,7 @@ _NEW_TOOL_HINT: Final[str] = (
     "A new tool goes in ai/tools/<area>/<slug>/ at the repository root, or "
     "ai/tools/probes/<yyyy-mm>/<slug>/ for a one-off probe, with its tool.json "
     "manifest; then regenerate the catalogue ai/tools/index.json with "
-    "`go run github.com/abrosimov/mechane/ai-tools@latest index` "
+    "`go run github.com/abrosimov/ergaleia@latest agent-tools index` "
     "instead of editing it."
 )
 

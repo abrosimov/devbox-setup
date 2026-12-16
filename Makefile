@@ -418,6 +418,7 @@ PY_PATHS_COMMON := \
   scripts/openbao-backup.py \
   scripts/openbao-unseal.py \
   scripts/pub-mode-test.py \
+  scripts/builtin-display-uuids.py \
   scripts/session-separate-spaces.py \
   scripts/sync-upstream-docs.py \
   tests/live/ \
@@ -433,6 +434,7 @@ PY_PATHS_COMMON := \
   tests/scripts/test_kitty_quit_confirm.py \
   tests/scripts/test_kitty_session.py \
   tests/scripts/test_pub_mode_test.py \
+  tests/scripts/test_builtin_display_uuids.py \
   tests/scripts/test_session_separate_spaces.py \
   tests/scripts/test_sync_upstream_docs.py
 

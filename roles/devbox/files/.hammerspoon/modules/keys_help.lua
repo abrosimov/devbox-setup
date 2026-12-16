@@ -11,6 +11,12 @@
 -- without one it says the menus are loading and fills them in when they
 -- arrive. A cached app is read again in the background at most every
 -- REFRESH_SECONDS, so menus that change while it runs catch up.
+--
+-- The cache is also warmed before the first show: WARM_DELAY_SECONDS after an
+-- app is activated, and once for the frontmost app at start, its menus are read
+-- through the same fetch when it has no usable record or the record is due.
+-- The delay is a debounce: an activation cancels the warm-up still pending, so
+-- Cmd+Tab through several apps reads only the one it stops on.
 
 local model = require("modules.keys_help_model")
 local menus = require("modules.keys_help_menus")
@@ -26,6 +32,9 @@ local REFRESH_SECONDS = 600
 -- A menu read that has not answered by then (the app quit, the Accessibility
 -- walk hung) no longer blocks a new one.
 local FETCH_TIMEOUT_SECONDS = 30
+local WARM_DELAY_SECONDS = 1.5
+-- Its menus are the overlay's own, never the ones the help is asked about.
+local HAMMERSPOON_BUNDLE_ID = "org.hammerspoon.Hammerspoon"
 
 -- Used only when the config cannot be read at start, so that the help can
 -- still say why: Ctrl+Opt is the Super this repository deploys
@@ -33,6 +42,8 @@ local FETCH_TIMEOUT_SECONDS = 30
 local FALLBACK_SUPER = { "ctrl", "alt" }
 
 local view, toggle_hotkey, escape_hotkey
+-- The application watcher, and the one warm-up waiting for its delay.
+local app_watcher, warm_timer
 -- The app the open view shows: { bundle_id, name, version }, or nil; and its
 -- groups, nil while the view shows a message instead.
 local shown_app, shown_groups
@@ -224,6 +235,20 @@ local function fetch(app, handle)
 	end
 end
 
+-- The app as { bundle_id, name, version }, or nil and its name when it has no
+-- bundle id.
+local function describe(handle)
+	local app = { bundle_id = handle:bundleID(), name = handle:name() }
+	if app.bundle_id == nil then
+		return nil, app.name
+	end
+	local path = handle:path()
+	if path ~= nil then
+		app.version = menus.version(hs.application.infoForBundlePath(path))
+	end
+	return app
+end
+
 -- The frontmost app as { bundle_id, name, version } and its hs.application,
 -- or nil and the reason.
 local function frontmost()
@@ -231,15 +256,63 @@ local function frontmost()
 	if handle == nil then
 		return nil, "No app is frontmost."
 	end
-	local app = { bundle_id = handle:bundleID(), name = handle:name() }
-	if app.bundle_id == nil then
-		return nil, (app.name or "The frontmost app") .. " has no bundle id, so its menus are not read."
-	end
-	local path = handle:path()
-	if path ~= nil then
-		app.version = menus.version(hs.application.infoForBundlePath(path))
+	local app, name = describe(handle)
+	if app == nil then
+		return nil, (name or "The frontmost app") .. " has no bundle id, so its menus are not read."
 	end
 	return app, handle
+end
+
+-- Warm-up ----------------------------------------------------------------------
+
+-- Reads the app's menus unless its cached record is usable and not yet due.
+local function warm(handle)
+	local app = describe(handle)
+	if app == nil or app.bundle_id == HAMMERSPOON_BUNDLE_ID then
+		return
+	end
+	local record = cached(app)
+	if record ~= nil and not menus.due(record, os.time(), REFRESH_SECONDS) then
+		return
+	end
+	fetch(app, handle)
+end
+
+local function cancel_warm()
+	if warm_timer ~= nil then
+		warm_timer:stop()
+		warm_timer = nil
+	end
+end
+
+-- Replaces any warm-up still waiting, so at most one is pending.
+local function schedule_warm(handle)
+	cancel_warm()
+	if handle == nil then
+		return
+	end
+	local this
+	this = hs.timer.doAfter(WARM_DELAY_SECONDS, function()
+		if warm_timer == this then
+			warm_timer = nil
+		end
+		local ok, err = pcall(warm, handle)
+		if not ok then
+			print("keys_help: cannot warm the menu cache: " .. tostring(err))
+		end
+	end)
+	warm_timer = this
+end
+
+local function on_application_event(_, event, handle)
+	local ok, err = pcall(function()
+		if event == hs.application.watcher.activated then
+			schedule_warm(handle)
+		end
+	end)
+	if not ok then
+		print("keys_help: cannot schedule the menu warm-up: " .. tostring(err))
+	end
 end
 
 -- The app part to show now: the section, the app, and, when its menus must be
@@ -327,10 +400,18 @@ end
 function M.start()
 	escape_hotkey = hs.hotkey.new({}, "escape", hide)
 	toggle_hotkey = hs.hotkey.bind(super_modifiers(), TOGGLE_KEY, toggle)
+	app_watcher = hs.application.watcher.new(on_application_event)
+	app_watcher:start()
+	on_application_event(nil, hs.application.watcher.activated, hs.application.frontmostApplication())
 end
 
 function M.stop()
 	hide()
+	cancel_warm()
+	if app_watcher ~= nil then
+		app_watcher:stop()
+		app_watcher = nil
+	end
 	if toggle_hotkey ~= nil then
 		toggle_hotkey:delete()
 	end

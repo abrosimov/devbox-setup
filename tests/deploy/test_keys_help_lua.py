@@ -2684,3 +2684,605 @@ class TestRiftPartCache:
 
         assert _count(_snap(result, 5), "build_calls") == _count(_snap(result, 2), "build_calls")
         assert "Super + J" in _page_at(result, 5)
+
+
+MAIL_ID: Final = "com.example.Mail"
+HAMMERSPOON_ID: Final = "org.hammerspoon.Hammerspoon"
+MAIL: Final[Doc] = {
+    "bundle_id": MAIL_ID,
+    "name": "Mail",
+    "path": "/Applications/Mail.app",
+    "info": {"CFBundleShortVersionString": "3", "CFBundleVersion": "3"},
+}
+NEWER_EDITOR_INFO: Final[Doc] = {"CFBundleShortVersionString": "2.0", "CFBundleVersion": "200"}
+WARM_DELAY_SECONDS: Final = 1.5
+FIRE: Final[Doc] = {"op": "fire_timers"}
+NOT_ACTIVATED: Final = ("launching", "launched", "terminated", "hidden", "unhidden", "deactivated")
+
+
+def _activate(app: Doc | None, event: str | None = None, *, front: bool = True) -> Doc:
+    return {"op": "activate", "app": app, "event": event, "front": front}
+
+
+def _timers_raise(*, on: bool) -> Doc:
+    return {"op": "timers_raise", "on": on}
+
+
+def _fetched(result: Doc) -> list[str]:
+    return [_text(bundle_id) for bundle_id in _items(result["fetch_log"])]
+
+
+def _warm_failure(message: str) -> str:
+    return f"keys_help: cannot warm the menu cache: {message}"
+
+
+def _schedule_failure(message: str) -> str:
+    return f"keys_help: cannot schedule the menu warm-up: {message}"
+
+
+class TestWarmUpSchedule:
+    def test_start_starts_the_watcher_and_leaves_one_warm_up_that_reads_without_a_view(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        steps = [_front(EDITOR), START, FIRE]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        started = _snap(result, 1)
+        assert _count(started, "watchers_created") == 1
+        assert _count(started, "running_watchers") == 1
+        assert _count(started, "watcher_starts") == 1
+        assert _count(started, "timers_created") == 1
+        assert _count(started, "pending_timers") == 1
+        assert _count(started, "fetches") == 0
+        fired = _snap(result, 2)
+        assert _count(fired, "pending_timers") == 0
+        assert _count(fired, "fetches") == 1
+        assert _count(fired, "undelivered") == 1
+        assert _count(fired, "created_views") == 0
+        assert _count(fired, "html_calls") == 0
+        assert result["timer_delays"] == [WARM_DELAY_SECONDS]
+        assert result["fetch_log"] == [EDITOR_ID]
+        assert _printed(result) == []
+
+    def test_start_without_a_frontmost_app_starts_the_watcher_and_schedules_nothing(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        result = _drive(run_lua, tmp_path, [START, FIRE], config=_render_rift())
+
+        assert _count(_snap(result, 0), "running_watchers") == 1
+        assert _count(_snap(result, 1), "timers_created") == 0
+        assert _count(_snap(result, 1), "fetches") == 0
+        assert _printed(result) == []
+
+    def test_an_activation_waits_the_delay_and_then_reads_that_app(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        steps = [START, _activate(EDITOR), FIRE]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert _count(_snap(result, 1), "pending_timers") == 1
+        assert _count(_snap(result, 1), "fetches") == 0
+        assert result["timer_delays"] == [WARM_DELAY_SECONDS]
+        assert result["fetch_log"] == [EDITOR_ID]
+        assert _count(_snap(result, 2), "created_views") == 0
+
+    def test_a_run_of_activations_reads_only_the_app_it_stops_on(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        steps = [START, _activate(EDITOR), _activate(BROWSER), _activate(MAIL), FIRE]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        queued = _snap(result, 3)
+        assert _count(queued, "timers_created") == 3
+        assert _count(queued, "stopped_timers") == 2
+        assert _count(queued, "pending_timers") == 1
+        assert _count(queued, "fetches") == 0
+        assert result["fetch_log"] == [MAIL_ID]
+
+    def test_the_warm_up_of_the_frontmost_app_at_start_is_replaced_by_the_next_activation(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        steps = [_front(EDITOR), START, _activate(BROWSER), FIRE]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert _count(_snap(result, 2), "stopped_timers") == 1
+        assert result["fetch_log"] == [BROWSER_ID]
+
+    def test_activating_the_same_app_again_restarts_the_wait_and_reads_it_once(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        steps = [START, _activate(EDITOR), _activate(EDITOR), FIRE]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert _count(_snap(result, 2), "stopped_timers") == 1
+        assert _count(_snap(result, 2), "pending_timers") == 1
+        assert result["fetch_log"] == [EDITOR_ID]
+
+    def test_a_warm_up_that_already_ran_is_not_stopped_by_the_next_activation(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        steps = [START, _activate(EDITOR), FIRE, _activate(BROWSER), FIRE]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert _count(_snap(result, 3), "stopped_timers") == 0
+        assert result["fetch_log"] == [EDITOR_ID, BROWSER_ID]
+
+    @pytest.mark.parametrize("event", NOT_ACTIVATED)
+    def test_an_event_other_than_activated_schedules_nothing(
+        self, run_lua: RunLua, tmp_path: Path, event: str
+    ) -> None:
+        steps = [START, _activate(EDITOR, event, front=False), FIRE]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert _count(_snap(result, 2), "timers_created") == 0
+        assert result["fetch_log"] == []
+        assert _printed(result) == []
+
+    @pytest.mark.parametrize("event", NOT_ACTIVATED)
+    def test_an_event_other_than_activated_leaves_the_pending_warm_up_alone(
+        self, run_lua: RunLua, tmp_path: Path, event: str
+    ) -> None:
+        steps = [START, _activate(EDITOR), _activate(BROWSER, event, front=False), FIRE]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert _count(_snap(result, 2), "stopped_timers") == 0
+        assert _count(_snap(result, 2), "pending_timers") == 1
+        assert result["fetch_log"] == [EDITOR_ID]
+
+    @pytest.mark.parametrize(
+        "app",
+        [
+            pytest.param(_app(bundle_id=None), id="no bundle id"),
+            pytest.param(_app(bundle_id=HAMMERSPOON_ID, name="Hammerspoon"), id="Hammerspoon"),
+        ],
+    )
+    @pytest.mark.parametrize("route", ["activation", "start"])
+    def test_an_app_without_a_bundle_id_and_hammerspoon_itself_are_not_read(
+        self, run_lua: RunLua, tmp_path: Path, app: Doc, route: str
+    ) -> None:
+        steps = [START, _activate(app), FIRE]
+        if route == "start":
+            steps = [_front(app), START, FIRE]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert _count(_snap(result, len(steps) - 1), "pending_timers") == 0
+        assert _count(_snap(result, len(steps) - 1), "timers_created") == 1
+        assert result["fetch_log"] == []
+        assert _count(_snap(result, len(steps) - 1), "created_views") == 0
+        assert _printed(result) == []
+        assert not (tmp_path / KEYS_DIR).exists()
+
+    def test_a_skipped_app_does_not_stop_the_next_app_from_being_read(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        hammerspoon = _app(bundle_id=HAMMERSPOON_ID, name="Hammerspoon")
+        steps = [START, _activate(hammerspoon), FIRE, _activate(_app(bundle_id=None)), FIRE]
+        steps += [_activate(EDITOR), FIRE]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert result["fetch_log"] == [EDITOR_ID]
+        assert _printed(result) == []
+
+    def test_an_app_without_a_path_is_read_once_and_then_found_in_the_cache(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        pathless = _app(path=None)
+        steps = [START, _activate(pathless), FIRE, _deliver(FILE_TREE), _activate(pathless), FIRE]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert result["fetch_log"] == [EDITOR_ID]
+        assert _printed(result) == []
+
+
+class TestWarmUpUsesTheCache:
+    def test_a_fresh_record_in_memory_causes_no_read(self, run_lua: RunLua, tmp_path: Path) -> None:
+        steps = [START, _front(EDITOR), TOGGLE, _deliver(FILE_TREE), TOGGLE]
+        steps += [_activate(EDITOR), FIRE]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert _count(_snap(result, 5), "pending_timers") == 1
+        assert _count(_snap(result, 6), "pending_timers") == 0
+        assert result["fetch_log"] == [EDITOR_ID]
+
+    def test_a_fresh_record_on_disk_after_a_reload_causes_no_read(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        steps = [_front(EDITOR), START, FIRE, _deliver(FILE_TREE), RELOAD, FIRE]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert _stored(tmp_path) == _record()
+        reloaded = _snap(result, 4)
+        assert _count(reloaded, "watchers_created") == 2
+        assert _count(reloaded, "running_watchers") == 1
+        assert _count(reloaded, "pending_timers") == 1
+        assert _count(_snap(result, 5), "pending_timers") == 0
+        assert result["fetch_log"] == [EDITOR_ID]
+        assert _printed(result) == []
+
+    @pytest.mark.parametrize(
+        ("age", "read"),
+        [
+            (0, False),
+            (REFRESH_SECONDS - 1, False),
+            (REFRESH_SECONDS, True),
+            (REFRESH_SECONDS + 1, True),
+            (-1, True),
+        ],
+        ids=["fresh", "one second early", "at the interval", "past it", "clock went back"],
+    )
+    def test_a_record_on_disk_is_read_again_only_when_due(
+        self, run_lua: RunLua, tmp_path: Path, age: int, *, read: bool
+    ) -> None:
+        _seed_record(tmp_path, _record(age=age))
+
+        result = _drive(run_lua, tmp_path, [_front(EDITOR), START, FIRE], config=_render_rift())
+
+        assert result["fetch_log"] == ([EDITOR_ID] if read else [])
+        assert _count(_snap(result, 2), "created_views") == 0
+
+    @pytest.mark.parametrize(
+        ("waited", "read"),
+        [(REFRESH_SECONDS - 1, False), (REFRESH_SECONDS, True)],
+        ids=["one second early", "at the interval"],
+    )
+    def test_a_record_in_memory_is_read_again_only_when_due(
+        self, run_lua: RunLua, tmp_path: Path, waited: int, *, read: bool
+    ) -> None:
+        steps = [_front(EDITOR), START, FIRE, _deliver(FILE_TREE), _advance(waited)]
+        steps += [_activate(EDITOR), FIRE]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert result["fetch_log"] == ([EDITOR_ID, EDITOR_ID] if read else [EDITOR_ID])
+
+    def test_a_record_of_another_version_on_disk_is_read_again(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        _seed_record(tmp_path, _record(version="0.9 (90)"))
+
+        result = _drive(run_lua, tmp_path, [_front(EDITOR), START, FIRE], config=_render_rift())
+
+        assert result["fetch_log"] == [EDITOR_ID]
+
+    def test_an_app_that_changed_version_in_memory_is_read_again_and_stored_with_it(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        upgraded = _app(info=NEWER_EDITOR_INFO)
+        steps = [_front(EDITOR), START, FIRE, _deliver(FILE_TREE), _activate(upgraded), FIRE]
+        steps += [_deliver(EDITED_TREE)]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert result["fetch_log"] == [EDITOR_ID, EDITOR_ID]
+        assert _stored(tmp_path)["version"] == "2.0 (200)"
+        assert _stored(tmp_path)["groups"] == EDITED_GROUPS
+
+    def test_a_record_of_another_app_does_not_count_for_this_one(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        _seed_record(tmp_path, _record(bundle_id=BROWSER_ID, version="7"))
+
+        result = _drive(run_lua, tmp_path, [_front(EDITOR), START, FIRE], config=_render_rift())
+
+        assert result["fetch_log"] == [EDITOR_ID]
+
+
+class TestWarmUpMeetsTheOverlay:
+    def test_a_show_after_a_finished_warm_up_has_the_groups_at_once_and_reads_nothing_more(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        steps = [_front(EDITOR), START, FIRE, _deliver(FILE_TREE), TOGGLE]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        shown = _page_at(result, 4)
+        assert SAVE_ROW in shown
+        assert LOADING not in shown
+        assert _count(_snap(result, 4), "created_views") == 1
+        assert _pages(result) == [shown]
+        assert result["fetch_log"] == [EDITOR_ID]
+        assert _count(_snap(result, 4), "undelivered") == 0
+        assert _stored(tmp_path) == _record()
+
+    def test_a_show_during_the_warm_up_starts_no_second_read_and_the_answer_fills_the_view(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        steps = [_front(EDITOR), START, FIRE, TOGGLE, _deliver(FILE_TREE)]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        loading = _page_at(result, 3)
+        assert LOADING in loading
+        assert _count(_snap(result, 3), "fetches") == 1
+        filled = _page_at(result, 4)
+        assert SAVE_ROW in filled
+        assert LOADING not in filled
+        assert _count(_snap(result, 4), "created_views") == 1
+        assert _pages(result) == [loading, filled]
+        assert result["fetch_log"] == [EDITOR_ID]
+
+    def test_a_show_while_a_due_record_is_being_refreshed_shows_the_cached_menus_then_the_changes(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        _seed_record(tmp_path, _record(age=REFRESH_SECONDS))
+        steps = [_front(EDITOR), START, FIRE, TOGGLE, _deliver(EDITED_TREE)]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert SAVE_ROW in _page_at(result, 3)
+        assert REDO_ROW not in _page_at(result, 3)
+        assert LOADING not in _page_at(result, 3)
+        assert _count(_snap(result, 3), "fetches") == 1
+        assert REDO_ROW in _page_at(result, 4)
+        assert _count(_snap(result, 4), "created_views") == 1
+        assert result["fetch_log"] == [EDITOR_ID]
+
+    def test_the_answer_for_another_app_leaves_the_page_of_the_shown_app_unchanged(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        _seed_record(tmp_path)
+        steps = [_front(EDITOR), START, TOGGLE, _activate(BROWSER), FIRE, _deliver(FILE_TREE)]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        shown = _page_at(result, 2)
+        assert "<h1>Editor</h1>" in shown
+        assert SAVE_ROW in shown
+        assert result["fetch_log"] == [BROWSER_ID]
+        assert _count(_snap(result, 5), "undelivered") == 0
+        assert _count(_snap(result, 5), "html_calls") == 1
+        assert _page_at(result, 5) == shown
+        assert _pages(result) == [shown]
+        assert _stored(tmp_path, BROWSER_ID)["app"] == "Browser"
+
+    def test_a_missing_answer_shows_the_failure_when_the_view_is_loading_that_app(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        steps = [_front(EDITOR), START, FIRE, TOGGLE, _deliver(None), TOGGLE, TOGGLE]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert LOADING in _page_at(result, 3)
+        failed = _page_at(result, 4)
+        assert "Cannot read the menus: the app did not answer" in failed
+        assert LOADING not in failed
+        assert _count(_snap(result, 4), "created_views") == 1
+        assert LOADING in _page_at(result, 6)
+        assert result["fetch_log"] == [EDITOR_ID, EDITOR_ID]
+
+    def test_a_missing_answer_shows_nothing_when_no_view_is_open(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        steps = [_front(EDITOR), START, FIRE, _deliver(None), TOGGLE]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert _count(_snap(result, 3), "created_views") == 0
+        assert _count(_snap(result, 3), "html_calls") == 0
+        assert LOADING in _page_at(result, 4)
+        assert result["fetch_log"] == [EDITOR_ID, EDITOR_ID]
+        assert _printed(result) == []
+
+    def test_a_missing_answer_after_the_view_was_closed_shows_nothing(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        steps = [_front(EDITOR), START, FIRE, TOGGLE, TOGGLE, _deliver(None)]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert _count(_snap(result, 5), "html_calls") == 1
+        assert _pages(result) == [_page_at(result, 3)]
+
+    def test_a_missing_answer_for_another_app_leaves_the_shown_page_alone(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        _seed_record(tmp_path, _record(bundle_id=BROWSER_ID, version="7"))
+        steps = [_front(BROWSER), START, TOGGLE, _activate(EDITOR), FIRE, _deliver(None)]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert result["fetch_log"] == [EDITOR_ID]
+        assert _count(_snap(result, 5), "undelivered") == 0
+        assert _count(_snap(result, 5), "html_calls") == 1
+        assert "Cannot read" not in _page_at(result, 5)
+        assert "<h1>Browser</h1>" in _page_at(result, 5)
+
+    def test_a_missing_answer_to_a_refresh_keeps_the_cached_menus_on_the_page(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        _seed_record(tmp_path, _record(age=REFRESH_SECONDS))
+        steps = [_front(EDITOR), START, FIRE, TOGGLE, _deliver(None)]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert _count(_snap(result, 4), "html_calls") == 1
+        assert SAVE_ROW in _page_at(result, 4)
+        assert "Cannot read" not in _page_at(result, 4)
+        assert result["fetch_log"] == [EDITOR_ID]
+
+
+class TestWarmUpFailures:
+    def test_a_get_menu_items_that_raises_is_not_raised_and_the_next_warm_up_reads_again(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        broken = _app(fetch_error="Accessibility is off")
+        steps = [START, _activate(broken), FIRE, _activate(broken), FIRE, TOGGLE]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert _count(_snap(result, 2), "created_views") == 0
+        assert _count(_snap(result, 4), "created_views") == 0
+        assert _fetched(result) == [EDITOR_ID] * 3
+        assert "Cannot read the menus: Accessibility is off" in _page_at(result, 5)
+        assert not _cache_file(tmp_path).exists()
+
+    @pytest.mark.parametrize("route", ["activation", "start"])
+    def test_a_handle_whose_bundle_id_raises_is_printed_when_the_timer_fires_and_not_raised(
+        self, run_lua: RunLua, tmp_path: Path, route: str
+    ) -> None:
+        gone = _app(bundle_id_error="the process is gone")
+        steps = [START, _activate(gone)] if route == "activation" else [_front(gone), START]
+
+        before = _drive(run_lua, tmp_path, steps, config=_render_rift())
+        after = _drive(run_lua, tmp_path, [*steps, FIRE], config=_render_rift())
+
+        assert _printed(before) == []
+        assert _count(_snap(before, len(steps) - 1), "pending_timers") == 1
+        assert _printed(after) == [_warm_failure("the process is gone")]
+        assert after["fetch_log"] == []
+
+    def test_the_next_warm_up_after_a_failed_one_reads_normally(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        gone = _app(bundle_id_error="the process is gone")
+        steps = [START, _activate(gone), FIRE, _activate(EDITOR), FIRE]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert _printed(result) == [_warm_failure("the process is gone")]
+        assert result["fetch_log"] == [EDITOR_ID]
+
+    def test_a_timer_that_cannot_be_created_is_printed_on_activation_and_not_raised(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        steps = [START, _timers_raise(on=True), _activate(BROWSER), _timers_raise(on=False)]
+        steps += [_activate(EDITOR), FIRE]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert _printed(result) == [_schedule_failure("no timers")]
+        assert _count(_snap(result, 2), "pending_timers") == 0
+        assert result["fetch_log"] == [EDITOR_ID]
+
+    def test_a_timer_that_cannot_be_created_at_start_leaves_the_help_working(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        steps = [_front(EDITOR), _timers_raise(on=True), START, TOGGLE]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert _printed(result) == [_schedule_failure("no timers")]
+        assert _count(_snap(result, 2), "running_watchers") == 1
+        assert _state(_snap(result, 2), "toggle") == {"enabled": True, "deleted": False}
+        assert _count(_snap(result, 3), "live_views") == 1
+        assert result["fetch_log"] == [EDITOR_ID]
+
+
+class TestWarmUpStop:
+    def test_stop_stops_the_watcher_and_the_pending_warm_up(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        steps = [_front(EDITOR), START, STOP, FIRE]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        stopped = _snap(result, 2)
+        assert _count(stopped, "running_watchers") == 0
+        assert _count(stopped, "watcher_stops") == 1
+        assert _count(stopped, "stopped_timers") == 1
+        assert _count(stopped, "pending_timers") == 0
+        assert _count(_snap(result, 3), "fetches") == 0
+        assert result["fetch_log"] == []
+
+    def test_an_activation_after_stop_schedules_nothing(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        steps = [START, STOP, _activate(EDITOR), FIRE]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert _count(_snap(result, 3), "timers_created") == 0
+        assert result["fetch_log"] == []
+        assert _printed(result) == []
+
+    def test_stop_twice_stops_the_watcher_once(self, run_lua: RunLua, tmp_path: Path) -> None:
+        result = _drive(run_lua, tmp_path, [START, STOP, STOP], config=_render_rift())
+
+        assert _count(_snap(result, 2), "watcher_stops") == 1
+        assert _count(_snap(result, 2), "running_watchers") == 0
+
+    def test_stop_without_a_start_leaves_no_watcher_and_no_timer(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        result = _drive(run_lua, tmp_path, [STOP], config=_render_rift())
+
+        assert _count(_snap(result, 0), "watchers_created") == 0
+        assert _count(_snap(result, 0), "timers_created") == 0
+
+    def test_a_restart_after_stop_starts_a_new_watcher_that_schedules_warm_ups(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        steps = [_front(EDITOR), START, STOP, START, _activate(BROWSER), FIRE]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        restarted = _snap(result, 3)
+        assert _count(restarted, "watchers_created") == 2
+        assert _count(restarted, "running_watchers") == 1
+        assert _count(restarted, "pending_timers") == 1
+        assert _count(_snap(result, 4), "stopped_timers") == 2
+        assert result["fetch_log"] == [BROWSER_ID]
+
+    def test_a_read_that_was_already_in_flight_at_stop_does_not_open_a_view_when_it_answers(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        steps = [_front(EDITOR), START, FIRE, STOP, _deliver(FILE_TREE)]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert result["views"] == []
+        assert _count(_snap(result, 4), "html_calls") == 0
+        assert _printed(result) == []
+
+
+class TestWarmUpFetchTimeout:
+    FETCH_TIMEOUT_SECONDS: Final = 30
+
+    @pytest.mark.parametrize(
+        ("waited", "restarted"),
+        [
+            (FETCH_TIMEOUT_SECONDS - 1, False),
+            (FETCH_TIMEOUT_SECONDS, True),
+            (FETCH_TIMEOUT_SECONDS + 1, True),
+        ],
+        ids=["one second early", "at the timeout", "past it"],
+    )
+    def test_a_warm_up_read_that_never_answers_blocks_a_new_warm_up_only_until_the_timeout(
+        self, run_lua: RunLua, tmp_path: Path, waited: int, *, restarted: bool
+    ) -> None:
+        steps = [_front(EDITOR), START, FIRE, _advance(waited), _activate(EDITOR), FIRE]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert _count(_snap(result, 2), "fetches") == 1
+        assert _count(_snap(result, 5), "pending_timers") == 0
+        assert _count(_snap(result, 5), "fetches") == (2 if restarted else 1)
+        assert result["fetch_log"] == ([EDITOR_ID, EDITOR_ID] if restarted else [EDITOR_ID])
+
+    @pytest.mark.parametrize(
+        ("waited", "restarted"),
+        [(FETCH_TIMEOUT_SECONDS - 1, False), (FETCH_TIMEOUT_SECONDS, True)],
+        ids=["one second early", "at the timeout"],
+    )
+    def test_a_show_is_blocked_by_a_warm_up_read_that_never_answers_only_until_the_timeout(
+        self, run_lua: RunLua, tmp_path: Path, waited: int, *, restarted: bool
+    ) -> None:
+        steps = [_front(EDITOR), START, FIRE, _advance(waited), TOGGLE]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert LOADING in _page_at(result, 4)
+        assert _count(_snap(result, 4), "fetches") == (2 if restarted else 1)

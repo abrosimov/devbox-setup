@@ -1,6 +1,7 @@
 -- Driver of tests/deploy/test_keys_help_lua.py: runs modules/keys_help.lua against a fake `hs`.
 -- DATA: root, home, clock, glyphs ([[code, text], ...]), main_frame, other_frame, focused, steps.
 -- The fake records what the module asked Hammerspoon to do; every step ends with a snapshot.
+-- Application events ("activate" steps) and timers ("fire_timers" steps) happen only when a step says so.
 
 package.path = DATA.root .. "/?.lua"
 package.cpath = ""
@@ -268,6 +269,9 @@ local front_app
 local function new_app(spec)
 	local app = {}
 	function app:bundleID()
+		if spec.bundle_id_error ~= nil then
+			error(spec.bundle_id_error, 0)
+		end
 		return spec.bundle_id
 	end
 	function app:name()
@@ -284,6 +288,66 @@ local function new_app(spec)
 		pending[#pending + 1] = { bundle_id = spec.bundle_id, callback = callback, delivered = false }
 	end
 	return app
+end
+
+-- hs.application.watcher: events go only to watchers that were started and not stopped since.
+local WATCHER_EVENTS = {
+	launching = 0,
+	launched = 1,
+	terminated = 2,
+	hidden = 3,
+	unhidden = 4,
+	activated = 5,
+	deactivated = 6,
+}
+local watchers = {}
+
+local function new_watcher(callback)
+	local watcher = { callback = callback, running = false, starts = 0, stops = 0 }
+	function watcher:start()
+		self.running = true
+		self.starts = self.starts + 1
+		return self
+	end
+	function watcher:stop()
+		self.running = false
+		self.stops = self.stops + 1
+		return self
+	end
+	watchers[#watchers + 1] = watcher
+	return watcher
+end
+
+-- hs.timer.doAfter: a timer fires only on a "fire_timers" step, unless it was stopped first.
+local timers = {}
+local timers_raise = false
+
+local function new_timer(delay, callback)
+	if timers_raise then
+		error("no timers", 0)
+	end
+	local timer = { delay = delay, callback = callback, stopped = false, fired = false }
+	function timer:stop()
+		self.stopped = true
+		return self
+	end
+	timers[#timers + 1] = timer
+	return timer
+end
+
+local function fire_timers()
+	local due = {}
+	for _, timer in ipairs(timers) do
+		if not timer.stopped and not timer.fired then
+			due[#due + 1] = timer
+		end
+	end
+	for _, timer in ipairs(due) do
+		if not timer.stopped then
+			timer.fired = true
+			timer.callback()
+		end
+	end
 end
 
 local function glyph_table(list)
@@ -338,6 +402,7 @@ hs = {
 		end,
 	},
 	drawing = { windowLevels = { floating = "floating-level" } },
+	timer = { doAfter = new_timer },
 	fnutils = {
 		contains = function(list, value)
 			for _, item in ipairs(list) do
@@ -356,6 +421,14 @@ hs = {
 			return infos[path]
 		end,
 		menuGlyphs = glyph_table(DATA.glyphs or {}),
+		watcher = {
+			new = new_watcher,
+			activated = WATCHER_EVENTS.activated,
+			deactivated = WATCHER_EVENTS.deactivated,
+			launched = WATCHER_EVENTS.launched,
+			terminated = WATCHER_EVENTS.terminated,
+			hidden = WATCHER_EVENTS.hidden,
+		},
 	},
 	fs = { attributes = attributes, mkdir = mkdir },
 	json = { encode = encode, decode = json_decode },
@@ -399,7 +472,28 @@ local function snapshot()
 			undelivered = undelivered + 1
 		end
 	end
+	local pending_timers, stopped_timers, running_watchers, starts, stops = 0, 0, 0, 0, 0
+	for _, timer in ipairs(timers) do
+		if timer.stopped then
+			stopped_timers = stopped_timers + 1
+		elseif not timer.fired then
+			pending_timers = pending_timers + 1
+		end
+	end
+	for _, watcher in ipairs(watchers) do
+		starts, stops = starts + watcher.starts, stops + watcher.stops
+		if watcher.running then
+			running_watchers = running_watchers + 1
+		end
+	end
 	return {
+		pending_timers = pending_timers,
+		stopped_timers = stopped_timers,
+		timers_created = #timers,
+		watchers_created = #watchers,
+		running_watchers = running_watchers,
+		watcher_starts = starts,
+		watcher_stops = stops,
 		live_views = live,
 		created_views = #views,
 		html_calls = html_calls,
@@ -427,6 +521,24 @@ local function deliver(step)
 	call.callback(step.tree)
 end
 
+-- Delivers one application event to every running watcher. An "activated" event also makes the
+-- app frontmost, as Hammerspoon does, unless the step says "front = false".
+local function activate(step)
+	local handle = step.app and new_app(step.app) or nil
+	local event = step.event or "activated"
+	if event == "activated" and step.front ~= false then
+		front_app = handle
+		if step.app and step.app.path then
+			infos[step.app.path] = step.app.info
+		end
+	end
+	for _, watcher in ipairs(watchers) do
+		if watcher.running then
+			watcher.callback(step.app and step.app.name or nil, WATCHER_EVENTS[event], handle)
+		end
+	end
+end
+
 local snaps = {}
 for _, step in ipairs(DATA.steps) do
 	local op = step.op
@@ -451,6 +563,12 @@ for _, step in ipairs(DATA.steps) do
 		if step.app and step.app.path then
 			infos[step.app.path] = step.app.info
 		end
+	elseif op == "activate" then
+		activate(step)
+	elseif op == "timers_raise" then
+		timers_raise = step.on
+	elseif op == "fire_timers" then
+		fire_timers()
 	elseif op == "deliver" then
 		deliver(step)
 	elseif op == "advance" then
@@ -493,6 +611,11 @@ for i, hotkey in ipairs(hotkeys) do
 		deleted = hotkey.deleted,
 	}
 end
+local timer_delays = {}
+for i, timer in ipairs(timers) do
+	timer_delays[i] = timer.delay
+end
+
 io.write(encode({
 	snaps = snaps,
 	views = views_out,
@@ -500,4 +623,5 @@ io.write(encode({
 	printed = printed,
 	fetch_log = fetch_log,
 	renames = renames,
+	timer_delays = timer_delays,
 }))

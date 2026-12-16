@@ -163,8 +163,9 @@ manager, installed and run by
   deployed `config.toml` and the menu shortcuts of the frontmost app, grouped
   by menu; Escape closes it. The Rift part is rebuilt when the file changes.
   An app's menus are read in the background and cached per app version, in
-  memory and under `~/.local/state/hammerspoon/keys-help/`, so a later show
-  is immediate; the first one says they are loading and fills them in.
+  memory and under `~/.local/state/hammerspoon/keys-help/`, and warmed shortly
+  after an app is activated, so a show is usually immediate; one that finds
+  no cache says they are loading and fills them in.
 - **First start** takes two runs and one manual step, because Rift needs two
   things the playbook cannot give it in a running session:
   1. Run the playbook. It stores "Displays have separate Spaces" (Rift refuses

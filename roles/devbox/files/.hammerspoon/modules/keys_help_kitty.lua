@@ -273,7 +273,9 @@ function M.comment_description(line)
 	if before == nil or before == "" or #before > 40 then
 		return nil
 	end
-	after = after:match("^(.-)%.%s") or after:match("^(.-)%.$") or after
+	-- A sentence ends at a full stop before a capital or at the end, so "e.g."
+	-- and "v1.2" stay inside it.
+	after = after:match("^(.-)%.%s+%u") or after:match("^(.-)%.$") or after
 	after = after:match("^(.-)%s+%(") or after
 	after = trim(after)
 	if after == "" then

@@ -62,7 +62,6 @@ hs = {
 
 dofile(DATA.init)
 
-local ksheet = installs.KSheet
 local seal = installs.Seal
 local seal_loads = {}
 local fake_seal
@@ -77,7 +76,7 @@ io.write(encode({
   events = events,
   errors = errors,
   sync_at_first_install = sync_at_first_install,
-  ksheet_toggle = ksheet and ksheet.hotkeys and ksheet.hotkeys.toggle or nil,
+  ksheet_installed = installs.KSheet ~= nil,
   seal_toggle = seal and seal.hotkeys and seal.hotkeys.toggle or nil,
   seal_start = seal and seal.start or nil,
   seal_loads = seal_loads,
@@ -127,7 +126,7 @@ io.write(encode({
 }))
 """
 
-SPOONS: Final = ["EmmyLua", "KSheet", "RecursiveBinder", "Cherry", "Seal", "ReloadConfiguration"]
+SPOONS: Final = ["EmmyLua", "RecursiveBinder", "Cherry", "Seal", "ReloadConfiguration"]
 MAIN_FAILURES: Final = ["require_error", "start_error", "missing"]
 
 
@@ -177,10 +176,13 @@ class TestInitLoader:
 
         assert result["sync_at_first_install"] is True
 
-    def test_ksheet_is_toggled_by_ctrl_alt_slash(self, run_lua: RunLua) -> None:
+    def test_ksheet_is_not_installed_because_the_keys_help_module_replaces_it(
+        self, run_lua: RunLua
+    ) -> None:
         result = _load(run_lua)
 
-        assert result["ksheet_toggle"] == [["ctrl", "alt"], "/"]
+        assert result["ksheet_installed"] is False
+        assert "andUse:KSheet" not in _events(result)
 
     def test_seal_is_installed_between_cherry_and_reload_configuration(
         self, run_lua: RunLua

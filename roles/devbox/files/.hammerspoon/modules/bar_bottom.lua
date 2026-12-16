@@ -58,6 +58,10 @@ local function focus_script(win)
 	)
 end
 
+-- Put before the label of a window Rift does not tile, so a window floated by
+-- accident is seen at once; "F" is the letter the top bar uses for floating.
+M.FLOATING_MARK = "[F] "
+
 -- `workspaces` is the decoded `rift-cli query workspaces`; `display_index`
 -- maps a display UUID to SketchyBar's arrangement index. Returns the windows
 -- of every visible workspace whose display is known, in Rift's order, at most
@@ -73,10 +77,13 @@ function M.window_slots(workspaces, display_index)
 				end
 				local click = focus_script(win)
 				if click ~= nil then
+					local floating = win.is_floating == true
+					local label = window_label(win)
 					slots[#slots + 1] = {
 						display = index,
-						label = window_label(win),
+						label = floating and M.FLOATING_MARK .. label or label,
 						focused = win.is_focused == true,
+						floating = floating,
 						click = click,
 					}
 				end
@@ -105,7 +112,7 @@ function M.window_args(slots)
 				"drawing=on",
 				"display=" .. tostring(slot.display),
 				"label=" .. slot.label,
-				"label.color=" .. (slot.focused and C.bg or C.fg),
+				"label.color=" .. (slot.focused and C.bg or slot.floating and C.warn or C.fg),
 				"background.color=" .. (slot.focused and C.accent or C.slot),
 				slot.click
 			)

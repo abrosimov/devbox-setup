@@ -39,6 +39,17 @@ right = 1
 [settings.layout.gaps.inner]
 horizontal = 1
 vertical = 1
+{# Rift already starts the layout of a built-in display below its notch (the
+   safe-area inset), so the top gap there only makes up what the bar adds
+   beyond it. Rift keys these overrides by display UUID alone. #}
+{% for uuid in devbox_rift_builtin_display_uuids | default([]) %}
+
+[settings.layout.gaps.per_display."{{ uuid }}".outer]
+top = {{ [devbox_sketchybar_height + 1 - devbox_builtin_display_top_inset, 1] | max }}
+left = 1
+bottom = {{ devbox_bottom_bar_height + 1 }}
+right = 1
+{% endfor %}
 
 [settings.ui.menu_bar]
 enabled = false

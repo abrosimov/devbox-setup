@@ -305,6 +305,29 @@
   tags: [wm, rift]
 
 # --- Rift config ------------------------------------------------------------------
+# The built-in display's UUID keys its own top gap in the Rift config. A closed
+# lid takes the display offline, so the script falls back to the UUIDs it saw
+# last; a failure leaves the override out rather than failing the run.
+- name: "Window manager — find the built-in display"
+  ansible.builtin.command:
+    argv:
+      - "{{ ansible_playbook_python }}"
+      - "{{ role_path }}/../../scripts/builtin-display-uuids.py"
+      - --cache
+      - "{{ ansible_facts['env']['HOME'] }}/.local/state/devbox/builtin-display-uuids.json"
+  register: devbox_wm_builtin_displays
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  tags: [wm, rift]
+
+- name: "Window manager — remember the built-in display UUIDs"
+  ansible.builtin.set_fact:
+    devbox_rift_builtin_display_uuids: >-
+      {{ devbox_wm_builtin_displays.stdout | from_json
+         if devbox_wm_builtin_displays.rc == 0 else [] }}
+  tags: [wm, rift]
+
 - name: "Window manager — write the Rift config"
   ansible.builtin.template:
     src: darwin/.config/rift/config.toml.j2

@@ -30,6 +30,7 @@ FG: Final = "0xffdcd7ba"
 ACCENT: Final = "0xff7e9cd8"
 WARN: Final = "0xffff9e3b"
 ALERT: Final = "0xffe46876"
+FLOATING_MARK: Final = "[F] "
 SLOTS: Final = 12
 PUB_GLYPH: Final = ""
 NOW: Final = 1_700_000_000
@@ -144,6 +145,13 @@ class TestConstants:
         assert [hex(ord(char)) for char in icon] == ["0xf132"]
         assert icon == PUB_GLYPH
 
+    def test_the_floating_mark_is_the_top_bars_letter_in_brackets_and_a_trailing_space(
+        self, run_lua: RunLua
+    ) -> None:
+        script = "local b = dofile(DATA.bottom)\nprint(encode(b.FLOATING_MARK))"
+
+        assert run_lua(script, {"bottom": BOTTOM}) == FLOATING_MARK
+
     def test_the_colours_are_the_top_bars_kanagawa_values(self, run_lua: RunLua) -> None:
         script = "local r = dofile(DATA.render)\nprint(encode(r.COLOURS))"
         colours = cast("dict[str, str]", run_lua(script, {"render": RENDER}))
@@ -249,6 +257,87 @@ class TestWindowSlots:
         window = {**_win(), "is_focused": flag}
 
         assert [slot["focused"] for slot in _slots(run_lua, [_ws("1", window)])] == [False]
+
+    def test_a_floating_window_is_marked_floating_and_its_label_starts_with_the_mark(
+        self, run_lua: RunLua
+    ) -> None:
+        window = {**_win(app="Kitty", title="zsh"), "is_floating": True}
+
+        slots = _slots(run_lua, [_ws("1", window)])
+
+        assert [(slot["floating"], slot["label"]) for slot in slots] == [
+            (True, f"{FLOATING_MARK}Kitty · zsh")
+        ]
+
+    def test_only_the_floating_window_among_tiled_ones_gets_the_mark(self, run_lua: RunLua) -> None:
+        workspaces = [
+            _ws(
+                "1",
+                _win(idx=1, app="Kitty"),
+                {**_win(idx=2, app="Zen"), "is_floating": True},
+                {**_win(idx=3, app="Slack"), "is_floating": False},
+            )
+        ]
+
+        slots = _slots(run_lua, workspaces)
+
+        assert [(slot["floating"], slot["label"]) for slot in slots] == [
+            (False, "Kitty"),
+            (True, f"{FLOATING_MARK}Zen"),
+            (False, "Slack"),
+        ]
+
+    @pytest.mark.parametrize(
+        "flag",
+        ["true", 1, 0, "", {}, False],
+        ids=["string", "one", "zero", "empty", "table", "false"],
+    )
+    def test_a_floating_flag_that_is_not_boolean_true_leaves_the_window_tiled(
+        self, run_lua: RunLua, flag: object
+    ) -> None:
+        window = {**_win(app="Kitty"), "is_floating": flag}
+
+        slots = _slots(run_lua, [_ws("1", window)])
+
+        assert [(slot["floating"], slot["label"]) for slot in slots] == [(False, "Kitty")]
+
+    def test_a_window_without_the_floating_key_is_tiled(self, run_lua: RunLua) -> None:
+        window = _win(app="Kitty")
+        assert "is_floating" not in window
+
+        slots = _slots(run_lua, [_ws("1", window)])
+
+        assert [(slot["floating"], slot["label"]) for slot in slots] == [(False, "Kitty")]
+
+    @pytest.mark.parametrize(
+        ("app", "bundle", "title", "label"),
+        [
+            pytest.param("", None, "Untitled", "Untitled", id="title-only"),
+            pytest.param(None, "app.zen.browser", "", "app.zen.browser", id="bundle-fallback"),
+            pytest.param(None, None, None, "?", id="nothing-known"),
+        ],
+    )
+    def test_the_mark_goes_before_whatever_label_the_window_falls_back_to(
+        self, run_lua: RunLua, app: object, bundle: object, title: object, label: str
+    ) -> None:
+        window = {**_win(app=app, bundle=bundle, title=title), "is_floating": True}
+
+        assert _labels(run_lua, [_ws("1", window)]) == [FLOATING_MARK + label]
+
+    def test_a_floating_window_keeps_its_focus_flag_and_click_script(self, run_lua: RunLua) -> None:
+        window = {**_win(pid=4321, idx=7, focused=True), "is_floating": True}
+
+        (slot,) = _slots(run_lua, [_ws("1", window)])
+
+        assert slot["focused"] is True
+        assert slot["click"] == FOCUS % (4321, 7)
+
+    def test_a_floating_window_without_a_usable_id_still_gets_no_slot(
+        self, run_lua: RunLua
+    ) -> None:
+        window = {**_win(), "id": None, "is_floating": True}
+
+        assert _slots(run_lua, [_ws("1", window)]) == []
 
     @pytest.mark.parametrize(
         ("app", "bundle", "title", "label"),
@@ -465,6 +554,36 @@ class TestWindowArgs:
             ACCENT,
         )
 
+    def test_an_unfocused_floating_window_has_a_warning_coloured_label_on_the_plain_slot(
+        self, run_lua: RunLua
+    ) -> None:
+        floating = {**_slot(f"{FLOATING_MARK}A"), "floating": True}
+
+        settings = _settings(_window_args(run_lua, [_slot("B"), floating]))
+
+        assert settings["win.1"]["label.color"] == FG
+        assert settings["win.2"]["label.color"] == WARN
+        assert settings["win.2"]["background.color"] == SLOT
+        assert settings["win.2"]["label"] == f"{FLOATING_MARK}A"
+
+    def test_a_focused_floating_window_keeps_the_focused_colours(self, run_lua: RunLua) -> None:
+        slot = {**_slot(f"{FLOATING_MARK}A", focused=True), "floating": True}
+
+        settings = _settings(_window_args(run_lua, [slot]))
+
+        assert settings["win.1"]["label.color"] == BG
+        assert settings["win.1"]["background.color"] == ACCENT
+
+    @pytest.mark.parametrize("floating", [False, None], ids=["false", "nil"])
+    def test_a_slot_not_marked_floating_keeps_the_plain_label_colour(
+        self, run_lua: RunLua, floating: object
+    ) -> None:
+        slot = {**_slot("A"), "floating": floating}
+
+        settings = _settings(_window_args(run_lua, [slot]))
+
+        assert settings["win.1"]["label.color"] == FG
+
     def test_unused_items_are_hidden_and_every_item_is_set_exactly_once(
         self, run_lua: RunLua
     ) -> None:
@@ -519,6 +638,32 @@ print(encode(b.window_args(b.window_slots(DATA.workspaces, DATA.index))))
         ]
         assert [settings[f"win.{n}"].get("display") for n in range(1, 4)] == ["1", "1", "2"]
         assert settings["win.1"]["background.color"] == ACCENT
+
+    def test_a_floating_window_from_a_snapshot_is_marked_and_warning_coloured_unless_focused(
+        self, run_lua: RunLua
+    ) -> None:
+        workspaces = [
+            _ws(
+                "1",
+                {**_win(idx=1, app="Kitty", title="zsh"), "is_floating": True},
+                {**_win(idx=2, app="Zen", focused=True), "is_floating": True},
+                _win(idx=3, app="Slack"),
+            )
+        ]
+
+        settings = _settings(_window_args(run_lua, _slots(run_lua, workspaces)))
+
+        assert [settings[f"win.{n}"]["label"] for n in range(1, 4)] == [
+            f"{FLOATING_MARK}Kitty · zsh",
+            f"{FLOATING_MARK}Zen",
+            "Slack",
+        ]
+        assert [settings[f"win.{n}"]["label.color"] for n in range(1, 4)] == [WARN, BG, FG]
+        assert [settings[f"win.{n}"]["background.color"] for n in range(1, 4)] == [
+            SLOT,
+            ACCENT,
+            SLOT,
+        ]
 
     @pytest.mark.parametrize(("pid", "idx"), [(4321, 7), (1, 0), (99999, 123456)])
     def test_the_click_script_runs_rift_cli_with_the_window_id_as_valid_json(

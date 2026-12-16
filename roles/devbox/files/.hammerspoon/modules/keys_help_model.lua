@@ -601,8 +601,18 @@ local function read_groups(text)
 
 	for raw in (text .. "\n"):gmatch("([^\n]*)\n") do
 		local line = raw:gsub("\r$", "")
+		local table_array = line:match("^%s*%[%[([^%[%]]+)%]%]%s*$") or line:match("^%s*%[%[([^%[%]]+)%]%]%s*#")
 		local header = line:match("^%s*%[([^%[%]]+)%]%s*$") or line:match("^%s*%[([^%[%]]+)%]%s*#")
-		if header ~= nil and header:match("^[%w_%-%.\"'%s]+$") then
+		-- A header names a dotted key, which has no comma; a continuation line of
+		-- a multi-line array such as `["a", "b"]` does.
+		if header ~= nil and (header:find(",", 1, true) ~= nil or trim(header) == "") then
+			header = nil
+		end
+		if table_array ~= nil then
+			close_group()
+			kind, mode = "other", nil
+			pending_title, in_comment = nil, false
+		elseif header ~= nil then
 			close_group()
 			kind, mode = section_kind(header)
 			pending_title, in_comment = nil, false

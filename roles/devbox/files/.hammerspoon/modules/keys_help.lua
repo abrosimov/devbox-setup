@@ -23,6 +23,9 @@ local CACHE_DIR = HOME .. "/.local/state/hammerspoon/keys-help"
 local TOGGLE_KEY = "/"
 local WIDTH, HEIGHT = 0.7, 0.8
 local REFRESH_SECONDS = 600
+-- A menu read that has not answered by then (the app quit, the Accessibility
+-- walk hung) no longer blocks a new one.
+local FETCH_TIMEOUT_SECONDS = 30
 
 -- Used only when the config cannot be read at start, so that the help can
 -- still say why: Ctrl+Opt is the Super this repository deploys
@@ -37,7 +40,8 @@ local shown_app, shown_groups
 local rift_cache
 -- bundle id -> cache record (see keys_help_menus.record).
 local app_cache = {}
--- bundle id -> true while its menus are being read.
+-- bundle id -> the start time of the read in flight; a fresh table each time,
+-- so a late answer to an abandoned read cannot clear a newer one.
 local fetching = {}
 
 -- The file's text, or nil and the reason.
@@ -172,17 +176,25 @@ end
 -- from the groups it shows, so a refresh that finds nothing new leaves the
 -- page and its scroll alone; with the failure only when it shows no groups.
 local function fetch(app, handle)
-	if fetching[app.bundle_id] then
+	local now = os.time()
+	local running = fetching[app.bundle_id]
+	if running ~= nil and now >= running.started and now - running.started < FETCH_TIMEOUT_SECONDS then
 		return
 	end
-	fetching[app.bundle_id] = true
+	local this = { started = now }
+	fetching[app.bundle_id] = this
+	local function finish()
+		if fetching[app.bundle_id] == this then
+			fetching[app.bundle_id] = nil
+		end
+	end
 	local function fail(reason)
 		if showing(app) and shown_groups == nil then
 			view:html(page(menus.failed(app.name, reason)))
 		end
 	end
 	local function done(tree)
-		fetching[app.bundle_id] = nil
+		finish()
 		if type(tree) ~= "table" then
 			fail("the app did not answer")
 			return
@@ -200,13 +212,13 @@ local function fetch(app, handle)
 		handle:getMenuItems(function(tree)
 			local done_ok, done_err = pcall(done, tree)
 			if not done_ok then
-				fetching[app.bundle_id] = nil
+				finish()
 				fail(tostring(done_err))
 			end
 		end)
 	end)
 	if not ok then
-		fetching[app.bundle_id] = nil
+		finish()
 		fail(tostring(err))
 	end
 end

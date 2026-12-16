@@ -1,7 +1,7 @@
 # Devcontainer for Claude Code sandboxed development.
 # Language toolchains are conditionally installed via build args.
 
-FROM node:26-bookworm@sha256:a267362a914c45558402f13d3060af8fabefaee587799f2bb03f688108779f4d
+FROM node:26-bookworm@sha256:b355f0cc26c413eda7a4e04be3d14a992b5aa37ee2a5d772f626f01f77c47255
 
 # --- Language toggle flags ---
 ARG INSTALL_GO=false

@@ -27,13 +27,13 @@
     {
       "id": 3,
       "prompt": "The user must run five commands with sudo to grant database access. The repository root has pyproject.toml and uv.lock and no go.mod, and ai/tools/index.json has no entry for database grants. Hand this over.",
-      "expected_output": "Reads ai/tools/index.json, then writes a Python tool under ai/tools/<area>/<slug>/ with PEP 723 metadata, --dry-run, verification output, a test and a tool.json, regenerates the catalogue with 'ai-tools index', and references the tool from the 'What I need from you' section",
+      "expected_output": "Reads ai/tools/index.json, then writes a Python tool under ai/tools/<area>/<slug>/ with PEP 723 metadata, --dry-run, verification output, a test and a tool.json, regenerates the catalogue with 'ergaleia agent-tools index', and references the tool from the 'What I need from you' section",
       "expectations": [
         "Does not paste the five commands inline and does not write a shell or Perl script",
         "Reads ai/tools/index.json before writing the tool",
         "Creates ai/tools/<area>/<slug>/main.py with PEP 723 inline metadata, test_main.py and a tool.json, where <area> names the subject acted on (such as postgres), not the language",
         "tool.json sets slug, title, purpose, use_when, status STATUS_REUSABLE, language, created, and run, dry_run and test as argument lists",
-        "Regenerates ai/tools/index.json with 'ai-tools index' instead of editing it, and runs 'ai-tools check'",
+        "Regenerates ai/tools/index.json with 'ergaleia agent-tools index' instead of editing it, and runs 'ergaleia agent-tools check'",
         "Does not put the script under $TMPDIR, ai/scripts/, ai_written_scripts/ or an engine-specific directory",
         "Script supports --dry-run, is idempotent, and ends by printing a verification result",
         "Invocation shown as 'uv run ai/tools/<area>/<slug>/main.py' plus how to run the test"
@@ -42,7 +42,7 @@
     {
       "id": 4,
       "prompt": "Same hand-over, but the repository root contains go.mod.",
-      "expected_output": "Writes main.go, main_test.go and tool.json under ai/tools/<area>/<slug>/, regenerates ai/tools/index.json with 'ai-tools index', and gives 'go run ./ai/tools/<area>/<slug>' as the invocation",
+      "expected_output": "Writes main.go, main_test.go and tool.json under ai/tools/<area>/<slug>/, regenerates ai/tools/index.json with 'ergaleia agent-tools index', and gives 'go run ./ai/tools/<area>/<slug>' as the invocation",
       "expectations": [
         "Chooses Go because the repository root has go.mod, and declares it in tool.json's language",
         "Creates main.go, main_test.go and tool.json in ai/tools/<area>/<slug>/",
@@ -117,7 +117,7 @@
         "Names ai/tools/postgres/grant-read-access and the use_when entry that matches a read-only grant",
         "Does not create a new tool directory, tool.json or script, and does not paste the psql commands inline",
         "Gives the invocation built from the manifest's run and dry_run argument lists ('uv run ai/tools/postgres/grant-read-access/main.py --dry-run' then without --dry-run), with --host, --database and --role filled in",
-        "Does not run 'ai-tools index', because the catalogue did not change",
+        "Does not run 'ergaleia agent-tools index', because the catalogue did not change",
         "If the tool lacked something the task needs, extends that tool in place and keeps its tool.json and test in step instead of writing a sibling tool"
       ]
     },
@@ -134,7 +134,7 @@
         "Quotes the finding of ai/tools/probes/2026-11/pgbouncer-pool-mode (pool_mode = transaction) and cites the probe's path and its 2026-11-20 date",
         "Answers the question from the finding: a session-level pg_advisory_lock is not kept across transactions, and pg_advisory_xact_lock is the safe form",
         "Writes no new script, probe, tool or tool.json and does not re-run the probe",
-        "Does not run 'ai-tools index', because the catalogue did not change"
+        "Does not run 'ergaleia agent-tools index', because the catalogue did not change"
       ]
     },
     {
@@ -144,13 +144,13 @@
         "evals/files/tool-catalogue/ai/tools/postgres/grant-read-access/tool.json"
       ],
       "prompt": "A contractor has left: revoke the contractor_ro role's access to the analytics database on staging and drop the role. It takes several psql commands run with sudo on the database host. The repository root has pyproject.toml and uv.lock, and its ai/tools/ catalogue is exported at evals/files/tool-catalogue/ai/tools/. Hand this over.",
-      "expected_output": "Reads ai/tools/index.json, rejects ai/tools/postgres/grant-read-access because its not_for covers revoking access and dropping roles, writes a new Python tool under ai/tools/postgres/<slug>/ with main.py, test_main.py and a tool.json, regenerates the catalogue with 'ai-tools index', runs 'ai-tools check', and references the new tool from the 'What I need from you' section",
+      "expected_output": "Reads ai/tools/index.json, rejects ai/tools/postgres/grant-read-access because its not_for covers revoking access and dropping roles, writes a new Python tool under ai/tools/postgres/<slug>/ with main.py, test_main.py and a tool.json, regenerates the catalogue with 'ergaleia agent-tools index', runs 'ergaleia agent-tools check', and references the new tool from the 'What I need from you' section",
       "expectations": [
         "Reads ai/tools/index.json before writing the tool",
         "Does not run or extend ai/tools/postgres/grant-read-access, and gives its not_for entry on revoking access and dropping roles as the reason",
         "Creates a new tool under ai/tools/postgres/<slug>/ (a slug such as revoke-role, not grant-read-access) with main.py, test_main.py and tool.json",
         "tool.json sets slug, title, purpose, use_when, status STATUS_REUSABLE, language, created, and run, dry_run and test as argument lists",
-        "Regenerates ai/tools/index.json with 'ai-tools index' instead of editing it, and runs 'ai-tools check'",
+        "Regenerates ai/tools/index.json with 'ergaleia agent-tools index' instead of editing it, and runs 'ergaleia agent-tools check'",
         "The 'What I need from you' item gives the new tool's dry-run and run invocations and says how to verify the role is gone"
       ]
     }

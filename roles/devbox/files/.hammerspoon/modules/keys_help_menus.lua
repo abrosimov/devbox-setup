@@ -143,16 +143,41 @@ local function header(app)
 	return "<header><h1>" .. model.escape(is_text(app) and app or "Frontmost app") .. "</h1></header>"
 end
 
+-- Put before the title of a window Rift does not tile, as the bottom bar does.
+M.FLOATING_MARK = "[F] "
+
+-- The app's windows on the workspace, { { title, floating } }, as a list.
+local function windows_html(windows)
+	local out = { '<ul class="windows">' }
+	for _, win in ipairs(windows) do
+		if type(win) == "table" then
+			local title = is_text(win.title) and win.title or "(untitled)"
+			if win.floating == true then
+				out[#out + 1] = '<li class="floating">' .. model.escape(M.FLOATING_MARK .. title) .. "</li>"
+			else
+				out[#out + 1] = "<li>" .. model.escape(title) .. "</li>"
+			end
+		end
+	end
+	out[#out + 1] = "</ul>"
+	return table.concat(out)
+end
+
 -- The app part of the page for { app, groups } or { app, message }: the
--- header and the groups, or the message when there is one or when there are
--- no groups.
+-- header, the app's windows when `windows` lists any, and the groups, or the
+-- message when there is one or when there are no groups (`empty` overrides
+-- what that says).
 function M.html(section)
 	section = type(section) == "table" and section or { message = "No app to show." }
 	local out = { header(section.app) }
+	if type(section.windows) == "table" and #section.windows > 0 then
+		out[#out + 1] = windows_html(section.windows)
+	end
 	if is_text(section.message) then
 		out[#out + 1] = '<p class="note">' .. model.escape(section.message) .. "</p>"
 	elseif type(section.groups) ~= "table" or #section.groups == 0 then
-		out[#out + 1] = '<p class="note">' .. model.escape("No menu shortcuts.") .. "</p>"
+		local empty = is_text(section.empty) and section.empty or "No menu shortcuts."
+		out[#out + 1] = '<p class="note">' .. model.escape(empty) .. "</p>"
 	else
 		out[#out + 1] = model.groups_html(section.groups)
 	end

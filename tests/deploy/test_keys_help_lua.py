@@ -1526,6 +1526,8 @@ ESCAPE: Final[Doc] = {"op": "escape"}
 STOP: Final[Doc] = {"op": "stop"}
 RELOAD: Final[Doc] = {"op": "reload"}
 FALLBACK_MODIFIERS: Final = ["ctrl", "alt"]
+MAIN_UUID: Final = "UUID-MAIN-DISPLAY"
+OTHER_UUID: Final = "UUID-OTHER-DISPLAY"
 
 CLOCK: Final = 1_000_000
 REFRESH_SECONDS: Final = 600
@@ -1540,10 +1542,18 @@ def _drive(
     *,
     config: str | None = None,
     focused: bool = False,
+    task: str | None = None,
+    kitty: str | None = None,
+    usercontent: bool = True,
+    uuid_raises: bool = False,
+    navigation: bool = False,
 ) -> Doc:
     (home / ".config/rift").mkdir(parents=True, exist_ok=True)
     if config is not None:
         (home / ".config/rift/config.toml").write_text(config, encoding="utf-8")
+    if kitty is not None:
+        (home / ".config/kitty").mkdir(parents=True, exist_ok=True)
+        (home / ".config/kitty/kitty.conf").write_text(kitty, encoding="utf-8")
     data: Doc = {
         "root": str(HAMMERSPOON),
         "home": str(home),
@@ -1551,6 +1561,12 @@ def _drive(
         "focused": focused,
         "main_frame": MAIN_FRAME,
         "other_frame": OTHER_FRAME,
+        "main_uuid": MAIN_UUID,
+        "other_uuid": OTHER_UUID,
+        "uuid_raises": uuid_raises,
+        "task_start": task,
+        "no_usercontent": not usercontent,
+        "navigation_callback": navigation,
         "clock": CLOCK,
         "glyphs": GLYPHS,
     }
@@ -1732,6 +1748,58 @@ def _page_at(result: Doc, index: int) -> str:
 
 def _pages(result: Doc, index: int = 0) -> list[str]:
     return [_text(page) for page in _items(_view(result, index)["pages"])]
+
+
+def _number(value: JsonValue) -> int:
+    assert isinstance(value, int), value
+    return value
+
+
+SET_PANEL: Final = re.compile(r"setPanel\((\d+),(\".*\")\)", re.DOTALL)
+
+
+def _scripts(result: Doc, snap_index: int | None = None, view: int | None = None) -> list[str]:
+    """The scripts the views were asked to evaluate, up to a snapshot; `view` is 0-based."""
+    entries = [_doc(entry) for entry in _items(result["js_log"])]
+    if snap_index is not None:
+        entries = entries[: _count(_snap(result, snap_index), "js_calls")]
+    return [
+        _text(entry["script"])
+        for entry in entries
+        if view is None or _number(entry["view"]) == view + 1
+    ]
+
+
+def _updates(
+    result: Doc, snap_index: int | None = None, view: int | None = None
+) -> list[tuple[int, str]]:
+    """The (tab, html) of every setPanel script evaluated, up to a snapshot."""
+    updates: list[tuple[int, str]] = []
+    for script in _scripts(result, snap_index, view):
+        found = SET_PANEL.fullmatch(script)
+        if found is not None:
+            updates.append((int(found[1]), _text(json.loads(found[2]))))
+    return updates
+
+
+def _panel_of(page: str, tab: int) -> str:
+    found = re.search(
+        rf'<div id="panel-{tab}" class="panel(?: on)?">(.*?)</div>(?=<div id="panel-|<script>)',
+        page,
+        re.DOTALL,
+    )
+    assert found is not None, f"no panel {tab} in the page"
+    return found[1]
+
+
+def _shown(result: Doc, snap_index: int, tab: int) -> str:
+    """What the newest view shows in the tab once the step of `snap_index` is done."""
+    snap = _snap(result, snap_index)
+    shown = _panel_of(_text(snap["last_page"]), tab)
+    for updated, html in _updates(result, snap_index, _count(snap, "created_views") - 1):
+        if updated == tab:
+            shown = html
+    return shown
 
 
 class TestKeysHelpModule:
@@ -1962,16 +2030,19 @@ class TestAppMenusOnThePage:
 
         result = _drive(run_lua, tmp_path, steps, config=_render_rift())
 
-        loading = _page_at(result, 2)
+        loading = _shown(result, 2, 2)
         assert "<h1>Editor</h1>" in loading
         assert LOADING in loading
         assert SAVE_ROW not in loading
         assert _count(_snap(result, 2), "undelivered") == 1
-        filled = _page_at(result, 3)
+        assert _scripts(result, 2) == []
+        filled = _shown(result, 3, 2)
+        assert "<h1>Editor</h1>" in filled
         assert SAVE_ROW in filled
         assert LOADING not in filled
         assert _count(_snap(result, 3), "created_views") == 1
-        assert _pages(result) == [loading, filled]
+        assert _pages(result) == [_page_at(result, 2)]
+        assert _updates(result) == [(2, filled)]
         assert result["fetch_log"] == [EDITOR_ID]
 
     def test_the_page_is_titled_keys_and_lists_the_rift_part_before_the_app_part(
@@ -1984,10 +2055,13 @@ class TestAppMenusOnThePage:
         page = _page_at(result, 3)
         assert "<title>Keys</title>" in page
         assert page.index("<h1>Rift keys</h1>") < page.index("<h1>Editor</h1>")
-        assert page.index(f"switch to workspace 1{ELLIPSIS}9") < page.index(SAVE_ROW)
-        assert "<h2>File</h2>" in page
-        assert "<h2>Edit</h2>" in page
-        assert "<h2>Help</h2>" not in page
+        assert page.index(f"switch to workspace 1{ELLIPSIS}9") < page.index("<h1>Editor</h1>")
+        assert f"switch to workspace 1{ELLIPSIS}9" in _shown(result, 3, 1)
+        filled = _shown(result, 3, 2)
+        assert "<h2>File</h2>" in filled
+        assert "<h2>Edit</h2>" in filled
+        assert "<h2>Help</h2>" not in filled
+        assert SAVE_ROW in filled
 
     def test_the_menus_are_stored_as_one_json_record_written_through_a_rename(
         self, run_lua: RunLua, tmp_path: Path
@@ -2058,10 +2132,10 @@ class TestAppMenusOnThePage:
 
         result = _drive(run_lua, tmp_path, steps, config=_render_rift())
 
-        assert LOADING in _page_at(result, 6)
-        assert SAVE_ROW not in _page_at(result, 6)
+        assert LOADING in _shown(result, 6, 2)
+        assert SAVE_ROW not in _shown(result, 6, 2)
         assert result["fetch_log"] == [EDITOR_ID, EDITOR_ID]
-        assert REDO_ROW in _page_at(result, 7)
+        assert REDO_ROW in _shown(result, 7, 2)
         assert _stored(tmp_path)["version"] == "2.0 (200)"
 
     @pytest.mark.parametrize(
@@ -2127,9 +2201,9 @@ class TestAppMenusOnThePage:
             config=_render_rift(),
         )
 
-        assert LOADING in _page_at(result, 2)
+        assert LOADING in _shown(result, 2, 2)
         assert result["fetch_log"] == [EDITOR_ID]
-        assert SAVE_ROW in _page_at(result, 3)
+        assert SAVE_ROW in _shown(result, 3, 2)
         assert _stored(tmp_path) == _record()
 
     def test_a_cache_path_that_cannot_be_read_is_a_miss(
@@ -2150,9 +2224,9 @@ class TestAppMenusOnThePage:
 
         result = _drive(run_lua, tmp_path, steps, config=_render_rift())
 
-        assert "No menu shortcuts." in _page_at(result, 3)
+        assert "No menu shortcuts." in _shown(result, 3, 2)
         assert _stored(tmp_path)["groups"] == []
-        assert "No menu shortcuts." in _page_at(result, 6)
+        assert "No menu shortcuts." in _shown(result, 6, 2)
         assert result["fetch_log"] == [EDITOR_ID]
 
     def test_menu_glyphs_of_the_application_module_name_keys_without_a_character(
@@ -2163,9 +2237,9 @@ class TestAppMenusOnThePage:
 
         result = _drive(run_lua, tmp_path, steps, config=_render_rift())
 
-        page = _page_at(result, 3)
-        assert f'<td class="key">Cmd + {ENTER}</td><td class="action">New Line</td>' in page
-        assert "Back" not in page
+        panel = _shown(result, 3, 2)
+        assert f'<td class="key">Cmd + {ENTER}</td><td class="action">New Line</td>' in panel
+        assert "Back" not in panel
 
     def test_the_app_name_and_every_menu_text_are_escaped(
         self, run_lua: RunLua, tmp_path: Path
@@ -2177,12 +2251,16 @@ class TestAppMenusOnThePage:
 
         result = _drive(run_lua, tmp_path, steps, config=_render_rift())
 
-        page = _page_at(result, 3)
-        assert "<h1>&lt;Ed&amp;itor&gt;</h1>" in page
-        assert "<h2>&lt;script&gt;x&lt;/script&gt;</h2>" in page
-        assert '<td class="key">Cmd + &amp;</td><td class="action">&lt;img src=x&gt;</td>' in page
-        assert "<script" not in page
-        assert "<img" not in page
+        panel = _shown(result, 3, 2)
+        assert "<h1>&lt;Ed&amp;itor&gt;</h1>" in panel
+        assert "<h2>&lt;script&gt;x&lt;/script&gt;</h2>" in panel
+        assert '<td class="key">Cmd + &amp;</td><td class="action">&lt;img src=x&gt;</td>' in panel
+        assert "<script" not in panel
+        assert "<img" not in panel
+        (script,) = _scripts(result, 3)
+        assert "<" not in script
+        assert "&lt;Ed&amp;itor&gt;" in _page_at(result, 3)
+        assert "<Ed&itor>" not in _page_at(result, 3)
 
     def test_a_bundle_id_cannot_write_outside_the_cache_directory(
         self, run_lua: RunLua, tmp_path: Path
@@ -2215,19 +2293,22 @@ class TestAppMenusOnThePage:
         assert _stored(tmp_path)["groups"] == FILE_GROUPS
         assert _stored(tmp_path, BROWSER_ID)["bundle_id"] == BROWSER_ID
         assert _stored(tmp_path, BROWSER_ID)["groups"] == EDITED_GROUPS
-        assert "<h1>Browser</h1>" in _page_at(result, 7)
-        assert REDO_ROW in _page_at(result, 7)
+        assert "<h1>Browser</h1>" in _shown(result, 7, 2)
+        assert REDO_ROW in _shown(result, 7, 2)
 
-    def test_no_frontmost_app_shows_the_rift_part_and_says_so_without_a_fetch(
+    def test_no_frontmost_app_shows_the_rift_tab_alone_without_a_fetch(
         self, run_lua: RunLua, tmp_path: Path
     ) -> None:
         result = _drive(run_lua, tmp_path, [START, TOGGLE], config=_render_rift())
 
         page = _page_at(result, 1)
-        assert "No app is frontmost." in page
-        assert "<h1>Frontmost app</h1>" in page
-        assert f"switch to workspace 1{ELLIPSIS}9" in page
+        assert f"switch to workspace 1{ELLIPSIS}9" in _shown(result, 1, 1)
+        assert 'id="tab-1"' in page
+        assert 'id="tab-2"' not in page
+        assert 'id="panel-2"' not in page
+        assert "<h1>Frontmost app</h1>" not in page
         assert result["fetch_log"] == []
+        assert _scripts(result) == []
         assert _state(_snap(result, 1), "escape")["enabled"] is True
 
     @pytest.mark.parametrize(
@@ -2244,11 +2325,11 @@ class TestAppMenusOnThePage:
 
         result = _drive(run_lua, tmp_path, [START, _front(app), TOGGLE], config=_render_rift())
 
-        assert message in _page_at(result, 2)
+        assert message in _shown(result, 2, 2)
         assert result["fetch_log"] == []
         assert list(tmp_path.rglob("*.json")) == []
 
-    def test_an_app_without_a_name_is_read_under_a_generic_header(
+    def test_an_app_without_a_name_is_labelled_by_its_bundle_id_and_read(
         self, run_lua: RunLua, tmp_path: Path
     ) -> None:
         nameless: Doc = {k: v for k, v in EDITOR.items() if k != "name"}
@@ -2256,8 +2337,11 @@ class TestAppMenusOnThePage:
 
         result = _drive(run_lua, tmp_path, steps, config=_render_rift())
 
-        assert "<h1>Frontmost app</h1>" in _page_at(result, 2)
-        assert SAVE_ROW in _page_at(result, 3)
+        page = _page_at(result, 2)
+        assert f'<span class="num">2</span>{EDITOR_ID}</button>' in page
+        assert f"<h1>{EDITOR_ID}</h1>" in _shown(result, 2, 2)
+        assert "<h1>Frontmost app</h1>" not in page
+        assert SAVE_ROW in _shown(result, 3, 2)
         assert _stored(tmp_path)["groups"] == FILE_GROUPS
 
 
@@ -2272,12 +2356,13 @@ class TestAppMenuFetchFailures:
 
         result = _drive(run_lua, tmp_path, steps, config=_render_rift())
 
-        failed = _page_at(result, 3)
+        failed = _shown(result, 3, 2)
         assert "Cannot read the menus: the app did not answer" in failed
         assert LOADING not in failed
+        assert [tab for tab, _ in _updates(result, 3)] == [2]
         assert not _cache_file(tmp_path).exists()
         assert result["fetch_log"] == [EDITOR_ID, EDITOR_ID]
-        assert LOADING in _page_at(result, 5)
+        assert LOADING in _shown(result, 5, 2)
 
     def test_a_get_menu_items_that_raises_becomes_a_message_and_the_next_show_tries_again(
         self, run_lua: RunLua, tmp_path: Path
@@ -2287,10 +2372,10 @@ class TestAppMenuFetchFailures:
 
         result = _drive(run_lua, tmp_path, steps, config=_render_rift())
 
-        assert "Cannot read the menus: Accessibility is off" in _page_at(result, 2)
-        assert LOADING not in _page_at(result, 2)
+        assert "Cannot read the menus: Accessibility is off" in _shown(result, 2, 2)
+        assert LOADING not in _shown(result, 2, 2)
         assert result["fetch_log"] == [EDITOR_ID, EDITOR_ID]
-        assert "Cannot read the menus: Accessibility is off" in _page_at(result, 4)
+        assert "Cannot read the menus: Accessibility is off" in _shown(result, 4, 2)
 
     def test_a_callback_that_raises_becomes_a_message_and_the_next_show_tries_again(
         self, run_lua: RunLua, tmp_path: Path
@@ -2308,10 +2393,10 @@ class TestAppMenuFetchFailures:
 
         result = _drive(run_lua, tmp_path, steps, config=_render_rift())
 
-        assert "Cannot read the menus: clock unavailable" in _page_at(result, 4)
+        assert "Cannot read the menus: clock unavailable" in _shown(result, 4, 2)
         assert not _cache_file(tmp_path).exists()
         assert result["fetch_log"] == [EDITOR_ID, EDITOR_ID]
-        assert LOADING in _page_at(result, 7)
+        assert LOADING in _shown(result, 7, 2)
 
     @pytest.mark.parametrize(
         "broken",
@@ -2330,9 +2415,9 @@ class TestAppMenuFetchFailures:
 
         (message,) = _printed(result)
         assert message.startswith(f"keys_help: cannot cache the menus of {EDITOR_ID}: ")
-        assert SAVE_ROW in _page_at(result, 3)
+        assert SAVE_ROW in _shown(result, 3, 2)
         assert result["fetch_log"] == [EDITOR_ID]
-        assert SAVE_ROW in _page_at(result, 5)
+        assert SAVE_ROW in _shown(result, 5, 2)
 
 
 class TestAppMenuCallbacks:
@@ -2343,10 +2428,10 @@ class TestAppMenuCallbacks:
 
         result = _drive(run_lua, tmp_path, steps, config=_render_rift())
 
-        assert _count(_snap(result, 4), "html_calls") == _count(_snap(result, 3), "html_calls")
+        assert _count(_snap(result, 4), "js_calls") == _count(_snap(result, 3), "js_calls") == 0
         assert _pages(result) == [_page_at(result, 2)]
         assert _stored(tmp_path) == _record()
-        assert SAVE_ROW in _page_at(result, 5)
+        assert SAVE_ROW in _shown(result, 5, 2)
         assert result["fetch_log"] == [EDITOR_ID]
 
     def test_a_callback_for_another_app_does_not_touch_the_view_of_the_one_shown(
@@ -2366,12 +2451,12 @@ class TestAppMenuCallbacks:
         result = _drive(run_lua, tmp_path, steps, config=_render_rift())
 
         assert result["fetch_log"] == [EDITOR_ID, BROWSER_ID]
-        assert _count(_snap(result, 6), "html_calls") == _count(_snap(result, 5), "html_calls")
-        assert LOADING in _page_at(result, 6)
+        assert _count(_snap(result, 6), "js_calls") == _count(_snap(result, 5), "js_calls")
+        assert LOADING in _shown(result, 6, 2)
         assert _stored(tmp_path)["groups"] == FILE_GROUPS
-        assert _count(_snap(result, 7), "html_calls") == _count(_snap(result, 6), "html_calls") + 1
-        assert REDO_ROW in _page_at(result, 7)
-        assert "<h1>Browser</h1>" in _page_at(result, 7)
+        assert _count(_snap(result, 7), "js_calls") == _count(_snap(result, 6), "js_calls") + 1
+        assert REDO_ROW in _shown(result, 7, 2)
+        assert "<h1>Browser</h1>" in _shown(result, 7, 2)
 
     def test_a_failed_refresh_keeps_the_menus_on_the_page_and_the_next_show_refreshes_again(
         self, run_lua: RunLua, tmp_path: Path
@@ -2381,11 +2466,11 @@ class TestAppMenuCallbacks:
 
         result = _drive(run_lua, tmp_path, steps, config=_render_rift())
 
-        assert SAVE_ROW in _page_at(result, 3)
-        assert "Cannot read" not in _page_at(result, 3)
-        assert _count(_snap(result, 3), "html_calls") == 1
+        assert SAVE_ROW in _shown(result, 3, 2)
+        assert "Cannot read" not in _shown(result, 3, 2)
+        assert _count(_snap(result, 3), "js_calls") == 0
         assert result["fetch_log"] == [EDITOR_ID, EDITOR_ID]
-        assert SAVE_ROW in _page_at(result, 5)
+        assert SAVE_ROW in _shown(result, 5, 2)
 
     def test_a_fetch_in_flight_is_not_started_twice_and_the_new_view_gets_its_answer(
         self, run_lua: RunLua, tmp_path: Path
@@ -2395,11 +2480,13 @@ class TestAppMenuCallbacks:
         result = _drive(run_lua, tmp_path, steps, config=_render_rift())
 
         assert result["fetch_log"] == [EDITOR_ID]
-        assert LOADING in _page_at(result, 4)
+        assert LOADING in _shown(result, 4, 2)
         assert _count(_snap(result, 4), "undelivered") == 1
-        assert len(_pages(result, 0)) == 1
-        assert SAVE_ROW in _page_at(result, 5)
-        assert len(_pages(result, 1)) == 2
+        assert _scripts(result, 4) == []
+        assert SAVE_ROW in _shown(result, 5, 2)
+        assert len(_pages(result, 0)) == len(_pages(result, 1)) == 1
+        assert [tab for tab, _ in _updates(result, view=1)] == [2]
+        assert _updates(result, view=0) == []
 
     def test_a_refresh_in_flight_is_not_started_twice_and_the_new_view_gets_the_changes(
         self, run_lua: RunLua, tmp_path: Path
@@ -2410,10 +2497,11 @@ class TestAppMenuCallbacks:
         result = _drive(run_lua, tmp_path, steps, config=_render_rift())
 
         assert result["fetch_log"] == [EDITOR_ID]
-        assert SAVE_ROW in _page_at(result, 4)
-        assert REDO_ROW not in _page_at(result, 4)
-        assert REDO_ROW in _page_at(result, 5)
+        assert SAVE_ROW in _shown(result, 4, 2)
+        assert REDO_ROW not in _shown(result, 4, 2)
+        assert REDO_ROW in _shown(result, 5, 2)
         assert len(_pages(result, 0)) == 1
+        assert _updates(result, view=0) == []
 
 
 class TestAppMenuFetchTimeout:
@@ -2439,7 +2527,7 @@ class TestAppMenuFetchTimeout:
         assert _count(_snap(result, 3), "fetches") == 1
         assert _count(_snap(result, 5), "fetches") == (2 if restarted else 1)
         assert result["fetch_log"] == ([EDITOR_ID, EDITOR_ID] if restarted else [EDITOR_ID])
-        assert LOADING in _page_at(result, 5)
+        assert LOADING in _shown(result, 5, 2)
 
     def test_the_timeout_is_counted_from_the_start_of_the_read_not_from_each_show(
         self, run_lua: RunLua, tmp_path: Path
@@ -2494,11 +2582,13 @@ class TestAppMenuFetchTimeout:
         assert _count(_snap(result, 5), "fetches") == 2
         assert _count(_snap(result, 5), "undelivered") == 2
         assert _count(_snap(result, 6), "undelivered") == 1
+        assert _count(_snap(result, 6), "js_calls") == 0
+        assert LOADING in _shown(result, 6, 2)
         assert _count(_snap(result, 8), "fetches") == 2
         assert result["fetch_log"] == [EDITOR_ID, EDITOR_ID]
         assert _count(_snap(result, 8), "undelivered") == 1
         assert _count(_snap(result, 9), "undelivered") == 0
-        assert SAVE_ROW in _page_at(result, 9)
+        assert SAVE_ROW in _shown(result, 9, 2)
         assert _stored(tmp_path) == _record(age=-(self.FETCH_TIMEOUT_SECONDS + 1))
 
     def test_the_answer_of_the_newer_read_is_not_undone_by_a_later_answer_of_the_abandoned_one(
@@ -2517,9 +2607,9 @@ class TestAppMenuFetchTimeout:
 
         result = _drive(run_lua, tmp_path, steps, config=_render_rift())
 
-        assert REDO_ROW in _page_at(result, 6)
-        assert _count(_snap(result, 7), "html_calls") == _count(_snap(result, 6), "html_calls")
-        assert _page_at(result, 7) == _page_at(result, 6)
+        assert REDO_ROW in _shown(result, 6, 2)
+        assert _count(_snap(result, 7), "js_calls") == _count(_snap(result, 6), "js_calls") == 1
+        assert _shown(result, 7, 2) == _shown(result, 6, 2)
         assert _stored(tmp_path)["groups"] == EDITED_GROUPS
 
 
@@ -2554,7 +2644,7 @@ class TestAppMenuRefresh:
 
         result = _drive(run_lua, tmp_path, steps, config=_render_rift())
 
-        assert _count(_snap(result, 3), "html_calls") == 1
+        assert _count(_snap(result, 3), "js_calls") == 0
         assert _pages(result) == [_page_at(result, 2)]
         assert _stored(tmp_path) == _record(age=0)
 
@@ -2566,11 +2656,12 @@ class TestAppMenuRefresh:
 
         result = _drive(run_lua, tmp_path, steps, config=_render_rift())
 
-        assert REDO_ROW not in _page_at(result, 2)
-        assert REDO_ROW in _page_at(result, 3)
-        assert SAVE_ROW in _page_at(result, 3)
+        assert REDO_ROW not in _shown(result, 2, 2)
+        assert REDO_ROW in _shown(result, 3, 2)
+        assert SAVE_ROW in _shown(result, 3, 2)
         assert _count(_snap(result, 3), "created_views") == 1
-        assert _count(_snap(result, 3), "html_calls") == 2
+        assert _count(_snap(result, 3), "html_calls") == 1
+        assert [tab for tab, _ in _updates(result, 3)] == [2]
         assert _stored(tmp_path)["groups"] == EDITED_GROUPS
         assert _stored(tmp_path)["fetched_at"] == CLOCK
 
@@ -3004,14 +3095,15 @@ class TestWarmUpMeetsTheOverlay:
 
         result = _drive(run_lua, tmp_path, steps, config=_render_rift())
 
-        loading = _page_at(result, 3)
+        loading = _shown(result, 3, 2)
         assert LOADING in loading
         assert _count(_snap(result, 3), "fetches") == 1
-        filled = _page_at(result, 4)
+        filled = _shown(result, 4, 2)
         assert SAVE_ROW in filled
         assert LOADING not in filled
         assert _count(_snap(result, 4), "created_views") == 1
-        assert _pages(result) == [loading, filled]
+        assert _pages(result) == [_page_at(result, 3)]
+        assert _updates(result) == [(2, filled)]
         assert result["fetch_log"] == [EDITOR_ID]
 
     def test_a_show_while_a_due_record_is_being_refreshed_shows_the_cached_menus_then_the_changes(
@@ -3022,11 +3114,11 @@ class TestWarmUpMeetsTheOverlay:
 
         result = _drive(run_lua, tmp_path, steps, config=_render_rift())
 
-        assert SAVE_ROW in _page_at(result, 3)
-        assert REDO_ROW not in _page_at(result, 3)
-        assert LOADING not in _page_at(result, 3)
+        assert SAVE_ROW in _shown(result, 3, 2)
+        assert REDO_ROW not in _shown(result, 3, 2)
+        assert LOADING not in _shown(result, 3, 2)
         assert _count(_snap(result, 3), "fetches") == 1
-        assert REDO_ROW in _page_at(result, 4)
+        assert REDO_ROW in _shown(result, 4, 2)
         assert _count(_snap(result, 4), "created_views") == 1
         assert result["fetch_log"] == [EDITOR_ID]
 
@@ -3043,7 +3135,7 @@ class TestWarmUpMeetsTheOverlay:
         assert SAVE_ROW in shown
         assert result["fetch_log"] == [BROWSER_ID]
         assert _count(_snap(result, 5), "undelivered") == 0
-        assert _count(_snap(result, 5), "html_calls") == 1
+        assert _count(_snap(result, 5), "js_calls") == 0
         assert _page_at(result, 5) == shown
         assert _pages(result) == [shown]
         assert _stored(tmp_path, BROWSER_ID)["app"] == "Browser"
@@ -3055,12 +3147,13 @@ class TestWarmUpMeetsTheOverlay:
 
         result = _drive(run_lua, tmp_path, steps, config=_render_rift())
 
-        assert LOADING in _page_at(result, 3)
-        failed = _page_at(result, 4)
+        assert LOADING in _shown(result, 3, 2)
+        failed = _shown(result, 4, 2)
         assert "Cannot read the menus: the app did not answer" in failed
         assert LOADING not in failed
         assert _count(_snap(result, 4), "created_views") == 1
-        assert LOADING in _page_at(result, 6)
+        assert [tab for tab, _ in _updates(result, 4)] == [2]
+        assert LOADING in _shown(result, 6, 2)
         assert result["fetch_log"] == [EDITOR_ID, EDITOR_ID]
 
     def test_a_missing_answer_shows_nothing_when_no_view_is_open(
@@ -3072,7 +3165,8 @@ class TestWarmUpMeetsTheOverlay:
 
         assert _count(_snap(result, 3), "created_views") == 0
         assert _count(_snap(result, 3), "html_calls") == 0
-        assert LOADING in _page_at(result, 4)
+        assert _count(_snap(result, 3), "js_calls") == 0
+        assert LOADING in _shown(result, 4, 2)
         assert result["fetch_log"] == [EDITOR_ID, EDITOR_ID]
         assert _printed(result) == []
 
@@ -3083,7 +3177,7 @@ class TestWarmUpMeetsTheOverlay:
 
         result = _drive(run_lua, tmp_path, steps, config=_render_rift())
 
-        assert _count(_snap(result, 5), "html_calls") == 1
+        assert _count(_snap(result, 5), "js_calls") == 0
         assert _pages(result) == [_page_at(result, 3)]
 
     def test_a_missing_answer_for_another_app_leaves_the_shown_page_alone(
@@ -3096,9 +3190,9 @@ class TestWarmUpMeetsTheOverlay:
 
         assert result["fetch_log"] == [EDITOR_ID]
         assert _count(_snap(result, 5), "undelivered") == 0
-        assert _count(_snap(result, 5), "html_calls") == 1
-        assert "Cannot read" not in _page_at(result, 5)
-        assert "<h1>Browser</h1>" in _page_at(result, 5)
+        assert _count(_snap(result, 5), "js_calls") == 0
+        assert "Cannot read" not in _shown(result, 5, 2)
+        assert "<h1>Browser</h1>" in _shown(result, 5, 2)
 
     def test_a_missing_answer_to_a_refresh_keeps_the_cached_menus_on_the_page(
         self, run_lua: RunLua, tmp_path: Path
@@ -3108,9 +3202,9 @@ class TestWarmUpMeetsTheOverlay:
 
         result = _drive(run_lua, tmp_path, steps, config=_render_rift())
 
-        assert _count(_snap(result, 4), "html_calls") == 1
-        assert SAVE_ROW in _page_at(result, 4)
-        assert "Cannot read" not in _page_at(result, 4)
+        assert _count(_snap(result, 4), "js_calls") == 0
+        assert SAVE_ROW in _shown(result, 4, 2)
+        assert "Cannot read" not in _shown(result, 4, 2)
         assert result["fetch_log"] == [EDITOR_ID]
 
 
@@ -3126,7 +3220,7 @@ class TestWarmUpFailures:
         assert _count(_snap(result, 2), "created_views") == 0
         assert _count(_snap(result, 4), "created_views") == 0
         assert _fetched(result) == [EDITOR_ID] * 3
-        assert "Cannot read the menus: Accessibility is off" in _page_at(result, 5)
+        assert "Cannot read the menus: Accessibility is off" in _shown(result, 5, 2)
         assert not _cache_file(tmp_path).exists()
 
     @pytest.mark.parametrize("route", ["activation", "start"])
@@ -3286,3 +3380,977 @@ class TestWarmUpFetchTimeout:
 
         assert LOADING in _page_at(result, 4)
         assert _count(_snap(result, 4), "fetches") == (2 if restarted else 1)
+
+
+KITTY_ID: Final = "net.kovidgoyal.kitty"
+RIFT_TIMEOUT_SECONDS: Final = 0.5
+KITTY: Final[Doc] = {
+    "bundle_id": KITTY_ID,
+    "name": "kitty",
+    "path": "/Applications/kitty.app",
+    "info": {"CFBundleShortVersionString": "0.4", "CFBundleVersion": "0.4"},
+    "pid": 104,
+}
+GHOST: Final[Doc] = {"name": "Ghost", "pid": 105}
+FIRE_RIFT: Final[Doc] = {"op": "fire_timers", "delay": RIFT_TIMEOUT_SECONDS}
+FIRE_WARM: Final[Doc] = {"op": "fire_timers", "delay": WARM_DELAY_SECONDS}
+SCRIPT_FAILURE: Final = "keys_help: cannot update the overlay: the view is gone"
+TAB_BUTTON: Final = re.compile(
+    r'<button id="tab-(\d+)" class="tab( on)?" onclick="clickTab\(\1\)">'
+    r'(?:<span class="num">\d+</span>)?(.*?)</button>'
+)
+NAV_KEYS: Final = sorted(
+    [("", "left"), ("", "right"), ("", "tab"), ("shift", "tab")]
+    + [("", str(n)) for n in range(1, 10)]
+    + [("", "up"), ("", "down"), ("", "pageup"), ("", "pagedown")]
+)
+
+
+def _running_app(app: Doc, pid: int) -> Doc:
+    return {**app, "pid": pid}
+
+
+PID_EDITOR: Final = _running_app(EDITOR, 101)
+PID_BROWSER: Final = _running_app(BROWSER, 102)
+PID_MAIL: Final = _running_app(MAIL, 103)
+
+
+def _win(app: Doc, title: str = "Window", *, floating: bool = False, focused: bool = False) -> Doc:
+    win: Doc = {
+        "app_name": app.get("name"),
+        "bundle_id": app.get("bundle_id"),
+        "title": title,
+        "is_floating": floating,
+        "is_focused": focused,
+    }
+    if "pid" in app:
+        win["id"] = {"pid": app["pid"], "idx": 0}
+    return win
+
+
+def _workspace(
+    *windows: Doc, display: str = OTHER_UUID, active: bool = True, focused: bool = False
+) -> Doc:
+    listed: list[JsonValue] = [*windows]
+    return {"is_active": active, "is_focused": focused, "display_uuid": display, "windows": listed}
+
+
+def _answer(
+    *workspaces: Doc, code: int = 0, out: str | None = None, index: int | None = None
+) -> Doc:
+    listed: list[JsonValue] = [*workspaces]
+    text = out if out is not None else json.dumps(listed)
+    return {"op": "rift_answer", "code": code, "out": text, "index": index}
+
+
+def _running(*apps: Doc) -> Doc:
+    listed: list[JsonValue] = [*apps]
+    return {"op": "running", "apps": listed}
+
+
+def _press(key: str, *mods: str, repeating: bool = False) -> Doc:
+    listed: list[JsonValue] = [*mods]
+    return {"op": "press", "key": key, "mods": listed, "repeating": repeating}
+
+
+def _click(body: JsonValue) -> Doc:
+    return {"op": "post_message", "body": body}
+
+
+def _tabs(page: str) -> list[tuple[str, bool]]:
+    return [(found[3], found[2] is not None) for found in TAB_BUTTON.finditer(page)]
+
+
+def _labels(page: str) -> list[str]:
+    return [label for label, _ in _tabs(page)]
+
+
+def _selected_label(page: str) -> str:
+    (label,) = (label for label, selected in _tabs(page) if selected)
+    return label
+
+
+def _tasks(result: Doc) -> list[Doc]:
+    return [_doc(task) for task in _items(result["tasks"])]
+
+
+def _lookups(result: Doc, name: str) -> list[JsonValue]:
+    return _items(_doc(result["lookups"])[name])
+
+
+def _nav_keys(result: Doc) -> list[tuple[str, str]]:
+    keys = [
+        (",".join(sorted(_text(mod) for mod in _items(hotkey["mods"]))), _text(hotkey["key"]))
+        for hotkey in (_doc(item) for item in _items(result["hotkeys"]))
+        if hotkey["key"] not in {"/", "escape"}
+    ]
+    return sorted(keys)
+
+
+class TestRiftQuery:
+    def test_the_show_waits_for_rift_then_opens_with_the_tabs_of_its_workspace(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        workspace = _workspace(_win(PID_EDITOR), _win(PID_BROWSER))
+        steps = [START, _front(PID_EDITOR), _running(PID_EDITOR, PID_BROWSER), TOGGLE]
+        steps += [_answer(workspace)]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift(), task="ok")
+
+        waiting = _snap(result, 3)
+        assert waiting["live_views"] == 0
+        assert _count(waiting, "tasks_created") == 1
+        assert _count(waiting, "task_starts") == 1
+        assert _count(waiting, "pending_timers") == 1
+        assert _state(waiting, "escape")["enabled"] is False
+        (task,) = _tasks(result)
+        assert task["path"] == str(tmp_path / ".local/bin/rift-cli")
+        assert task["args"] == ["query", "workspaces"]
+        assert result["timer_delays"] == [RIFT_TIMEOUT_SECONDS]
+        opened = _snap(result, 4)
+        assert opened["live_views"] == 1
+        assert _count(opened, "html_calls") == 1
+        assert _count(opened, "pending_timers") == 0
+        assert _count(opened, "stopped_timers") == 1
+        assert _count(opened, "task_terminations") == 0
+        assert _state(opened, "escape")["enabled"] is True
+        assert _tabs(_page_at(result, 4)) == [
+            ("Rift", False),
+            ("Editor", True),
+            ("Browser", False),
+        ]
+
+    def test_without_hs_task_the_show_opens_at_once_with_the_front_app_only(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        result = _drive(
+            run_lua, tmp_path, [START, _front(PID_EDITOR), TOGGLE], config=_render_rift()
+        )
+
+        assert _snap(result, 2)["live_views"] == 1
+        assert _labels(_page_at(result, 2)) == ["Rift", "Editor"]
+        assert _count(_snap(result, 2), "timers_created") == 0
+
+    def test_the_front_app_is_the_one_focused_when_the_key_was_pressed(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        workspace = _workspace(_win(PID_EDITOR), _win(PID_BROWSER), _win(PID_MAIL))
+        steps = [START, _front(PID_EDITOR), _running(PID_EDITOR, PID_BROWSER, PID_MAIL), TOGGLE]
+        steps += [_front(PID_MAIL), _answer(workspace)]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift(), task="ok")
+
+        assert _selected_label(_page_at(result, 5)) == "Editor"
+        assert _items(result["fetch_log"])[0] == EDITOR_ID
+
+    def test_a_rift_that_does_not_answer_in_half_a_second_opens_with_the_front_app_only(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        steps = [START, _front(PID_EDITOR), TOGGLE, FIRE_RIFT]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift(), task="ok")
+
+        assert _snap(result, 2)["live_views"] == 0
+        timed_out = _snap(result, 3)
+        assert timed_out["live_views"] == 1
+        assert _labels(_page_at(result, 3)) == ["Rift", "Editor"]
+        assert _count(timed_out, "task_terminations") == 1
+        (task,) = _tasks(result)
+        assert task["terminated"] == 1
+        assert result["timer_delays"] == [RIFT_TIMEOUT_SECONDS]
+
+    @pytest.mark.parametrize(
+        ("code", "out"),
+        [
+            (1, json.dumps([_workspace(_win(PID_EDITOR), _win(PID_BROWSER))])),
+            (127, ""),
+            (0, "not json"),
+            (0, "{"),
+            (0, ""),
+            (0, "null"),
+            (0, "[]"),
+            (0, "5"),
+            (0, '"text"'),
+        ],
+        ids=[
+            "non-zero exit",
+            "not found",
+            "bad JSON",
+            "truncated JSON",
+            "no output",
+            "null",
+            "no workspaces",
+            "a number",
+            "a string",
+        ],
+    )
+    def test_an_exit_code_or_an_answer_that_is_no_workspace_list_falls_back_to_the_front_app(
+        self, run_lua: RunLua, tmp_path: Path, code: int, out: str
+    ) -> None:
+        steps = [START, _front(PID_EDITOR), TOGGLE, _answer(code=code, out=out)]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift(), task="ok")
+
+        answered = _snap(result, 3)
+        assert answered["live_views"] == 1
+        assert _labels(_page_at(result, 3)) == ["Rift", "Editor"]
+        assert _count(answered, "stopped_timers") == 1
+        assert _count(answered, "task_terminations") == 0
+        assert _printed(result) == []
+
+    def test_a_late_answer_after_the_timeout_is_ignored(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        late = _workspace(_win(PID_EDITOR), _win(PID_BROWSER))
+        steps = [START, _front(PID_EDITOR), TOGGLE, FIRE_RIFT, _answer(late)]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift(), task="ok")
+
+        after = _snap(result, 4)
+        assert _count(after, "created_views") == 1
+        assert _count(after, "html_calls") == 1
+        assert _count(after, "js_calls") == 0
+        assert after["live_views"] == 1
+        assert _labels(_page_at(result, 4)) == ["Rift", "Editor"]
+
+    def test_the_second_toggle_while_waiting_cancels_the_show_and_a_late_answer_is_ignored(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        workspace = _workspace(_win(PID_EDITOR))
+        steps = [START, _front(PID_EDITOR), TOGGLE, TOGGLE, _answer(workspace), FIRE_RIFT]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift(), task="ok")
+
+        cancelled = _snap(result, 3)
+        assert _count(cancelled, "created_views") == 0
+        assert _count(cancelled, "task_terminations") == 1
+        assert _count(cancelled, "stopped_timers") == 1
+        assert _count(cancelled, "pending_timers") == 0
+        assert _count(_snap(result, 5), "created_views") == 0
+        assert _state(_snap(result, 5), "escape")["enabled"] is False
+
+    def test_a_toggle_after_a_cancel_asks_rift_again(self, run_lua: RunLua, tmp_path: Path) -> None:
+        workspace = _workspace(_win(PID_EDITOR), _win(PID_BROWSER))
+        steps = [START, _front(PID_EDITOR), TOGGLE, TOGGLE, TOGGLE, _answer(workspace, index=2)]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift(), task="ok")
+
+        assert _count(_snap(result, 4), "tasks_created") == 2
+        assert _count(_snap(result, 4), "created_views") == 0
+        assert _count(_snap(result, 5), "created_views") == 1
+        assert _labels(_page_at(result, 5)) == ["Rift", "Editor", "Browser"]
+
+    def test_the_answer_of_a_cancelled_show_does_not_open_the_one_waiting_now(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        stale = _workspace(_win(PID_EDITOR), _win(PID_MAIL))
+        fresh = _workspace(_win(PID_EDITOR), _win(PID_BROWSER))
+        steps = [START, _front(PID_EDITOR), TOGGLE, TOGGLE, TOGGLE]
+        steps += [_answer(stale, index=1), _answer(fresh, index=2)]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift(), task="ok")
+
+        assert _count(_snap(result, 5), "created_views") == 0
+        assert _count(_snap(result, 5), "pending_timers") == 1
+        assert _labels(_page_at(result, 6)) == ["Rift", "Editor", "Browser"]
+
+    def test_stop_while_waiting_cancels_the_show_and_a_late_answer_is_ignored(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        workspace = _workspace(_win(PID_EDITOR))
+        steps = [START, _front(PID_EDITOR), TOGGLE, STOP, _answer(workspace), FIRE_RIFT]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift(), task="ok")
+
+        stopped = _snap(result, 3)
+        assert _count(stopped, "task_terminations") == 1
+        assert _count(stopped, "pending_timers") == 0
+        assert _count(_snap(result, 5), "created_views") == 0
+        assert result["views"] == []
+
+    @pytest.mark.parametrize("mode", ["false", "raise"])
+    def test_a_rift_cli_that_does_not_start_opens_at_once_with_the_front_app_only(
+        self, run_lua: RunLua, tmp_path: Path, mode: str
+    ) -> None:
+        steps = [START, _front(PID_EDITOR), TOGGLE]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift(), task=mode)
+
+        opened = _snap(result, 2)
+        assert opened["live_views"] == 1
+        assert _labels(_page_at(result, 2)) == ["Rift", "Editor"]
+        assert _count(opened, "task_starts") == 1
+        assert _count(opened, "task_terminations") == 0
+        assert _count(opened, "timers_created") == 0
+        assert _printed(result) == []
+
+    def test_a_timer_that_cannot_be_created_opens_at_once_and_ends_the_rift_task(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        steps = [START, _front(PID_EDITOR), _timers_raise(on=True), TOGGLE]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift(), task="ok")
+
+        opened = _snap(result, 3)
+        assert opened["live_views"] == 1
+        assert _labels(_page_at(result, 3)) == ["Rift", "Editor"]
+        assert _count(opened, "task_terminations") == 1
+
+    @pytest.mark.parametrize(
+        ("focused", "uuid_raises", "expected"),
+        [
+            (True, False, ["Rift", "Mail"]),
+            (False, False, ["Rift"]),
+            (True, True, ["Rift"]),
+        ],
+        ids=["window on the other display", "no focused window", "display cannot be read"],
+    )
+    def test_the_workspace_is_the_active_one_on_the_display_of_the_focused_window(
+        self,
+        run_lua: RunLua,
+        tmp_path: Path,
+        expected: list[str],
+        *,
+        focused: bool,
+        uuid_raises: bool,
+    ) -> None:
+        on_main = _workspace(_win(PID_BROWSER), display=MAIN_UUID)
+        on_other = _workspace(_win(PID_MAIL), display=OTHER_UUID)
+        steps = [START, TOGGLE, _answer(on_main, on_other)]
+
+        result = _drive(
+            run_lua,
+            tmp_path,
+            steps,
+            config=_render_rift(),
+            task="ok",
+            focused=focused,
+            uuid_raises=uuid_raises,
+        )
+
+        assert _labels(_page_at(result, 2)) == expected
+        assert _printed(result) == []
+
+    def test_the_warm_up_still_reads_the_front_app_before_the_show_and_the_show_reuses_it(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        steps = [_front(PID_EDITOR), _running(PID_EDITOR), START, FIRE_WARM, TOGGLE]
+        steps += [_answer(_workspace(_win(PID_EDITOR))), _deliver(FILE_TREE)]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift(), task="ok")
+
+        assert _count(_snap(result, 3), "fetches") == 1
+        assert _count(_snap(result, 3), "created_views") == 0
+        assert _count(_snap(result, 4), "tasks_created") == 1
+        assert _count(_snap(result, 5), "created_views") == 1
+        assert LOADING in _shown(result, 5, 2)
+        assert SAVE_ROW in _shown(result, 6, 2)
+        assert _updates(result) == [(2, _shown(result, 6, 2))]
+        assert result["fetch_log"] == [EDITOR_ID]
+        assert _stored(tmp_path) == _record()
+
+
+class TestAppTabs:
+    FIXTURE_APPS = (PID_EDITOR, PID_BROWSER, PID_MAIL)
+
+    def _shown_workspace(self) -> Doc:
+        return _workspace(
+            _win(PID_EDITOR, "one"), _win(PID_BROWSER), _win(PID_MAIL), _win(PID_EDITOR, "two")
+        )
+
+    def _open(self, run_lua: RunLua, home: Path, *after: Doc, workspace: Doc | None = None) -> Doc:
+        steps = [START, _front(PID_EDITOR), _running(*self.FIXTURE_APPS), TOGGLE]
+        steps += [_answer(workspace or self._shown_workspace()), *after]
+        return _drive(run_lua, home, steps, config=_render_rift(), task="ok")
+
+    def test_each_uncached_or_due_app_tab_is_read_once_with_the_handle_of_its_window(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        _seed_record(tmp_path, _record(bundle_id=BROWSER_ID, version="7"))
+        _seed_record(tmp_path, _record(bundle_id=MAIL_ID, version="3", age=REFRESH_SECONDS))
+
+        result = self._open(run_lua, tmp_path)
+
+        assert _labels(_page_at(result, 4)) == ["Rift", "Editor", "Browser", "Mail"]
+        assert result["fetch_log"] == [EDITOR_ID, MAIL_ID]
+        assert result["fetch_pids"] == [101, 103]
+        assert _lookups(result, "pids") == [102, 103]
+        assert _lookups(result, "bundles") == []
+        assert LOADING in _shown(result, 4, 2)
+        assert SAVE_ROW in _shown(result, 4, 3)
+        assert SAVE_ROW in _shown(result, 4, 4)
+        assert _scripts(result) == []
+
+    def test_a_fetch_answer_updates_the_panel_of_its_own_tab_only(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        _seed_record(tmp_path, _record(bundle_id=BROWSER_ID, version="7"))
+        _seed_record(tmp_path, _record(bundle_id=MAIL_ID, version="3", age=REFRESH_SECONDS))
+
+        result = self._open(run_lua, tmp_path, _deliver(FILE_TREE), _deliver(EDITED_TREE))
+
+        assert [tab for tab, _ in _updates(result, 5)] == [2]
+        assert [tab for tab, _ in _updates(result, 6)] == [2, 4]
+        assert SAVE_ROW in _shown(result, 5, 2)
+        assert LOADING not in _shown(result, 5, 2)
+        assert REDO_ROW in _shown(result, 6, 4)
+        assert REDO_ROW not in _shown(result, 6, 3)
+        assert _count(_snap(result, 6), "created_views") == 1
+        assert _count(_snap(result, 6), "html_calls") == 1
+        assert result["fetch_log"] == [EDITOR_ID, MAIL_ID]
+
+    def test_an_answer_after_the_overlay_closed_updates_nothing_but_the_cache(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        result = self._open(run_lua, tmp_path, TOGGLE, _deliver(FILE_TREE, index=1))
+
+        assert _snap(result, 5)["live_views"] == 0
+        assert _scripts(result) == []
+        assert _stored(tmp_path) == _record()
+
+    def test_a_failed_read_is_shown_only_in_a_tab_that_has_no_groups(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        _seed_record(tmp_path, _record(bundle_id=BROWSER_ID, version="7"))
+        _seed_record(tmp_path, _record(bundle_id=MAIL_ID, version="3", age=REFRESH_SECONDS))
+        steps_after = [_deliver(None, index=1), _deliver(None, index=2)]
+
+        result = self._open(run_lua, tmp_path, *steps_after)
+
+        assert result["fetch_log"] == [EDITOR_ID, MAIL_ID]
+        updates = _updates(result)
+        assert [tab for tab, _ in updates] == [2]
+        assert "Cannot read the menus: the app did not answer" in updates[0][1]
+        assert SAVE_ROW in _shown(result, 6, 4)
+        assert "Cannot read" not in _shown(result, 6, 4)
+
+    def test_a_tab_lists_the_windows_of_its_app_with_floating_ones_last_and_marked(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        workspace = _workspace(
+            _win(PID_EDITOR, "<b>float</b>", floating=True), _win(PID_EDITOR, "tiled")
+        )
+
+        result = self._open(run_lua, tmp_path, workspace=workspace)
+
+        assert (
+            '<ul class="windows"><li>tiled</li>'
+            '<li class="floating">[F] &lt;b&gt;float&lt;/b&gt;</li></ul>'
+        ) in _shown(result, 4, 2)
+
+    def test_an_app_tab_with_no_bundle_id_says_so_and_is_not_read(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        workspace = _workspace(_win(GHOST, "ghost window"))
+
+        result = self._open(run_lua, tmp_path, workspace=workspace)
+
+        assert _labels(_page_at(result, 4)) == ["Rift", "Ghost", "Editor"]
+        assert "Ghost has no bundle id, so its menus are not read." in _shown(result, 4, 2)
+        assert "<li>ghost window</li>" in _shown(result, 4, 2)
+        assert result["fetch_log"] == [EDITOR_ID]
+
+    def test_an_app_tab_whose_app_is_not_running_says_so_and_is_not_read(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        workspace = _workspace(_win(PID_MAIL, "inbox"))
+        steps = [START, _front(PID_EDITOR), _running(PID_EDITOR), TOGGLE, _answer(workspace)]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift(), task="ok")
+
+        assert "Cannot read the menus: the app is not running" in _shown(result, 4, 2)
+        assert result["fetch_log"] == [EDITOR_ID]
+        assert _lookups(result, "pids") == [103]
+        assert _lookups(result, "bundles") == [MAIL_ID]
+
+    def test_a_pid_that_now_belongs_to_another_app_falls_back_to_the_bundle_id(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        reused = _running_app(BROWSER, 103)
+        relaunched = _running_app(MAIL, 999)
+        workspace = _workspace(_win(PID_MAIL, "inbox"))
+        steps = [START, _front(PID_EDITOR), _running(PID_EDITOR, reused, relaunched), TOGGLE]
+        steps += [_answer(workspace)]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift(), task="ok")
+
+        assert result["fetch_log"] == [MAIL_ID, EDITOR_ID]
+        assert result["fetch_pids"] == [999, 101]
+        assert _lookups(result, "bundles") == [MAIL_ID]
+        assert LOADING in _shown(result, 4, 2)
+
+    def test_a_lookup_that_raises_makes_the_app_not_running_and_the_overlay_still_opens(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        steps = [START, _front(PID_EDITOR), _running(*self.FIXTURE_APPS)]
+        steps += [_op("lookups_raise", on=True), TOGGLE, _answer(self._shown_workspace())]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift(), task="ok")
+
+        assert _snap(result, 5)["live_views"] == 1
+        assert "Cannot read the menus: the app is not running" in _shown(result, 5, 3)
+        assert "Cannot read the menus: the app is not running" in _shown(result, 5, 4)
+        assert result["fetch_log"] == [EDITOR_ID]
+        assert _printed(result) == []
+
+    def test_the_front_app_with_no_window_on_the_workspace_gets_the_last_tab_and_is_selected(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        workspace = _workspace(_win(PID_BROWSER))
+
+        result = self._open(run_lua, tmp_path, workspace=workspace)
+
+        assert _tabs(_page_at(result, 4)) == [
+            ("Rift", False),
+            ("Browser", False),
+            ("Editor", True),
+        ]
+
+    def test_without_a_front_app_the_app_of_the_focused_window_is_selected(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        workspace = _workspace(_win(PID_BROWSER), _win(PID_MAIL, focused=True))
+        steps = [START, _running(*self.FIXTURE_APPS), TOGGLE, _answer(workspace)]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift(), task="ok")
+
+        assert _tabs(_page_at(result, 3)) == [
+            ("Rift", False),
+            ("Browser", False),
+            ("Mail", True),
+        ]
+
+    def test_the_kitty_tab_shows_kitty_conf_and_reads_no_menus(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        conf = _join(
+            [
+                f"#: Keybindings {EM_DASH} Splits {{{{{{",
+                f"# Cmd+D {EM_DASH} split right",
+                "map cmd+d launch --location=vsplit",
+                "#: }}}",
+            ]
+        )
+        workspace = _workspace(_win(KITTY, "shell"), _win(PID_EDITOR))
+        steps = [START, _front(KITTY), _running(PID_EDITOR, KITTY), TOGGLE, _answer(workspace)]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift(), task="ok", kitty=conf)
+
+        assert _tabs(_page_at(result, 4)) == [("Rift", False), ("kitty", True), ("Editor", False)]
+        panel = _shown(result, 4, 2)
+        assert "<h1>kitty</h1>" in panel
+        assert "<h2>Splits</h2>" in panel
+        assert '<td class="key">Cmd + D</td><td class="action">split right</td>' in panel
+        assert "<li>shell</li>" in panel
+        assert result["fetch_log"] == [EDITOR_ID]
+        assert _lookups(result, "pids") == [101]
+        assert _scripts(result) == []
+
+    def test_the_kitty_tab_of_the_front_app_exists_without_a_workspace(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        conf = "map cmd+d launch\n"
+
+        result = _drive(
+            run_lua,
+            tmp_path,
+            [START, _front(KITTY), TOGGLE],
+            config=_render_rift(),
+            kitty=conf,
+        )
+
+        assert _tabs(_page_at(result, 2)) == [("Rift", False), ("kitty", True)]
+        assert '<td class="key">Cmd + D</td>' in _shown(result, 2, 2)
+        assert result["fetch_log"] == []
+
+    @pytest.mark.parametrize(
+        ("conf", "message"),
+        [
+            (None, "Cannot read {home}/.config/kitty/kitty.conf: "),
+            ("", "kitty.conf has no key maps."),
+            ("# only a comment\nfont_size 12\n", "kitty.conf has no key maps."),
+        ],
+        ids=["missing file", "empty file", "no maps"],
+    )
+    def test_a_kitty_conf_that_is_missing_or_has_no_maps_says_so(
+        self, run_lua: RunLua, tmp_path: Path, conf: str | None, message: str
+    ) -> None:
+        result = _drive(
+            run_lua,
+            tmp_path,
+            [START, _front(KITTY), TOGGLE],
+            config=_render_rift(),
+            kitty=conf,
+        )
+
+        assert message.format(home=tmp_path) in _shown(result, 2, 2)
+        assert _snap(result, 2)["live_views"] == 1
+        assert _printed(result) == []
+
+    def test_kitty_conf_is_parsed_again_only_when_its_modification_time_or_size_changes(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        first, same_size = "map cmd+d new_tab\n", "map cmd+e new_tab\n"
+        longer = "map cmd+e new_tab\nmap cmd+f close_tab\n"
+        steps = [START, _front(KITTY), TOGGLE, TOGGLE, TOGGLE, TOGGLE]
+        steps += [_op("write_kitty", text=same_size), TOGGLE, TOGGLE]
+        steps += [_op("kitty_mtime", value=2), TOGGLE, TOGGLE]
+        steps += [_op("write_kitty", text=longer), TOGGLE]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift(), kitty=first)
+
+        built = {index: _count(_snap(result, index), "kitty_builds") for index in (2, 4, 7, 10, 13)}
+        assert built == {2: 1, 4: 1, 7: 1, 10: 2, 13: 3}
+        assert "Cmd + D" in _shown(result, 4, 2)
+        assert "Cmd + D" in _shown(result, 7, 2)
+        assert "Cmd + E" not in _shown(result, 7, 2)
+        assert "Cmd + E" in _shown(result, 10, 2)
+        assert "Cmd + F" not in _shown(result, 10, 2)
+        assert "Cmd + F" in _shown(result, 13, 2)
+        assert result["fetch_log"] == []
+
+
+class TestNavigationKeys:
+    def _open(self, run_lua: RunLua, home: Path, *after: Doc, usercontent: bool = True) -> Doc:
+        workspace = _workspace(_win(PID_EDITOR), _win(PID_BROWSER), _win(PID_MAIL))
+        steps = [START, _front(PID_EDITOR), _running(PID_EDITOR, PID_BROWSER, PID_MAIL), TOGGLE]
+        steps += [_answer(workspace), *after]
+        return _drive(
+            run_lua, home, steps, config=_render_rift(), task="ok", usercontent=usercontent
+        )
+
+    def test_the_navigation_keys_are_the_arrows_tab_digits_and_scroll_keys(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        result = self._open(run_lua, tmp_path)
+
+        assert _nav_keys(result) == NAV_KEYS
+        assert _count(_snap(result, 4), "nav_total") == len(NAV_KEYS)
+
+    def test_only_the_scroll_keys_repeat_while_held(self, run_lua: RunLua, tmp_path: Path) -> None:
+        result = self._open(run_lua, tmp_path)
+
+        repeating = sorted(
+            _text(hotkey["key"])
+            for hotkey in (_doc(item) for item in _items(result["hotkeys"]))
+            if hotkey["repeats"] is True
+        )
+        assert repeating == ["down", "pagedown", "pageup", "up"]
+
+    def test_the_navigation_keys_are_enabled_only_while_the_overlay_is_open(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        total = len(NAV_KEYS)
+        steps = [START, _front(PID_EDITOR), TOGGLE, ESCAPE, TOGGLE, TOGGLE, TOGGLE, STOP]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        enabled = [_count(_snap(result, index), "nav_enabled") for index in range(len(steps))]
+        assert enabled == [0, 0, total, 0, total, 0, total, 0]
+        stopped = _snap(result, 7)
+        assert _count(stopped, "nav_deleted") == total
+        assert _count(stopped, "nav_total") == total
+
+    def test_a_press_while_the_overlay_is_closed_does_nothing(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        steps = [START, _front(PID_EDITOR), _press("right"), _press("3"), _press("down")]
+        steps += [_press("tab", "shift"), TOGGLE, ESCAPE, _press("right"), _press("1")]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert _scripts(result) == []
+
+    @pytest.mark.parametrize(
+        ("key", "mods", "sequence"),
+        [
+            ("right", [], [3, 4, 1, 2]),
+            ("tab", [], [3, 4, 1, 2]),
+            ("left", [], [1, 4, 3, 2]),
+            ("tab", ["shift"], [1, 4, 3, 2]),
+        ],
+        ids=["right", "tab", "left", "shift+tab"],
+    )
+    def test_the_arrows_and_tab_step_from_the_selected_tab_and_wrap_round(
+        self, run_lua: RunLua, tmp_path: Path, key: str, mods: list[str], sequence: list[int]
+    ) -> None:
+        presses = [_press(key, *mods) for _ in sequence]
+
+        result = self._open(run_lua, tmp_path, *presses)
+
+        assert _scripts(result) == [f"selectTab({tab})" for tab in sequence]
+
+    @pytest.mark.parametrize("digit", range(1, 10))
+    def test_a_digit_selects_that_tab_and_is_ignored_beyond_the_tab_count(
+        self, run_lua: RunLua, tmp_path: Path, digit: int
+    ) -> None:
+        result = self._open(run_lua, tmp_path, _press(str(digit)))
+
+        assert _scripts(result) == ([f"selectTab({digit})"] if digit <= 4 else [])
+
+    def test_a_digit_moves_the_selection_the_arrows_step_from(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        result = self._open(run_lua, tmp_path, _press("4"), _press("right"), _press("9"))
+        result_after = self._open(run_lua, tmp_path, _press("9"), _press("right"))
+
+        assert _scripts(result) == ["selectTab(4)", "selectTab(1)"]
+        assert _scripts(result_after) == ["selectTab(3)"]
+
+    @pytest.mark.parametrize(
+        ("key", "script"),
+        [
+            ("up", "scrollPanel(-1,0)"),
+            ("down", "scrollPanel(1,0)"),
+            ("pageup", "scrollPanel(0,-1)"),
+            ("pagedown", "scrollPanel(0,1)"),
+        ],
+    )
+    def test_the_scroll_keys_scroll_the_panel_and_repeat_while_held(
+        self, run_lua: RunLua, tmp_path: Path, key: str, script: str
+    ) -> None:
+        result = self._open(run_lua, tmp_path, _press(key), _press(key, repeating=True))
+
+        assert _scripts(result) == [script, script]
+
+    @pytest.mark.parametrize("key", ["left", "right", "tab", "1", "9"])
+    def test_a_held_selection_key_does_not_repeat(
+        self, run_lua: RunLua, tmp_path: Path, key: str
+    ) -> None:
+        result = self._open(run_lua, tmp_path, _press(key, repeating=True))
+
+        assert _scripts(result) == []
+
+    def test_a_click_on_a_tab_moves_the_selection_the_keys_step_from(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        steps = [_click(4), _press("right"), _click(2), _press("right")]
+
+        result = self._open(run_lua, tmp_path, *steps)
+
+        assert _scripts(result, 5) == []
+        assert _scripts(result) == ["selectTab(1)", "selectTab(3)"]
+
+    def test_after_a_click_the_left_arrow_steps_back_from_the_clicked_tab(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        result = self._open(run_lua, tmp_path, _click(3), _press("left"))
+
+        assert _scripts(result) == ["selectTab(2)"]
+
+    @pytest.mark.parametrize("body", [0, 5, 99, -1, 2.5, "abc", True], ids=repr)
+    def test_a_click_that_names_no_tab_leaves_the_selection_alone(
+        self, run_lua: RunLua, tmp_path: Path, body: JsonValue
+    ) -> None:
+        result = self._open(run_lua, tmp_path, _click(body), _press("right"))
+
+        assert _scripts(result) == ["selectTab(3)"]
+        assert _printed(result) == []
+
+    def test_a_click_that_is_not_a_table_is_ignored(self, run_lua: RunLua, tmp_path: Path) -> None:
+        result = self._open(
+            run_lua, tmp_path, {"op": "post_message", "body": 4, "as_is": True}, _press("right")
+        )
+
+        assert _scripts(result) == ["selectTab(3)"]
+        assert _printed(result) == []
+
+    def test_a_click_after_the_overlay_closed_is_ignored_and_the_next_show_starts_afresh(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        result = self._open(
+            run_lua, tmp_path, ESCAPE, _click(4), TOGGLE, _answer(), _press("right")
+        )
+
+        assert _printed(result) == []
+        assert _scripts(result) == ["selectTab(1)"]
+
+    def test_the_view_gets_the_handler_the_page_posts_its_clicks_to(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        result = self._open(run_lua, tmp_path)
+
+        assert _view(result)["content"] == "keysHelp"
+        assert "window.webkit.messageHandlers.keysHelp.postMessage(n)" in _page_at(result, 4)
+
+    def test_without_usercontent_the_view_is_plain_and_the_keys_still_work(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        result = self._open(run_lua, tmp_path, _press("right"), usercontent=False)
+
+        assert "content" not in _view(result)
+        assert _snap(result, 4)["live_views"] == 1
+        assert _scripts(result) == ["selectTab(3)"]
+        assert _printed(result) == []
+
+    def test_a_script_that_fails_is_printed_and_not_raised(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        result = self._open(run_lua, tmp_path, _op("js_raises", on=True), _press("right"))
+
+        assert _printed(result) == [SCRIPT_FAILURE]
+        assert _snap(result, 6)["live_views"] == 1
+
+    def test_stop_deletes_every_navigation_key_and_a_restart_binds_a_fresh_set(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        result = self._open(run_lua, tmp_path, STOP, START)
+
+        assert _count(_snap(result, 5), "nav_deleted") == len(NAV_KEYS)
+        assert _count(_snap(result, 6), "nav_total") == 2 * len(NAV_KEYS)
+        assert _count(_snap(result, 6), "nav_enabled") == 0
+        assert _count(_snap(result, 6), "nav_deleted") == len(NAV_KEYS)
+
+
+FINISHED: Final = "didFinishNavigation"
+UNREADABLE: Final = "Cannot read the menus: Accessibility is off"
+FAILING_EDITOR: Final = _app(fetch_error="Accessibility is off")
+
+
+def _navigate(action: str | None = FINISHED, view: int | None = None) -> Doc:
+    return {"op": "navigate", "action": action, "view": view}
+
+
+def _js_calls(result: Doc, snap_index: int) -> int:
+    return _count(_snap(result, snap_index), "js_calls")
+
+
+class TestScriptsWaitForThePageToLoad:
+    def _open_failing(self, run_lua: RunLua, home: Path, *after: Doc) -> Doc:
+        steps = [START, _front(FAILING_EDITOR), TOGGLE, *after]
+        return _drive(run_lua, home, steps, config=_render_rift(), navigation=True)
+
+    def test_a_menu_read_that_fails_before_the_load_updates_the_panel_once_after_it(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        result = self._open_failing(run_lua, tmp_path, _navigate())
+
+        assert _js_calls(result, 2) == 0
+        assert LOADING in _shown(result, 2, 2)
+        assert UNREADABLE not in _shown(result, 2, 2)
+        assert _js_calls(result, 3) == 1
+        ((tab, html),) = _updates(result, 3)
+        assert tab == 2
+        assert UNREADABLE in html
+        assert LOADING not in html
+        assert _printed(result) == []
+
+    @pytest.mark.parametrize(
+        "action",
+        [
+            "didStartProvisionalNavigation",
+            "didCommitNavigation",
+            "didFailNavigation",
+            "didFailProvisionalNavigation",
+            "didReceiveAuthenticationChallenge",
+            "didfinishnavigation",
+            "",
+            None,
+        ],
+        ids=repr,
+    )
+    def test_an_action_other_than_the_finish_does_not_release_the_scripts(
+        self, run_lua: RunLua, tmp_path: Path, action: str | None
+    ) -> None:
+        result = self._open_failing(run_lua, tmp_path, _navigate(action), _navigate())
+
+        assert _js_calls(result, 3) == 0
+        assert _js_calls(result, 4) == 1
+        assert _printed(result) == []
+
+    def test_a_second_finish_does_not_replay_the_scripts(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        result = self._open_failing(run_lua, tmp_path, _navigate(), _navigate(), _navigate())
+
+        assert [_js_calls(result, index) for index in (3, 4, 5)] == [1, 1, 1]
+
+    def test_a_script_sent_before_the_load_runs_after_the_queued_ones_in_order(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        result = self._open_failing(run_lua, tmp_path, _press("right"), _navigate())
+
+        assert _js_calls(result, 3) == 0
+        first, second = _scripts(result)
+        assert first.startswith("setPanel(2,")
+        assert second.startswith("selectTab(")
+        assert _js_calls(result, 4) == 2
+
+    def test_a_script_sent_after_the_load_runs_at_once(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        result = self._open_failing(run_lua, tmp_path, _navigate(), _press("right"))
+
+        assert [_js_calls(result, index) for index in (2, 3, 4)] == [0, 1, 2]
+        assert _scripts(result)[1].startswith("selectTab(")
+
+    def test_a_menu_read_answered_before_the_load_waits_and_after_it_runs_at_once(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        steps = [START, _front(EDITOR), TOGGLE, _deliver(FILE_TREE), _navigate()]
+
+        early = _drive(run_lua, tmp_path / "early", steps, config=_render_rift(), navigation=True)
+        late = _drive(
+            run_lua,
+            tmp_path / "late",
+            [START, _front(EDITOR), TOGGLE, _navigate(), _deliver(FILE_TREE)],
+            config=_render_rift(),
+            navigation=True,
+        )
+
+        assert [_js_calls(early, index) for index in (3, 4)] == [0, 1]
+        assert [_js_calls(late, index) for index in (3, 4)] == [0, 1]
+        assert SAVE_ROW in _shown(early, 4, 2)
+        assert SAVE_ROW in _shown(late, 4, 2)
+
+    def test_a_script_that_fails_when_released_is_printed_and_not_raised(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        result = self._open_failing(run_lua, tmp_path, _op("js_raises", on=True), _navigate())
+
+        assert _printed(result) == [SCRIPT_FAILURE]
+        assert _snap(result, 4)["live_views"] == 1
+
+    def test_a_finish_of_a_view_that_was_hidden_runs_nothing(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        result = self._open_failing(run_lua, tmp_path, ESCAPE, _navigate())
+
+        assert _snap(result, 4)["live_views"] == 0
+        assert _js_calls(result, 4) == 0
+        assert _printed(result) == []
+
+    def test_the_finish_of_a_replaced_view_leaves_the_newer_views_scripts_waiting(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        steps = [ESCAPE, TOGGLE, _navigate(view=0), _navigate(view=1)]
+
+        result = self._open_failing(run_lua, tmp_path, *steps)
+
+        assert _snap(result, 4)["created_views"] == 2
+        assert [_js_calls(result, index) for index in (3, 4, 5, 6)] == [0, 0, 0, 1]
+        assert _scripts(result, view=0) == []
+        assert UNREADABLE in _updates(result, view=1)[0][1]
+
+    def test_hiding_drops_the_queued_scripts_so_they_do_not_reach_the_next_view(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        steps = [ESCAPE, _front(EDITOR), TOGGLE, _navigate(view=1), _navigate(view=0)]
+
+        result = self._open_failing(run_lua, tmp_path, *steps)
+
+        assert result["fetch_log"] == [EDITOR_ID, EDITOR_ID]
+        assert _js_calls(result, 7) == 0
+        assert _scripts(result) == []
+        assert LOADING in _shown(result, 7, 2)
+
+    def test_without_a_navigation_callback_scripts_run_at_once(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        steps = [START, _front(FAILING_EDITOR), TOGGLE, _press("right")]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert [_js_calls(result, index) for index in (2, 3)] == [1, 2]
+        assert UNREADABLE in _shown(result, 2, 2)
+        assert _printed(result) == []

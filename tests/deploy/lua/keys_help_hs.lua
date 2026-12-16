@@ -1,7 +1,16 @@
 -- Driver of tests/deploy/test_keys_help_lua.py: runs modules/keys_help.lua against a fake `hs`.
--- DATA: root, home, clock, glyphs ([[code, text], ...]), main_frame, other_frame, focused, steps.
+-- DATA: root, home, clock, glyphs ([[code, text], ...]), main_frame, other_frame, focused, steps,
+-- and the optional main_uuid, other_uuid, uuid_raises (the display UUIDs, of the focused window's
+-- screen), task_start ("ok" | "false" | "raise": hs.task exists only when it is set, and
+-- :start() behaves so), no_usercontent (hs.webview.usercontent is absent), navigation_callback
+-- (a view has :navigationCallback(); without it the method is absent, as on a build that lacks it).
 -- The fake records what the module asked Hammerspoon to do; every step ends with a snapshot.
--- Application events ("activate" steps) and timers ("fire_timers" steps) happen only when a step says so.
+-- Application events ("activate" steps), timers ("fire_timers" steps), the answer of rift-cli
+-- ("rift_answer"), a click in the page ("post_message"), a key press ("press") and a navigation
+-- event of a view ("navigate": { action, view = 0-based index into the views, default the newest })
+-- happen only when a step says so; a press reaches a hotkey only while it is enabled, as in
+-- Hammerspoon. A navigate step reaches the callback its view registered, even when the view was
+-- deleted since, as WKWebView can still report on a view that was just closed.
 
 package.path = DATA.root .. "/?.lua"
 package.cpath = ""
@@ -154,10 +163,11 @@ local function json_decode(text)
 	return result
 end
 
--- hs.fs: the real file system, except that the config's modification time and the answer of
--- attributes() on it are the test's to set.
+-- hs.fs: the real file system, except that the modification times of the Rift config and of
+-- kitty.conf, and the answer of attributes() on the Rift config, are the test's to set.
 local config_path = DATA.home .. "/.config/rift/config.toml"
-local config_mtime, attributes_mode = 1, "ok"
+local kitty_path = DATA.home .. "/.config/kitty/kitty.conf"
+local config_mtime, kitty_mtime, attributes_mode = 1, 1, "ok"
 
 local function file_mode(path)
 	local file = io.open(path, "r")
@@ -191,7 +201,13 @@ local function attributes(path, key)
 	if mode == nil then
 		return nil, "No such file or directory"
 	end
-	local attrs = { mode = mode, modification = path == config_path and config_mtime or 0 }
+	local modification = 0
+	if path == config_path then
+		modification = config_mtime
+	elseif path == kitty_path then
+		modification = kitty_mtime
+	end
+	local attrs = { mode = mode, modification = modification }
 	if mode == "file" then
 		attrs.size = file_size(path)
 	end
@@ -208,8 +224,15 @@ local function mkdir(path)
 	return nil, "cannot create " .. path
 end
 
-local function new_hotkey(mods, key, callback, enabled)
-	local hotkey = { mods = mods, key = key, callback = callback, enabled = enabled, deleted = false }
+local function new_hotkey(mods, key, callback, enabled, repeat_callback)
+	local hotkey = {
+		mods = mods,
+		key = key,
+		callback = callback,
+		repeat_callback = repeat_callback,
+		enabled = enabled,
+		deleted = false,
+	}
 	function hotkey:enable()
 		self.enabled = true
 		return self
@@ -227,8 +250,48 @@ local function new_hotkey(mods, key, callback, enabled)
 	return hotkey
 end
 
-local function new_view(frame)
-	local view = { frame = frame, deleted = false, shown = false, pages = {} }
+local function modifier_id(mods)
+	local sorted = {}
+	for i, mod in ipairs(mods) do
+		sorted[i] = mod
+	end
+	table.sort(sorted)
+	return table.concat(sorted, "+")
+end
+
+local function find_hotkey(mods, key)
+	for i = #hotkeys, 1, -1 do
+		local hotkey = hotkeys[i]
+		if hotkey.key == key and modifier_id(hotkey.mods) == modifier_id(mods) then
+			return hotkey
+		end
+	end
+	error("no hotkey bound to " .. modifier_id(mods) .. " + " .. key)
+end
+
+-- Every script a view was asked to evaluate, in order: { view = number in `views`, script }.
+local js_log, js_raises = {}, false
+local contents = {}
+
+local function new_content(name)
+	local content = { name = name }
+	function content:setCallback(callback)
+		self.callback = callback
+		return self
+	end
+	contents[#contents + 1] = content
+	return content
+end
+
+local function new_view(frame, _, content)
+	local view = { frame = frame, content = content, deleted = false, shown = false, pages = {} }
+	view.number = #views + 1
+	function view:evaluateJavaScript(script)
+		if js_raises then
+			error("the view is gone", 0)
+		end
+		js_log[#js_log + 1] = { view = self.number, script = script }
+	end
 	function view:windowStyle(style)
 		self.style = style
 		return self
@@ -244,6 +307,12 @@ local function new_view(frame)
 	function view:shadow(on)
 		self.has_shadow = on
 		return self
+	end
+	if DATA.navigation_callback then
+		function view:navigationCallback(callback)
+			self.navigation = callback
+			return self
+		end
 	end
 	function view:html(page)
 		self.page = page
@@ -266,6 +335,8 @@ end
 local fetch_log, pending, infos = {}, {}, {}
 local front_app
 
+local fetch_pids = {}
+
 local function new_app(spec)
 	local app = {}
 	function app:bundleID()
@@ -282,6 +353,7 @@ local function new_app(spec)
 	end
 	function app:getMenuItems(callback)
 		fetch_log[#fetch_log + 1] = spec.bundle_id
+		fetch_pids[#fetch_pids + 1] = spec.pid or 0
 		if spec.fetch_error ~= nil then
 			error(spec.fetch_error, 0)
 		end
@@ -335,10 +407,11 @@ local function new_timer(delay, callback)
 	return timer
 end
 
-local function fire_timers()
+-- Fires the pending timers, or only those with `delay` when it is given.
+local function fire_timers(delay)
 	local due = {}
 	for _, timer in ipairs(timers) do
-		if not timer.stopped and not timer.fired then
+		if not timer.stopped and not timer.fired and (delay == nil or timer.delay == delay) then
 			due[#due + 1] = timer
 		end
 	end
@@ -362,23 +435,106 @@ local main_screen = {
 	frame = function()
 		return DATA.main_frame
 	end,
+	getUUID = function()
+		return DATA.main_uuid
+	end,
 }
 local other_screen = {
 	frame = function()
 		return DATA.other_frame
 	end,
+	getUUID = function()
+		if DATA.uuid_raises then
+			error("the display is gone", 0)
+		end
+		return DATA.other_uuid
+	end,
 }
+
+-- hs.task: :start() parks the callback until a "rift_answer" step; an answered task is no longer running.
+local tasks, task_mode = {}, DATA.task_start
+
+local function new_task(path, callback, args)
+	local task = { path = path, callback = callback, args = args, running = false, starts = 0, terminated = 0 }
+	function task:start()
+		self.starts = self.starts + 1
+		if task_mode == "raise" then
+			error("cannot spawn rift-cli", 0)
+		elseif task_mode == "false" then
+			return nil
+		end
+		self.running = true
+		return self
+	end
+	function task:isRunning()
+		return self.running
+	end
+	function task:terminate()
+		self.terminated = self.terminated + 1
+		self.running = false
+	end
+	tasks[#tasks + 1] = task
+	return task
+end
+
+local function rift_answer(step)
+	local index = step.index
+	if index == nil then
+		for i, task in ipairs(tasks) do
+			if not task.answered then
+				index = i
+				break
+			end
+		end
+	end
+	local task = assert(tasks[index], "no task to answer")
+	task.answered = true
+	task.running = false
+	task.callback(step.code, step.out or "", "")
+end
+
+-- The apps hs.application can find by pid or bundle id; the frontmost one is separate.
+local running_apps, lookups_raise = {}, false
+local lookups = { pids = {}, bundles = {} }
+
+local function application_for_pid(pid)
+	lookups.pids[#lookups.pids + 1] = pid
+	if lookups_raise then
+		error("the lookup failed", 0)
+	end
+	for _, spec in ipairs(running_apps) do
+		if spec.pid == pid then
+			return new_app(spec)
+		end
+	end
+	return nil
+end
+
+local function applications_for_bundle_id(bundle_id)
+	lookups.bundles[#lookups.bundles + 1] = bundle_id
+	if lookups_raise then
+		error("the lookup failed", 0)
+	end
+	local found = {}
+	for _, spec in ipairs(running_apps) do
+		if spec.bundle_id == bundle_id then
+			found[#found + 1] = new_app(spec)
+		end
+	end
+	return found
+end
 
 hs = {
 	hotkey = {
-		new = function(mods, key, callback)
-			return new_hotkey(mods, key, callback, false)
+		new = function(mods, key, callback, _, repeat_callback)
+			return new_hotkey(mods, key, callback, false, repeat_callback)
 		end,
-		bind = function(mods, key, callback)
-			return new_hotkey(mods, key, callback, true)
+		bind = function(mods, key, callback, _, repeat_callback)
+			return new_hotkey(mods, key, callback, true, repeat_callback)
 		end,
 	},
-	webview = { new = new_view },
+	webview = { new = new_view, usercontent = (not DATA.no_usercontent) and { new = new_content } or nil },
+	task = DATA.task_start ~= nil and { new = new_task } or nil,
 	window = {
 		focusedWindow = function()
 			if DATA.focused then
@@ -418,8 +574,15 @@ hs = {
 			return front_app
 		end,
 		infoForBundlePath = function(path)
+			for _, spec in ipairs(running_apps) do
+				if spec.path == path and spec.info ~= nil then
+					return spec.info
+				end
+			end
 			return infos[path]
 		end,
+		applicationForPID = application_for_pid,
+		applicationsForBundleID = applications_for_bundle_id,
 		menuGlyphs = glyph_table(DATA.glyphs or {}),
 		watcher = {
 			new = new_watcher,
@@ -434,11 +597,11 @@ hs = {
 	json = { encode = encode, decode = json_decode },
 }
 
-local build_calls = 0
+local build_calls, kitty_builds = 0, 0
 local keys_help
 
 local function load_modules()
-	for _, name in ipairs({ "keys_help", "keys_help_menus", "keys_help_model" }) do
+	for _, name in ipairs({ "keys_help", "keys_help_menus", "keys_help_model", "keys_help_kitty", "keys_help_tabs" }) do
 		package.loaded["modules." .. name] = nil
 	end
 	local model = require("modules.keys_help_model")
@@ -446,6 +609,12 @@ local function load_modules()
 	model.build = function(...)
 		build_calls = build_calls + 1
 		return real_build(...)
+	end
+	local kitty = require("modules.keys_help_kitty")
+	local real_kitty_build = kitty.build
+	kitty.build = function(...)
+		kitty_builds = kitty_builds + 1
+		return real_kitty_build(...)
 	end
 	keys_help = require("modules.keys_help")
 end
@@ -473,6 +642,22 @@ local function snapshot()
 		end
 	end
 	local pending_timers, stopped_timers, running_watchers, starts, stops = 0, 0, 0, 0, 0
+	local task_starts, task_terminations = 0, 0
+	for _, task in ipairs(tasks) do
+		task_starts, task_terminations = task_starts + task.starts, task_terminations + task.terminated
+	end
+	local nav_total, nav_enabled, nav_deleted = 0, 0, 0
+	for _, hotkey in ipairs(hotkeys) do
+		if hotkey.key ~= "/" and hotkey.key ~= "escape" then
+			nav_total = nav_total + 1
+			if hotkey.enabled then
+				nav_enabled = nav_enabled + 1
+			end
+			if hotkey.deleted then
+				nav_deleted = nav_deleted + 1
+			end
+		end
+	end
 	for _, timer in ipairs(timers) do
 		if timer.stopped then
 			stopped_timers = stopped_timers + 1
@@ -497,6 +682,14 @@ local function snapshot()
 		live_views = live,
 		created_views = #views,
 		html_calls = html_calls,
+		js_calls = #js_log,
+		tasks_created = #tasks,
+		task_starts = task_starts,
+		task_terminations = task_terminations,
+		kitty_builds = kitty_builds,
+		nav_total = nav_total,
+		nav_enabled = nav_enabled,
+		nav_deleted = nav_deleted,
 		fetches = #fetch_log,
 		undelivered = undelivered,
 		build_calls = build_calls,
@@ -568,7 +761,39 @@ for _, step in ipairs(DATA.steps) do
 	elseif op == "timers_raise" then
 		timers_raise = step.on
 	elseif op == "fire_timers" then
-		fire_timers()
+		fire_timers(step.delay)
+	elseif op == "write_kitty" then
+		local file = assert(io.open(kitty_path, "w"))
+		file:write(step.text)
+		file:close()
+	elseif op == "kitty_mtime" then
+		kitty_mtime = step.value
+	elseif op == "task_mode" then
+		task_mode = step.mode
+	elseif op == "rift_answer" then
+		rift_answer(step)
+	elseif op == "post_message" then
+		local content = assert(contents[#contents], "no usercontent was created")
+		content.callback(step.as_is and step.body or { body = step.body })
+	elseif op == "press" then
+		local hotkey = find_hotkey(step.mods or {}, step.key)
+		local callback = hotkey.callback
+		if step.repeating then
+			callback = hotkey.repeat_callback
+		end
+		if hotkey.enabled and not hotkey.deleted and callback ~= nil then
+			callback()
+		end
+	elseif op == "navigate" then
+		local view = assert(views[(step.view or #views - 1) + 1], "no view to navigate")
+		assert(view.navigation, "the view has no navigation callback")
+		view.navigation(step.action)
+	elseif op == "running" then
+		running_apps = step.apps or {}
+	elseif op == "lookups_raise" then
+		lookups_raise = step.on
+	elseif op == "js_raises" then
+		js_raises = step.on
 	elseif op == "deliver" then
 		deliver(step)
 	elseif op == "advance" then
@@ -600,6 +825,7 @@ for i, view in ipairs(views) do
 		page = view.page,
 		pages = view.pages,
 		shown = view.shown,
+		content = view.content ~= nil and view.content.name or nil,
 		deleted = view.deleted,
 	}
 end
@@ -609,7 +835,12 @@ for i, hotkey in ipairs(hotkeys) do
 		key = hotkey.key,
 		enabled = hotkey.enabled,
 		deleted = hotkey.deleted,
+		repeats = hotkey.repeat_callback ~= nil,
 	}
+end
+local tasks_out = {}
+for i, task in ipairs(tasks) do
+	tasks_out[i] = { path = task.path, args = task.args, starts = task.starts, terminated = task.terminated }
 end
 local timer_delays = {}
 for i, timer in ipairs(timers) do
@@ -622,6 +853,10 @@ io.write(encode({
 	hotkeys = hotkeys_out,
 	printed = printed,
 	fetch_log = fetch_log,
+	fetch_pids = fetch_pids,
+	js_log = js_log,
+	tasks = tasks_out,
+	lookups = lookups,
 	renames = renames,
 	timer_delays = timer_delays,
 }))

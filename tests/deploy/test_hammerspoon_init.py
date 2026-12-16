@@ -97,7 +97,7 @@ local events, errors, stops = {}, {}, {}
 local function log(event) events[#events + 1] = event end
 
 local modes = DATA.modes
-for _, name in ipairs({ "input_source", "hyper", "bar" }) do
+for _, name in ipairs({ "input_source", "keys_help", "hyper", "bar" }) do
   local mode = modes[name] or "ok"
   if mode ~= "missing" then
     package.preload["modules." .. name] = function()
@@ -276,6 +276,8 @@ class TestMain:
         assert _events(result) == [
             "require:input_source",
             "start:input_source",
+            "require:keys_help",
+            "start:keys_help",
             "require:bar",
             "start:bar",
         ]
@@ -310,6 +312,69 @@ class TestMain:
         assert result["shutdown_is_nil"] is True
         assert len(_errors(result)) == 1
         assert "modules.bar" in _errors(result)[0]
+
+    def test_keys_help_starts_between_the_input_source_and_the_bar(self, run_lua: RunLua) -> None:
+        starts = [event for event in _events(_start(run_lua)) if event.startswith("start:")]
+
+        assert starts == ["start:input_source", "start:keys_help", "start:bar"]
+
+    @pytest.mark.parametrize("failure", MAIN_FAILURES)
+    def test_a_failing_keys_help_does_not_stop_the_other_modules(
+        self, run_lua: RunLua, failure: str
+    ) -> None:
+        result = _start(run_lua, {"keys_help": failure})
+
+        assert "start:input_source" in _events(result)
+        assert "start:bar" in _events(result)
+        assert result["shutdown_is_bar_stop"] is True
+        assert len(_errors(result)) == 1
+        assert "modules.keys_help" in _errors(result)[0]
+
+    @pytest.mark.parametrize("failure", MAIN_FAILURES)
+    @pytest.mark.parametrize("module", ["input_source", "bar"])
+    def test_a_failing_neighbour_does_not_stop_keys_help(
+        self, run_lua: RunLua, module: str, failure: str
+    ) -> None:
+        result = _start(run_lua, {module: failure})
+
+        assert "start:keys_help" in _events(result)
+        assert len(_errors(result)) == 1
+        assert f"modules.{module}" in _errors(result)[0]
+
+    @pytest.mark.parametrize(
+        ("failure", "message"),
+        [
+            ("require_error", "boom in keys_help require"),
+            ("start_error", "boom in keys_help start"),
+        ],
+    )
+    def test_a_keys_help_failure_is_shown_once_with_its_cause_and_a_traceback(
+        self, run_lua: RunLua, failure: str, message: str
+    ) -> None:
+        result = _start(run_lua, {"keys_help": failure})
+
+        (shown,) = _errors(result)
+        assert shown.startswith("modules.main: modules.keys_help failed to start: ")
+        assert message in shown
+        assert "stack traceback" in shown
+
+    def test_a_keys_help_module_missing_while_a_deploy_is_still_copying_is_shown_not_raised(
+        self, run_lua: RunLua
+    ) -> None:
+        result = _start(run_lua, {"keys_help": "missing"})
+
+        (shown,) = _errors(result)
+        assert "modules.keys_help" in shown
+        assert "not found" in shown
+        assert "start:bar" in _events(result)
+
+    def test_every_module_failing_shows_one_error_each(self, run_lua: RunLua) -> None:
+        failing = dict.fromkeys(["input_source", "keys_help", "bar"], "start_error")
+
+        result = _start(run_lua, failing)
+
+        assert len(_errors(result)) == 3
+        assert result["shutdown_is_nil"] is True
 
     @pytest.mark.parametrize(
         ("failure", "message"),

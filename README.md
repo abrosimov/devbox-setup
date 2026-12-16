@@ -159,6 +159,8 @@ manager, installed and run by
   otherwise put it in troubleshoot mode. A running Rift
   is reloaded after a change; if it rejects the file, the previous one
   (`config.toml.prev`) is put back and the run fails.
+- **Key help.** Super+Shift+/ opens a Hammerspoon overlay listing the bindings
+  read from the deployed `config.toml` at that moment; Escape closes it.
 - **First start** takes two runs and one manual step, because Rift needs two
   things the playbook cannot give it in a running session:
   1. Run the playbook. It stores "Displays have separate Spaces" (Rift refuses

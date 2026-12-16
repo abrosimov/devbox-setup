@@ -4,7 +4,7 @@
 // execution and verification bodies with the real task, keeping the shape:
 // plan (pure, tested) -> print plan -> execute unless -dry-run -> verify.
 // Add ai/tools/<area>/<slug>/tool.json, then regenerate ai/tools/index.json
-// with `ai-tools index`.
+// with `ergaleia agent-tools index`.
 //
 // Run:  go run ./ai/tools/<area>/<slug> [-dry-run] -file PATH
 // Test: go test ./ai/tools/<area>/<slug>

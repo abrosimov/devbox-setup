@@ -134,12 +134,13 @@ Layout:
   date. Record what it found in the manifest's `finding`.
 - Each tool directory holds the code, its test when it has logic, and `tool.json`. Directory names
   are lowercase kebab-case.
-- `ai/tools/index.json` is the catalogue. `ai-tools index` generates it from the manifests; never
-  edit it by hand. Run `ai-tools index` and `ai-tools check` in the same change that adds or alters
-  a tool; CI runs `ai-tools check` and each tool's `test` through `ai-tools test`.
-- Run `ai-tools` from the repository root as
-  `go run github.com/abrosimov/mechane/ai-tools@<version> <index|check|test>`; a release tag
-  `ai-tools/vX.Y.Z` is written `@vX.Y.Z`.
+- `ai/tools/index.json` is the catalogue. `ergaleia agent-tools index` generates it from the
+  manifests; never edit it by hand. Run `ergaleia agent-tools index` and `ergaleia agent-tools check`
+  in the same change that adds or alters a tool; CI runs `ergaleia agent-tools check` and each tool's
+  `test` through `ergaleia agent-tools test`.
+- Run it from the repository root as
+  `go run github.com/abrosimov/ergaleia@<version> agent-tools <index|check|test>`, where
+  `<version>` is a release tag `vX.Y.Z` or `latest`.
 - Promotion — a probe that turns out reusable, or a tool rewritten — is a new directory whose
   manifest lists the old slug in `supersedes`, and the old manifest's `status` becomes
   `STATUS_SUPERSEDED`. Never move or delete the old directory.
@@ -177,7 +178,7 @@ be unit-tested the same way.
 No other language is mandated: use one the repository's own toolchain already builds, lints and
 tests, and declare it in `language`. The scripts are code: the repository's linters, type checker and
 test targets cover `ai/tools/` like any other source; when they do not reach it yet, wire it in (the
-lint and type-check paths, `ai-tools check` and `ai-tools test` in CI) in the same change that adds
+lint and type-check paths, `ergaleia agent-tools check` and `ergaleia agent-tools test` in CI) in the same change that adds
 the first tool. Typical choices, as examples:
 
 | Repository root has | Typical language | Files | `run` | `test` |
@@ -195,7 +196,7 @@ Script conventions:
 - **`--dry-run`** — prints the plan and exits without side effects.
 - **Prints what it will do** before doing it.
 - **Ends with a verification result** (`VERIFY OK` / `VERIFY FAILED`) and a non-zero exit on failure.
-- **Tested when it has logic** — branches, parsing, loops, API calls. `ai-tools check` also requires
+- **Tested when it has logic** — branches, parsing, loops, API calls. `ergaleia agent-tools check` also requires
   a `test` on every reusable or shared tool; only a probe, whose `finding` records the answer, or a
   superseded tool may go without one.
 

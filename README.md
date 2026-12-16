@@ -159,13 +159,23 @@ manager, installed and run by
   otherwise put it in troubleshoot mode. A running Rift
   is reloaded after a change; if it rejects the file, the previous one
   (`config.toml.prev`) is put back and the run fails.
-- **Key help.** Super+/ opens a Hammerspoon overlay listing the bindings of the
-  deployed `config.toml` and the menu shortcuts of the frontmost app, grouped
-  by menu; Escape closes it. The Rift part is rebuilt when the file changes.
-  An app's menus are read in the background and cached per app version, in
-  memory and under `~/.local/state/hammerspoon/keys-help/`, and warmed shortly
-  after an app is activated, so a show is usually immediate; one that finds
-  no cache says they are loading and fills them in.
+- **Key help.** Super+/ opens a Hammerspoon overlay with tabs. Tab 1 lists the
+  bindings of the deployed `config.toml`. Then comes one tab per app with a
+  window on the current workspace (the active workspace on the display of the
+  focused window, from `rift-cli query workspaces`), in Rift's window order
+  with floating windows last. An app tab lists the app's windows there, with
+  `[F]` on floating ones as in the bottom bar, above its menu shortcuts grouped
+  by menu; kitty's tab shows the `map` lines of `kitty.conf` instead, grouped by
+  its `#:` headings. The tab of the focused window's app opens first. If Rift
+  does not answer within half a second, the frontmost app is the only app tab.
+  While the overlay is open, ← / → and Tab / Shift+Tab switch tabs (wrapping
+  round), 1–9 pick a tab, ↑ / ↓ and PgUp / PgDn scroll it, a click on a tab
+  selects it, and Escape or Super+/ closes it. The Rift and kitty parts are
+  rebuilt when their file changes. An app's menus are read in the background
+  and cached per app version, in memory and under
+  `~/.local/state/hammerspoon/keys-help/`, and warmed shortly after an app is
+  activated, so a show is usually immediate; a tab that finds no cache says
+  they are loading and fills them in when they arrive.
 - **First start** takes two runs and one manual step, because Rift needs two
   things the playbook cannot give it in a running session:
   1. Run the playbook. It stores "Displays have separate Spaces" (Rift refuses

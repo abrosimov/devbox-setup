@@ -23,6 +23,9 @@ local C = {
 	warn = "#ff9e3b", -- roninYellow
 }
 
+-- The same colours for the other parts of the help (the tab bar).
+M.COLOURS = C
+
 -- The font the SketchyBar bars use (devbox_sketchybar_font).
 M.FONT = "MesloLGS Nerd Font Mono"
 
@@ -874,11 +877,13 @@ local STYLE = table.concat({
 })
 
 -- A complete document around `body`, which must already be escaped HTML.
-function M.page(title, body)
+-- `extra_style`, when given, is CSS appended to the shared style.
+function M.page(title, body, extra_style)
 	return '<!DOCTYPE html>\n<html><head><meta charset="utf-8"><title>'
 		.. M.escape(title)
 		.. "</title><style>"
 		.. STYLE
+		.. (type(extra_style) == "string" and extra_style or "")
 		.. "</style></head><body>"
 		.. body
 		.. "</body></html>\n"

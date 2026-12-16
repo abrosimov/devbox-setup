@@ -1,15 +1,26 @@
--- The keys help: Super+/ shows, in one overlay, the bindings of the deployed
--- ~/.config/rift/config.toml and the menu shortcuts of the app that was
--- frontmost when the keys were pressed; Escape or the same keys close it.
+-- The keys help: Super+/ shows an overlay with one tab for the bindings of the
+-- deployed ~/.config/rift/config.toml and one tab per app with a window on the
+-- current workspace (the active workspace on the display of the focused
+-- window), in Rift's window order with floating windows last. An app tab lists
+-- the app's windows there and its menu shortcuts; kitty's tab shows the maps of
+-- ~/.config/kitty/kitty.conf instead, since that config clears every default.
+-- The tab of the focused window's app is selected first. While the overlay is
+-- open, ← / → and Tab / Shift+Tab switch tabs, 1–9 pick one, ↑ / ↓ and
+-- PgUp / PgDn scroll it, and Escape or the same Super+/ close it.
 --
--- Both parts are cached, because reading them is the slow part of a show.
--- The Rift part is rebuilt only when the config's modification time or size
--- changes. An app's menus are read with the asynchronous getMenuItems (an
+-- The workspace comes from `rift-cli query workspaces`, run asynchronously;
+-- the overlay opens when it answers, or after RIFT_TIMEOUT_SECONDS with the
+-- frontmost app as the only app tab.
+--
+-- Every part is cached, because reading them is the slow part of a show. The
+-- Rift and kitty parts are rebuilt only when their file's modification time or
+-- size changes. An app's menus are read with the asynchronous getMenuItems (an
 -- Accessibility walk of the whole menu bar) and kept per bundle id and
 -- version, in memory and as JSON under ~/.local/state/hammerspoon/keys-help/,
 -- so that a reload does not lose them. A show renders from the cache at once;
--- without one it says the menus are loading and fills them in when they
--- arrive. A cached app is read again in the background at most every
+-- a tab without one says the menus are loading, and its panel alone is filled
+-- in when they arrive, without reloading the page, so the selected tab and the
+-- scroll survive. A cached app is read again in the background at most every
 -- REFRESH_SECONDS, so menus that change while it runs catch up.
 --
 -- The cache is also warmed before the first show: WARM_DELAY_SECONDS after an
@@ -20,11 +31,15 @@
 
 local model = require("modules.keys_help_model")
 local menus = require("modules.keys_help_menus")
+local kitty = require("modules.keys_help_kitty")
+local tabs = require("modules.keys_help_tabs")
 
 local M = {}
 
 local HOME = os.getenv("HOME")
 local CONFIG = HOME .. "/.config/rift/config.toml"
+local KITTY_CONFIG = HOME .. "/.config/kitty/kitty.conf"
+local RIFT_CLI = HOME .. "/.local/bin/rift-cli"
 local CACHE_DIR = HOME .. "/.local/state/hammerspoon/keys-help"
 local TOGGLE_KEY = "/"
 local WIDTH, HEIGHT = 0.7, 0.8
@@ -33,6 +48,9 @@ local REFRESH_SECONDS = 600
 -- walk hung) no longer blocks a new one.
 local FETCH_TIMEOUT_SECONDS = 30
 local WARM_DELAY_SECONDS = 1.5
+-- Rift answers a query in milliseconds; one that has not answered by then is
+-- not running, and the overlay opens without it.
+local RIFT_TIMEOUT_SECONDS = 0.5
 -- Its menus are the overlay's own, never the ones the help is asked about.
 local HAMMERSPOON_BUNDLE_ID = "org.hammerspoon.Hammerspoon"
 
@@ -41,14 +59,17 @@ local HAMMERSPOON_BUNDLE_ID = "org.hammerspoon.Hammerspoon"
 -- (devbox_rift_super).
 local FALLBACK_SUPER = { "ctrl", "alt" }
 
-local view, toggle_hotkey, escape_hotkey
+local view, view_content, toggle_hotkey, escape_hotkey
+-- The tab and scroll keys, enabled only while the overlay is visible.
+local nav_hotkeys = {}
 -- The application watcher, and the one warm-up waiting for its delay.
 local app_watcher, warm_timer
--- The app the open view shows: { bundle_id, name, version }, or nil; and its
--- groups, nil while the view shows a message instead.
-local shown_app, shown_groups
--- The Rift part: { modification, size, body }.
-local rift_cache
+-- The open view's tabs: { tabs, selected, by_bundle = { bundle id -> tab
+-- index }, groups = { tab index -> the menu groups its panel shows, nil while
+-- it shows a message } }, or nil.
+local shown
+-- The show waiting for Rift's answer: { front, display, frame, task, timer }.
+local opening
 -- bundle id -> cache record (see keys_help_menus.record).
 local app_cache = {}
 -- bundle id -> the start time of the read in flight; a fresh table each time,
@@ -69,7 +90,30 @@ local function read_file(path)
 	return content
 end
 
-local function build_rift_body()
+-- A value built from the file at `path`, rebuilt only when the file's
+-- modification time or size changed. Without file attributes (no file, or no
+-- hs.fs) nothing is cached, so the error it shows goes away as soon as the
+-- file is back.
+local function file_cache(path, build)
+	local cache
+	return function()
+		local ok, attrs = pcall(function()
+			return hs.fs.attributes(path)
+		end)
+		if not ok or type(attrs) ~= "table" or attrs.mode ~= "file" then
+			cache = nil
+			return build()
+		end
+		if cache ~= nil and cache.modification == attrs.modification and cache.size == attrs.size then
+			return cache.value
+		end
+		cache = { modification = attrs.modification, size = attrs.size, value = build() }
+		return cache.value
+	end
+end
+
+-- The Rift tab's panel.
+local rift_body = file_cache(CONFIG, function()
 	local text, err = read_file(CONFIG)
 	if text == nil then
 		return model.body(model.error_model("Cannot read the Rift config: " .. tostring(err)))
@@ -81,25 +125,16 @@ local function build_rift_body()
 		return model.body(model.error_model("Cannot show the keys of " .. CONFIG .. ": " .. tostring(result)))
 	end
 	return result
-end
+end)
 
--- The Rift part, rebuilt only when the config changed. Without file
--- attributes (no file, or no hs.fs) nothing is cached, so the error it shows
--- goes away as soon as the file is back.
-local function rift_body()
-	local ok, attrs = pcall(function()
-		return hs.fs.attributes(CONFIG)
-	end)
-	if not ok or type(attrs) ~= "table" or attrs.mode ~= "file" then
-		rift_cache = nil
-		return build_rift_body()
+-- kitty's maps: { groups } or { groups = {}, error } (keys_help_kitty.build).
+local kitty_model = file_cache(KITTY_CONFIG, function()
+	local text, err = read_file(KITTY_CONFIG)
+	if text == nil then
+		return { groups = {}, error = "Cannot read " .. KITTY_CONFIG .. ": " .. tostring(err) }
 	end
-	if rift_cache ~= nil and rift_cache.modification == attrs.modification and rift_cache.size == attrs.size then
-		return rift_cache.body
-	end
-	rift_cache = { modification = attrs.modification, size = attrs.size, body = build_rift_body() }
-	return rift_cache.body
-end
+	return kitty.build(text)
+end)
 
 -- Disk cache -------------------------------------------------------------------
 
@@ -172,20 +207,49 @@ local function cached(app)
 	return record
 end
 
--- The page ---------------------------------------------------------------------
+-- The open view ----------------------------------------------------------------
 
-local function page(section)
-	return model.page("Keys", rift_body() .. menus.html(section))
+local function run_js(script)
+	if view == nil then
+		return
+	end
+	local ok, err = pcall(function()
+		view:evaluateJavaScript(script)
+	end)
+	if not ok then
+		print("keys_help: cannot update the overlay: " .. tostring(err))
+	end
 end
 
+-- The HTML of an app tab's panel: the tab's name and windows around `section`
+-- ({ groups } or { message }).
+local function app_panel(tab, section)
+	local full = {}
+	for key, value in pairs(section) do
+		full[key] = value
+	end
+	full.app = tab.name
+	full.windows = tab.windows
+	return menus.html(full)
+end
+
+-- The index of the open view's tab for the app, or nil.
 local function showing(app)
-	return view ~= nil and shown_app ~= nil and shown_app.bundle_id == app.bundle_id
+	if view == nil or shown == nil then
+		return nil
+	end
+	return shown.by_bundle[app.bundle_id]
+end
+
+local function set_panel(index, section)
+	run_js(tabs.set_panel_js(index, app_panel(shown.tabs[index], section)))
 end
 
 -- Reads the app's menus in the background and caches them. The open view is
--- updated only while it still shows this app: with the menus when they differ
--- from the groups it shows, so a refresh that finds nothing new leaves the
--- page and its scroll alone; with the failure only when it shows no groups.
+-- updated only while it has a tab for this app, and only that tab's panel:
+-- with the menus when they differ from the groups it shows, so a refresh that
+-- finds nothing new leaves the panel and its scroll alone; with the failure
+-- only when it shows no groups.
 local function fetch(app, handle)
 	local now = os.time()
 	local running = fetching[app.bundle_id]
@@ -200,9 +264,10 @@ local function fetch(app, handle)
 		end
 	end
 	local function fail(reason)
-		-- A newer read in flight still answers for the page.
-		if showing(app) and shown_groups == nil and fetching[app.bundle_id] == nil then
-			view:html(page(menus.failed(app.name, reason)))
+		-- A newer read in flight still answers for the panel.
+		local index = showing(app)
+		if index ~= nil and shown.groups[index] == nil and fetching[app.bundle_id] == nil then
+			set_panel(index, menus.failed(nil, reason))
 		end
 	end
 	local function done(tree)
@@ -215,9 +280,10 @@ local function fetch(app, handle)
 		local record = menus.record(app.bundle_id, app.version, app.name, groups, os.time())
 		app_cache[app.bundle_id] = record
 		write_record(record)
-		if showing(app) and not menus.same_groups(shown_groups, groups) then
-			shown_groups = groups
-			view:html(page({ app = app.name, groups = groups }))
+		local index = showing(app)
+		if index ~= nil and not menus.same_groups(shown.groups[index], groups) then
+			shown.groups[index] = groups
+			set_panel(index, { groups = groups })
 		end
 	end
 	local ok, err = pcall(function()
@@ -247,20 +313,6 @@ local function describe(handle)
 		app.version = menus.version(hs.application.infoForBundlePath(path))
 	end
 	return app
-end
-
--- The frontmost app as { bundle_id, name, version } and its hs.application,
--- or nil and the reason.
-local function frontmost()
-	local handle = hs.application.frontmostApplication()
-	if handle == nil then
-		return nil, "No app is frontmost."
-	end
-	local app, name = describe(handle)
-	if app == nil then
-		return nil, (name or "The frontmost app") .. " has no bundle id, so its menus are not read."
-	end
-	return app, handle
 end
 
 -- Warm-up ----------------------------------------------------------------------
@@ -315,23 +367,129 @@ local function on_application_event(_, event, handle)
 	end
 end
 
--- The app part to show now: the section, the app, and, when its menus must be
--- read (missing from the cache, or due for a refresh), its hs.application.
-local function app_section()
-	local app, handle = frontmost()
+-- Tabs -------------------------------------------------------------------------
+
+local function no_bundle_id(name)
+	return { message = (name or "The app") .. " has no bundle id, so its menus are not read." }
+end
+
+-- The running app of a tab: the frontmost one when it is that app, else the
+-- one with the window's pid, else any with the bundle id.
+local function tab_handle(tab, front)
+	if front ~= nil and front.handle ~= nil and front.bundle_id == tab.bundle_id then
+		return front.handle
+	end
+	if tab.pid ~= nil then
+		local ok, handle = pcall(function()
+			local found = hs.application.applicationForPID(tab.pid)
+			return found ~= nil and found:bundleID() == tab.bundle_id and found or nil
+		end)
+		if ok and handle ~= nil then
+			return handle
+		end
+	end
+	local ok, handles = pcall(hs.application.applicationsForBundleID, tab.bundle_id)
+	if ok and type(handles) == "table" then
+		return handles[1]
+	end
+	return nil
+end
+
+-- An app tab's section ({ groups } or { message }) and, when its menus must be
+-- read (missing from the cache, or due for a refresh), the app and its
+-- hs.application.
+local function app_section(tab, front)
+	if tab.bundle_id == nil then
+		return no_bundle_id(tab.name)
+	end
+	local handle = tab_handle(tab, front)
+	if handle == nil then
+		return menus.failed(nil, "the app is not running")
+	end
+	local app = describe(handle)
 	if app == nil then
-		return { message = handle }
+		return no_bundle_id(tab.name)
 	end
 	local record = cached(app)
 	if record == nil then
-		return menus.loading(app.name), app, handle
+		return menus.loading(nil), app, handle
 	end
-	local section = { app = app.name, groups = record.groups }
+	local section = { groups = record.groups }
 	if menus.due(record, os.time(), REFRESH_SECONDS) then
 		return section, app, handle
 	end
-	return section, app
+	return section
 end
+
+local function kitty_section()
+	local parsed = kitty_model()
+	return { groups = parsed.groups, message = parsed.error, empty = "kitty.conf has no key maps." }
+end
+
+-- The page of a show, the state of its tabs, and the menu reads it needs
+-- ({ { app, handle } }).
+local function build_show(snapshot, request)
+	local built = tabs.build(snapshot, { display_uuid = request.display, front = request.front })
+	local state = { tabs = built.tabs, selected = built.selected, by_bundle = {}, groups = {} }
+	local panels, reads = {}, {}
+	for n, tab in ipairs(built.tabs) do
+		if tab.kind == "rift" then
+			panels[n] = rift_body()
+		elseif tab.kind == "kitty" then
+			panels[n] = app_panel(tab, kitty_section())
+		else
+			local ok, section, app, handle = pcall(app_section, tab, request.front)
+			if not ok then
+				section, app, handle = menus.failed(nil, tostring(section)), nil, nil
+			end
+			if tab.bundle_id ~= nil then
+				state.by_bundle[tab.bundle_id] = n
+			end
+			state.groups[n] = section.groups
+			panels[n] = app_panel(tab, section)
+			if handle ~= nil then
+				reads[#reads + 1] = { app = app, handle = handle }
+			end
+		end
+	end
+	return tabs.page(built.tabs, panels, built.selected), state, reads
+end
+
+local function select_tab(index)
+	if shown == nil or shown.tabs[index] == nil then
+		return
+	end
+	shown.selected = index
+	run_js(tabs.select_js(index))
+end
+
+local function step_tab(step)
+	if shown ~= nil then
+		select_tab(tabs.step(shown.selected, step, #shown.tabs))
+	end
+end
+
+local function scroll(lines, pages)
+	if shown ~= nil then
+		run_js(tabs.scroll_js(lines, pages))
+	end
+end
+
+-- A tab clicked in the page, posted by its script, so that the keys step from
+-- the tab the user sees.
+local function on_page_message(message)
+	local ok, err = pcall(function()
+		local index = type(message) == "table" and tonumber(message.body) or nil
+		if shown ~= nil and index ~= nil and shown.tabs[index] ~= nil then
+			shown.selected = index
+		end
+	end)
+	if not ok then
+		print("keys_help: cannot read the clicked tab: " .. tostring(err))
+	end
+end
+
+-- Showing ----------------------------------------------------------------------
 
 -- The screen of the focused window, else the main screen.
 local function target_frame()
@@ -342,43 +500,167 @@ local function target_frame()
 	return hs.geometry.rect(frame.x + (frame.w - w) // 2, frame.y + (frame.h - h) // 2, w, h)
 end
 
+-- The UUID of the focused window's display, as Rift names displays, or nil.
+local function focused_display()
+	local ok, uuid = pcall(function()
+		local win = hs.window.focusedWindow()
+		local screen = win and win:screen()
+		return screen and screen:getUUID()
+	end)
+	return ok and uuid or nil
+end
+
+-- The frontmost app as { bundle_id, name, handle }; one without a bundle id
+-- as { name } alone; nil when no app is frontmost.
+local function frontmost()
+	local handle = hs.application.frontmostApplication()
+	if handle == nil then
+		return nil
+	end
+	local app, name = describe(handle)
+	if app == nil then
+		return { name = name or "The frontmost app" }
+	end
+	return { bundle_id = app.bundle_id, name = app.name, handle = handle }
+end
+
+-- A webview whose page can post the clicked tab back; without
+-- hs.webview.usercontent, a plain one.
+local function new_view(frame)
+	view_content = nil
+	pcall(function()
+		local content = hs.webview.usercontent.new(tabs.MESSAGE_HANDLER)
+		content:setCallback(on_page_message)
+		view_content = content
+	end)
+	if view_content ~= nil then
+		return hs.webview.new(frame, {}, view_content)
+	end
+	return hs.webview.new(frame)
+end
+
 local function hide()
 	if escape_hotkey ~= nil then
 		escape_hotkey:disable()
+	end
+	for _, hotkey in ipairs(nav_hotkeys) do
+		hotkey:disable()
 	end
 	if view ~= nil then
 		view:delete()
 		view = nil
 	end
-	shown_app, shown_groups = nil, nil
+	view_content = nil
+	shown = nil
 end
 
-local function show()
-	-- First, before the overlay can change which app is frontmost.
-	local ok, section, app, handle = pcall(app_section)
+local function show(request, snapshot)
+	local ok, page, state, reads = pcall(build_show, snapshot, request)
 	if not ok then
-		section, app, handle = menus.failed(nil, tostring(section)), nil, nil
+		local failed = { kind = "app", label = "?", windows = {} }
+		local rift = { kind = "rift", label = "Rift" }
+		page = tabs.page({ rift, failed }, { rift_body(), menus.html(menus.failed(nil, tostring(page))) }, 2)
+		state, reads = { tabs = { rift, failed }, selected = 2, by_bundle = {}, groups = {} }, {}
 	end
-	shown_app, shown_groups = app, section.groups
-	view = hs.webview
-		.new(target_frame())
+	shown = state
+	view = new_view(request.frame)
 		:windowStyle({ "borderless" })
 		:level(hs.drawing.windowLevels.floating)
 		:allowTextEntry(false)
 		:shadow(true)
-		:html(page(section))
+		:html(page)
 	view:show()
 	escape_hotkey:enable()
-	if handle ~= nil then
-		fetch(app, handle)
+	for _, hotkey in ipairs(nav_hotkeys) do
+		hotkey:enable()
+	end
+	for _, read in ipairs(reads) do
+		fetch(read.app, read.handle)
 	end
 end
 
+local function stop_opening(request)
+	if request.timer ~= nil then
+		pcall(function()
+			request.timer:stop()
+		end)
+	end
+	if request.task ~= nil then
+		pcall(function()
+			if request.task:isRunning() then
+				request.task:terminate()
+			end
+		end)
+	end
+end
+
+-- Opens the overlay for the waiting show, with Rift's workspaces or nil.
+local function finish_opening(request, snapshot)
+	if opening ~= request then
+		return
+	end
+	opening = nil
+	stop_opening(request)
+	show(request, snapshot)
+end
+
+local function cancel_opening()
+	if opening ~= nil then
+		local request = opening
+		opening = nil
+		stop_opening(request)
+	end
+end
+
+local function on_rift_answer(request, code, out)
+	if opening ~= request then
+		return
+	end
+	local snapshot
+	if code == 0 then
+		local ok, decoded = pcall(hs.json.decode, out)
+		if ok and type(decoded) == "table" then
+			snapshot = decoded
+		end
+	end
+	finish_opening(request, snapshot)
+end
+
+-- Captures what is focused, before the overlay can change it, then asks Rift
+-- for the workspaces; the overlay opens when Rift answers or is given up on.
+-- Without hs.task, or a rift-cli that does not start, it opens at once.
+local function begin_show()
+	local front_ok, front = pcall(frontmost)
+	if not front_ok then
+		print("keys_help: cannot read the frontmost app: " .. tostring(front))
+		front = nil
+	end
+	local request = { front = front, display = focused_display(), frame = target_frame() }
+	opening = request
+	local ok = pcall(function()
+		request.task = hs.task.new(RIFT_CLI, function(code, out)
+			on_rift_answer(request, code, out)
+		end, { "query", "workspaces" })
+		if not request.task:start() then
+			error("rift-cli did not start", 0)
+		end
+		request.timer = hs.timer.doAfter(RIFT_TIMEOUT_SECONDS, function()
+			finish_opening(request, nil)
+		end)
+	end)
+	if not ok then
+		finish_opening(request, nil)
+	end
+end
+
+-- Super+/ while Rift is being asked cancels the show.
 local function toggle()
 	if view ~= nil then
 		hide()
+	elseif opening ~= nil then
+		cancel_opening()
 	else
-		show()
+		begin_show()
 	end
 end
 
@@ -397,8 +679,45 @@ local function super_modifiers()
 	return mods
 end
 
+-- The tab and scroll keys; scrolling repeats while its key is held.
+local function bind_nav_hotkeys()
+	local function add(mods, key, action, repeats)
+		nav_hotkeys[#nav_hotkeys + 1] = hs.hotkey.new(mods, key, action, nil, repeats and action or nil)
+	end
+	add({}, "left", function()
+		step_tab(-1)
+	end)
+	add({}, "right", function()
+		step_tab(1)
+	end)
+	add({}, "tab", function()
+		step_tab(1)
+	end)
+	add({ "shift" }, "tab", function()
+		step_tab(-1)
+	end)
+	for n = 1, tabs.NUMBERED do
+		add({}, tostring(n), function()
+			select_tab(n)
+		end)
+	end
+	add({}, "up", function()
+		scroll(-1, 0)
+	end, true)
+	add({}, "down", function()
+		scroll(1, 0)
+	end, true)
+	add({}, "pageup", function()
+		scroll(0, -1)
+	end, true)
+	add({}, "pagedown", function()
+		scroll(0, 1)
+	end, true)
+end
+
 function M.start()
 	escape_hotkey = hs.hotkey.new({}, "escape", hide)
+	bind_nav_hotkeys()
 	toggle_hotkey = hs.hotkey.bind(super_modifiers(), TOGGLE_KEY, toggle)
 	app_watcher = hs.application.watcher.new(on_application_event)
 	app_watcher:start()
@@ -406,6 +725,7 @@ function M.start()
 end
 
 function M.stop()
+	cancel_opening()
 	hide()
 	cancel_warm()
 	if app_watcher ~= nil then
@@ -418,7 +738,10 @@ function M.stop()
 	if escape_hotkey ~= nil then
 		escape_hotkey:delete()
 	end
-	toggle_hotkey, escape_hotkey = nil, nil
+	for _, hotkey in ipairs(nav_hotkeys) do
+		hotkey:delete()
+	end
+	toggle_hotkey, escape_hotkey, nav_hotkeys = nil, nil, {}
 end
 
 return M

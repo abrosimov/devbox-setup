@@ -138,8 +138,8 @@ Layout:
   edit it by hand. Run `ai-tools index` and `ai-tools check` in the same change that adds or alters
   a tool; CI runs `ai-tools check` and each tool's `test` through `ai-tools test`.
 - Run `ai-tools` from the repository root as
-  `go run github.com/abrosimov/devbox-setup/tools/ai-tools@<version> <index|check|test>`; a release
-  tag `tools/ai-tools/vX.Y.Z` is written `@vX.Y.Z`.
+  `go run github.com/abrosimov/mechane/ai-tools@<version> <index|check|test>`; a release tag
+  `ai-tools/vX.Y.Z` is written `@vX.Y.Z`.
 - Promotion — a probe that turns out reusable, or a tool rewritten — is a new directory whose
   manifest lists the old slug in `supersedes`, and the old manifest's `status` becomes
   `STATUS_SUPERSEDED`. Never move or delete the old directory.

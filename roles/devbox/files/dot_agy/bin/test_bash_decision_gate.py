@@ -17,7 +17,8 @@ from _agy_lib import hooks
 TEST_CWD = "/Users/test/project"
 
 # A blocked agent never sees the skill, so the message carries a command it can run.
-RUNNABLE_INDEX_COMMAND = "go run github.com/abrosimov/devbox-setup/tools/ai-tools@latest index"
+RUNNABLE_INDEX_COMMAND = "go run github.com/abrosimov/mechane/ai-tools@latest index"
+RETIRED_MODULE_PATH = "devbox-setup/tools/ai-tools"
 
 # Settings.json allow patterns mirroring a representative subset of the real
 # global config. Tests exercise both standalone and compound matching.
@@ -443,6 +444,7 @@ def test_audit_dir_deny_reason_says_scripts_are_frozen_and_points_new_tools_at_a
     assert "Edit/Write" in reason
     assert "ai/tools/<area>/<slug>/" in reason
     assert RUNNABLE_INDEX_COMMAND in reason
+    assert RETIRED_MODULE_PATH not in reason
     assert "audit trail" not in reason
 
 
@@ -481,6 +483,7 @@ def test_tools_deny_reason_names_the_path_and_not_the_frozen_scripts_directory()
     assert "Edit/Write" in reason
     assert "ai/tools/<area>/<slug>/" in reason
     assert RUNNABLE_INDEX_COMMAND in reason
+    assert RETIRED_MODULE_PATH not in reason
     assert "tool.json" in reason
     assert "frozen" not in reason
     assert "ai/scripts" not in reason

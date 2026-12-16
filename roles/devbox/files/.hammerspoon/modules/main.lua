@@ -18,6 +18,7 @@ end
 
 function M.start()
 	start("modules.input_source")
+	start("modules.keys_help")
 
 	-- start("modules.hyper")
 

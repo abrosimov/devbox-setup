@@ -137,7 +137,7 @@ def parse_cache(text: str) -> list[str]:
         raise CacheError(msg) from err
     match document:
         case [*entries]:
-            return sorted(parse_display_uuid(entry) for entry in entries)
+            return sorted({parse_display_uuid(entry) for entry in entries})
         case _:
             msg = "expected a JSON array of display UUIDs"
             raise CacheError(msg)
@@ -178,7 +178,7 @@ def write_cache(path: Path, uuids: Sequence[str]) -> None:
 def resolve(found: Sequence[str], cache: Path) -> list[str]:
     if not found:
         return read_cache(cache)
-    uuids = sorted(found)
+    uuids = sorted(set(found))
     write_cache(cache, uuids)
     return uuids
 

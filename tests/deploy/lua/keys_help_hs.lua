@@ -2,11 +2,15 @@
 -- DATA: root, home, clock, glyphs ([[code, text], ...]), main_frame, other_frame, focused, steps,
 -- and the optional main_uuid, other_uuid, uuid_raises (the display UUIDs, of the focused window's
 -- screen), task_start ("ok" | "false" | "raise": hs.task exists only when it is set, and
--- :start() behaves so), no_usercontent (hs.webview.usercontent is absent).
+-- :start() behaves so), no_usercontent (hs.webview.usercontent is absent), navigation_callback
+-- (a view has :navigationCallback(); without it the method is absent, as on a build that lacks it).
 -- The fake records what the module asked Hammerspoon to do; every step ends with a snapshot.
 -- Application events ("activate" steps), timers ("fire_timers" steps), the answer of rift-cli
--- ("rift_answer"), a click in the page ("post_message") and a key press ("press") happen only
--- when a step says so; a press reaches a hotkey only while it is enabled, as in Hammerspoon.
+-- ("rift_answer"), a click in the page ("post_message"), a key press ("press") and a navigation
+-- event of a view ("navigate": { action, view = 0-based index into the views, default the newest })
+-- happen only when a step says so; a press reaches a hotkey only while it is enabled, as in
+-- Hammerspoon. A navigate step reaches the callback its view registered, even when the view was
+-- deleted since, as WKWebView can still report on a view that was just closed.
 
 package.path = DATA.root .. "/?.lua"
 package.cpath = ""
@@ -303,6 +307,12 @@ local function new_view(frame, _, content)
 	function view:shadow(on)
 		self.has_shadow = on
 		return self
+	end
+	if DATA.navigation_callback then
+		function view:navigationCallback(callback)
+			self.navigation = callback
+			return self
+		end
 	end
 	function view:html(page)
 		self.page = page
@@ -774,6 +784,10 @@ for _, step in ipairs(DATA.steps) do
 		if hotkey.enabled and not hotkey.deleted and callback ~= nil then
 			callback()
 		end
+	elseif op == "navigate" then
+		local view = assert(views[(step.view or #views - 1) + 1], "no view to navigate")
+		assert(view.navigation, "the view has no navigation callback")
+		view.navigation(step.action)
 	elseif op == "running" then
 		running_apps = step.apps or {}
 	elseif op == "lookups_raise" then

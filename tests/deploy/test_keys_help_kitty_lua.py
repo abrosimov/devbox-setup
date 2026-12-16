@@ -309,6 +309,43 @@ class TestCommentDescription:
         assert _description(run_lua, line) == expected
 
     @pytest.mark.parametrize(
+        ("line", "expected"),
+        [
+            (
+                f"# Cmd+S {EM_DASH} open a file, e.g. in the editor",
+                "open a file, e.g. in the editor",
+            ),
+            (f"# Cmd+S {EM_DASH} go to v1.2 of the page", "go to v1.2 of the page"),
+            (f"# Cmd+S {EM_DASH} First part. Second part", "First part"),
+            (f"# Cmd+S {EM_DASH} First part.  Second part", "First part"),
+            (f"# Cmd+S {EM_DASH} First part.\tSecond part", "First part"),
+            (f"# Cmd+S {EM_DASH} First part. second part", "First part. second part"),
+            (f"# Cmd+S {EM_DASH} First part.", "First part"),
+            (f"# Cmd+S {EM_DASH} First part. 2nd part", "First part. 2nd part"),
+            (f"# Cmd+S {EM_DASH} First part.Second part", "First part.Second part"),
+            (f"# Cmd+S {EM_DASH} use v1.2. Then reload", "use v1.2"),
+            (f"# Cmd+S {EM_DASH} open e.g. a file (in a tab). Then more", "open e.g. a file"),
+        ],
+        ids=[
+            "abbreviation",
+            "version number",
+            "capital after a full stop",
+            "two spaces before the capital",
+            "tab before the capital",
+            "lowercase after a full stop",
+            "final full stop",
+            "digit after a full stop",
+            "no space after a full stop",
+            "version number then a sentence",
+            "abbreviation then a parenthesis",
+        ],
+    )
+    def test_a_sentence_ends_at_a_full_stop_before_a_capital_or_at_the_end(
+        self, run_lua: RunLua, line: str, expected: str
+    ) -> None:
+        assert _description(run_lua, line) == (expected, 1)
+
+    @pytest.mark.parametrize(
         "line",
         [
             "# plain prose without any dash",

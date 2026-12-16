@@ -1546,6 +1546,7 @@ def _drive(
     kitty: str | None = None,
     usercontent: bool = True,
     uuid_raises: bool = False,
+    navigation: bool = False,
 ) -> Doc:
     (home / ".config/rift").mkdir(parents=True, exist_ok=True)
     if config is not None:
@@ -1565,6 +1566,7 @@ def _drive(
         "uuid_raises": uuid_raises,
         "task_start": task,
         "no_usercontent": not usercontent,
+        "navigation_callback": navigation,
         "clock": CLOCK,
         "glyphs": GLYPHS,
     }
@@ -4198,3 +4200,157 @@ class TestNavigationKeys:
         assert _count(_snap(result, 6), "nav_total") == 2 * len(NAV_KEYS)
         assert _count(_snap(result, 6), "nav_enabled") == 0
         assert _count(_snap(result, 6), "nav_deleted") == len(NAV_KEYS)
+
+
+FINISHED: Final = "didFinishNavigation"
+UNREADABLE: Final = "Cannot read the menus: Accessibility is off"
+FAILING_EDITOR: Final = _app(fetch_error="Accessibility is off")
+
+
+def _navigate(action: str | None = FINISHED, view: int | None = None) -> Doc:
+    return {"op": "navigate", "action": action, "view": view}
+
+
+def _js_calls(result: Doc, snap_index: int) -> int:
+    return _count(_snap(result, snap_index), "js_calls")
+
+
+class TestScriptsWaitForThePageToLoad:
+    def _open_failing(self, run_lua: RunLua, home: Path, *after: Doc) -> Doc:
+        steps = [START, _front(FAILING_EDITOR), TOGGLE, *after]
+        return _drive(run_lua, home, steps, config=_render_rift(), navigation=True)
+
+    def test_a_menu_read_that_fails_before_the_load_updates_the_panel_once_after_it(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        result = self._open_failing(run_lua, tmp_path, _navigate())
+
+        assert _js_calls(result, 2) == 0
+        assert LOADING in _shown(result, 2, 2)
+        assert UNREADABLE not in _shown(result, 2, 2)
+        assert _js_calls(result, 3) == 1
+        ((tab, html),) = _updates(result, 3)
+        assert tab == 2
+        assert UNREADABLE in html
+        assert LOADING not in html
+        assert _printed(result) == []
+
+    @pytest.mark.parametrize(
+        "action",
+        [
+            "didStartProvisionalNavigation",
+            "didCommitNavigation",
+            "didFailNavigation",
+            "didFailProvisionalNavigation",
+            "didReceiveAuthenticationChallenge",
+            "didfinishnavigation",
+            "",
+            None,
+        ],
+        ids=repr,
+    )
+    def test_an_action_other_than_the_finish_does_not_release_the_scripts(
+        self, run_lua: RunLua, tmp_path: Path, action: str | None
+    ) -> None:
+        result = self._open_failing(run_lua, tmp_path, _navigate(action), _navigate())
+
+        assert _js_calls(result, 3) == 0
+        assert _js_calls(result, 4) == 1
+        assert _printed(result) == []
+
+    def test_a_second_finish_does_not_replay_the_scripts(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        result = self._open_failing(run_lua, tmp_path, _navigate(), _navigate(), _navigate())
+
+        assert [_js_calls(result, index) for index in (3, 4, 5)] == [1, 1, 1]
+
+    def test_a_script_sent_before_the_load_runs_after_the_queued_ones_in_order(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        result = self._open_failing(run_lua, tmp_path, _press("right"), _navigate())
+
+        assert _js_calls(result, 3) == 0
+        first, second = _scripts(result)
+        assert first.startswith("setPanel(2,")
+        assert second.startswith("selectTab(")
+        assert _js_calls(result, 4) == 2
+
+    def test_a_script_sent_after_the_load_runs_at_once(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        result = self._open_failing(run_lua, tmp_path, _navigate(), _press("right"))
+
+        assert [_js_calls(result, index) for index in (2, 3, 4)] == [0, 1, 2]
+        assert _scripts(result)[1].startswith("selectTab(")
+
+    def test_a_menu_read_answered_before_the_load_waits_and_after_it_runs_at_once(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        steps = [START, _front(EDITOR), TOGGLE, _deliver(FILE_TREE), _navigate()]
+
+        early = _drive(run_lua, tmp_path / "early", steps, config=_render_rift(), navigation=True)
+        late = _drive(
+            run_lua,
+            tmp_path / "late",
+            [START, _front(EDITOR), TOGGLE, _navigate(), _deliver(FILE_TREE)],
+            config=_render_rift(),
+            navigation=True,
+        )
+
+        assert [_js_calls(early, index) for index in (3, 4)] == [0, 1]
+        assert [_js_calls(late, index) for index in (3, 4)] == [0, 1]
+        assert SAVE_ROW in _shown(early, 4, 2)
+        assert SAVE_ROW in _shown(late, 4, 2)
+
+    def test_a_script_that_fails_when_released_is_printed_and_not_raised(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        result = self._open_failing(run_lua, tmp_path, _op("js_raises", on=True), _navigate())
+
+        assert _printed(result) == [SCRIPT_FAILURE]
+        assert _snap(result, 4)["live_views"] == 1
+
+    def test_a_finish_of_a_view_that_was_hidden_runs_nothing(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        result = self._open_failing(run_lua, tmp_path, ESCAPE, _navigate())
+
+        assert _snap(result, 4)["live_views"] == 0
+        assert _js_calls(result, 4) == 0
+        assert _printed(result) == []
+
+    def test_the_finish_of_a_replaced_view_leaves_the_newer_views_scripts_waiting(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        steps = [ESCAPE, TOGGLE, _navigate(view=0), _navigate(view=1)]
+
+        result = self._open_failing(run_lua, tmp_path, *steps)
+
+        assert _snap(result, 4)["created_views"] == 2
+        assert [_js_calls(result, index) for index in (3, 4, 5, 6)] == [0, 0, 0, 1]
+        assert _scripts(result, view=0) == []
+        assert UNREADABLE in _updates(result, view=1)[0][1]
+
+    def test_hiding_drops_the_queued_scripts_so_they_do_not_reach_the_next_view(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        steps = [ESCAPE, _front(EDITOR), TOGGLE, _navigate(view=1), _navigate(view=0)]
+
+        result = self._open_failing(run_lua, tmp_path, *steps)
+
+        assert result["fetch_log"] == [EDITOR_ID, EDITOR_ID]
+        assert _js_calls(result, 7) == 0
+        assert _scripts(result) == []
+        assert LOADING in _shown(result, 7, 2)
+
+    def test_without_a_navigation_callback_scripts_run_at_once(
+        self, run_lua: RunLua, tmp_path: Path
+    ) -> None:
+        steps = [START, _front(FAILING_EDITOR), TOGGLE, _press("right")]
+
+        result = _drive(run_lua, tmp_path, steps, config=_render_rift())
+
+        assert [_js_calls(result, index) for index in (2, 3)] == [1, 2]
+        assert UNREADABLE in _shown(result, 2, 2)
+        assert _printed(result) == []

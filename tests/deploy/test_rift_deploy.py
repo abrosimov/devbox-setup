@@ -163,6 +163,7 @@ def _logic_env() -> Environment:
     tests["skipped"] = _skipped_test
     filters["bool"] = _to_bool
     filters["b64decode"] = _b64decode_filter
+    filters["from_json"] = json.loads
     return env
 
 
@@ -816,6 +817,135 @@ class TestSketchybarGap:
 
         assert {side: outer[side] for side in ("left", "right")} == {"left": 1, "right": 1}
 
+    @pytest.mark.parametrize("profile", PROFILE_NAMES)
+    def test_the_bottom_bar_is_by_default_as_tall_as_the_top_bar(self, profile: str) -> None:
+        variables = _profile_vars(profile)
+
+        assert variables["devbox_bottom_bar_height"] == variables["devbox_sketchybar_height"]
+
+
+UUID_A: Final = "0A1B2C3D-4E5F-6A7B-8C9D-0E1F2A3B4C5D"
+UUID_B: Final = "FFFFFFFF-0000-1111-2222-333333333333"
+BUILTIN_UUIDS: Final = "devbox_rift_builtin_display_uuids"
+
+
+def _per_display(config: Doc) -> Doc:
+    gaps = config["settings"]["layout"]["gaps"]
+    assert isinstance(gaps, dict)
+    tables = gaps.get("per_display", {})
+    assert isinstance(tables, dict)
+    return tables
+
+
+def _int_variable(profile: str, name: str) -> int:
+    value = _profile_vars(profile)[name]
+    assert isinstance(value, int)
+    assert not isinstance(value, bool)
+    return value
+
+
+class TestBuiltinDisplayGap:
+    @pytest.mark.parametrize("profile", PROFILE_NAMES)
+    def test_without_the_variable_no_per_display_table_is_rendered(self, profile: str) -> None:
+        assert BUILTIN_UUIDS not in _profile_vars(profile)
+
+        rendered = _render_config(profile)
+
+        assert _per_display(tomllib.loads(rendered)) == {}
+        assert "per_display" not in rendered
+
+    def test_an_empty_list_renders_exactly_what_the_missing_variable_renders(self) -> None:
+        assert _render_config(**{BUILTIN_UUIDS: []}) == _render_config()
+
+    @pytest.mark.parametrize("profile", PROFILE_NAMES)
+    def test_one_uuid_gets_its_own_outer_gap_table(self, profile: str) -> None:
+        top_bar = _int_variable(profile, "devbox_sketchybar_height")
+        inset = _int_variable(profile, "devbox_builtin_display_top_inset")
+        bottom_bar = _int_variable(profile, "devbox_bottom_bar_height")
+
+        tables = _per_display(_config(profile, **{BUILTIN_UUIDS: [UUID_A]}))
+
+        assert tables == {
+            UUID_A: {
+                "outer": {
+                    "top": max(top_bar + 1 - inset, 1),
+                    "left": 1,
+                    "bottom": bottom_bar + 1,
+                    "right": 1,
+                }
+            }
+        }
+
+    def test_two_uuids_get_two_identical_tables_keyed_by_their_own_uuid(self) -> None:
+        config = _config(
+            devbox_sketchybar_height=40,
+            devbox_builtin_display_top_inset=30,
+            devbox_bottom_bar_height=20,
+            **{BUILTIN_UUIDS: [UUID_A, UUID_B]},
+        )
+
+        tables = _per_display(config)
+
+        expected = {"outer": {"top": 11, "left": 1, "bottom": 21, "right": 1}}
+        assert tables == {UUID_A: expected, UUID_B: expected}
+
+    @pytest.mark.parametrize(
+        ("bar", "inset", "top"),
+        [
+            pytest.param(32, 0, 33, id="no-inset-keeps-the-whole-gap"),
+            pytest.param(32, 10, 23, id="inset-is-subtracted"),
+            pytest.param(32, 31, 2, id="one-pixel-above-the-floor"),
+            pytest.param(32, 32, 1, id="inset-leaves-exactly-one"),
+            pytest.param(32, 33, 1, id="inset-equals-the-gap-clamps-to-one"),
+            pytest.param(32, 34, 1, id="one-beyond-the-gap-clamps-to-one"),
+            pytest.param(32, 500, 1, id="far-beyond-clamps-to-one"),
+            pytest.param(0, 0, 1, id="no-bar-no-inset"),
+            pytest.param(0, 5, 1, id="no-bar-with-inset"),
+        ],
+    )
+    def test_the_top_gap_is_the_bar_gap_less_the_notch_and_never_below_one(
+        self, bar: int, inset: int, top: int
+    ) -> None:
+        config = _config(
+            devbox_sketchybar_height=bar,
+            devbox_builtin_display_top_inset=inset,
+            **{BUILTIN_UUIDS: [UUID_A]},
+        )
+
+        value = _per_display(config)[UUID_A]["outer"]["top"]
+
+        assert value == top
+        assert isinstance(value, int)
+        assert not isinstance(value, bool)
+
+    @pytest.mark.parametrize("height", [0, 16, 32, 100])
+    def test_the_bottom_gap_follows_the_bottom_bar_height_not_the_top_bar(
+        self, height: int
+    ) -> None:
+        config = _config(
+            devbox_sketchybar_height=7,
+            devbox_bottom_bar_height=height,
+            **{BUILTIN_UUIDS: [UUID_A]},
+        )
+
+        assert _per_display(config)[UUID_A]["outer"]["bottom"] == height + 1
+
+    def test_the_global_gaps_and_every_other_setting_are_unchanged_by_the_override(self) -> None:
+        with_override = _config(**{BUILTIN_UUIDS: [UUID_A, UUID_B]})
+        gaps = with_override["settings"]["layout"]["gaps"]
+        assert set(gaps["per_display"]) == {UUID_A, UUID_B}
+        del gaps["per_display"]
+
+        assert with_override == _config()
+
+    def test_the_default_notch_inset_is_a_non_negative_integer(self) -> None:
+        assert _int_variable("personal", "devbox_builtin_display_top_inset") >= 0
+
+    def test_with_the_defaults_the_notch_leaves_a_one_pixel_top_gap(self) -> None:
+        tables = _per_display(_config(**{BUILTIN_UUIDS: [UUID_A]}))
+
+        assert tables[UUID_A]["outer"]["top"] == 1
+
 
 @dataclass(frozen=True)
 class Machine:
@@ -840,6 +970,8 @@ class Machine:
     aerospace_retire_exits: bool = True
     reload_rc: int = 0
     check_mode: bool = False
+    builtin_display_rc: int = 0
+    builtin_display_stdout: str = "[]"
 
 
 @dataclass(frozen=True)
@@ -898,6 +1030,11 @@ def _outcome(machine: Machine, register: str) -> Doc:
         "devbox_wm_session_spaces": {
             "rc": 0,
             "stdout": "true\n" if machine.spaces_ready else "false\n",
+            "changed": False,
+        },
+        "devbox_wm_builtin_displays": {
+            "rc": machine.builtin_display_rc,
+            "stdout": machine.builtin_display_stdout,
             "changed": False,
         },
         "devbox_rift_config": {"changed": machine.config_changed, **backup},
@@ -1302,6 +1439,119 @@ class TestWindowManagerChoice:
         assert not all(env.compile_expression(c)(dev_mode=True) for c in conditions)
         assert all(env.compile_expression(c)(dev_mode=False) for c in conditions)
         assert {"wm", "rift"} <= set(include["tags"])
+
+
+_FIND_BUILTIN: Final = _registers("devbox_wm_builtin_displays")
+_WRITE_CONFIG: Final = _registers("devbox_rift_config")
+
+
+def _remembers_builtin(task: Doc) -> bool:
+    return BUILTIN_UUIDS in task.get("ansible.builtin.set_fact", {})
+
+
+def _builtin_display_fact(rc: int, stdout: str) -> list[str]:
+    task = next(t for t, *_ in _leaves(_WM_TASKS) if _remembers_builtin(t))
+    expression = task["ansible.builtin.set_fact"][BUILTIN_UUIDS].strip()
+    assert expression.startswith("{{")
+    assert expression.endswith("}}")
+    context = {"devbox_wm_builtin_displays": {"rc": rc, "stdout": stdout, "stderr": ""}}
+    compiled = _logic_env().compile_expression(expression[2:-2], undefined_to_none=False)
+    result = compiled(**context)
+    assert isinstance(result, list)
+    return result
+
+
+class TestBuiltinDisplayDiscovery:
+    @staticmethod
+    def _probe_task() -> Doc:
+        return next(t for t, *_ in _leaves(_WM_TASKS) if _FIND_BUILTIN(t))
+
+    def test_the_script_runs_with_the_playbook_python_and_a_cache_in_the_state_directory(
+        self,
+    ) -> None:
+        argv = _argv(self._probe_task())
+        context = {
+            "ansible_playbook_python": "/opt/ansible/bin/python",
+            "role_path": str(ROLE),
+            "ansible_facts": {"env": {"HOME": HOME}},
+        }
+
+        rendered = [_render_env().from_string(arg).render(**context) for arg in argv]
+
+        assert rendered[0] == "/opt/ansible/bin/python"
+        assert Path(rendered[1]).resolve() == REPO_ROOT / "scripts/builtin-display-uuids.py"
+        assert Path(rendered[1]).resolve().is_file()
+        assert rendered[2:] == ["--cache", f"{HOME}/.local/state/devbox/builtin-display-uuids.json"]
+
+    def test_a_failing_probe_neither_fails_nor_reports_a_change_and_runs_in_check_mode(
+        self,
+    ) -> None:
+        task = self._probe_task()
+
+        assert task["failed_when"] is False
+        assert task["changed_when"] is False
+        assert task["check_mode"] is False
+
+    @pytest.mark.parametrize(
+        "machine",
+        [
+            pytest.param(Machine(), id="plain"),
+            pytest.param(Machine(check_mode=True), id="check-mode"),
+            pytest.param(Machine(spaces_ready=False), id="no-separate-spaces"),
+            pytest.param(Machine(builtin_display_rc=1, builtin_display_stdout=""), id="failed"),
+        ],
+    )
+    def test_the_probe_and_the_fact_run_on_every_machine_state(self, machine: Machine) -> None:
+        steps = _simulate(_WM_TASKS, machine)
+
+        assert _ran(steps, _FIND_BUILTIN) == [True]
+        assert _ran(steps, _remembers_builtin) == [True]
+
+    def test_the_probe_and_the_fact_come_before_the_config_is_written(self) -> None:
+        steps = _simulate(_WM_TASKS, Machine())
+
+        probe = _index(steps, _FIND_BUILTIN)
+        remember = _index(steps, _remembers_builtin)
+        write = _index(steps, _WRITE_CONFIG)
+
+        assert probe < remember < write
+
+    def test_both_tasks_carry_the_tags_of_the_config_they_feed(self) -> None:
+        tasks = [t for t, *_ in _leaves(_WM_TASKS) if _FIND_BUILTIN(t) or _remembers_builtin(t)]
+        config = next(t for t, *_ in _leaves(_WM_TASKS) if _WRITE_CONFIG(t))
+
+        assert len(tasks) == 2
+        assert all(set(config["tags"]) <= set(task["tags"]) for task in tasks)
+
+    @pytest.mark.parametrize(
+        ("stdout", "uuids"),
+        [
+            pytest.param("[]\n", [], id="none-found"),
+            pytest.param(f'["{UUID_A}"]\n', [UUID_A], id="one"),
+            pytest.param(f'["{UUID_A}", "{UUID_B}"]\n', [UUID_A, UUID_B], id="two"),
+        ],
+    )
+    def test_a_successful_probe_becomes_the_list_it_printed(
+        self, stdout: str, uuids: list[str]
+    ) -> None:
+        assert _builtin_display_fact(0, stdout) == uuids
+
+    @pytest.mark.parametrize("rc", [1, 2, 126, 127, -9])
+    @pytest.mark.parametrize(
+        "stdout", ["", f'["{UUID_A}"]\n', "not json"], ids=["empty", "valid-json", "garbage"]
+    )
+    def test_a_failed_probe_leaves_the_override_out_whatever_it_printed(
+        self, rc: int, stdout: str
+    ) -> None:
+        assert _builtin_display_fact(rc, stdout) == []
+
+    @pytest.mark.parametrize("profile", PROFILE_NAMES)
+    def test_the_remembered_list_renders_into_the_rift_config(self, profile: str) -> None:
+        found = _builtin_display_fact(0, f'["{UUID_A}"]\n')
+        missing = _builtin_display_fact(1, "")
+
+        assert set(_per_display(_config(profile, **{BUILTIN_UUIDS: found}))) == {UUID_A}
+        assert _per_display(_config(profile, **{BUILTIN_UUIDS: missing})) == {}
 
 
 class TestRiftIsStoppedOnlyByItsOwnInstallAndStart:

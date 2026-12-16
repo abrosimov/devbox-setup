@@ -209,8 +209,17 @@ end
 
 -- The open view ----------------------------------------------------------------
 
+-- WKWebView loads a page asynchronously, so a script sent right after
+-- view:html() (a menu read that fails at once, say) would run against the
+-- blank document and be lost. Scripts wait here until the page has loaded.
+local view_loaded, pending_js = true, {}
+
 local function run_js(script)
 	if view == nil then
+		return
+	end
+	if not view_loaded then
+		pending_js[#pending_js + 1] = script
 		return
 	end
 	local ok, err = pcall(function()
@@ -551,6 +560,7 @@ local function hide()
 		view = nil
 	end
 	view_content = nil
+	view_loaded, pending_js = true, {}
 	shown = nil
 end
 
@@ -568,7 +578,26 @@ local function show(request, snapshot)
 		:level(hs.drawing.windowLevels.floating)
 		:allowTextEntry(false)
 		:shadow(true)
-		:html(page)
+	-- Without a navigation callback nothing would ever say the page loaded, so
+	-- scripts then run at once, as before.
+	local this_view = view
+	view_loaded, pending_js = true, {}
+	if pcall(function()
+		this_view:navigationCallback(function(action)
+			if action ~= "didFinishNavigation" or view ~= this_view or view_loaded then
+				return
+			end
+			view_loaded = true
+			local queued = pending_js
+			pending_js = {}
+			for _, script in ipairs(queued) do
+				run_js(script)
+			end
+		end)
+	end) then
+		view_loaded = false
+	end
+	view:html(page)
 	view:show()
 	escape_hotkey:enable()
 	for _, hotkey in ipairs(nav_hotkeys) do

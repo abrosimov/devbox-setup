@@ -189,7 +189,8 @@ local function fetch(app, handle)
 		end
 	end
 	local function fail(reason)
-		if showing(app) and shown_groups == nil then
+		-- A newer read in flight still answers for the page.
+		if showing(app) and shown_groups == nil and fetching[app.bundle_id] == nil then
 			view:html(page(menus.failed(app.name, reason)))
 		end
 	end

@@ -244,6 +244,12 @@ function M.version(info)
 	local short, build = info.CFBundleShortVersionString, info.CFBundleVersion
 	short = (type(short) == "string" or type(short) == "number") and tostring(short) or nil
 	build = (type(build) == "string" or type(build) == "number") and tostring(build) or nil
+	if short == "" then
+		short = nil
+	end
+	if build == "" then
+		build = nil
+	end
 	if short ~= nil and build ~= nil and short ~= build then
 		return short .. " (" .. build .. ")"
 	end

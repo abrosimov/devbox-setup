@@ -239,6 +239,16 @@ state, Command and Control included, types what the system layout types.
   (`tech.abrosimov.keylayout.enprog` / `.ruprog`). Import it from
   `assets/complex_modifications/` in Karabiner-Elements on each Mac:
   `karabiner.json` is seeded only when absent.
+- **By hand on each Mac**, after the first run that installs the layouts:
+  1. Karabiner-Elements › Complex Modifications: remove the rule "Tap
+     Left/Right Command → English, Tap Left/Right Option → Russian", then Add
+     rule and enable the same rule again; it now comes from the updated
+     `assets/complex_modifications/macbook_keyboard_layout_select.json`.
+  2. Hammerspoon › Reload Config: it remembers the layout of each open window
+     and would otherwise switch those windows back to ABC or Russian – PC.
+  3. If the run failed with "no installed input source", log out and back in,
+     then run `make "$MNEMOSYNE_PERISTASEOS" EXTRA_VARS='--tags keyboard'`.
+  4. `mechane-keylayout verify` prints `enabled` and `keys: ok` for both layouts.
 - **kitty.** `macos_option_as_alt left`: left Option stays Alt, right Option
   reaches the layout and types the symbol.
 - **Built-in keyboard.** Option + `[` types `[`, Option + Shift + `[` types `{`;

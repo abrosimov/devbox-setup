@@ -150,7 +150,7 @@ devbox_otelbox_edge_self_queue_bytes: 536870912
 # kubectl release installed by darwin/install_kubectl.yml, the value of
 # devbox_packages.kubectl.version. Renovate bumps this default; a profile that
 # has to stay on an older release overrides it.
-devbox_kubectl_version: "1.37.3"
+devbox_kubectl_version: "1.37.4"
 # Private Go module proxy client (Tamias + go env), the value of
 # devbox_packages.tamias.enabled. Off unless a profile switches it on.
 devbox_tamias_enabled: false

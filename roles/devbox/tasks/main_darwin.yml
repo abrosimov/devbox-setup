@@ -102,6 +102,10 @@
 - name: "Install configs"
   ansible.builtin.include_tasks: install_configs.yml
   tags: [always]
+- name: "Install and enable the EN-Prog and RU-Prog keyboard layouts"
+  ansible.builtin.include_tasks: darwin/configure_keyboard_layouts.yml
+  when: not (dev_mode | default(false) | bool)
+  tags: [macos, keyboard]
 # After "Install configs", which deploys kitty_session.py and its socket directory.
 - name: "Configure periodic kitty session snapshot (LaunchAgent)"
   ansible.builtin.include_tasks: darwin/configure_kitty_session_saver.yml

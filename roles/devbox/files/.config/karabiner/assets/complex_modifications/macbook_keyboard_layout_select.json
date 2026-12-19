@@ -45,7 +45,7 @@
           "to_if_alone": [
             {
               "select_input_source": {
-                "language": "^en$"
+                "input_source_id": "^tech\\.abrosimov\\.keylayout\\.enprog$"
               }
             }
           ],
@@ -98,7 +98,7 @@
           "to_if_alone": [
             {
               "select_input_source": {
-                "language": "^ru$"
+                "input_source_id": "^tech\\.abrosimov\\.keylayout\\.ruprog$"
               }
             }
           ],
@@ -151,7 +151,7 @@
           "to_if_alone": [
             {
               "select_input_source": {
-                "language": "^en$"
+                "input_source_id": "^tech\\.abrosimov\\.keylayout\\.enprog$"
               }
             }
           ],
@@ -204,7 +204,7 @@
           "to_if_alone": [
             {
               "select_input_source": {
-                "language": "^ru$"
+                "input_source_id": "^tech\\.abrosimov\\.keylayout\\.ruprog$"
               }
             }
           ],

@@ -8,13 +8,16 @@ tunnel switch off.
 
 The tunnel task file is checked without running it: `wg-quick` and `yc-vpn`
 would be looked up on the real PATH ahead of any fake, and the tasks write
-root-owned files. Its `when` conditions are instead evaluated in order, with
-Ansible's short-circuit and skipped-result semantics, against every
-combination of export exit code, tunnel state and config change.
+root-owned files. Its `when` conditions and `set_fact` templates are instead
+evaluated in order with Jinja, with Ansible's short-circuit and skipped-result
+semantics, against every combination of export result, tunnel state and
+config on disk.
 """
 
 from __future__ import annotations
 
+import base64
+import itertools
 import json
 import posixpath
 import re
@@ -57,7 +60,21 @@ CONFIG_TEXT = (
     "AllowedIPs = 0.0.0.0/0\n"
     "Endpoint = 203.0.113.7:51820"
 )
-TASK_ORDER = ["read", "warn", "stat", "mkdir", "write", "down", "up", "remove"]
+TASK_ORDER = [
+    "read",
+    "decide",
+    "warn",
+    "stat",
+    "slurp",
+    "compare",
+    "down",
+    "mkdir",
+    "write",
+    "up",
+    "remove",
+]
+STALE_STATE_STDERR = "wg-quick: `yc-vpn' is not a WireGuard interface"
+OLD_CONFIG_TEXT = CONFIG_TEXT.replace("203.0.113.7", "198.51.100.9")
 
 Doc = dict
 
@@ -176,6 +193,10 @@ def _changed(value: object) -> bool:
     return isinstance(value, dict) and value.get("changed") is True
 
 
+def _b64decode(value: str) -> str:
+    return base64.b64decode(value).decode("utf-8")
+
+
 def _logic_env() -> Environment:
     env = Environment(
         undefined=StrictUndefined,
@@ -184,23 +205,30 @@ def _logic_env() -> Environment:
     )
     env.filters["bool"] = _to_bool
     env.filters["dirname"] = posixpath.dirname
+    env.filters["b64decode"] = _b64decode
     env.tests["changed"] = _changed
     return env
 
 
-def _conditions(task: Doc) -> list[str]:
-    when = task.get("when")
-    if when is None:
+def _conditions(task: Doc, key: str = "when") -> list[str]:
+    conditions = task.get(key)
+    if conditions is None:
         return []
-    return [str(item) for item in when] if isinstance(when, list) else [str(when)]
+    if isinstance(conditions, list):
+        return [str(item) for item in conditions]
+    return [str(conditions)]
 
 
-def _holds(task: Doc, context: Doc) -> bool:
+def _all_hold(conditions: list[str], context: Doc) -> bool:
     env = _logic_env()
     return all(
         bool(env.compile_expression(condition, undefined_to_none=False)(**context))
-        for condition in _conditions(task)
+        for condition in conditions
     )
+
+
+def _holds(task: Doc, context: Doc) -> bool:
+    return _all_hold(_conditions(task), context)
 
 
 def test_app_store_include_is_not_active_in_main_darwin() -> None:
@@ -276,15 +304,21 @@ def _signature(task: Doc) -> tuple[str, str]:
         return module, " ".join(argv[:2] if argv[0] == "yc-vpn" else argv)
     if module == "ansible.builtin.file":
         return module, args["state"]
+    if module == "ansible.builtin.set_fact":
+        (fact,) = args
+        return module, fact
     return module, ""
 
 
 LABELS = {
     ("ansible.builtin.command", "yc-vpn export"): "read",
+    ("ansible.builtin.set_fact", "devbox_yc_vpn_action"): "decide",
     ("ansible.builtin.command", "wg-quick down yc-vpn"): "down",
     ("ansible.builtin.command", "wg-quick up yc-vpn"): "up",
     ("ansible.builtin.debug", ""): "warn",
     ("ansible.builtin.stat", ""): "stat",
+    ("ansible.builtin.slurp", ""): "slurp",
+    ("ansible.builtin.set_fact", "devbox_yc_vpn_differs"): "compare",
     ("ansible.builtin.copy", ""): "write",
     ("ansible.builtin.file", "directory"): "mkdir",
     ("ansible.builtin.file", "absent"): "remove",
@@ -369,6 +403,7 @@ def test_write_task_installs_the_config_root_only_at_the_wg_quick_path() -> None
     assert (args["owner"], args["group"], args["mode"]) == ("root", "wheel", "0600")
     assert write["become"] is True
     assert write["no_log"] is True
+    assert "register" not in write
 
 
 def test_config_directory_is_root_only() -> None:
@@ -397,44 +432,105 @@ def test_remove_task_deletes_the_config_path_as_root() -> None:
 def test_stat_task_looks_at_the_wg_quick_state_file() -> None:
     stat = _labelled()["stat"]
     assert _render(stat["ansible.builtin.stat"]["path"]) == "/var/run/wireguard/yc-vpn.name"
+    assert stat["register"] == "devbox_yc_vpn_up"
+
+
+def test_slurp_reads_the_config_on_disk_as_root_and_never_fails_the_play() -> None:
+    slurp = _labelled()["slurp"]
+    assert list(slurp["ansible.builtin.slurp"]) == ["src"]
+    assert _render(slurp["ansible.builtin.slurp"]["src"]) == "/etc/wireguard/yc-vpn.conf"
+    assert slurp["become"] is True
+    assert slurp["failed_when"] is False
+    assert slurp["no_log"] is True
+    assert slurp["register"] == "devbox_yc_vpn_current"
+
+
+def test_decide_and_compare_are_unconditional_set_facts_that_register_nothing() -> None:
+    labelled = _labelled()
+    assert "when" not in labelled["decide"]
+    assert "register" not in labelled["decide"]
+    assert "register" not in labelled["compare"]
+    assert labelled["compare"]["no_log"] is True
+
+
+def test_the_tunnel_comes_down_before_the_config_is_replaced_or_removed() -> None:
+    order = list(_labelled())
+    position = order.index
+    assert position("read") < position("decide") < position("stat") < position("down")
+    assert position("slurp") < position("compare") < position("down")
+    assert position("down") < position("mkdir") < position("write") < position("up")
+    assert position("down") < position("remove")
+
+
+def _used_attributes(task: Doc, variable: str) -> set[str]:
+    reference = re.compile(
+        re.escape(variable) + r"(?!\w)(?:\.(\w+)|\[\s*\\*['\"](\w+)\\*['\"]\s*\])?"
+    )
+    return {
+        dotted or bracketed or "<whole result>"
+        for dotted, bracketed in reference.findall(_own_text(task))
+    }
 
 
 def _own_text(task: Doc) -> str:
     return json.dumps(task)
 
 
-def test_every_task_that_handles_the_config_content_hides_its_output() -> None:
-    handling = [
-        task
-        for task in _tunnel_tasks()
-        if _label(task) == "read" or "stdout" in _own_text(task) or "content" in task[_module(task)]
-    ]
-    assert [_label(task) for task in handling] == ["read", "write"]
-    assert all(task.get("no_log") is True for task in handling)
-
-
-_REFERENCE = re.compile(r"devbox_yc_vpn_export(?:\.(\w+)|\[\s*['\"](\w+)['\"]\s*\])?")
-
-
-def _used_attributes(task: Doc) -> set[str]:
-    return {
-        dotted or bracketed or "<whole result>"
-        for dotted, bracketed in _REFERENCE.findall(_own_text(task))
+def test_every_task_that_carries_the_config_text_hides_its_output() -> None:
+    labelled = _labelled()
+    for label in ("read", "slurp", "compare", "write"):
+        assert labelled[label].get("no_log") is True, label
+    carrying = {
+        label
+        for label, task in labelled.items()
+        if label in {"read", "slurp"}
+        or "stdout" in _own_text(task)
+        or "devbox_yc_vpn_current" in _own_text(task)
+        or "content" in task[_module(task)]
     }
+    assert carrying == {"read", "slurp", "decide", "compare", "write"}
+    assert {label for label in carrying if labelled[label].get("no_log") is not True} <= {"decide"}
 
 
-def test_the_export_output_reaches_no_task_but_the_config_write() -> None:
-    assert _labelled()["read"]["register"] == "devbox_yc_vpn_export"
-    for label, task in _labelled().items():
-        if label == "read":
-            continue
-        allowed = {"rc", "stdout"} if label == "write" else {"rc", "stderr"}
-        assert _used_attributes(task) <= allowed, label
+def test_the_export_output_reaches_only_decide_compare_warn_and_write() -> None:
+    labelled = _labelled()
+    assert labelled["read"]["register"] == "devbox_yc_vpn_export"
+    used = {
+        label: _used_attributes(task, "devbox_yc_vpn_export")
+        for label, task in labelled.items()
+        if label != "read"
+    }
+    assert {label for label, attributes in used.items() if attributes} == {
+        "decide",
+        "warn",
+        "compare",
+        "write",
+    }
+    assert {label for label, attributes in used.items() if "stdout" in attributes} == {
+        "decide",
+        "compare",
+        "write",
+    }
+    assert used["decide"] <= {"rc", "stdout"}
+    assert used["warn"] <= {"rc", "stderr"}
+    assert used["compare"] <= {"stdout"}
+    assert used["write"] <= {"stdout"}
+
+
+def test_the_config_write_uses_the_export_output_only_as_its_content() -> None:
     write = _labelled()["write"]
     args = write["ansible.builtin.copy"]
     outside_content = {**write, "ansible.builtin.copy": {**args, "content": ""}}
-    assert "stdout" not in _own_text(outside_content)
+    assert "devbox_yc_vpn_export" not in _own_text(outside_content)
     assert "stdout" in args["content"]
+
+
+def test_the_config_on_disk_reaches_only_the_comparison() -> None:
+    for label, task in _labelled().items():
+        if label == "slurp":
+            continue
+        expected = {"content"} if label == "compare" else set()
+        assert _used_attributes(task, "devbox_yc_vpn_current") == expected, label
 
 
 def test_the_warning_never_prints_the_export_stdout() -> None:
@@ -452,60 +548,276 @@ def test_the_warning_survives_a_missing_executable_that_leaves_no_stderr() -> No
     assert "exited 2" in _render(warn["msg"], {"devbox_yc_vpn_export": export})
 
 
+def _fact(label: str, extra: Doc) -> str:
+    ((_, template),) = _labelled()[label]["ansible.builtin.set_fact"].items()
+    return _render(template, extra).strip()
+
+
+def _fact_value(rendered: str) -> str | bool:
+    return {"True": True, "False": False}.get(rendered, rendered)
+
+
+def _export(rc: int, stdout: str = CONFIG_TEXT, stderr: str = "") -> Doc:
+    return {"rc": rc, "stdout": stdout, "stderr": stderr, "changed": False}
+
+
+@pytest.mark.parametrize(
+    ("export", "action"),
+    [
+        (_export(0), "write"),
+        (_export(0, f"\n{CONFIG_TEXT}\n"), "write"),
+        (_export(0, ""), "keep"),
+        (_export(0, "\n"), "keep"),
+        (_export(0, " \t\n  "), "keep"),
+        (_export(3, "", "no server"), "remove"),
+        (_export(3), "remove"),
+        (_export(1, CONFIG_TEXT, "yc is not logged in"), "keep"),
+        (_export(1, ""), "keep"),
+        (_export(2, ""), "keep"),
+        (_export(4), "keep"),
+        (_export(127, ""), "keep"),
+        (_export(255), "keep"),
+        ({"rc": 2, "msg": "[Errno 2] No such file or directory: b'yc-vpn'"}, "keep"),
+    ],
+    ids=[
+        "rc0-config-write",
+        "rc0-padded-config-write",
+        "rc0-empty-keep",
+        "rc0-newline-keep",
+        "rc0-blank-keep",
+        "rc3-empty-remove",
+        "rc3-config-remove",
+        "rc1-config-keep",
+        "rc1-empty-keep",
+        "rc2-keep",
+        "rc4-keep",
+        "rc127-keep",
+        "rc255-keep",
+        "missing-executable-keep",
+    ],
+)
+def test_the_decision_is_one_action_word_chosen_from_the_exit_code_and_a_non_empty_config(
+    *, export: Doc, action: str
+) -> None:
+    assert _fact("decide", {"devbox_yc_vpn_export": export}) == action
+
+
+def _slurped(text: str | None) -> Doc:
+    if text is None:
+        return {
+            "changed": False,
+            "failed": False,
+            "msg": "file not found: /etc/wireguard/yc-vpn.conf",
+        }
+    content = base64.b64encode(text.encode("utf-8")).decode("ascii")
+    return {"changed": False, "encoding": "base64", "content": content}
+
+
+ON_DISK = {
+    "same": CONFIG_TEXT + "\n",
+    "different": OLD_CONFIG_TEXT + "\n",
+    "missing": None,
+}
+
+
+@pytest.mark.parametrize(
+    ("on_disk", "differs"),
+    [
+        (CONFIG_TEXT + "\n", False),
+        (OLD_CONFIG_TEXT + "\n", True),
+        (None, True),
+        (CONFIG_TEXT, True),
+        (CONFIG_TEXT + "\n\n", True),
+        (CONFIG_TEXT + " \n", True),
+        ("\n" + CONFIG_TEXT + "\n", True),
+        (CONFIG_TEXT.replace("\n", "\r\n") + "\r\n", True),
+        ("", True),
+    ],
+    ids=[
+        "same",
+        "different-endpoint",
+        "missing",
+        "no-trailing-newline",
+        "extra-trailing-newline",
+        "trailing-space",
+        "leading-newline",
+        "crlf",
+        "empty-file",
+    ],
+)
+def test_the_config_differs_unless_the_file_on_disk_is_the_export_and_one_newline(
+    *, on_disk: str | None, differs: bool
+) -> None:
+    context = {
+        "devbox_yc_vpn_export": _export(0),
+        "devbox_yc_vpn_current": _slurped(on_disk),
+    }
+    assert _fact("compare", context) == str(differs)
+
+
+@pytest.mark.parametrize(
+    ("rc", "stderr", "failed"),
+    [
+        (0, "", False),
+        (0, "wg-quick: warning: something", False),
+        (1, STALE_STATE_STDERR, False),
+        (1, "wg-quick: `utun4' is not a WireGuard interface", False),
+        (1, "", True),
+        (1, "wg-quick: `/etc/wireguard/yc-vpn.conf' does not exist", True),
+        (1, "Permission denied", True),
+        (255, "wg-quick: `yc-vpn' is not a WireGuard", True),
+    ],
+    ids=[
+        "success",
+        "success-with-warning",
+        "stale-state-file",
+        "stale-state-file-other-interface",
+        "failure-no-stderr",
+        "failure-no-config",
+        "failure-permission",
+        "failure-partial-phrase",
+    ],
+)
+def test_down_fails_the_play_unless_wg_quick_says_the_interface_is_already_gone(
+    *, rc: int, stderr: str, failed: bool
+) -> None:
+    down = _labelled()["down"]
+    context = {"devbox_yc_vpn_down": {"rc": rc, "stdout": "", "stderr": stderr}}
+    assert _all_hold(_conditions(down, "failed_when"), context) is failed
+
+
+@pytest.mark.parametrize(
+    ("rc", "stderr", "changed"),
+    [(0, "", True), (1, STALE_STATE_STDERR, False)],
+    ids=["brought-down", "was-already-down"],
+)
+def test_down_reports_a_change_only_when_wg_quick_took_the_tunnel_down(
+    *, rc: int, stderr: str, changed: bool
+) -> None:
+    down = _labelled()["down"]
+    context = {"devbox_yc_vpn_down": {"rc": rc, "stdout": "", "stderr": stderr}}
+    assert _all_hold(_conditions(down, "changed_when"), context) is changed
+
+
 def _skipped() -> Doc:
     return {"changed": False, "skipped": True}
 
 
-def _simulate(rc: int, *, up: bool, changed: bool) -> list[str]:
+def _simulate(rc: int, *, up: bool, disk: str, stdout: str = CONFIG_TEXT) -> list[str]:
     results = {
-        "read": {"rc": rc, "stdout": CONFIG_TEXT, "stderr": "", "changed": False},
+        "read": _export(rc, stdout),
         "stat": {"changed": False, "stat": {"exists": up}},
-        "write": {"changed": changed},
+        "slurp": _slurped(ON_DISK[disk]),
     }
     context = _context()
     ran: list[str] = []
     for label, task in _labelled().items():
-        if _holds(task, context):
+        if not _holds(task, context):
+            result = _skipped()
+        elif _module(task) == "ansible.builtin.set_fact":
+            ran.append(label)
+            ((fact, template),) = task["ansible.builtin.set_fact"].items()
+            context[fact] = _fact_value(_render(template, context).strip())
+            continue
+        else:
             ran.append(label)
             result = results.get(label, {"changed": True})
-        else:
-            result = _skipped()
         if "register" in task:
             context[task["register"]] = result
     return ran
 
 
-@pytest.mark.parametrize(
-    ("up", "changed", "expected"),
-    [
-        (False, False, ["read", "stat", "mkdir", "write"]),
-        (False, True, ["read", "stat", "mkdir", "write"]),
-        (True, False, ["read", "stat", "mkdir", "write"]),
-        (True, True, ["read", "stat", "mkdir", "write", "down", "up"]),
-    ],
-    ids=["down-same", "down-changed", "up-same", "up-changed"],
-)
-def test_export_success_writes_the_config_and_restarts_only_a_running_tunnel_that_changed(
-    *, up: bool, changed: bool, expected: list[str]
+@pytest.mark.parametrize("disk", ["same", "different", "missing"])
+@pytest.mark.parametrize("up", [False, True], ids=["tunnel-down", "tunnel-up"])
+@pytest.mark.parametrize("rc", [1, 2, 4, 127, 255])
+def test_any_other_export_exit_only_warns_and_touches_nothing(
+    *, rc: int, up: bool, disk: str
 ) -> None:
-    assert _simulate(0, up=up, changed=changed) == expected
+    assert _simulate(rc, up=up, disk=disk) == ["read", "decide", "warn"]
 
 
+@pytest.mark.parametrize("disk", ["same", "different", "missing"])
+@pytest.mark.parametrize("up", [False, True], ids=["tunnel-down", "tunnel-up"])
+@pytest.mark.parametrize("stdout", ["", "\n", " \t\n  "], ids=["empty", "newline", "blank"])
+def test_an_empty_config_with_exit_zero_behaves_as_keep(
+    *, stdout: str, up: bool, disk: str
+) -> None:
+    assert _simulate(0, up=up, disk=disk, stdout=stdout) == ["read", "decide", "warn"]
+
+
+@pytest.mark.parametrize("disk", ["same", "different", "missing"])
+@pytest.mark.parametrize("stdout", ["", CONFIG_TEXT], ids=["empty", "config"])
 @pytest.mark.parametrize(
     ("up", "expected"),
     [
-        (False, ["read", "stat", "remove"]),
-        (True, ["read", "stat", "down", "remove"]),
+        (False, ["read", "decide", "stat", "remove"]),
+        (True, ["read", "decide", "stat", "down", "remove"]),
     ],
     ids=["tunnel-down", "tunnel-up"],
 )
 def test_no_server_takes_a_running_tunnel_down_then_removes_the_config(
-    *, up: bool, expected: list[str]
+    *, up: bool, expected: list[str], stdout: str, disk: str
 ) -> None:
-    assert _simulate(3, up=up, changed=False) == expected
+    assert _simulate(3, up=up, disk=disk, stdout=stdout) == expected
 
 
-@pytest.mark.parametrize("up", [False, True], ids=["tunnel-down", "tunnel-up"])
-@pytest.mark.parametrize("rc", [1, 2, 4, 127, 255])
-def test_any_other_export_exit_only_warns_and_touches_nothing(*, rc: int, up: bool) -> None:
-    assert _simulate(rc, up=up, changed=True) == ["read", "warn"]
+@pytest.mark.parametrize(
+    ("up", "disk", "expected"),
+    [
+        (False, "same", ["read", "decide", "stat", "slurp", "compare", "mkdir", "write"]),
+        (False, "different", ["read", "decide", "stat", "slurp", "compare", "mkdir", "write"]),
+        (False, "missing", ["read", "decide", "stat", "slurp", "compare", "mkdir", "write"]),
+        (True, "same", ["read", "decide", "stat", "slurp", "compare", "mkdir", "write"]),
+        (
+            True,
+            "different",
+            ["read", "decide", "stat", "slurp", "compare", "down", "mkdir", "write", "up"],
+        ),
+        (
+            True,
+            "missing",
+            ["read", "decide", "stat", "slurp", "compare", "down", "mkdir", "write", "up"],
+        ),
+    ],
+    ids=[
+        "down-same",
+        "down-different",
+        "down-missing",
+        "up-same",
+        "up-different",
+        "up-missing",
+    ],
+)
+def test_export_success_writes_the_config_and_restarts_only_a_running_tunnel_whose_config_changed(
+    *, up: bool, disk: str, expected: list[str]
+) -> None:
+    assert _simulate(0, up=up, disk=disk) == expected
+
+
+@pytest.mark.parametrize(
+    ("rc", "stdout", "up", "disk"),
+    list(
+        itertools.product(
+            [0, 3, 1, 2, 127],
+            ["", CONFIG_TEXT],
+            [False, True],
+            ["same", "different", "missing"],
+        )
+    ),
+)
+def test_the_running_tunnel_is_always_down_before_its_config_is_replaced_or_removed(
+    *, rc: int, stdout: str, up: bool, disk: str
+) -> None:
+    ran = _simulate(rc, up=up, disk=disk, stdout=stdout)
+    assert ran == [label for label in TASK_ORDER if label in ran]
+    writes = "write" in ran
+    removes = "remove" in ran
+    changes = writes and disk != "same"
+    assert ("down" in ran) is (up and (removes or changes))
+    assert ("up" in ran) is (up and changes)
+    if writes and "down" in ran:
+        assert ran.index("down") < ran.index("mkdir") < ran.index("write") < ran.index("up")
+    if removes and "down" in ran:
+        assert ran.index("down") < ran.index("remove")
+    if not writes and not removes:
+        assert ran == ["read", "decide", "warn"]

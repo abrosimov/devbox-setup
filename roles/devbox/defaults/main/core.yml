@@ -127,6 +127,8 @@ devbox_extra_brew_casks: []
 # affected CLIs (e.g. docker, docker-compose) are linked by the vendor's own
 # installer into /usr/local/bin, so the user-facing surface is unchanged.
 devbox_extra_brew_casks_no_binaries: []
+# uv tools only a profile needs, in the shape of devbox_packages.uv_tools.
+devbox_extra_uv_tools: []
 devbox_extra_mcp_http_servers: []
 # Gateway outage, in hours, the otelbox edge holds without loss. Each signal's
 # queue is sized at 2 GiB per hour and its WAL file at 1.5 times that (see

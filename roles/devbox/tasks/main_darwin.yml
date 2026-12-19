@@ -149,5 +149,6 @@
   when: not (dev_mode | default(false) | bool)
 - name: "Prepare Homebrew kegs for the cleanup make run runs after the playbook"
   ansible.builtin.include_tasks: darwin/finalize_brew.yml
-# - name: "Install Mac AppStore packages"
-#   ansible.builtin.include_tasks: darwin/install_from_appstore.yml
+- name: "Install Mac AppStore packages"
+  ansible.builtin.include_tasks: darwin/install_from_appstore.yml
+  when: not (dev_mode | default(false) | bool)

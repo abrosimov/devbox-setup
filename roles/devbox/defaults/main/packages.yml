@@ -322,8 +322,9 @@ devbox_packages:
         tag: "1.6.0-pre"
         asset: "tlapm-1.6.0-pre-arm64-darwin.tar.gz"
 
-  # Python tools installed via `uv tool install`.
-  # Binary name matches tool name.
+  # Python tools installed via `uv tool install`. An entry is a PyPI name, or
+  # `{ name: <uv tool name>, spec: <requirement> }` for a tool installed from
+  # elsewhere (a git URL); `name` is the package name uv files the tool under.
   uv_tools:
     - ruff
     - ansible-lint

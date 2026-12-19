@@ -29,7 +29,16 @@ devbox_rift_app_workspaces:
 devbox_extra_brew:
   - openbao         # `bao` CLI for the personal OpenBao server; personal-only
   - openssh         # OpenSSH >= 10.6 for hybrid ML-DSA keys (make ssh-hybrid-keygen); kept unlinked
-# devbox_extra_brew_casks: []
+  - wireguard-tools # wg-quick, which runs the yc-vpn tunnel
+devbox_extra_brew_casks:
+  - yandex-cloud-cli   # `yc`, which yc-vpn drives
+# yc-vpn: a WireGuard server in Yandex Cloud for a Russian exit IP. Installed
+# from the mechane repository until it is published. Each run writes this Mac's
+# tunnel while the server exists and removes it once it does not.
+devbox_extra_uv_tools:
+  - name: mechane-yc-vpn
+    spec: "git+https://github.com/abrosimov/mechane#subdirectory=yc-vpn"
+devbox_yc_vpn_tunnel_enabled: true
 # ClickStack (HyperDX v2) MCP behind the server's Tamias `mcp` gateway: the
 # client sends a short-lived Pocket access token from `tamias mcp-headers`
 # (needs the `mcp` credential profile and, for device auth, `tamias login mcp`);

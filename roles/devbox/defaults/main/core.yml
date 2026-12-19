@@ -127,6 +127,19 @@ devbox_extra_brew_casks: []
 # affected CLIs (e.g. docker, docker-compose) are linked by the vendor's own
 # installer into /usr/local/bin, so the user-facing surface is unchanged.
 devbox_extra_brew_casks_no_binaries: []
+# uv tools only a profile needs, in the shape of devbox_packages.uv_tools.
+devbox_extra_uv_tools: []
+
+# This Mac's wg-quick tunnel to the yc-vpn server
+# (tasks/darwin/configure_yc_vpn_tunnel.yml). Off by default; the profile that
+# installs yc-vpn and wireguard-tools turns it on. `client` is the yc-vpn
+# client number this Mac uses; other clients are left for phones.
+devbox_yc_vpn_tunnel_enabled: false
+devbox_yc_vpn_client: 1
+devbox_yc_vpn_tunnel:
+  config: /etc/wireguard/yc-vpn.conf
+  # wg-quick on macOS records a tunnel that is up here.
+  state_file: /var/run/wireguard/yc-vpn.name
 devbox_extra_mcp_http_servers: []
 # Gateway outage, in hours, the otelbox edge holds without loss. Each signal's
 # queue is sized at 2 GiB per hour and its WAL file at 1.5 times that (see

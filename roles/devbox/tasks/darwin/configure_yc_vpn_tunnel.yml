@@ -1,0 +1,114 @@
+---
+# This Mac's WireGuard tunnel to the yc-vpn server, used with
+# `sudo wg-quick up yc-vpn`. `yc-vpn export` decides from its deployment and
+# the cloud: exit 0 prints the client config, exit 3 means there is no server
+# to connect to, so the tunnel is taken down and removed, and any other exit
+# (yc not logged in, no network) leaves the tunnel as it is.
+
+- name: "Read this Mac's yc-vpn client config"
+  ansible.builtin.command:
+    argv: ["yc-vpn", "export", "{{ devbox_yc_vpn_client }}"]
+  environment:
+    PATH: "/opt/homebrew/bin:{{ lookup('ansible.builtin.env', 'HOME') }}/.local/bin:{{ ansible_facts['env']['PATH'] }}"
+  register: devbox_yc_vpn_export
+  changed_when: false
+  failed_when: false
+  no_log: true
+
+# write: a server exists and yc-vpn printed its config; remove: no server;
+# keep: anything else, an empty config included.
+- name: "Decide what to do with the yc-vpn tunnel"
+  ansible.builtin.set_fact:
+    devbox_yc_vpn_action: >-
+      {{ 'write' if devbox_yc_vpn_export.rc == 0 and devbox_yc_vpn_export.stdout | trim | length > 0
+         else 'remove' if devbox_yc_vpn_export.rc == 3
+         else 'keep' }}
+
+- name: "Report that the yc-vpn tunnel is left as it is"
+  ansible.builtin.debug:
+    msg: >-
+      yc-vpn export exited {{ devbox_yc_vpn_export.rc }}, so the tunnel is left
+      as it is: {{ devbox_yc_vpn_export.stderr | default('') }}
+  when: devbox_yc_vpn_action == 'keep'
+
+- name: "Check whether the yc-vpn tunnel is up"
+  ansible.builtin.stat:
+    path: "{{ devbox_yc_vpn_tunnel.state_file }}"
+  register: devbox_yc_vpn_up
+  when: devbox_yc_vpn_action != 'keep'
+
+- name: "Read the yc-vpn tunnel config on disk"
+  ansible.builtin.slurp:
+    src: "{{ devbox_yc_vpn_tunnel.config }}"
+  become: true
+  register: devbox_yc_vpn_current
+  failed_when: false
+  no_log: true
+  when: devbox_yc_vpn_action == 'write'
+
+- name: "Compare the yc-vpn tunnel config on disk with the server's"
+  ansible.builtin.set_fact:
+    devbox_yc_vpn_differs: >-
+      {{ devbox_yc_vpn_current.content is not defined
+         or (devbox_yc_vpn_current.content | b64decode) != devbox_yc_vpn_export.stdout ~ '\n' }}
+  no_log: true
+  when: devbox_yc_vpn_action == 'write'
+
+# Down runs while the old config is still on disk, so wg-quick undoes exactly
+# what it set up. A state file left by a crash names an interface that is gone;
+# wg-quick then says it is not a WireGuard interface, which means it is down.
+- name: "Take the yc-vpn tunnel down before it is replaced or removed"
+  ansible.builtin.command:
+    argv: ["wg-quick", "down", "yc-vpn"]
+  environment:
+    PATH: "/opt/homebrew/bin:{{ ansible_facts['env']['PATH'] }}"
+  become: true
+  register: devbox_yc_vpn_down
+  changed_when: devbox_yc_vpn_down.rc == 0
+  failed_when:
+    - devbox_yc_vpn_down.rc != 0
+    - "'is not a WireGuard interface' not in devbox_yc_vpn_down.stderr"
+  when:
+    - devbox_yc_vpn_action != 'keep'
+    - devbox_yc_vpn_up.stat.exists
+    - devbox_yc_vpn_action == 'remove' or devbox_yc_vpn_differs | bool
+
+- name: "Create the wg-quick configuration directory"
+  ansible.builtin.file:
+    path: "{{ devbox_yc_vpn_tunnel.config | dirname }}"
+    state: directory
+    owner: root
+    group: wheel
+    mode: "0700"
+  become: true
+  when: devbox_yc_vpn_action == 'write'
+
+- name: "Write the yc-vpn tunnel config"
+  ansible.builtin.copy:
+    content: "{{ devbox_yc_vpn_export.stdout }}\n"
+    dest: "{{ devbox_yc_vpn_tunnel.config }}"
+    owner: root
+    group: wheel
+    mode: "0600"
+  become: true
+  no_log: true
+  when: devbox_yc_vpn_action == 'write'
+
+- name: "Bring the yc-vpn tunnel back up on its new config"
+  ansible.builtin.command:
+    argv: ["wg-quick", "up", "yc-vpn"]
+  environment:
+    PATH: "/opt/homebrew/bin:{{ ansible_facts['env']['PATH'] }}"
+  become: true
+  changed_when: true
+  when:
+    - devbox_yc_vpn_action == 'write'
+    - devbox_yc_vpn_up.stat.exists
+    - devbox_yc_vpn_differs | bool
+
+- name: "Remove the yc-vpn tunnel config, as there is no server"
+  ansible.builtin.file:
+    path: "{{ devbox_yc_vpn_tunnel.config }}"
+    state: absent
+  become: true
+  when: devbox_yc_vpn_action == 'remove'

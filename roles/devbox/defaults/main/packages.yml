@@ -96,6 +96,7 @@ devbox_brew_secondary:
   - yq             # YAML/JSON/XML processor (like jq for YAML)
   - age            # Simple, modern file encryption (FiloSottile/age)
   - age-plugin-yubikey # age identities and recipients on YubiKey PIV slots
+  - sops           # Encrypted secrets files; age recipients come from .sops.yaml
   - ykman          # YubiKey Manager CLI — PIV, OpenPGP, FIDO and OTP configuration
   - hadolint       # Dockerfile linter — used by post_edit_lint.py
   - gitleaks       # Secret scanner for git history and working trees

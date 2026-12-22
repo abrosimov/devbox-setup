@@ -1,0 +1,75 @@
+---
+# This Mac's age key for sops, at the path sops reads on macOS when
+# XDG_CONFIG_HOME is unset (~/Library/Application Support/sops/age/keys.txt).
+# Its public key goes into the creation_rules of each repository's .sops.yaml
+# that this Mac must decrypt.
+#
+# Managed only while devbox_sops_age_key_enabled is on (work by default).
+# Generated if absent and never overwritten. Unlike the OpenBao identity it is
+# never removed, not even with the switch off: files encrypted to it cannot be
+# decrypted without it, and no other copy exists.
+
+- name: "Sops age key — resolve paths"
+  ansible.builtin.set_fact:
+    devbox_sops_age_dir: "{{ ansible_facts['env']['HOME'] }}/Library/Application Support/sops/age"
+    devbox_sops_age_key_file: "{{ ansible_facts['env']['HOME'] }}/Library/Application Support/sops/age/keys.txt"
+    devbox_sops_age_key_active: "{{ devbox_sops_age_key_enabled | default(false) | bool }}"
+  tags: [sops]
+
+- name: "Sops age key — create and report"
+  when: devbox_sops_age_key_active | bool
+  tags: [sops]
+  block:
+    - name: "Sops age key — look for age-keygen"
+      ansible.builtin.stat:
+        path: /opt/homebrew/bin/age-keygen
+      register: devbox_sops_age_keygen
+
+    - name: "Sops age key — require age-keygen"
+      ansible.builtin.assert:
+        that:
+          - devbox_sops_age_keygen.stat.exists
+        fail_msg: >-
+          /opt/homebrew/bin/age-keygen not found; run make work or make
+          personal (or brew install age) and retry.
+
+    - name: "Sops age key — ensure the directory exists"
+      ansible.builtin.file:
+        path: "{{ devbox_sops_age_dir }}"
+        state: directory
+        mode: "0700"
+
+    # `creates` keeps an existing key: files already encrypted to it would be
+    # unreadable with a new one.
+    - name: "Sops age key — generate the key if absent"
+      ansible.builtin.command:
+        argv:
+          - /opt/homebrew/bin/age-keygen
+          - -o
+          - "{{ devbox_sops_age_key_file }}"
+        creates: "{{ devbox_sops_age_key_file }}"
+
+    - name: "Sops age key — restrict the key to its owner"
+      ansible.builtin.file:
+        path: "{{ devbox_sops_age_key_file }}"
+        mode: "0600"
+      when: not ansible_check_mode
+
+    - name: "Sops age key — read the public key"
+      ansible.builtin.command:
+        argv:
+          - /opt/homebrew/bin/age-keygen
+          - -y
+          - "{{ devbox_sops_age_key_file }}"
+      register: devbox_sops_age_public_key
+      changed_when: false
+      when: not ansible_check_mode
+
+    - name: "Sops age key — show the public key to add to .sops.yaml"
+      ansible.builtin.debug:
+        msg: >-
+          Add this public key ({{ devbox_sops_age_key_file }}) to the age
+          recipients in the .sops.yaml of each repository this Mac must
+          decrypt, then run sops updatekeys on its encrypted files:
+          {{ devbox_sops_age_public_key.stdout | trim }}
+      when: not ansible_check_mode

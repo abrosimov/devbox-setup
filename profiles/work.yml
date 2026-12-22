@@ -1,6 +1,8 @@
 devbox_projects_dir: "$HOME/Work"
 devbox_active_profile: "work"
 devbox_langfuse_user_id: "kirill@work"
+# This Mac decrypts sops files with its own age key, generated if absent.
+devbox_sops_age_key_enabled: true
 # A smaller disk: the edge holds a 28-hour gateway outage instead of 72, so the
 # three queues (3 x 56 GiB) stay within the free space the playbook checks.
 devbox_otelbox_edge_outage_hours: 28

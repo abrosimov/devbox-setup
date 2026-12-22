@@ -531,6 +531,22 @@ The server keeps a break-glass copy of the unseal key encrypted to age recipient
 
 Once the copy is re-encrypted to the YubiKeys (`make rewrap-openbao-unseal-key` in the server repository), set `devbox_openbao_age_identity_enabled: false` in `profiles/personal.yml`: the next run removes this Mac's identity. Delete the offline item from Passwords by hand.
 
+## sops age key
+
+`sops` is installed on both profiles (`devbox_brew_secondary`). While `devbox_sops_age_key_enabled` is on (work profile; off in the role defaults), a run generates this Mac's age key at `~/Library/Application Support/sops/age/keys.txt`, the path sops reads on macOS when `XDG_CONFIG_HOME` is unset. The key file has mode 0600 inside a 0700 directory. An existing key is never overwritten, and switching the variable off leaves the key in place, because files encrypted to it cannot be decrypted without it. To manage the key on the personal laptop as well, set `devbox_sops_age_key_enabled: true` in `profiles/personal.yml`. A run limited to this step: `make work EXTRA_VARS='--tags sops'`.
+
+Each run prints the key's public half (`age1…`). sops encrypts a file's data key to every recipient listed for that file in the repository's `.sops.yaml`, so this Mac can decrypt only files encrypted while its public key was on that list:
+
+```yaml
+creation_rules:
+  - path_regex: secrets/.*\.yaml$
+    age: >-
+      age1colleague...,
+      age1thismac...
+```
+
+After the public key is added, someone who can already decrypt runs `sops updatekeys <file>` on each existing file to re-encrypt its data key to the new list. The private key never leaves this Mac; back it up separately if this Mac is its only holder.
+
 ## OpenBao Daily Backup
 
 A LaunchAgent (`local.openbao-backup`, daily at 13:00; launchd runs a slot missed while the Mac slept on the next wake) runs [`scripts/openbao-backup.py`](scripts/openbao-backup.py) with the system Python. The script runs `task providers:openbao:backup HOST=<inventory_host>` in the server repository's checkout, which takes the Raft snapshot, downloads it to `~/Backups/openbao/<inventory_host>/`, verifies it and prunes snapshots older than 7 days; the agent only schedules the run. Each run appends a start line, the task's output and a result line with the exit code to `~/Library/Logs/openbao-backup.log`; a run that takes over 15 minutes is stopped and logged as failed.

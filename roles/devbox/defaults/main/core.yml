@@ -161,6 +161,9 @@ devbox_openbao_unseal_enabled: false
 # (darwin/configure_openbao_age_identity.yml), used until the copy moves to the
 # YubiKeys. Needs devbox_openbao_unseal_enabled too; off removes the identity.
 devbox_openbao_age_identity_enabled: false
+# This Mac's age key for sops (darwin/configure_sops_age_key.yml). Off unless a
+# profile switches it on; switching it off leaves an existing key in place.
+devbox_sops_age_key_enabled: false
 # Daily OpenBao backup (darwin/configure_openbao_backup.yml). Off unless a
 # profile switches it on; a run with it off removes an earlier installation.
 devbox_openbao_backup_enabled: false

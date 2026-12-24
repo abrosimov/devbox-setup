@@ -260,7 +260,7 @@ devbox_packages:
   # `version` is the only pin; Renovate bumps it.
   rift:
     repository: "acsandmann/rift"
-    version: "0.9.1"
+    version: "0.9.2"
     asset: "rift-app-universal-macos-{version}.tar.gz"
 
   # SpoonInstall — the official Hammerspoon Spoon manager. It installs every

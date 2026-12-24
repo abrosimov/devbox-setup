@@ -1713,6 +1713,30 @@ class TestOsascriptNotifier:
             backup.NOTIFICATION_TITLE,
         ]
 
+    def test_a_notice_osascript_cannot_take_is_logged_and_keeps_the_failure_code(
+        self, setup: Setup, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        _fake_osascript(monkeypatch, FakeOsascript(raises=ValueError("embedded null byte")))
+
+        code = backup.main(
+            [
+                "--config",
+                str(setup.config),
+                "--log",
+                str(setup.log),
+                "--backups",
+                str(setup.backups),
+            ],
+            runner=FakeRunner(code=1),
+            clock=lambda: TIMESTAMP,
+            utc_now=lambda: NOW,
+        )
+
+        assert code == 1
+        assert _read_log(setup)[-1] == (
+            f"{PREFIX}: notification failed: cannot start osascript: embedded null byte"
+        )
+
     def test_the_call_is_bounded_and_detached_from_the_terminal(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
@@ -1753,6 +1777,11 @@ class TestOsascriptNotifier:
                 FakeOsascript(raises=OSError("boom")),
                 "cannot start osascript: boom",
                 id="os-error-without-reason",
+            ),
+            pytest.param(
+                FakeOsascript(raises=ValueError("embedded null byte")),
+                "cannot start osascript: embedded null byte",
+                id="nul-byte-in-argument",
             ),
         ],
     )
@@ -1908,6 +1937,50 @@ class TestCrashGuard:
             f"openbao-backup: {message}\n"
             "openbao-backup: notification failed: osascript exit code 1\n"
         )
+
+    def test_a_notifier_failing_with_any_error_does_not_replace_the_original(
+        self, setup: Setup
+    ) -> None:
+        crash = RuntimeError("boom")
+        notifier = FakeNotifier(raises=ValueError("embedded null byte"))
+        stderr = StringIO()
+
+        with pytest.raises(RuntimeError) as raised:
+            _main(setup, runner=FakeRunner(raises=crash), notifier=notifier, stderr=stderr)
+
+        assert raised.value is crash
+        assert stderr.getvalue() == (
+            f"openbao-backup: {_crash_message(setup, 'RuntimeError: boom')}\n"
+            "openbao-backup: notification failed: embedded null byte\n"
+        )
+
+    def test_the_notice_shows_the_expanded_log_path(
+        self, setup: Setup, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setenv("HOME", str(tmp_path))
+        notifier = FakeNotifier()
+
+        with pytest.raises(RuntimeError, match="boom"):
+            backup.main(
+                [
+                    "--config",
+                    str(setup.config),
+                    "--log",
+                    "~/x.log",
+                    "--backups",
+                    str(setup.backups),
+                ],
+                runner=FakeRunner(raises=RuntimeError("boom")),
+                notifier=notifier,
+                clock=lambda: TIMESTAMP,
+                utc_now=lambda: NOW,
+                stdout=StringIO(),
+                stderr=StringIO(),
+            )
+
+        (message,) = notifier.messages
+        assert message.endswith(f"See {tmp_path / 'x.log'}.")
+        assert "~" not in message
 
     def test_a_failing_backup_is_not_treated_as_a_crash(self, setup: Setup) -> None:
         notifier = FakeNotifier()

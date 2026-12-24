@@ -163,6 +163,9 @@ class OsascriptNotifier:
         except OSError as error:
             reason = f"cannot start osascript: {error.strerror or error}"
             raise NotificationError(reason) from error
+        except ValueError as error:  # an argument holding a NUL byte
+            reason = f"cannot start osascript: {error}"
+            raise NotificationError(reason) from error
         if result.returncode != 0:
             reason = result.stderr.strip() or f"osascript exit code {result.returncode}"
             raise NotificationError(reason)
@@ -472,8 +475,12 @@ def main(
         return _run(arguments, runner, notifier, clock, utc_now, stdout, stderr)
     except Exception as error:
         # Re-raised, so the interpreter still prints the traceback to stderr, the agent's log.
-        message = f"OpenBao backup crashed: {type(error).__name__}: {error}. See {arguments.log}."
-        _report_on_stderr(message, notifier, stderr)
+        try:
+            log = _expand_user(arguments.log) or arguments.log
+            message = f"OpenBao backup crashed: {type(error).__name__}: {error}. See {log}."
+            _report_on_stderr(message, notifier, stderr)
+        except Exception as failure:  # noqa: BLE001  # WHY: the report must not replace the crash
+            print(f"openbao-backup: notification failed: {failure}", file=stderr)
         raise
 
 

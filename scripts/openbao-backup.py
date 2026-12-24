@@ -2,14 +2,14 @@
 """Run the server repository's OpenBao backup once and log its outcome.
 
 Run daily by the `local.openbao-backup` LaunchAgent. The backup itself (snapshot,
-download, verification, retention) is `task providers:openbao:backup` in the server
+download, verification, retention) is `task sys:providers:openbao:backup` in the server
 repository's checkout; this script only reads the checkout and the inventory host from
 the local config, runs that task with a time limit and appends its output and result
 to the log. A Mac without the config does nothing.
 
-A failed run, an invalid config, a log that cannot be opened and every finding about the
-automation secret ID status that the server repository's backup writes next to the
-snapshots also raise a macOS notification.
+A failed run, an invalid config, a log that cannot be opened, an unexpected error and
+every finding about the automation secret ID status that the server repository's backup
+writes next to the snapshots also raise a macOS notification.
 """
 
 from __future__ import annotations
@@ -33,8 +33,10 @@ if TYPE_CHECKING:
     from types import FrameType
 
 TASK = "task"
-BACKUP_TASK = "providers:openbao:backup"
+BACKUP_TASK = "sys:providers:openbao:backup"
 TASKFILE = "Taskfile.yml"
+# go-task's exit code when the named task, or a task it calls, does not exist.
+TASK_NOT_FOUND_EXIT = 200
 # Ample for one snapshot plus a `uv` environment sync; a hung run must not block the
 # next day's.
 RUN_TIMEOUT_SECONDS = 900
@@ -47,9 +49,8 @@ LOG_MAX_BYTES = 1_048_576
 CONFIG_KEYS = frozenset({"checkout", "inventory_host"})
 INVENTORY_HOST = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
 
-BREAK_GLASS_TASK = "providers:openbao:break-glass-root-token"
-ROTATE_AUTOMATION_TASK = "providers:openbao:rotate-automation-secret-id"
-RECONCILE_POLICY_TASK = "providers:openbao:reconcile-automation-policy"
+ROTATE_AUTOMATION_TASK = "sys:providers:openbao:rotate-automation-secret-id"
+RECONCILE_POLICY_TASK = "sys:providers:openbao:reconcile-automation-policy"
 AUTOMATION_STATUS_FILE = "automation-secret-id.json"
 SECRET_ID_WARN_DAYS = 14
 SECRET_ID_STATUS_MAX_AGE_DAYS = 3
@@ -287,11 +288,21 @@ def back_up(config: Config, log: TextIO, runner: Runner) -> Outcome:
         return Outcome(EXIT_FAILED, f"{TASK} not found on PATH ({os.environ.get('PATH', '')})")
     except OSError as error:
         return Outcome(EXIT_FAILED, f"cannot start {TASK}: {error.strerror or error}")
-    return (
-        Outcome(EXIT_OK, "backup ok (exit code 0)")
-        if code == 0
-        else Outcome(EXIT_FAILED, f"backup failed (exit code {code})")
-    )
+    return _task_outcome(config, code)
+
+
+def _task_outcome(config: Config, code: int) -> Outcome:
+    if code == 0:
+        return Outcome(EXIT_OK, "backup ok (exit code 0)")
+    if code == TASK_NOT_FOUND_EXIT:
+        return Outcome(
+            EXIT_FAILED,
+            f"backup failed (exit code {code}): {TASK} has no {BACKUP_TASK} or a task it calls"
+            f' in {config.checkout}; if it was renamed, find the new name with "{TASK} --list-all"'
+            " there, set it in scripts/openbao-backup.py of devbox-setup and run"
+            ' "make openbao-backup-push"',
+        )
+    return Outcome(EXIT_FAILED, f"backup failed (exit code {code})")
 
 
 def load_secret_id_status(path: Path) -> SecretIdStatus:
@@ -345,11 +356,10 @@ def assess_secret_id(status: SecretIdStatus, config: Config, now: datetime) -> l
                 "the backups have not been checking it.",
             )
         )
-    # Each privileged task needs a fresh break-glass token, because each revokes it at the end.
-    # Every step names HOST: the server repository's tasks otherwise default to another server.
-    break_glass = f"{BREAK_GLASS_TASK} HOST={host}"
-    reconcile = (break_glass, f"{RECONCILE_POLICY_TASK} HOST={host}")
-    rotate = (break_glass, f"{ROTATE_AUTOMATION_TASK} HOST={host}")
+    # Each step takes its own break-glass token. Every step names HOST: the server
+    # repository's tasks otherwise default to another server.
+    reconcile = (f"{RECONCILE_POLICY_TASK} HOST={host}",)
+    rotate = (f"{ROTATE_AUTOMATION_TASK} HOST={host}",)
     if status.lookup_forbidden:
         findings.append(
             Finding(
@@ -457,13 +467,31 @@ def main(
     stderr: TextIO = sys.stderr,
 ) -> int:
     arguments = _parse_arguments(argv)
+    notifier = OsascriptNotifier() if notifier is None else notifier
+    try:
+        return _run(arguments, runner, notifier, clock, utc_now, stdout, stderr)
+    except Exception as error:
+        # Re-raised, so the interpreter still prints the traceback to stderr, the agent's log.
+        message = f"OpenBao backup crashed: {type(error).__name__}: {error}. See {arguments.log}."
+        _report_on_stderr(message, notifier, stderr)
+        raise
+
+
+def _run(
+    arguments: argparse.Namespace,
+    runner: Runner | None,
+    notifier: Notifier,
+    clock: Callable[[], str],
+    utc_now: Callable[[], datetime],
+    stdout: TextIO,
+    stderr: TextIO,
+) -> int:
     values = (arguments.config, arguments.log, arguments.backups)
     config_path, log_path, backups_path = (_expand_user(value) for value in values)
     if config_path is None or log_path is None or backups_path is None:
         unexpanded = next(value for value in values if _expand_user(value) is None)
         print(f"openbao-backup: cannot expand {unexpanded}: no such user", file=stderr)
         return EXIT_CONFIG
-    notifier = OsascriptNotifier() if notifier is None else notifier
     try:
         config = load_config(config_path)
         if arguments.check_config:
@@ -486,7 +514,7 @@ def main(
     except OSError as error:
         context = f"OpenBao backup of {config.inventory_host} did not run"
         message = _unwritable_log_message(context, log_path, error)
-        return _report_unwritable_log(message, notifier, stderr)
+        return _report_on_stderr(message, notifier, stderr)
     with log:
         _log_line(log, clock, prefix, f"start {' '.join(config.command)} in {config.checkout}")
         outcome = back_up(config, log, SubprocessRunner() if runner is None else runner)
@@ -522,7 +550,7 @@ def _report_config_error(
             return EXIT_FAILED
         context = f"OpenBao backup config is invalid: {error}"
         message = _unwritable_log_message(context, log_path, log_error)
-        return _report_unwritable_log(message, notifier, stderr)
+        return _report_on_stderr(message, notifier, stderr)
     with log:
         _log_line(log, clock, "openbao-backup", str(error))
         if missing:
@@ -536,7 +564,7 @@ def _unwritable_log_message(context: str, log_path: Path, error: OSError) -> str
     return f"{context}; cannot write the log {log_path}: {error.strerror or error}."
 
 
-def _report_unwritable_log(message: str, notifier: Notifier, stderr: TextIO) -> int:
+def _report_on_stderr(message: str, notifier: Notifier, stderr: TextIO) -> int:
     print(f"openbao-backup: {message}", file=stderr)
     try:
         notifier.notify(message)

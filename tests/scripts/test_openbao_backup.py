@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from io import StringIO
 from pathlib import Path
-from typing import TYPE_CHECKING, TextIO
+from typing import TYPE_CHECKING, NoReturn, TextIO
 
 import pytest
 
@@ -33,12 +33,12 @@ PREFIX = f"{TIMESTAMP} openbao-backup {HOST}"
 STOP_DEADLINE_SECONDS = 15.0
 NOW = datetime(2026, 11, 26, 9, 0, 0, tzinfo=UTC)
 UTC_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
-BREAK_GLASS = f"task providers:openbao:break-glass-root-token HOST={HOST}"
+BACKUP_TASK = "sys:providers:openbao:backup"
 STALE_MESSAGE = (
     f"Secret ID status of {HOST} is over 3 days old: look for the failed runs in the log."
 )
-RECONCILE = f"task providers:openbao:reconcile-automation-policy HOST={HOST}"
-ROTATE = f"task providers:openbao:rotate-automation-secret-id HOST={HOST}"
+RECONCILE = f"task sys:providers:openbao:reconcile-automation-policy HOST={HOST}"
+ROTATE = f"task sys:providers:openbao:rotate-automation-secret-id HOST={HOST}"
 
 
 def _load_module() -> ModuleType:
@@ -217,7 +217,7 @@ class TestLoadConfig:
     def test_command_is_the_task_with_the_host_argument(self) -> None:
         config = backup.Config(checkout=Path("/srv/repo"), inventory_host=HOST)
 
-        assert config.command == ["task", "providers:openbao:backup", f"HOST={HOST}"]
+        assert config.command == ["task", BACKUP_TASK, f"HOST={HOST}"]
 
     @pytest.mark.parametrize(
         "host", ["example-server", "a", "Srv1", "host.example.com", "web_01", "9lives", "a-b.c_d"]
@@ -490,7 +490,7 @@ class TestBackUp:
 
         assert code == 0
         (call,) = runner.calls
-        assert call.argv == ["task", "providers:openbao:backup", f"HOST={HOST}"]
+        assert call.argv == ["task", BACKUP_TASK, f"HOST={HOST}"]
         assert call.cwd == setup.checkout
         assert call.timeout == 900
 
@@ -499,7 +499,7 @@ class TestBackUp:
 
         assert code == 0
         assert lines == [
-            f"{PREFIX}: start task providers:openbao:backup HOST={HOST} in {setup.checkout}",
+            f"{PREFIX}: start task {BACKUP_TASK} HOST={HOST} in {setup.checkout}",
             f"{PREFIX}: backup ok (exit code 0)",
             _status_line(setup),
         ]
@@ -571,9 +571,7 @@ class TestBackUp:
         _, lines = _run(setup, runner)
         lines = _result_lines(setup, lines)
 
-        assert lines[0].endswith(
-            f"start task providers:openbao:backup HOST={HOST} in {setup.checkout}"
-        )
+        assert lines[0].endswith(f"start task {BACKUP_TASK} HOST={HOST} in {setup.checkout}")
         assert lines[1:3] == ["snapshot saved", "verify failed"]
         assert lines[3] == f"{PREFIX}: backup failed (exit code 2)"
         assert len(lines) == 4
@@ -662,8 +660,8 @@ class TestMainWithTheRealRunner:
 
         assert code == 0
         assert _read_log(setup) == [
-            f"{PREFIX}: start task providers:openbao:backup HOST={HOST} in {setup.checkout}",
-            f"args: providers:openbao:backup HOST={HOST}",
+            f"{PREFIX}: start task {BACKUP_TASK} HOST={HOST} in {setup.checkout}",
+            f"args: {BACKUP_TASK} HOST={HOST}",
             f"cwd: {setup.checkout.resolve()}",
             "to stderr",
             "last",
@@ -1190,6 +1188,76 @@ class TestFailureNotifications:
         assert message.endswith(f"See {tmp_path / 'Logs/openbao-backup.log'}.")
 
 
+def _assert_names_the_missing_task(setup: Setup, outcome: str) -> None:
+    assert outcome.startswith("backup failed (exit code 200)")
+    assert BACKUP_TASK in outcome
+    assert str(setup.checkout) in outcome
+    assert "task --list-all" in outcome
+    assert "make openbao-backup-push" in outcome
+
+
+class TestTaskNotFound:
+    def test_exit_200_names_the_missing_task_in_the_log_and_one_notification(
+        self, setup: Setup
+    ) -> None:
+        notifier = FakeNotifier()
+
+        code, lines = _run(setup, FakeRunner(code=200), notifier=notifier)
+
+        lines = _result_lines(setup, lines)
+        assert code == 1
+        assert len(lines) == 2
+        outcome = lines[-1].removeprefix(f"{PREFIX}: ")
+        assert outcome != lines[-1]
+        _assert_names_the_missing_task(setup, outcome)
+        assert notifier.messages == [_failure_message(setup, outcome)]
+
+    @pytest.mark.parametrize("task_code", [199, 201])
+    def test_neighbouring_exit_codes_keep_the_plain_message(
+        self, setup: Setup, task_code: int
+    ) -> None:
+        notifier = FakeNotifier()
+
+        code, lines = _run(setup, FakeRunner(code=task_code), notifier=notifier)
+
+        outcome = f"backup failed (exit code {task_code})"
+        assert code == 1
+        assert _result_lines(setup, lines)[-1] == f"{PREFIX}: {outcome}"
+        assert notifier.messages == [_failure_message(setup, outcome)]
+
+    def test_exit_200_of_the_real_runner_names_the_missing_task(
+        self, setup: Setup, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        _install_task(tmp_path / "bin", 'echo "task: Task does not exist"; exit 200')
+        monkeypatch.setenv("PATH", f"{tmp_path / 'bin'}:/usr/bin:/bin")
+        notifier = FakeNotifier()
+
+        code = _main(setup, notifier=notifier)
+
+        lines = _result_lines(setup, _read_log(setup))
+        assert code == 1
+        assert len(lines) == 3
+        assert lines[1] == "task: Task does not exist"
+        outcome = lines[2].removeprefix(f"{PREFIX}: ")
+        assert outcome != lines[2]
+        _assert_names_the_missing_task(setup, outcome)
+        assert notifier.messages == [_failure_message(setup, outcome)]
+
+    def test_exit_201_of_the_real_runner_keeps_the_plain_message(
+        self, setup: Setup, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        _install_task(tmp_path / "bin", "exit 201")
+        monkeypatch.setenv("PATH", f"{tmp_path / 'bin'}:/usr/bin:/bin")
+        notifier = FakeNotifier()
+
+        code = _main(setup, notifier=notifier)
+
+        outcome = "backup failed (exit code 201)"
+        assert code == 1
+        assert _result_lines(setup, _read_log(setup))[-1] == f"{PREFIX}: {outcome}"
+        assert notifier.messages == [_failure_message(setup, outcome)]
+
+
 class TestExpiryFindings:
     @pytest.mark.parametrize(
         ("left", "phrase"),
@@ -1209,7 +1277,7 @@ class TestExpiryFindings:
         code, lines, messages = _with_status(setup, _status_document(expires_at=expires_at))
 
         message = f"{_subject()} expires {phrase}: rotate it."
-        detail = f"It expires at {expires_at}. {_steps(setup, BREAK_GLASS, ROTATE)}"
+        detail = f"It expires at {expires_at}. {_steps(setup, ROTATE)}"
         assert code == 0
         assert messages == [_alert(setup, message)]
         assert lines[1] == f"{PREFIX}: backup ok (exit code 0)"
@@ -1246,7 +1314,7 @@ class TestExpiryFindings:
         code, lines, messages = _with_status(setup, _status_document(expires_at=expires_at))
 
         message = f"{_subject()} has expired: rotate it."
-        detail = f"It expires at {expires_at}. {_steps(setup, BREAK_GLASS, ROTATE)}"
+        detail = f"It expires at {expires_at}. {_steps(setup, ROTATE)}"
         assert code == 0
         assert messages == [_alert(setup, message)]
         assert lines[2:] == [_logged(message, detail)]
@@ -1255,12 +1323,10 @@ class TestExpiryFindings:
         code, lines, messages = _with_status(setup, _status_document(expires_at=None))
 
         message = f"{_subject()} never expires: reconcile the policy, then rotate it."
-        detail = _steps(setup, BREAK_GLASS, RECONCILE, BREAK_GLASS, ROTATE)
+        detail = _steps(setup, RECONCILE, ROTATE)
         assert code == 0
         assert messages == [_alert(setup, message)]
         assert lines[2:] == [_logged(message, detail)]
-        assert lines[2].count("break-glass-root-token") == 2
-        assert lines[2].count(f"break-glass-root-token HOST={HOST}") == 2
 
     def test_a_failing_backup_with_an_expiring_secret_id_raises_both_failure_first(
         self, setup: Setup
@@ -1290,7 +1356,7 @@ class TestForbiddenLookupFinding:
             pytest.param(_iso(NOW + timedelta(days=2)), id="soon-expiry"),
         ],
     )
-    def test_reconciles_after_break_glass_and_reports_no_expiry(
+    def test_reconciles_the_policy_alone_and_reports_no_expiry(
         self, setup: Setup, expires_at: str | None
     ) -> None:
         code, lines, messages = _with_status(
@@ -1300,9 +1366,7 @@ class TestForbiddenLookupFinding:
         message = f"Backup of {HOST} may not look up its secret ID: reconcile the policy."
         assert code == 0
         assert messages == [_alert(setup, message)]
-        assert lines[2:] == [_logged(message, _steps(setup, BREAK_GLASS, RECONCILE))]
-        assert lines[2].count("break-glass-root-token") == 1
-        assert lines[2].count(f"break-glass-root-token HOST={HOST}") == 1
+        assert lines[2:] == [_logged(message, _steps(setup, RECONCILE))]
 
     def test_a_stale_forbidden_status_raises_the_stale_and_the_forbidden_finding(
         self, setup: Setup
@@ -1769,6 +1833,157 @@ class TestUnwritableLog:
 
         assert code == 1
         assert "notification failed: osascript exit code 1" in stderr.getvalue()
+
+
+def _crash_message(setup: Setup, error: str) -> str:
+    return f"OpenBao backup crashed: {error}. See {setup.log}."
+
+
+class TestCrashGuard:
+    def test_an_unexpected_error_is_notified_reported_on_stderr_and_re_raised(
+        self, setup: Setup
+    ) -> None:
+        crash = RuntimeError("boom")
+        notifier = FakeNotifier()
+        stderr = StringIO()
+
+        with pytest.raises(RuntimeError) as raised:
+            _main(setup, runner=FakeRunner(raises=crash), notifier=notifier, stderr=stderr)
+
+        message = _crash_message(setup, "RuntimeError: boom")
+        assert raised.value is crash
+        assert notifier.messages == [message]
+        assert stderr.getvalue() == f"openbao-backup: {message}\n"
+
+    def test_the_log_does_not_claim_a_result_for_a_crashed_run(self, setup: Setup) -> None:
+        with pytest.raises(RuntimeError):
+            _main(setup, runner=FakeRunner(raises=RuntimeError("boom")))
+
+        assert _read_log(setup) == [
+            f"{PREFIX}: start task {BACKUP_TASK} HOST={HOST} in {setup.checkout}"
+        ]
+
+    def test_an_error_after_the_task_ran_is_guarded_too(self, setup: Setup) -> None:
+        notifier = FakeNotifier()
+        stderr = StringIO()
+
+        def broken_clock() -> NoReturn:
+            message = "clock broke"
+            raise ValueError(message)
+
+        with pytest.raises(ValueError, match="clock broke"):
+            backup.main(
+                [
+                    "--config",
+                    str(setup.config),
+                    "--log",
+                    str(setup.log),
+                    "--backups",
+                    str(setup.backups),
+                ],
+                runner=FakeRunner(),
+                notifier=notifier,
+                clock=lambda: TIMESTAMP,
+                utc_now=broken_clock,
+                stdout=StringIO(),
+                stderr=stderr,
+            )
+
+        message = _crash_message(setup, "ValueError: clock broke")
+        assert notifier.messages == [message]
+        assert stderr.getvalue() == f"openbao-backup: {message}\n"
+
+    def test_a_failing_notifier_does_not_hide_the_original_error(self, setup: Setup) -> None:
+        crash = RuntimeError("boom")
+        notifier = FakeNotifier(raises=backup.NotificationError("osascript exit code 1"))
+        stderr = StringIO()
+
+        with pytest.raises(RuntimeError) as raised:
+            _main(setup, runner=FakeRunner(raises=crash), notifier=notifier, stderr=stderr)
+
+        message = _crash_message(setup, "RuntimeError: boom")
+        assert raised.value is crash
+        assert notifier.messages == [message]
+        assert stderr.getvalue() == (
+            f"openbao-backup: {message}\n"
+            "openbao-backup: notification failed: osascript exit code 1\n"
+        )
+
+    def test_a_failing_backup_is_not_treated_as_a_crash(self, setup: Setup) -> None:
+        notifier = FakeNotifier()
+        stderr = StringIO()
+
+        code = _main(setup, runner=FakeRunner(code=1), notifier=notifier, stderr=stderr)
+
+        assert code == 1
+        assert stderr.getvalue() == ""
+        assert all("crashed" not in message for message in notifier.messages)
+
+
+CRASH_DRIVER = """\
+import importlib.util
+import os
+import sys
+
+spec = importlib.util.spec_from_file_location("openbao_backup", sys.argv[1])
+module = importlib.util.module_from_spec(spec)
+sys.modules[spec.name] = module
+spec.loader.exec_module(module)
+
+
+class CrashingRunner:
+    def run(self, argv, *, cwd, output, timeout):
+        raise RuntimeError("boom")
+
+
+class RecordingNotifier:
+    def notify(self, message):
+        with open(os.environ["NOTIFICATIONS"], "a", encoding="utf-8") as sink:
+            sink.write(message + "\\n")
+
+
+raise SystemExit(
+    module.main(sys.argv[2:], runner=CrashingRunner(), notifier=RecordingNotifier())
+)
+"""
+
+
+class TestCrashInAProcess:
+    def test_exits_one_with_a_traceback_after_one_notification(
+        self, setup: Setup, tmp_path: Path
+    ) -> None:
+        driver = tmp_path / "crash_driver.py"
+        driver.write_text(CRASH_DRIVER, encoding="utf-8")
+        notifications = tmp_path / "notifications.txt"
+
+        result = subprocess.run(
+            [
+                sys.executable,
+                str(driver),
+                str(SCRIPT),
+                "--config",
+                str(setup.config),
+                "--log",
+                str(setup.log),
+                "--backups",
+                str(setup.backups),
+            ],
+            env={**os.environ, "NOTIFICATIONS": str(notifications)},
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
+        )
+
+        message = _crash_message(setup, "RuntimeError: boom")
+        assert result.returncode == 1
+        assert notifications.read_text(encoding="utf-8").splitlines() == [message]
+        notice = f"openbao-backup: {message}"
+        assert notice in result.stderr
+        assert "Traceback (most recent call last)" in result.stderr
+        assert result.stderr.index(notice) < result.stderr.index("Traceback")
+        assert result.stderr.rstrip().endswith("RuntimeError: boom")
 
 
 def test_parses_as_python_39_for_the_system_interpreter() -> None:

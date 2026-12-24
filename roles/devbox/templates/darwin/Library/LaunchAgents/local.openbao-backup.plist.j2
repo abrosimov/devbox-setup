@@ -3,7 +3,7 @@
 <!--
   Managed by devbox (roles/devbox/templates/darwin/Library/LaunchAgents/local.openbao-backup.plist.j2).
   Daily backup of the remote OpenBao server (scripts/openbao-backup.py): runs
-  `task providers:openbao:backup HOST=<inventory host>` in the server repository's
+  `task sys:providers:openbao:backup HOST=<inventory host>` in the server repository's
   checkout named by the local config, which takes, downloads, verifies and prunes
   the Raft snapshots. The script only schedules and logs the run.
 

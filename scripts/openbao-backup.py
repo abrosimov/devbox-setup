@@ -9,19 +9,22 @@ to the log. A Mac without the config does nothing.
 
 A failed run, an invalid config, a log that cannot be opened, an unexpected error and
 every finding about the automation secret ID status that the server repository's backup
-writes next to the snapshots also raise a macOS notification.
+writes next to the snapshots also leave an entry in the inbox (~/.local/state/inbox/,
+format in README.md, section "Inbox").
 """
 
 from __future__ import annotations
 
 import argparse
 import contextlib
+import hashlib
 import json
 import os
 import re
 import signal
 import subprocess
 import sys
+import tempfile
 import time
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
@@ -58,8 +61,12 @@ SECRET_ID_LOOKUPS = frozenset({"ok", "forbidden"})
 UTC_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
 # Not datetime.UTC, which needs Python 3.11: the system interpreter is Python 3.9.
 UTC = timezone(timedelta(0))
-NOTIFICATION_TITLE = "OpenBao backup"
-NOTIFY_TIMEOUT_SECONDS = 5.0
+
+INBOX_DIR = ".local/state/inbox"
+INBOX_SOURCE = "openbao-backup"
+INBOX_FORMAT_VERSION = 1
+SEVERITY_WARNING = "warning"
+SEVERITY_CRITICAL = "critical"
 
 DEFAULT_CONFIG = "~/.config/openbao-backup/config.json"
 DEFAULT_LOG = "~/Library/Logs/openbao-backup.log"
@@ -82,7 +89,7 @@ class SecretIdStatusMissingError(SecretIdStatusError):
     pass
 
 
-class NotificationError(Exception):
+class InboxError(Exception):
     pass
 
 
@@ -119,56 +126,96 @@ class SecretIdStatus:
 class Finding:
     message: str
     detail: str = ""
-    notify: bool = True
+    key: str = ""
+    severity: str = SEVERITY_WARNING
+    post: bool = True
 
     @property
     def log_text(self) -> str:
         return f"{self.message} {self.detail}" if self.detail else self.message
 
 
+@dataclass(frozen=True)
+class Report:
+    key: str
+    severity: str
+    title: str
+    body: str
+
+
 class Runner(Protocol):
     def run(self, argv: Sequence[str], *, cwd: Path, output: TextIO, timeout: float) -> int: ...
 
 
-class Notifier(Protocol):
-    def notify(self, message: str) -> None: ...
+class Inbox(Protocol):
+    def post(self, report: Report) -> None: ...
 
 
-class OsascriptNotifier:
-    def notify(self, message: str) -> None:
-        # The message travels as an argument, never as script text, so it cannot inject AppleScript.
-        argv = [
-            "/usr/bin/osascript",
-            "-e",
-            "on run argv",
-            "-e",
-            "display notification (item 1 of argv) with title (item 2 of argv)",
-            "-e",
-            "end run",
-            message,
-            NOTIFICATION_TITLE,
-        ]
+class InboxDirectory:
+    def __init__(
+        self, directory: Path, *, log: Path | None, clock: Callable[[], float] = time.time
+    ) -> None:
+        self.__directory = directory
+        self.__log = log
+        self.__clock = clock
+
+    def post(self, report: Report) -> None:
         try:
-            result = subprocess.run(
-                argv,
-                stdin=subprocess.DEVNULL,
-                capture_output=True,
-                text=True,
-                timeout=NOTIFY_TIMEOUT_SECONDS,
-                check=False,
-            )
-        except subprocess.TimeoutExpired as error:
-            reason = f"osascript timed out after {NOTIFY_TIMEOUT_SECONDS:g} s"
-            raise NotificationError(reason) from error
+            _write_inbox_entry(self.__directory, report, self.__log, int(self.__clock()))
         except OSError as error:
-            reason = f"cannot start osascript: {error.strerror or error}"
-            raise NotificationError(reason) from error
-        except ValueError as error:  # an argument holding a NUL byte
-            reason = f"cannot start osascript: {error}"
-            raise NotificationError(reason) from error
-        if result.returncode != 0:
-            reason = result.stderr.strip() or f"osascript exit code {result.returncode}"
-            raise NotificationError(reason)
+            reason = f"cannot write an entry in {self.__directory}: {error.strerror or error}"
+            raise InboxError(reason) from error
+
+
+def _write_inbox_entry(directory: Path, report: Report, log: Path | None, now: int) -> None:
+    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+    digest = hashlib.sha256(f"{INBOX_SOURCE}\0{report.key}".encode()).hexdigest()[:16]
+    target = directory / f"{INBOX_SOURCE}-{digest}.json"
+    first_seen, count = _previous_sighting(target, now)
+    document = {
+        "version": INBOX_FORMAT_VERSION,
+        "source": INBOX_SOURCE,
+        "key": report.key,
+        "severity": report.severity,
+        "title": report.title,
+        "body": report.body,
+        "log": None if log is None else str(log),
+        "first_seen": first_seen,
+        "last_seen": now,
+        "count": count,
+    }
+    # mkstemp creates the file 0600; the leading dot keeps the bar from reading it half-written.
+    descriptor, staging_name = tempfile.mkstemp(prefix=".", suffix=".tmp", dir=directory)
+    staging = Path(staging_name)
+    try:
+        with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
+            json.dump(document, stream, indent=2)
+            stream.write("\n")
+        staging.replace(target)
+    except BaseException:
+        with contextlib.suppress(OSError):
+            staging.unlink(missing_ok=True)
+        raise
+
+
+def _previous_sighting(path: Path, now: int) -> tuple[int, int]:
+    try:
+        document: object = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return now, 1
+    if not isinstance(document, dict):
+        return now, 1
+    first_seen = document.get("first_seen")
+    count = document.get("count")
+    if (
+        isinstance(first_seen, int)
+        and not isinstance(first_seen, bool)
+        and isinstance(count, int)
+        and not isinstance(count, bool)
+        and count >= 1
+    ):
+        return first_seen, count + 1
+    return now, 1
 
 
 class SubprocessRunner:
@@ -349,6 +396,9 @@ def _parse_utc(path: Path, key: str, value: object) -> datetime:
 def assess_secret_id(status: SecretIdStatus, config: Config, now: datetime) -> list[Finding]:
     host = config.inventory_host
     subject = f"Automation secret ID of {host}"
+    status_key = f"secret-id-status:{host}"
+    # One entry for the secret ID itself, replaced as it moves from expiring to expired.
+    secret_key = f"secret-id:{host}"
     findings: list[Finding] = []
     if now - status.checked_at > timedelta(days=SECRET_ID_STATUS_MAX_AGE_DAYS):
         findings.append(
@@ -357,6 +407,7 @@ def assess_secret_id(status: SecretIdStatus, config: Config, now: datetime) -> l
                 "look for the failed runs in the log.",
                 f"It was last checked at {status.checked_at:{UTC_FORMAT}}: "
                 "the backups have not been checking it.",
+                key=status_key,
             )
         )
     # Each step takes its own break-glass token. Every step names HOST: the server
@@ -368,6 +419,7 @@ def assess_secret_id(status: SecretIdStatus, config: Config, now: datetime) -> l
             Finding(
                 f"Backup of {host} may not look up its secret ID: reconcile the policy.",
                 _remedy(config, reconcile),
+                key=secret_key,
             )
         )
     elif status.expires_at is None:
@@ -376,15 +428,25 @@ def assess_secret_id(status: SecretIdStatus, config: Config, now: datetime) -> l
             Finding(
                 f"{subject} never expires: reconcile the policy, then rotate it.",
                 _remedy(config, reconcile + rotate),
+                key=secret_key,
             )
         )
     else:
         left = status.expires_at - now
         expiry = f"It expires at {status.expires_at:{UTC_FORMAT}}. {_remedy(config, rotate)}"
         if left <= timedelta(0):
-            findings.append(Finding(f"{subject} has expired: rotate it.", expiry))
+            findings.append(
+                Finding(
+                    f"{subject} has expired: rotate it.",
+                    expiry,
+                    key=secret_key,
+                    severity=SEVERITY_CRITICAL,
+                )
+            )
         elif left <= timedelta(days=SECRET_ID_WARN_DAYS):
-            findings.append(Finding(f"{subject} expires {_in_days(left)}: rotate it.", expiry))
+            findings.append(
+                Finding(f"{subject} expires {_in_days(left)}: rotate it.", expiry, key=secret_key)
+            )
     return findings
 
 
@@ -403,10 +465,16 @@ def secret_id_findings(path: Path, config: Config, now: datetime) -> list[Findin
     try:
         status = load_secret_id_status(path)
     except SecretIdStatusMissingError as error:
-        return [Finding(f"secret ID status not checked: {error}", notify=False)]
+        return [Finding(f"secret ID status not checked: {error}", post=False)]
     except SecretIdStatusError as error:
         host = config.inventory_host
-        return [Finding(f"Secret ID status of {host} is unusable.", str(error))]
+        return [
+            Finding(
+                f"Secret ID status of {host} is unusable.",
+                str(error),
+                key=f"secret-id-status:{host}",
+            )
+        ]
     return assess_secret_id(status, config, now)
 
 
@@ -431,13 +499,11 @@ def _log_line(log: TextIO, clock: Callable[[], str], prefix: str, message: str) 
     log.write(f"{clock()} {prefix}: {message}\n")
 
 
-def _notify(
-    notifier: Notifier, message: str, log: TextIO, clock: Callable[[], str], prefix: str
-) -> None:
+def _post(inbox: Inbox, report: Report, log: TextIO, clock: Callable[[], str], prefix: str) -> None:
     try:
-        notifier.notify(message)
-    except NotificationError as error:
-        _log_line(log, clock, prefix, f"notification failed: {error}")
+        inbox.post(report)
+    except InboxError as error:
+        _log_line(log, clock, prefix, f"inbox entry failed: {error}")
 
 
 def _parse_arguments(argv: Sequence[str] | None) -> argparse.Namespace:
@@ -463,31 +529,33 @@ def main(
     argv: Sequence[str] | None = None,
     *,
     runner: Runner | None = None,
-    notifier: Notifier | None = None,
+    inbox: Inbox | None = None,
     clock: Callable[[], str] = _timestamp,
     utc_now: Callable[[], datetime] = _utc_now,
     stdout: TextIO = sys.stdout,
     stderr: TextIO = sys.stderr,
 ) -> int:
     arguments = _parse_arguments(argv)
-    notifier = OsascriptNotifier() if notifier is None else notifier
+    if inbox is None:
+        inbox = InboxDirectory(Path.home() / INBOX_DIR, log=_expand_user(arguments.log))
     try:
-        return _run(arguments, runner, notifier, clock, utc_now, stdout, stderr)
+        return _run(arguments, runner, inbox, clock, utc_now, stdout, stderr)
     except Exception as error:
         # Re-raised, so the interpreter still prints the traceback to stderr, the agent's log.
         try:
             log = _expand_user(arguments.log) or arguments.log
             message = f"OpenBao backup crashed: {type(error).__name__}: {error}. See {log}."
-            _report_on_stderr(message, notifier, stderr)
+            report = Report("crash", SEVERITY_CRITICAL, "OpenBao backup crashed", message)
+            _report_on_stderr(report, inbox, stderr)
         except Exception as failure:  # noqa: BLE001  # WHY: the report must not replace the crash
-            print(f"openbao-backup: notification failed: {failure}", file=stderr)
+            print(f"openbao-backup: inbox entry failed: {failure}", file=stderr)
         raise
 
 
 def _run(
     arguments: argparse.Namespace,
     runner: Runner | None,
-    notifier: Notifier,
+    inbox: Inbox,
     clock: Callable[[], str],
     utc_now: Callable[[], datetime],
     stdout: TextIO,
@@ -507,21 +575,23 @@ def _run(
         if arguments.check_config:
             print(f"openbao-backup: {error}", file=stderr)
             return EXIT_CONFIG
-        return _report_config_error(error, log_path, notifier, clock, stderr)
+        return _report_config_error(error, log_path, inbox, clock, stderr)
     if arguments.check_config:
         print(
             f"openbao-backup: config ok ({config.inventory_host} from {config.checkout})",
             file=stdout,
         )
         return EXIT_OK
-    prefix = f"openbao-backup {config.inventory_host}"
-    status_path = backups_path / config.inventory_host / AUTOMATION_STATUS_FILE
+    host = config.inventory_host
+    prefix = f"openbao-backup {host}"
+    status_path = backups_path / host / AUTOMATION_STATUS_FILE
     try:
         log = _open_log(log_path)
     except OSError as error:
-        context = f"OpenBao backup of {config.inventory_host} did not run"
-        message = _unwritable_log_message(context, log_path, error)
-        return _report_on_stderr(message, notifier, stderr)
+        title = f"OpenBao backup of {host} did not run"
+        message = _unwritable_log_message(title, log_path, error)
+        report = Report(_backup_key(host), SEVERITY_CRITICAL, title, message)
+        return _report_on_stderr(report, inbox, stderr)
     with log:
         _log_line(log, clock, prefix, f"start {' '.join(config.command)} in {config.checkout}")
         outcome = back_up(config, log, SubprocessRunner() if runner is None else runner)
@@ -529,9 +599,13 @@ def _run(
         findings = secret_id_findings(status_path, config, utc_now())
         for finding in findings:
             _log_line(log, clock, prefix, finding.log_text)
-        for alert in _alerts(config, outcome, findings, log_path):
-            _notify(notifier, alert, log, clock, prefix)
+        for report in _reports(config, outcome, findings, log_path):
+            _post(inbox, report, log, clock, prefix)
     return outcome.code
+
+
+def _backup_key(host: str) -> str:
+    return f"backup:{host}"
 
 
 def _open_log(path: Path) -> TextIO:
@@ -542,7 +616,7 @@ def _open_log(path: Path) -> TextIO:
 def _report_config_error(
     error: ConfigError,
     log_path: Path,
-    notifier: Notifier,
+    inbox: Inbox,
     clock: Callable[[], str],
     stderr: TextIO,
 ) -> int:
@@ -557,37 +631,50 @@ def _report_config_error(
             return EXIT_FAILED
         context = f"OpenBao backup config is invalid: {error}"
         message = _unwritable_log_message(context, log_path, log_error)
-        return _report_on_stderr(message, notifier, stderr)
+        return _report_on_stderr(_config_report(message), inbox, stderr)
     with log:
         _log_line(log, clock, "openbao-backup", str(error))
         if missing:
             return EXIT_OK
         message = f"The OpenBao backup config is invalid: {error}. See {log_path}."
-        _notify(notifier, message, log, clock, "openbao-backup")
+        _post(inbox, _config_report(message), log, clock, "openbao-backup")
     return EXIT_CONFIG
+
+
+def _config_report(message: str) -> Report:
+    return Report("config", SEVERITY_CRITICAL, "OpenBao backup config is invalid", message)
 
 
 def _unwritable_log_message(context: str, log_path: Path, error: OSError) -> str:
     return f"{context}; cannot write the log {log_path}: {error.strerror or error}."
 
 
-def _report_on_stderr(message: str, notifier: Notifier, stderr: TextIO) -> int:
-    print(f"openbao-backup: {message}", file=stderr)
+def _report_on_stderr(report: Report, inbox: Inbox, stderr: TextIO) -> int:
+    print(f"openbao-backup: {report.body}", file=stderr)
     try:
-        notifier.notify(message)
-    except NotificationError as error:
-        print(f"openbao-backup: notification failed: {error}", file=stderr)
+        inbox.post(report)
+    except InboxError as error:
+        print(f"openbao-backup: inbox entry failed: {error}", file=stderr)
     return EXIT_FAILED
 
 
-def _alerts(
+def _reports(
     config: Config, outcome: Outcome, findings: Sequence[Finding], log_path: Path
-) -> list[str]:
-    alerts = [f"{finding.message} See {log_path}." for finding in findings if finding.notify]
+) -> list[Report]:
+    see_log = f"See {log_path}."
+    reports = [
+        Report(finding.key, finding.severity, finding.message, f"{finding.log_text} {see_log}")
+        for finding in findings
+        if finding.post
+    ]
     if outcome.code != EXIT_OK:
-        failure = f"OpenBao backup of {config.inventory_host}: {outcome.message}."
-        alerts.insert(0, f"{failure} See {log_path}.")
-    return alerts
+        host = config.inventory_host
+        failure = f"OpenBao backup of {host}: {outcome.message}."
+        title = f"OpenBao backup of {host} failed"
+        reports.insert(
+            0, Report(_backup_key(host), SEVERITY_CRITICAL, title, f"{failure} {see_log}")
+        )
+    return reports
 
 
 if __name__ == "__main__":

@@ -10,13 +10,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol, TextIO
 
+from otelbox_edge import inbox
 from otelbox_edge.smoke import (
     METRICS_URL,
     LoopbackHttpClient,
     MetricsSnapshot,
     ProbeError,
-    SystemPort,
-    SystemRunner,
 )
 
 if TYPE_CHECKING:
@@ -37,7 +36,12 @@ STALL_SECONDS = 30 * 60
 # A longer gap between runs means the Mac slept, so nothing was observed not draining.
 OBSERVATION_GAP_SECONDS = 15 * 60
 STATE_PATH = ".local/state/otelbox/watch.json"
-NOTIFICATION_TITLE = "otelbox edge"
+INBOX_SOURCE = "otelbox-edge-watch"
+INBOX_TITLES = {
+    "queue_fill": "otelbox edge queue is filling",
+    "stall": "otelbox edge is not sending",
+    "disk": "otelbox edge WAL volume is filling",
+}
 LEVELS = ("ok", "warning", "critical")
 SENT_PREFIXES = {
     "traces": "otelcol_exporter_sent_spans",
@@ -148,19 +152,19 @@ class Watch:
     def __init__(
         self,
         http: MetricsPort,
-        system: SystemPort,
         *,
         storage_dir: Path,
         state_path: Path,
+        inbox_dir: Path,
         clock: Callable[[], float],
         disk_free: Callable[[Path], int | None],
         stdout: TextIO,
         stderr: TextIO,
     ) -> None:
         self.http = http
-        self.system = system
         self.storage_dir = storage_dir
         self.state_path = state_path
+        self.inbox_dir = inbox_dir
         self.clock = clock
         self.disk_free = disk_free
         self.stdout = stdout
@@ -190,12 +194,8 @@ class Watch:
             level = "ok" if alert is None else alert.level
             previous = state.notified.get(condition, "ok")
             if alert is not None and LEVELS.index(level) > LEVELS.index(previous):
-                if not self.notify(alert.message):
-                    print(
-                        f"otelbox-edge-watch: notification failed: {alert.message}",
-                        file=self.stderr,
-                    )
-                    failed = True
+                # Left unrecorded, so the next run posts it again.
+                if not self.post(condition, alert, now):
                     continue
                 print(f"otelbox-edge-watch: {level}: {alert.message}", file=self.stdout)
             state.notified[condition] = level
@@ -304,21 +304,25 @@ class Watch:
             return None
         return (queued - backlog.start) / elapsed
 
-    def notify(self, message: str) -> bool:
-        result = self.system.run(
-            [
-                "/usr/bin/osascript",
-                "-e",
-                "on run argv",
-                "-e",
-                "display notification (item 1 of argv) with title (item 2 of argv)",
-                "-e",
-                "end run",
-                message,
-                NOTIFICATION_TITLE,
-            ]
-        )
-        return result.returncode == 0
+    def post(self, condition: str, alert: Alert, now: float) -> bool:
+        try:
+            inbox.post(
+                self.inbox_dir,
+                source=INBOX_SOURCE,
+                key=condition,
+                severity=alert.level,
+                title=INBOX_TITLES[condition],
+                body=alert.message,
+                log=None,
+                now=int(now),
+            )
+        except OSError as error:
+            print(
+                f"otelbox-edge-watch: inbox entry failed ({error}): {alert.message}",
+                file=self.stderr,
+            )
+            return False
+        return True
 
 
 def human_bytes(count: float) -> str:
@@ -345,7 +349,6 @@ def main(
     platform_name: str | None = None,
     environment: dict[str, str] | None = None,
     http: MetricsPort | None = None,
-    system: SystemPort | None = None,
     disk_free: Callable[[Path], int | None] = free_bytes,
     clock: Callable[[], float] = time.time,
     stdout: TextIO = sys.stdout,
@@ -362,9 +365,9 @@ def main(
         return 2
     watch = Watch(
         LoopbackHttpClient() if http is None else http,
-        SystemRunner() if system is None else system,
         storage_dir=Path(storage_dir),
         state_path=Path(env["HOME"]) / STATE_PATH,
+        inbox_dir=Path(env["HOME"]) / inbox.INBOX_DIR,
         clock=clock,
         disk_free=disk_free,
         stdout=stdout,

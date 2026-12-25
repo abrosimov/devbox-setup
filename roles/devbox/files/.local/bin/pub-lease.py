@@ -59,20 +59,10 @@ KNOWN_STATUSES = frozenset(
 DEGRADED_STATUSES = frozenset({STATUS_CONNECTING, STATUS_UNABLE_TO_CONNECT})
 CAPTURABLE_STATUSES = frozenset({STATUS_CONNECTED, STATUS_DISCONNECTED}) | DEGRADED_STATUSES
 
-NOTIFY_TITLE = "pub mode"
-NOTIFY_TIMEOUT_SECONDS = 5.0
-# Title and body travel as argv, never interpolated into AppleScript source, so warp-cli output
-# reaching a message cannot alter the script that displays it.
-OSASCRIPT_NOTIFY = (
-    "/usr/bin/osascript",
-    "-e",
-    "on run argv",
-    "-e",
-    "display notification (item 2 of argv) with title (item 1 of argv)",
-    "-e",
-    "end run",
-    "--",
-)
+INBOX_SOURCE = "pub-lease"
+INBOX_FORMAT_VERSION = 1
+SEVERITY_INFO = "info"
+SEVERITY_WARNING = "warning"
 
 
 class WarpError(RuntimeError):
@@ -244,8 +234,9 @@ def _upload_result_failure(
     return None
 
 
-class NotifierPort(Protocol):
-    def notify(self, message: str) -> None: ...
+class InboxPort(Protocol):
+    # Raises OSError when the entry cannot be written.
+    def post(self, *, key: str, severity: str, title: str, body: str, now: int) -> None: ...
 
 
 @dataclass(frozen=True)
@@ -924,30 +915,70 @@ class FixedNetwork:
 
 
 @dataclass(frozen=True)
-class CommandNotifier:
-    command: tuple[str, ...]
-    timeout: float = NOTIFY_TIMEOUT_SECONDS
+class InboxWriter:
+    # None writes nothing.
+    directory: Path | None
+    log: Path | None
 
     @classmethod
-    def from_environment(cls, environment: dict[str, str]) -> CommandNotifier:
-        override = environment.get("PUB_NOTIFY_COMMAND")
+    def from_environment(cls, environment: dict[str, str], log: Path) -> InboxWriter:
+        override = environment.get("PUB_INBOX_DIR")
         if override is not None:
-            return cls((override,) if override else ())
-        # launchctl asuser adopts the target user's Mach bootstrap namespace (man launchctl) — the
-        # only documented route from a system-domain job into the GUI session that renders these.
-        return cls(("/bin/launchctl", "asuser", str(os.getuid()), *OSASCRIPT_NOTIFY))
+            return cls(Path(override) if override else None, log)
+        home = Path(environment.get("HOME", str(Path.home())))
+        return cls(home / ".local/state/inbox", log)
 
-    def notify(self, message: str) -> None:
-        if not self.command:
+    def post(self, *, key: str, severity: str, title: str, body: str, now: int) -> None:
+        if self.directory is None:
             return
-        # Best effort by contract: no delivery failure may change the outcome of a lease operation.
-        with contextlib.suppress(OSError, subprocess.SubprocessError):
-            subprocess.run(
-                [*self.command, NOTIFY_TITLE, message],
-                capture_output=True,
-                check=False,
-                timeout=self.timeout,
-            )
+        self.directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+        digest = hashlib.sha256(f"{INBOX_SOURCE}\0{key}".encode()).hexdigest()[:16]
+        target = self.directory / f"{INBOX_SOURCE}-{digest}.json"
+        first_seen, count = _previous_sighting(target, now)
+        document = {
+            "version": INBOX_FORMAT_VERSION,
+            "source": INBOX_SOURCE,
+            "key": key,
+            "severity": severity,
+            "title": title,
+            "body": body,
+            "log": None if self.log is None else str(self.log),
+            "first_seen": first_seen,
+            "last_seen": now,
+            "count": count,
+        }
+        # mkstemp creates the file 0600; the leading dot keeps the bar from reading it half-written.
+        descriptor, staging_name = tempfile.mkstemp(prefix=".", suffix=".tmp", dir=self.directory)
+        staging = Path(staging_name)
+        try:
+            with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
+                json.dump(document, stream, indent=2)
+                stream.write("\n")
+            staging.replace(target)
+        except BaseException:
+            with contextlib.suppress(OSError):
+                staging.unlink(missing_ok=True)
+            raise
+
+
+def _previous_sighting(path: Path, now: int) -> tuple[int, int]:
+    try:
+        document: object = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return now, 1
+    if not isinstance(document, dict):
+        return now, 1
+    first_seen = document.get("first_seen")
+    count = document.get("count")
+    if (
+        isinstance(first_seen, int)
+        and not isinstance(first_seen, bool)
+        and isinstance(count, int)
+        and not isinstance(count, bool)
+        and count >= 1
+    ):
+        return first_seen, count + 1
+    return now, 1
 
 
 class Progress:
@@ -986,7 +1017,7 @@ class Controller:
         store: StateStore,
         warp: WarpPort,
         network: NetworkPort,
-        notifier: NotifierPort,
+        inbox: InboxPort,
         *,
         readiness: ReadinessPort,
         clock: Callable[[], int],
@@ -998,7 +1029,7 @@ class Controller:
         self.store = store
         self.warp = warp
         self.network = network
-        self.notifier = notifier
+        self.inbox = inbox
         self.readiness = readiness
         self.clock = clock
         self.boot_session = boot_session
@@ -1244,6 +1275,9 @@ class Controller:
             "lease ownership lost; WARP left unchanged "
             f"(mode={current_mode}{protocol_detail}, status={self._status_or_unknown()})",
             self.stderr,
+            key="ownership-lost",
+            severity=SEVERITY_WARNING,
+            title="Pub mode lease lost: WARP changed outside pub",
         )
         return ReconcileOutcome.OWNERSHIP_LOST
 
@@ -1255,6 +1289,9 @@ class Controller:
             self._announce(
                 "interrupted WARP transition completed; previous WARP state restored",
                 self.stdout,
+                key="restored",
+                severity=SEVERITY_INFO,
+                title="Pub mode ended: WARP restored",
             )
             return ReconcileOutcome.RESTORED
 
@@ -1278,7 +1315,13 @@ class Controller:
         if not self._restore_previous_state(restore):
             self._fail(f"{closure_reason}, but WARP restoration failed; will retry")
             return ReconcileOutcome.FAILED
-        self._announce(f"{closure_reason}; previous WARP state restored", self.stdout)
+        self._announce(
+            f"{closure_reason}; previous WARP state restored",
+            self.stdout,
+            key="restored",
+            severity=SEVERITY_INFO,
+            title="Pub mode ended: WARP restored",
+        )
         return ReconcileOutcome.RESTORED
 
     def _renew_against_network(
@@ -1544,6 +1587,9 @@ class Controller:
             f"lease ownership lost to WARP policy ({policy_lock}); WARP left unchanged "
             f"(mode={observed_mode}, status={self._status_or_unknown()})",
             self.stderr,
+            key="policy-lost",
+            severity=SEVERITY_WARNING,
+            title="Pub mode lease lost to WARP policy",
         )
         return ReconcileOutcome.OWNERSHIP_LOST
 
@@ -1655,11 +1701,18 @@ class Controller:
             "run 'pub off --force' to stop the tunnel without guessing the previous mode"
         )
 
-    def _announce(self, message: str, stream: TextIO) -> None:
+    def _announce(
+        self, message: str, stream: TextIO, *, key: str, severity: str, title: str
+    ) -> None:
         print(f"pub: {message}", file=stream)
         # Only what a human could not have seen: an interactive caller is reading this very line.
-        if not self.interactive:
-            self.notifier.notify(message)
+        if self.interactive:
+            return
+        # No delivery failure may change the outcome of a lease operation.
+        try:
+            self.inbox.post(key=key, severity=severity, title=title, body=message, now=self.clock())
+        except OSError as error:
+            print(f"pub: inbox entry failed: {error}", file=self.stderr)
 
     def _fail(self, message: str) -> int:
         if self._warp_failure is not None and str(self._warp_failure):
@@ -1809,12 +1862,12 @@ def _controller_from_environment(
         print("pub: invalid pub-lease numeric environment value", file=stderr)
         return None
     boot_id = environment.get("PUB_BOOT_SESSION")
-    boot_session = (lambda: cast("str", boot_id)) if boot_id is not None else _system_boot_session
+    boot_session = (lambda: boot_id) if boot_id is not None else _system_boot_session
     return Controller(
         store,
         WarpClient(warp_path, poll_interval=poll_interval),
         _network_from_environment(environment),
-        CommandNotifier.from_environment(environment),
+        InboxWriter.from_environment(environment, store.paths.log),
         readiness=HTTPSReadiness(environment.get("PUB_CURL", "/usr/bin/curl")),
         clock=lambda: now,
         boot_session=boot_session,

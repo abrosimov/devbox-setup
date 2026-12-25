@@ -227,10 +227,11 @@ stay below it.
   items and runs no update scripts. `tasks/darwin/configure_sketchybar.yml`
   runs it as a `brew services` service and reloads it after a change.
 - **Look and mouse.** The workspaces, the load (edge, CPU, RAM) and the session
-  (input source, battery, clock) each sit in a rounded pill. A workspace is
-  outlined while the pointer is over it; a click switches to it, and scrolling
-  over it switches to the next or previous one, at most once a second. A click
-  on CPU or RAM opens Activity Monitor, one on the clock opens Calendar.
+  (inbox, input source, battery, clock) each sit in a rounded pill. A workspace
+  is outlined while the pointer is over it; a click switches to it, and
+  scrolling over it switches to the next or previous one, at most once a
+  second. A click on CPU or RAM opens Activity Monitor, one on the clock opens
+  Calendar, one on the inbox opens its list ([Inbox](#inbox)).
 - **Bottom bar.** A second SketchyBar instance
   (`~/.config/bottom_bar/sketchybarrc`, from
   `templates/darwin/.config/bottom_bar/sketchybarrc.j2`, height
@@ -263,7 +264,11 @@ stay below it.
     to the watcher and ignores a `watch.json` whose last run is more than
     15 minutes old. `✕`, dimmed, means `:8888` did not answer; `--`, dimmed
     and without markers, means no poll has finished yet or `:8888` answered
-    without a finite exporter queue.
+    without a finite exporter queue;
+  - the inbox item (`inbox`), hidden while `~/.local/state/inbox/` holds no
+    entry: an inbox glyph and the number of entries, red when one of them is
+    critical, yellow when one is a warning and neutral otherwise
+    ([Inbox](#inbox)).
 
   Workspaces come from one long-running `rift-cli subscribe mach '*'`: each
   event triggers `rift-cli query workspaces`, and the model
@@ -272,6 +277,45 @@ stay below it.
   workspaces are queried and both bars are pushed again, so a restarted
   bar refills itself. The subscriber does not notice a Rift restart (it
   blocks on Rift's Mach port), so a new Rift process gets a new subscriber.
+
+## Inbox
+
+Four background jobs report into a file inbox, `~/.local/state/inbox/`, to be read when convenient, rather than through macOS notifications: the [OpenBao daily backup](#openbao-daily-backup), the [otelbox edge watch](#otlp-telemetry-otelbox-edge), the [pub mode](#pub-mode) reconciler and the [drive backup](#drive-backup). The playbook creates the directory with mode `0700` (`tasks/install_configs.yml`), and a sender that finds it missing creates it the same way.
+
+**Reading it.** The top bar's `inbox` item is hidden while the inbox is empty; otherwise it shows the number of entries, red when one of them is critical, yellow when one is a warning and neutral otherwise. Hammerspoon re-reads the directory whenever it changes and on the bar's two-second tick. A click on the item opens a list, newest first, with each entry's title, source, the time it was last reported and, for a repeat, how many times it was. Choosing an entry shows its full text with **Dismiss**, **Open log** (when the entry names a log) and **Close**; **Dismiss all**, the last row of the list, empties the inbox. Dismissing deletes the entry's file, so `rm ~/.local/state/inbox/*.json` does the same from a shell. A file the bar cannot read as an entry is listed as "Unreadable inbox entry", so it can be dismissed too.
+
+**Repeats.** A sender files each condition under a key of its own. Reporting it again replaces the entry, keeps the time it was first reported and counts the repeat, so a job that fails every day leaves one entry rather than one per day. When and how often to report stays each sender's own decision: the watch reports a level once until it clears, pub mode reports nothing an interactive terminal already shows. A sender that cannot write its entry says so in its log or on stderr, and its exit code does not change.
+
+| Source | Key | Severity | Reported when |
+|---|---|---|---|
+| `openbao-backup` | `backup:<inventory_host>` | critical | the backup failed, or did not run because its log cannot be opened |
+| `openbao-backup` | `config` | critical | the config exists but is invalid |
+| `openbao-backup` | `crash` | critical | the script raised an unexpected error |
+| `openbao-backup` | `secret-id:<inventory_host>` | warning; critical once expired | the automation secret ID expires within 14 days, has expired or never expires, or its lookup was `forbidden` |
+| `openbao-backup` | `secret-id-status:<inventory_host>` | warning | the secret ID status file is over 3 days old, unreadable or malformed |
+| `otelbox-edge-watch` | `queue_fill` | warning from 50 %, critical from 80 % | a signal queue fills |
+| `otelbox-edge-watch` | `stall` | warning | a non-empty queue has sent nothing for 30 minutes |
+| `otelbox-edge-watch` | `disk` | critical below 10 GiB free; warning when the WAL would fill the volume within 24 hours | the WAL volume runs out of space |
+| `pub-lease` | `restored` | info | the reconciler ended a lease (expiry, the ceiling, a network change, a reboot) or completed an interrupted restoration |
+| `pub-lease` | `ownership-lost` | warning | WARP was changed outside pub, so the lease was dropped |
+| `pub-lease` | `policy-lost` | warning | WARP policy took over the mode, so the lease was dropped |
+| `drive-backup` | `run` | critical | a `drive-backup run` failed |
+| `drive-backup` | `config` | critical | a `drive-backup run` found the config invalid |
+
+**Entry format.** This is the contract between the senders and the bar; each sender carries its own small writer, because they are deployed separately (`scripts/openbao-backup.py`, `scripts/otelbox_edge/inbox.py`, `roles/devbox/files/.local/bin/pub-lease.py`, `packages/drive-backup/src/drive_backup/inbox.py`), and the bar reads it in `.hammerspoon/modules/bar_inbox.lua`. An entry is one UTF-8 JSON object in the file `<source>-<digest>.json`, where `<digest>` is the first 16 hexadecimal digits of the SHA-256 of the source, a NUL byte and the key. A writer stages it in a file of mode `0600` whose name starts with a dot, in the same directory, and renames that over the entry, so a reader sees the old entry or the new one and never a partial one; readers take only the `*.json` files whose name does not start with a dot.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `version` | integer | `1` |
+| `source` | string | the sender: `openbao-backup`, `otelbox-edge-watch`, `pub-lease` or `drive-backup` |
+| `key` | string | the condition, chosen by the sender; with `source` it identifies the entry |
+| `severity` | string | `info`, `warning` or `critical` |
+| `title` | string | one line for the list |
+| `body` | string | the whole report, including the steps that fix it |
+| `log` | string or `null` | absolute path of the log with the details: the OpenBao backup's and pub mode's own logs; `null` for the edge watch and the drive backup |
+| `first_seen` | integer | Unix time of the first report since the entry was last dismissed |
+| `last_seen` | integer | Unix time of the latest report |
+| `count` | integer | the number of reports since then, at least 1 |
 
 ## Pub Mode
 
@@ -320,7 +364,7 @@ The lease is machine-wide rather than tied to one fish session. A LaunchDaemon r
 
 The lease only renews while the machine stays on the network it was taken out on. Each reconcile derives a network signature — a SHA-256 over the default route's router address and the gateway's ARP hardware address, read locally through `/usr/sbin/scutil` and `/usr/sbin/arp` with no root, no Location Services and no network request. macOS redacts the SSID from unprivileged callers, so the gateway is what identifies the network; the primary interface only locates the route and its ARP entry, so moving between wifi and a dock behind the same router stays the same network. A matching signature extends the lease to thirty minutes from that moment and never past a twelve-hour ceiling fixed at activation. A different signature is tolerated once and closes the lease on the second consecutive reconcile, roughly two minutes after leaving. A signature that cannot be read at all — asleep, link down, mid-DHCP — neither renews the lease nor counts against it, so the lease ages out on its own expiry rather than being dropped during a wifi roam. `pub on` re-homes an existing lease onto the current network without moving the ceiling; once the ceiling is reached the lease closes, and a deliberate `pub on` starts a new one.
 
-Transitions nobody typed are announced. When the reconciler closes a lease itself — expiry, the twelve-hour ceiling, a network change or a reboot — completes an interrupted restoration, or loses ownership to a manual mode change or to WARP policy, it posts a macOS notification through `launchctl asuser`, the documented bridge from the system-domain job into the GUI session that owns Notification Centre. Delivery is best effort: a notification that cannot be posted is a silent no-op and never changes the outcome of a lease operation. An operation whose stderr is a terminal posts nothing, because the same line is already on screen; an uneventful reconcile posts nothing at all.
+Transitions nobody typed are announced. When the reconciler closes a lease itself — expiry, the twelve-hour ceiling, a network change or a reboot — completes an interrupted restoration, or loses ownership to a manual mode change or to WARP policy, it leaves an entry in the [inbox](#inbox), naming `~/Library/Logs/pub-lease.log`. The daemon runs as the owning user, so it writes the entry into that user's `~/.local/state/inbox/` directly. An entry that cannot be written is reported on stderr, which the daemon appends to the same log, and never changes the outcome of a lease operation. An operation whose stderr is a terminal posts nothing, because the same line is already on screen; an uneventful reconcile posts nothing at all.
 
 Every new interactive fish shell prints one line whenever `~/.local/state/pub-lease/lease.json` exists, naming the phase the file actually records: active with the time remaining, activating, restoring, expired and awaiting the reconciler, or present but unreadable. The file's mere existence is not read as "the tunnel is on". The line parses the lease directly and never runs `pub-lease status` or `warp-cli`, whose two WARP daemon probes are far too expensive for every shell.
 
@@ -393,7 +437,7 @@ The client-certificate fields arrived with upstream 2.2.0, together with the gat
 
 `make otelbox-edge-test` also runs non-fatally at the end of `make personal`/`make work`. It requires the pinned version, probes `/status`, sends a local OTLP marker and fails on exporter send/enqueue failures, receiver refusals or any signal queue at 80% capacity.
 
-The edge's own capacity metrics leave through the queue they warn about, so the LaunchAgent `local.otelbox-edge-watch` (`scripts/otelbox_edge/watch.py`, deployed to `~/.local/share/otelbox-edge-watch/`) warns on the laptop instead. Every five minutes it reads `:8888` and posts a macOS notification when any signal queue reaches 50% (warning) or 80% (critical), when a non-empty queue has sent nothing for 30 minutes (gateway unreachable), when the WAL volume has less than 10 GiB free (critical), or when the WAL has grown for at least 15 minutes at a rate that fills the volume within 24 hours (warning). Unused queue capacity is not a runtime alert: whether the profile's queues (`devbox_otelbox_edge_outage_hours` × 6 GiB plus 512 MiB) fit the free space on the WAL volume is reported by the playbook when it deploys the edge. Each level is notified once until it clears; state lives in `~/.local/state/otelbox/watch.json`, the log in `~/Library/Logs/otelbox-edge-watch.log`. It is installed with the collector and removed when `devbox_packages.otelbox_edge.enabled` is false.
+The edge's own capacity metrics leave through the queue they warn about, so the LaunchAgent `local.otelbox-edge-watch` (`scripts/otelbox_edge/watch.py`, deployed to `~/.local/share/otelbox-edge-watch/`) warns on the laptop instead. Every five minutes it reads `:8888` and leaves an entry in the [inbox](#inbox) when any signal queue reaches 50% (warning) or 80% (critical), when a non-empty queue has sent nothing for 30 minutes (gateway unreachable), when the WAL volume has less than 10 GiB free (critical), or when the WAL has grown for at least 15 minutes at a rate that fills the volume within 24 hours (warning). Unused queue capacity is not a runtime alert: whether the profile's queues (`devbox_otelbox_edge_outage_hours` × 6 GiB plus 512 MiB) fit the free space on the WAL volume is reported by the playbook when it deploys the edge. Each level is reported once until it clears; an entry that cannot be written is logged and reported again on the next run. State lives in `~/.local/state/otelbox/watch.json`, the log in `~/Library/Logs/otelbox-edge-watch.log`. It is installed with the collector and removed when `devbox_packages.otelbox_edge.enabled` is false.
 
 The v2 apply is a one-way cleanup: after the exact pinned binary, endpoint and Keychain credential pass preflight, Ansible stops `local.otelcol-edge` and removes its binary, configuration, LaunchAgent and WAL. No v1 backlog or rollback bundle is retained.
 
@@ -490,7 +534,7 @@ make drive-backup-push     # or a full make personal / make work
 make drive-backup-now      # optional: run once now; tail -f ~/Library/Logs/drive-backup.log
 ```
 
-Layout in the repository: `<YYYY-MM>/<profile>_<name>_<YYYY-MM-DD>.tar.zst`, with the profile from `$MNEMOSYNE_PERISTASEOS`. Each run also commits `<YYYY-MM>/<profile>_backup_<YYYY-MM-DD>.log`, including runs that fail, so failures are visible from any clone. Only a failure that leaves no usable repository (missing, dirty, detached) stays local, in `~/Library/Logs/drive-backup.log`, with a desktop notification. Old archives are never deleted by the tool.
+Layout in the repository: `<YYYY-MM>/<profile>_<name>_<YYYY-MM-DD>.tar.zst`, with the profile from `$MNEMOSYNE_PERISTASEOS`. Each run also commits `<YYYY-MM>/<profile>_backup_<YYYY-MM-DD>.log`, including runs that fail, so failures are visible from any clone. Only a failure that leaves no usable repository (missing, dirty, detached) stays local, in `~/Library/Logs/drive-backup.log`. Every failed run, and a run that finds the config invalid, also leaves an entry in the [inbox](#inbox) with the error. Old archives are never deleted by the tool.
 
 Every scheduled or manual run immediately archives every configured directory without inspecting running processes. These are fuzzy snapshots: a file that grows while being read is silently truncated to the size recorded in its tar header; a file that shrinks is zero-padded and logged; and a file that vanishes or cannot be read is skipped with a warning. An incomplete session is acceptable and never delays the rest of the backup.
 
@@ -551,7 +595,7 @@ After the public key is added, someone who can already decrypt runs `sops update
 
 A LaunchAgent (`local.openbao-backup`, daily at 13:00; launchd runs a slot missed while the Mac slept on the next wake) runs [`scripts/openbao-backup.py`](scripts/openbao-backup.py) with the system Python. The script runs `task sys:providers:openbao:backup HOST=<inventory_host>` in the server repository's checkout, which takes the Raft snapshot, downloads it to `~/Backups/openbao/<inventory_host>/`, verifies it and prunes snapshots older than 7 days; the agent only schedules the run. Each run appends a start line, the task's output and a result line with the exit code to `~/Library/Logs/openbao-backup.log`; a run that takes over 15 minutes is stopped and logged as failed.
 
-After every run, failed or not, the script also reads `~/Backups/openbao/<inventory_host>/automation-secret-id.json`, which the server repository's backup writes with the time of its check (`checked_at`), the result of its lookup of the automation secret ID (`lookup`: `ok` or `forbidden`) and the secret ID's expiry (`expires_at`, or `null` for none). Each problem below raises a macOS notification titled "OpenBao backup" and, unless the log itself is unwritable, is written to the log, with the full steps; the notification names the log. Run the `task` commands in the server repository's checkout, in the order given, each with `HOST=`: without it the server repository's tasks act on their default host. `reconcile-automation-policy` and `rotate-automation-secret-id` each take their own break-glass token and revoke it when they finish:
+After every run, failed or not, the script also reads `~/Backups/openbao/<inventory_host>/automation-secret-id.json`, which the server repository's backup writes with the time of its check (`checked_at`), the result of its lookup of the automation secret ID (`lookup`: `ok` or `forbidden`) and the secret ID's expiry (`expires_at`, or `null` for none). Each problem below leaves an entry in the [inbox](#inbox) and, unless the log itself is unwritable, is written to the log; both carry the full steps, and the entry names the log. Run the `task` commands in the server repository's checkout, in the order given, each with `HOST=`: without it the server repository's tasks act on their default host. `reconcile-automation-policy` and `rotate-automation-secret-id` each take their own break-glass token and revoke it when they finish:
 
 | Event | What to do |
 |---|---|
@@ -559,22 +603,14 @@ After every run, failed or not, the script also reads `~/Backups/openbao/<invent
 | `task` exited with 200: the backup task, or a task it calls, does not exist | Find the current name with `task --list-all` in the checkout; if the backup task was renamed, set `BACKUP_TASK` in `scripts/openbao-backup.py` and run `make openbao-backup-push` |
 | The script itself raised an unexpected error | Read the traceback in `~/Library/Logs/openbao-backup.log`, the agent's stderr |
 | The config exists but is invalid | Fix `~/.config/openbao-backup/config.json` (its local-overlay source) and read the log |
-| The log cannot be opened: the backup did not run | Check that `~/Library/Logs` exists and is writable; the notification carries the reason |
+| The log cannot be opened: the backup did not run | Check that `~/Library/Logs` exists and is writable; the inbox entry carries the reason |
 | The secret ID expires within 14 days or has expired | `task sys:providers:openbao:rotate-automation-secret-id HOST=<inventory_host>` |
 | The secret ID never expires | `task sys:providers:openbao:reconcile-automation-policy HOST=<inventory_host>` (it pins the role's `secret_id_ttl`, so the next ID expires), then `task sys:providers:openbao:rotate-automation-secret-id HOST=<inventory_host>` |
 | The lookup was `forbidden` | `task sys:providers:openbao:reconcile-automation-policy HOST=<inventory_host>` |
 | The status file's `checked_at` is over 3 days old: the backups have stopped checking | Read the log for the failed runs |
 | The status file is unreadable or malformed | Read the log for the reason |
 
-A missing status file (a server checkout that does not write it yet) is only logged. A Mac without the config stays silent. A notification that osascript reports as failed is logged, or written to stderr when the log is unusable or the script crashed, and does not change the run's exit code.
-
-macOS shows these notifications as coming from Script Editor and, until Script Editor may notify, drops them without an error. Allow it once:
-
-```sh
-osascript -e 'display notification "test" with title "OpenBao backup"'
-```
-
-Then turn on notifications for Script Editor in System Settings › Notifications, and run the command again to see the banner.
+A missing status file (a server checkout that does not write it yet) is only logged. A Mac without the config stays silent. An inbox entry that cannot be written is logged, or written to stderr when the log is unusable or the script crashed, and does not change the run's exit code.
 
 It is installed only when both switches are on: the profile variable `devbox_openbao_backup_enabled` (true in `profiles/personal.yml` only) and the local-overlay config. A run with either off boots the agent out and removes it; snapshots and the log stay.
 

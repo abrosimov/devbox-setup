@@ -4,8 +4,8 @@
   Managed by devbox (roles/devbox/templates/darwin/Library/LaunchAgents/local.otelbox-edge-watch.plist.j2).
   Out-of-band early warning for local.otelbox-edge (scripts/otelbox_edge/watch.py):
   every five minutes it reads the collector's queue metrics on :8888 and the free
-  space of the WAL volume, and posts a macOS notification while the queue still
-  admits data. The edge's own capacity metrics leave through the queue they warn
+  space of the WAL volume, and posts an entry to the inbox (~/.local/state/inbox/)
+  while the queue still admits data. The edge's own capacity metrics leave through the queue they warn
   about, so they cannot do this. The package is stdlib-only Python 3.9, hence the
   system interpreter.
 -->

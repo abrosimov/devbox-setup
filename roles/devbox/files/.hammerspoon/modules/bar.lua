@@ -7,6 +7,7 @@
 local model = require("modules.bar_model")
 local render = require("modules.bar_render")
 local edge_model = require("modules.bar_edge")
+local inbox_model = require("modules.bar_inbox")
 local bottom = require("modules.bar_bottom")
 
 local M = {}
@@ -24,6 +25,11 @@ local EDGE_ITEM = "edge"
 local EDGE_POLL = 15
 local EDGE_METRICS_URL = "http://127.0.0.1:8888/metrics"
 local EDGE_WATCH_STATE = HOME .. "/.local/state/otelbox/watch.json"
+
+local INBOX_ITEM = "inbox"
+local INBOX_DIR = HOME .. "/.local/state/inbox"
+-- The item's click_script opens hammerspoon://inbox (sketchybarrc).
+local INBOX_URL_EVENT = "inbox"
 
 -- The symlink that names the second SketchyBar instance (configure_sketchybar.yml).
 local BOTTOM_BAR = HOME .. "/.local/bin/bottom_bar"
@@ -64,6 +70,9 @@ local status = {}
 -- edge runs, and a --set on an undeclared item must not reach the push.
 local edge_declared
 local edge
+-- Likewise for the inbox item, which an rc older than this module lacks.
+local inbox_declared
+local inbox_entries = {}
 
 local quiet_cache = {}
 local function is_quiet(bundle_id)
@@ -120,6 +129,9 @@ end, function()
 	append(args, render.status_args(status))
 	if edge_declared then
 		append(args, render.edge_args(edge))
+	end
+	if inbox_declared then
+		append(args, render.inbox_args(inbox_model.summarise(inbox_entries)))
 	end
 	return args
 end)
@@ -308,10 +320,10 @@ local function fetch_edge()
 	end)
 end
 
--- SketchyBar is asked every poll whether the item exists, so a reloaded rc
--- that adds or drops it is followed, and a machine without it never polls :8888.
+-- SketchyBar is asked every poll which items exist, so a reloaded rc that adds
+-- or drops one is followed, and a machine without the edge item never polls :8888.
 local bar_task
-local function poll_edge()
+local function poll_bar()
 	if sketchybar == nil or (bar_task ~= nil and bar_task:isRunning()) then
 		return
 	end
@@ -324,6 +336,7 @@ local function poll_edge()
 		if not ok or type(decoded) ~= "table" then
 			return
 		end
+		inbox_declared = edge_model.declared(decoded, INBOX_ITEM)
 		edge_declared = edge_model.declared(decoded, EDGE_ITEM)
 		if edge_declared then
 			fetch_edge()
@@ -334,12 +347,99 @@ local function poll_edge()
 	end
 end
 
+local function read_inbox()
+	local entries = {}
+	-- hs.fs.dir raises while the directory does not exist.
+	local ok, iterator, dir = pcall(hs.fs.dir, INBOX_DIR)
+	if not ok or iterator == nil then
+		return entries
+	end
+	for name in iterator, dir do
+		if inbox_model.is_entry_name(name) then
+			local path = INBOX_DIR .. "/" .. name
+			-- A file dismissed since the listing is gone: skipped.
+			local file = io.open(path, "r")
+			if file ~= nil then
+				local content = file:read("a")
+				file:close()
+				local decoded_ok, decoded = pcall(hs.json.decode, content or "")
+				local mtime = hs.fs.attributes(path, "modification")
+				entries[#entries + 1] = inbox_model.parse(decoded_ok and decoded or nil, name, mtime)
+			end
+		end
+	end
+	return inbox_model.sorted(entries)
+end
+
+local function refresh_inbox()
+	inbox_entries = read_inbox()
+	push()
+end
+
+local function format_time(seconds)
+	return os.date("%a %d %b %H:%M", math.floor(seconds))
+end
+
+local function dismiss(entry)
+	os.remove(INBOX_DIR .. "/" .. entry.file)
+end
+
+-- Blocks Hammerspoon while the alert is open, as hs.dialog.blockAlert would;
+-- that one offers only two buttons.
+local function show_entry(entry)
+	hs.focus()
+	local ok, button = hs.osascript.applescript(inbox_model.detail_script(entry, format_time))
+	if not ok then
+		return
+	end
+	if button == inbox_model.DISMISS then
+		dismiss(entry)
+		refresh_inbox()
+	elseif button == inbox_model.OPEN_LOG and entry.log ~= nil then
+		hs.open(entry.log)
+	end
+end
+
+-- The entries the open list shows: a choice acts on what was shown, not on
+-- whatever arrived since.
+local shown_entries = {}
+local function on_inbox_choice(choice)
+	if choice == nil then
+		return
+	end
+	if choice.action == inbox_model.DISMISS_ALL then
+		for _, entry in ipairs(shown_entries) do
+			dismiss(entry)
+		end
+		refresh_inbox()
+		return
+	end
+	for _, entry in ipairs(shown_entries) do
+		if entry.file == choice.file then
+			show_entry(entry)
+			return
+		end
+	end
+end
+
+local inbox_chooser
+local function open_inbox()
+	refresh_inbox()
+	if #inbox_entries == 0 then
+		return
+	end
+	shown_entries = inbox_entries
+	inbox_chooser:choices(inbox_model.choices(shown_entries, format_time))
+	inbox_chooser:show()
+end
+
 local cpu_sampler
 local function tick()
 	status.ram = render.memory_percent(hs.host.vmStat())
 	status.battery = read_battery()
 	status.clock = os.date("%a %d %b %H:%M")
 	pub = bottom.pub_state(read_pub_lease(), os.time())
+	inbox_entries = read_inbox()
 	-- The symlink exists only while Rift is the window manager. A push to a
 	-- bar that is not running yet fails and is retried on the next tick.
 	bottom_bar = hs.fs.attributes(BOTTOM_BAR, "mode") == "file" and BOTTOM_BAR or nil
@@ -359,7 +459,7 @@ local function tick()
 	push()
 end
 
-local tick_timer, edge_timer, screen_watcher, input_watcher
+local tick_timer, edge_timer, screen_watcher, input_watcher, inbox_watcher
 
 function M.start()
 	sketchybar = find_sketchybar()
@@ -367,6 +467,12 @@ function M.start()
 		return
 	end
 	read_input()
+
+	inbox_chooser = hs.chooser.new(on_inbox_choice)
+	inbox_chooser:placeholderText("Inbox")
+	hs.urlevent.bind(INBOX_URL_EVENT, open_inbox)
+	inbox_watcher = hs.pathwatcher.new(INBOX_DIR, refresh_inbox)
+	inbox_watcher:start()
 
 	input_watcher = hs.distributednotifications.new(function()
 		read_input()
@@ -385,17 +491,26 @@ function M.start()
 	subscribe()
 	tick_timer = hs.timer.doEvery(TICK, tick)
 	tick()
-	edge_timer = hs.timer.doEvery(EDGE_POLL, poll_edge)
-	poll_edge()
+	edge_timer = hs.timer.doEvery(EDGE_POLL, poll_bar)
+	poll_bar()
 end
 
 -- Called on reload too (init.lua), so the subscriber process does not outlive
 -- the Lua state that reads it.
 function M.stop()
 	refresh_timer:stop()
-	for _, obj in pairs({ tick_timer, edge_timer, restart_timer, screen_watcher, input_watcher, cpu_sampler }) do
+	for _, obj in pairs({
+		tick_timer,
+		edge_timer,
+		restart_timer,
+		screen_watcher,
+		input_watcher,
+		inbox_watcher,
+		cpu_sampler,
+	}) do
 		obj:stop()
 	end
+	hs.urlevent.bind(INBOX_URL_EVENT, nil)
 	if subscriber ~= nil then
 		local running = subscriber
 		subscriber = nil

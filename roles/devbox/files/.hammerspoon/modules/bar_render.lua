@@ -181,6 +181,28 @@ function M.edge_args(e)
 	}
 end
 
+-- nf-fa-inbox (U+F01C), as UTF-8 bytes for the same reason as EDGE_ICON.
+M.INBOX_ICON = "\239\128\156"
+
+local INBOX_COLOURS = { info = C.fg, warning = C.warn, critical = C.alert }
+
+-- `s` is bar_inbox.summarise's result; the item is hidden while the inbox is empty.
+function M.inbox_args(s)
+	if s == nil or s.count == nil or s.count == 0 then
+		return { "--set", "inbox", "drawing=off" }
+	end
+	local colour = INBOX_COLOURS[s.level] or C.fg
+	return {
+		"--set",
+		"inbox",
+		"drawing=on",
+		"icon=" .. M.INBOX_ICON,
+		"icon.color=" .. colour,
+		"label=" .. string.format("%d", s.count),
+		"label.color=" .. colour,
+	}
+end
+
 -- SketchyBar's `--query displays` output decoded from JSON: UUID → arrangement-id.
 function M.display_index(displays)
 	local index = {}

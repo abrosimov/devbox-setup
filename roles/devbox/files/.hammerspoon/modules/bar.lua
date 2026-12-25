@@ -30,6 +30,7 @@ local INBOX_ITEM = "inbox"
 local INBOX_DIR = HOME .. "/.local/state/inbox"
 -- The item's click_script opens hammerspoon://inbox (sketchybarrc).
 local INBOX_URL_EVENT = "inbox"
+local HAMMERSPOON_BUNDLE_ID = "org.hammerspoon.Hammerspoon"
 
 -- The symlink that names the second SketchyBar instance (configure_sketchybar.yml).
 local BOTTOM_BAR = HOME .. "/.local/bin/bottom_bar"
@@ -387,14 +388,17 @@ local function dismiss(shown)
 	refresh_inbox()
 end
 
+-- The app in front when the list opened: inside the chooser's callback the
+-- chooser may not have handed focus back to it yet.
+local inbox_return_app
+
 -- Blocks Hammerspoon while the alert is open, as hs.dialog.blockAlert would;
 -- that one offers only two buttons.
 local function show_entry(entry)
-	local previous = hs.application.frontmostApplication()
 	hs.focus()
 	local ok, button = hs.osascript.applescript(inbox_model.detail_script(entry, format_time))
-	if previous ~= nil then
-		previous:activate()
+	if inbox_return_app ~= nil then
+		inbox_return_app:activate()
 	end
 	if not ok then
 		return
@@ -425,6 +429,11 @@ local function open_inbox()
 		hs.alert.show(inbox_model.EMPTY)
 		return
 	end
+	local front = hs.application.frontmostApplication()
+	if front ~= nil and front:bundleID() == HAMMERSPOON_BUNDLE_ID then
+		front = nil
+	end
+	inbox_return_app = front
 	shown_entries = inbox_entries
 	inbox_chooser:choices(inbox_model.choices(shown_entries, format_time))
 	inbox_chooser:show()

@@ -41,7 +41,13 @@ def _report(env: dict[str, str], key: str, title: str, body: str) -> None:
     directory = inbox.default_dir(env)
     try:
         inbox.post(
-            directory, key=key, severity="critical", title=title, body=body, now=int(time.time())
+            directory,
+            key=key,
+            severity="critical",
+            title=title,
+            body=body,
+            log=inbox.log_path(env),
+            now=int(time.time()),
         )
     except OSError as exc:
         print(f"drive-backup: inbox entry in {directory} failed: {exc}", file=sys.stderr)

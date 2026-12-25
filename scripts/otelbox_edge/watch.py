@@ -36,6 +36,8 @@ STALL_SECONDS = 30 * 60
 # A longer gap between runs means the Mac slept, so nothing was observed not draining.
 OBSERVATION_GAP_SECONDS = 15 * 60
 STATE_PATH = ".local/state/otelbox/watch.json"
+# Set by the launchd agent to its StandardOutPath; a run from a shell writes to its terminal.
+LOG_ENV = "OTELBOX_EDGE_WATCH_LOG_FILE"
 INBOX_SOURCE = "otelbox-edge-watch"
 INBOX_TITLES = {
     "queue_fill": "otelbox edge queue is filling",
@@ -156,6 +158,7 @@ class Watch:
         storage_dir: Path,
         state_path: Path,
         inbox_dir: Path,
+        log: Path | None,
         clock: Callable[[], float],
         disk_free: Callable[[Path], int | None],
         stdout: TextIO,
@@ -165,6 +168,7 @@ class Watch:
         self.storage_dir = storage_dir
         self.state_path = state_path
         self.inbox_dir = inbox_dir
+        self.log = log
         self.clock = clock
         self.disk_free = disk_free
         self.stdout = stdout
@@ -313,7 +317,7 @@ class Watch:
                 severity=alert.level,
                 title=INBOX_TITLES[condition],
                 body=alert.message,
-                log=None,
+                log=self.log,
                 now=int(now),
             )
         except OSError as error:
@@ -363,11 +367,13 @@ def main(
     if not storage_dir:
         print("otelbox-edge-watch: OTELBOX_STORAGE_DIR is not set", file=stderr)
         return 2
+    log = env.get(LOG_ENV)
     watch = Watch(
         LoopbackHttpClient() if http is None else http,
         storage_dir=Path(storage_dir),
         state_path=Path(env["HOME"]) / STATE_PATH,
         inbox_dir=Path(env["HOME"]) / inbox.INBOX_DIR,
+        log=Path(log) if log else None,
         clock=clock,
         disk_free=disk_free,
         stdout=stdout,

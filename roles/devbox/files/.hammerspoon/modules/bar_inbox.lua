@@ -1,15 +1,10 @@
--- The inbox the background jobs report into instead of raising notifications:
--- ~/.local/state/inbox/, one JSON file per entry, in the format README.md
--- describes (section "Inbox"). This module decides which files are entries,
--- what a decoded file holds, their order, what the bar item shows and the
--- text of the list and of an entry's detail.
---
--- Pure Lua (no hs.*), so it runs under plain `lua` in the tests.
+-- What the bar makes of ~/.local/state/inbox/ (README.md, "Inbox"): which files
+-- are entries, what they hold, what the item and the list show, and what a
+-- dismissal deletes. Pure Lua (no hs.*), so it runs under plain `lua` in the tests.
 
 local M = {}
 
 M.FORMAT_VERSION = 1
-M.SEVERITIES = { "info", "warning", "critical" }
 M.DISMISS = "Dismiss"
 M.OPEN_LOG = "Open log"
 M.CLOSE = "Close"
@@ -76,6 +71,62 @@ function M.parse(document, file, mtime)
 		last_seen = seen,
 		count = 1,
 	}
+end
+
+-- The entry the file `name` holds now, or nil once it is gone. `read(name)`
+-- returns nil for a missing file, otherwise { document = decoded or nil, mtime = n }.
+function M.entry(name, read)
+	local file = read(name)
+	if file == nil then
+		return nil
+	end
+	return M.parse(file.document, name, file.mtime)
+end
+
+-- The entries among the names of a directory listing, newest first. A name
+-- whose file is gone by the time it is read was dismissed meanwhile.
+function M.read_entries(names, read)
+	local entries = {}
+	for _, name in ipairs(names or {}) do
+		if M.is_entry_name(name) then
+			entries[#entries + 1] = M.entry(name, read)
+		end
+	end
+	return M.sorted(entries)
+end
+
+-- A writer that replaced the file since it was shown moved last_seen or count.
+function M.same_report(shown, reread)
+	return reread ~= nil and reread.last_seen == shown.last_seen and reread.count == shown.count
+end
+
+-- The shown entries a dismissal may delete: those whose file, reread through
+-- `read` (as for M.entry), still holds the report shown.
+function M.unchanged(shown, read)
+	local list = {}
+	for _, entry in ipairs(shown or {}) do
+		if M.same_report(entry, M.entry(entry.file, read)) then
+			list[#list + 1] = entry
+		end
+	end
+	return list
+end
+
+-- What a chooser row stands for among the entries the list showed: DISMISS_ALL,
+-- the entry chosen, or nil (the list was closed, or the row matches none).
+function M.chosen(shown, choice)
+	if choice == nil then
+		return nil
+	end
+	if choice.action == M.DISMISS_ALL then
+		return M.DISMISS_ALL
+	end
+	for _, entry in ipairs(shown or {}) do
+		if entry.file == choice.file then
+			return entry
+		end
+	end
+	return nil
 end
 
 -- Newest first; entries seen at the same second keep the order of their file names.

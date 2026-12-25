@@ -1,7 +1,6 @@
 """Entries in the user's inbox (``~/.local/state/inbox/``); a scheduled job has no terminal.
 
-One JSON file per source and key, replaced atomically; a repeat keeps ``first_seen`` and
-counts up. The format is the contract with the readers (devbox-setup README, "Inbox").
+The format is the contract with the readers (devbox-setup README, "Inbox").
 """
 
 from __future__ import annotations
@@ -16,6 +15,8 @@ from pathlib import Path
 from typing import Literal
 
 INBOX_DIR = ".local/state/inbox"
+# Set by the launchd agent to its StandardOutPath; a run from a shell writes to its terminal.
+LOG_ENV = "DRIVE_BACKUP_LOG_FILE"
 SOURCE = "drive-backup"
 FORMAT_VERSION = 1
 
@@ -27,6 +28,11 @@ def default_dir(env: Mapping[str, str]) -> Path:
     return Path(env.get("HOME", "~")).expanduser() / INBOX_DIR
 
 
+def log_path(env: Mapping[str, str]) -> Path | None:
+    log = env.get(LOG_ENV)
+    return Path(log) if log else None
+
+
 def post(
     directory: Path,
     *,
@@ -34,6 +40,7 @@ def post(
     severity: Severity,
     title: str,
     body: str,
+    log: Path | None,
     now: int,
 ) -> None:
     directory.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -47,7 +54,7 @@ def post(
         "severity": severity,
         "title": title,
         "body": body,
-        "log": None,
+        "log": None if log is None else str(log),
         "first_seen": first_seen,
         "last_seen": now,
         "count": count,

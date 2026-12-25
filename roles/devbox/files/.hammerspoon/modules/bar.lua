@@ -347,28 +347,28 @@ local function poll_bar()
 	end
 end
 
+local function read_inbox_file(name)
+	local path = INBOX_DIR .. "/" .. name
+	local file = io.open(path, "r")
+	if file == nil then
+		return nil
+	end
+	local content = file:read("a")
+	file:close()
+	local ok, decoded = pcall(hs.json.decode, content or "")
+	return { document = ok and decoded or nil, mtime = hs.fs.attributes(path, "modification") }
+end
+
 local function read_inbox()
-	local entries = {}
+	local names = {}
 	-- hs.fs.dir raises while the directory does not exist.
 	local ok, iterator, dir = pcall(hs.fs.dir, INBOX_DIR)
-	if not ok or iterator == nil then
-		return entries
-	end
-	for name in iterator, dir do
-		if inbox_model.is_entry_name(name) then
-			local path = INBOX_DIR .. "/" .. name
-			-- A file dismissed since the listing is gone: skipped.
-			local file = io.open(path, "r")
-			if file ~= nil then
-				local content = file:read("a")
-				file:close()
-				local decoded_ok, decoded = pcall(hs.json.decode, content or "")
-				local mtime = hs.fs.attributes(path, "modification")
-				entries[#entries + 1] = inbox_model.parse(decoded_ok and decoded or nil, name, mtime)
-			end
+	if ok and iterator ~= nil then
+		for name in iterator, dir do
+			names[#names + 1] = name
 		end
 	end
-	return inbox_model.sorted(entries)
+	return inbox_model.read_entries(names, read_inbox_file)
 end
 
 local function refresh_inbox()
@@ -380,21 +380,27 @@ local function format_time(seconds)
 	return os.date("%a %d %b %H:%M", math.floor(seconds))
 end
 
-local function dismiss(entry)
-	os.remove(INBOX_DIR .. "/" .. entry.file)
+local function dismiss(shown)
+	for _, entry in ipairs(inbox_model.unchanged(shown, read_inbox_file)) do
+		os.remove(INBOX_DIR .. "/" .. entry.file)
+	end
+	refresh_inbox()
 end
 
 -- Blocks Hammerspoon while the alert is open, as hs.dialog.blockAlert would;
 -- that one offers only two buttons.
 local function show_entry(entry)
+	local previous = hs.application.frontmostApplication()
 	hs.focus()
 	local ok, button = hs.osascript.applescript(inbox_model.detail_script(entry, format_time))
+	if previous ~= nil then
+		previous:activate()
+	end
 	if not ok then
 		return
 	end
 	if button == inbox_model.DISMISS then
-		dismiss(entry)
-		refresh_inbox()
+		dismiss({ entry })
 	elseif button == inbox_model.OPEN_LOG and entry.log ~= nil then
 		hs.open(entry.log)
 	end
@@ -404,21 +410,11 @@ end
 -- whatever arrived since.
 local shown_entries = {}
 local function on_inbox_choice(choice)
-	if choice == nil then
-		return
-	end
-	if choice.action == inbox_model.DISMISS_ALL then
-		for _, entry in ipairs(shown_entries) do
-			dismiss(entry)
-		end
-		refresh_inbox()
-		return
-	end
-	for _, entry in ipairs(shown_entries) do
-		if entry.file == choice.file then
-			show_entry(entry)
-			return
-		end
+	local chosen = inbox_model.chosen(shown_entries, choice)
+	if chosen == inbox_model.DISMISS_ALL then
+		dismiss(shown_entries)
+	elseif chosen ~= nil then
+		show_entry(chosen)
 	end
 end
 
@@ -460,7 +456,7 @@ local function tick()
 	push()
 end
 
-local tick_timer, edge_timer, screen_watcher, input_watcher, inbox_watcher
+local tick_timer, edge_timer, screen_watcher, input_watcher
 
 function M.start()
 	sketchybar = find_sketchybar()
@@ -472,8 +468,6 @@ function M.start()
 	inbox_chooser = hs.chooser.new(on_inbox_choice)
 	inbox_chooser:placeholderText("Inbox")
 	hs.urlevent.bind(INBOX_URL_EVENT, open_inbox)
-	inbox_watcher = hs.pathwatcher.new(INBOX_DIR, refresh_inbox)
-	inbox_watcher:start()
 
 	input_watcher = hs.distributednotifications.new(function()
 		read_input()
@@ -506,7 +500,6 @@ function M.stop()
 		restart_timer,
 		screen_watcher,
 		input_watcher,
-		inbox_watcher,
 		cpu_sampler,
 	}) do
 		obj:stop()

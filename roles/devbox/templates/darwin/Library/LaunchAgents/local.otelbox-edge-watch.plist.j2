@@ -9,6 +9,7 @@
   about, so they cannot do this. The package is stdlib-only Python 3.9, hence the
   system interpreter.
 -->
+{% set watch_log = ansible_facts['env']['HOME'] ~ '/Library/Logs/otelbox-edge-watch.log' %}
 <plist version="1.0">
 <dict>
     <key>Label</key>
@@ -25,6 +26,9 @@
         <!-- The edge's OTELBOX_STORAGE_DIR: free space is read on its volume. -->
         <key>OTELBOX_STORAGE_DIR</key>
         <string>{{ ansible_facts['env']['HOME'] }}/.local/state/otelbox/edge</string>
+        <!-- Named in the watch's inbox entries. -->
+        <key>OTELBOX_EDGE_WATCH_LOG_FILE</key>
+        <string>{{ watch_log }}</string>
     </dict>
 
     <key>RunAtLoad</key>
@@ -37,9 +41,9 @@
     <string>Background</string>
 
     <key>StandardOutPath</key>
-    <string>{{ ansible_facts['env']['HOME'] }}/Library/Logs/otelbox-edge-watch.log</string>
+    <string>{{ watch_log }}</string>
 
     <key>StandardErrorPath</key>
-    <string>{{ ansible_facts['env']['HOME'] }}/Library/Logs/otelbox-edge-watch.log</string>
+    <string>{{ watch_log }}</string>
 </dict>
 </plist>

@@ -128,19 +128,21 @@ for n = 1, 9 do
 end
 group("workspaces", { "/ws\\..*/" })
 
--- Right side, rightmost first, in two groups: the session (input source,
+-- Right side, rightmost first, in two groups: the session (inbox, input source,
 -- battery, clock) and the load. The otelbox edge item exists only where the
 -- edge runs; Hammerspoon reads the declared items and sets it only then.
-local SESSION = { "clock", "battery", "input" }
+local SESSION = { "clock", "battery", "input", "inbox" }
 local LOAD = { "ram", "cpu", {% if devbox_packages.otelbox_edge.enabled | default(true) %}"edge"{% endif %} }
 -- These items have an icon: a Nerd Font glyph that Hammerspoon sets.
 local ICON_PROPS = { "icon.drawing=on", "icon.font=" .. FONT, "icon.padding_right=4" }
-local ICON = { cpu = ICON_PROPS, ram = ICON_PROPS, edge = ICON_PROPS }
--- A reading opens the app that explains it.
+local ICON = { cpu = ICON_PROPS, ram = ICON_PROPS, edge = ICON_PROPS, inbox = ICON_PROPS }
+-- A reading opens the app that explains it; the inbox opens Hammerspoon's list
+-- (modules/bar.lua binds hammerspoon://inbox).
 local CLICK = {
 	cpu = 'click_script=open -a "Activity Monitor"',
 	ram = 'click_script=open -a "Activity Monitor"',
 	clock = "click_script=open -a Calendar",
+	inbox = "click_script=open -g hammerspoon://inbox",
 }
 local function right(items)
 	for _, item in ipairs(items) do

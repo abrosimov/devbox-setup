@@ -48,6 +48,7 @@ MAIN_DARWIN = ROLE / "tasks/main_darwin.yml"
 MAIN_TASKS = ROLE / "tasks/main.yml"
 RENDER_LUA = ROLE / "files/.hammerspoon/modules/bar_render.lua"
 BOTTOM_LUA = ROLE / "files/.hammerspoon/modules/bar_bottom.lua"
+BAR_LUA = ROLE / "files/.hammerspoon/modules/bar.lua"
 BOTTOM_TEMPLATE = ROLE / "templates/darwin/.config/bottom_bar/sketchybarrc.j2"
 PLIST_TEMPLATE = ROLE / "templates/darwin/Library/LaunchAgents/local.bottom-bar.plist.j2"
 
@@ -55,7 +56,7 @@ PROFILE_NAMES: Final = ("personal", "work")
 INCLUDE_PATH: Final = "darwin/configure_sketchybar.yml"
 WM_INCLUDE_PATH: Final = "darwin/configure_window_manager.yml"
 WORKSPACES: Final = [f"ws.{n}" for n in range(1, 10)]
-SESSION_ITEMS: Final = ["clock", "battery", "input"]
+SESSION_ITEMS: Final = ["clock", "battery", "input", "inbox"]
 GAP: Final = "gap.right"
 LOAD_ITEMS: Final = ["ram", "cpu", "edge"]
 RIGHT_ITEMS: Final = [*SESSION_ITEMS, GAP, *LOAD_ITEMS]
@@ -487,6 +488,7 @@ class TestRcTemplate:
             ("cpu", "click_script"),
             ("ram", "click_script"),
             ("clock", "click_script"),
+            ("inbox", "click_script"),
         }
         assert not [key for key in _flag_properties(commands, "--default") if "script" in key]
         assert not [key for key in _flag_properties(commands, "--bar") if "script" in key]
@@ -565,7 +567,7 @@ class TestWorkspaceClick:
         }
 
     @pytest.mark.parametrize("profile", PROFILE_NAMES)
-    def test_only_the_workspaces_and_the_three_readings_have_a_click_script(
+    def test_only_the_workspaces_the_readings_and_the_inbox_have_a_click_script(
         self, lua: str, tmp_path: Path, profile: str
     ) -> None:
         settings = _set_properties(_commands(_rendered_run(lua, tmp_path, profile)))
@@ -573,6 +575,7 @@ class TestWorkspaceClick:
         assert [name for name, props in settings.items() if "click_script" in props] == [
             *WORKSPACES,
             "clock",
+            "inbox",
             "ram",
             "cpu",
         ]
@@ -604,14 +607,14 @@ class TestEdgeItem:
         assert dict(declared)["edge"] == "right"
 
     @pytest.mark.parametrize("profile", PROFILE_NAMES)
-    def test_the_cpu_ram_and_edge_items_alone_draw_an_icon_in_the_configured_font(
+    def test_the_cpu_ram_edge_and_inbox_items_alone_draw_an_icon_in_the_configured_font(
         self, lua: str, tmp_path: Path, profile: str
     ) -> None:
         font = str(_profile_vars(profile)["devbox_sketchybar_font"])
 
         settings = _set_properties(_commands(_rendered_run(lua, tmp_path, profile)))
 
-        for item in ("cpu", "ram", "edge"):
+        for item in ("cpu", "ram", "edge", "inbox"):
             assert settings[item]["icon.drawing"] == "on", item
             assert settings[item]["icon.font"] == font, item
             assert settings[item]["icon.padding_right"] == "4", item
@@ -619,7 +622,7 @@ class TestEdgeItem:
             assert settings[item]["padding_right"] == "6", item
         assert {
             name for name, props in settings.items() if any(k.startswith("icon.") for k in props)
-        } == {"cpu", "ram", "edge"}
+        } == {"cpu", "ram", "edge", "inbox"}
 
     @pytest.mark.parametrize("profile", PROFILE_NAMES)
     def test_the_edge_item_is_declared_when_the_edge_is_enabled(
@@ -667,10 +670,10 @@ class TestEdgeItem:
             if key.startswith("icon.")
         } == {
             (item, key)
-            for item in ("cpu", "ram")
+            for item in ("cpu", "ram", "inbox")
             for key in ("icon.drawing", "icon.font", "icon.padding_right")
         }
-        for item in ("cpu", "ram"):
+        for item in ("cpu", "ram", "inbox"):
             assert settings[item]["icon.drawing"] == "on", item
             assert settings[item]["icon.font"] == font, item
 
@@ -685,6 +688,60 @@ class TestEdgeItem:
         commands = _commands(_rendered_run(lua, tmp_path, profile, devbox_packages=packages))
 
         assert "edge" in [name for name, _ in _declared(commands)]
+
+
+class TestInboxItem:
+    @pytest.mark.parametrize("profile", PROFILE_NAMES)
+    def test_the_inbox_item_is_declared_on_every_machine_even_without_the_edge(
+        self, lua: str, tmp_path: Path, profile: str
+    ) -> None:
+        packages = _edge_packages(profile, enabled=False)
+
+        commands = _commands(_rendered_run(lua, tmp_path, profile, devbox_packages=packages))
+
+        assert dict(_declared(commands))["inbox"] == "right"
+
+    @pytest.mark.parametrize("profile", PROFILE_NAMES)
+    def test_the_inbox_item_is_the_leftmost_of_the_session_group(
+        self, lua: str, tmp_path: Path, profile: str
+    ) -> None:
+        commands = _commands(_rendered_run(lua, tmp_path, profile))
+
+        right = [name for name, position in _declared(commands) if position == "right"]
+
+        assert right[: right.index(GAP)][-1] == "inbox"
+
+    @pytest.mark.parametrize("profile", PROFILE_NAMES)
+    def test_the_inbox_item_is_always_drawn(self, lua: str, tmp_path: Path, profile: str) -> None:
+        commands = _commands(_rendered_run(lua, tmp_path, profile))
+
+        settings = _set_properties(commands)["inbox"]
+
+        assert settings.get("drawing", "on") == "on"
+        assert not [
+            words
+            for flag, words in commands
+            if flag == "--set" and words[0] == "inbox" and "drawing=off" in words
+        ]
+
+    @pytest.mark.parametrize("profile", PROFILE_NAMES)
+    def test_a_click_opens_the_url_event_hammerspoon_binds_for_the_inbox(
+        self, lua: str, tmp_path: Path, profile: str
+    ) -> None:
+        settings = _set_properties(_commands(_rendered_run(lua, tmp_path, profile)))["inbox"]
+        bound = re.search(r'INBOX_URL_EVENT\s*=\s*"([^"]+)"', BAR_LUA.read_text(encoding="utf-8"))
+
+        assert bound is not None
+        assert settings["click_script"] == f"open -g hammerspoon://{bound.group(1)}"
+
+    @pytest.mark.parametrize("profile", PROFILE_NAMES)
+    def test_the_inbox_is_in_the_session_group(
+        self, lua: str, tmp_path: Path, profile: str
+    ) -> None:
+        brackets = _brackets(_commands(_rendered_run(lua, tmp_path, profile)))
+
+        assert "inbox" in brackets["session"]
+        assert "inbox" not in brackets["load"]
 
 
 def _driven_items(run_lua: RunLua, workspace_names: list[str]) -> set[str]:
@@ -702,6 +759,8 @@ local status = render.status_args({
 for _, arg in ipairs(status) do args[#args + 1] = arg end
 local edge = render.edge_args({ state = "ok", percent = 12, level = "ok", markers = {} })
 for _, arg in ipairs(edge) do args[#args + 1] = arg end
+local inbox = render.inbox_args({ count = 2, level = "warning" })
+for _, arg in ipairs(inbox) do args[#args + 1] = arg end
 print(encode(args))
 """
     args = cast("list[str]", run_lua(script, {"render": str(RENDER_LUA), "names": workspace_names}))

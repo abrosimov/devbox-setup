@@ -7,11 +7,11 @@ import io
 import logging
 import os
 import sys
+import time
 from pathlib import Path
 
-from . import __version__, config
+from . import __version__, config, inbox
 from .gitrepo import GitRepo
-from .notify import notify
 from .runner import Backup, LockedError, RunOptions, run_lock
 
 EXIT_OK, EXIT_FAILED, EXIT_CONFIG, EXIT_LOCKED = 0, 1, 2, 75  # 75 = EX_TEMPFAIL
@@ -35,6 +35,22 @@ def _parser() -> argparse.ArgumentParser:
 def _lock_path(env: dict[str, str]) -> Path:
     base = env.get("XDG_STATE_HOME") or str(Path(env.get("HOME", "~")) / ".local/state")
     return Path(base) / "drive-backup" / "run.lock"
+
+
+def _report(env: dict[str, str], key: str, title: str, body: str) -> None:
+    directory = inbox.default_dir(env)
+    try:
+        inbox.post(
+            directory,
+            key=key,
+            severity="critical",
+            title=title,
+            body=body,
+            log=inbox.log_path(env),
+            now=int(time.time()),
+        )
+    except OSError as exc:
+        print(f"drive-backup: inbox entry in {directory} failed: {exc}", file=sys.stderr)
 
 
 def _setup_logging() -> io.StringIO:
@@ -83,7 +99,7 @@ def _run(cfg: config.Config, args: argparse.Namespace, env: dict[str, str]) -> i
         logging.getLogger("drive_backup").warning("%s", exc)
         return EXIT_LOCKED
     if not report.ok:
-        notify("drive-backup failed", str(report.error))
+        _report(env, "run", "drive-backup failed", str(report.error))
         return EXIT_FAILED
     return EXIT_OK
 
@@ -97,7 +113,7 @@ def main(argv: list[str] | None = None) -> int:
     except config.ConfigError as exc:
         print(f"drive-backup: {exc}", file=sys.stderr)
         if args.command == "run":
-            notify("drive-backup: bad config", str(exc))
+            _report(env, "config", "drive-backup: bad config", str(exc))
         return EXIT_CONFIG
     if args.command == "check-config":
         return _check_config(cfg)

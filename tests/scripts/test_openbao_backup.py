@@ -77,15 +77,27 @@ class FakeRunner:
         return self.code
 
 
-@dataclass
-class FakeNotifier:
-    raises: Exception | None = None
-    messages: list[str] = field(default_factory=list)
+@dataclass(frozen=True)
+class Posted:
+    key: str
+    severity: str
+    title: str
+    body: str
 
-    def notify(self, message: str) -> None:
-        self.messages.append(message)
+
+@dataclass
+class FakeInbox:
+    raises: Exception | None = None
+    posted: list[Posted] = field(default_factory=list)
+
+    def post(self, report) -> None:
+        self.posted.append(Posted(report.key, report.severity, report.title, report.body))
         if self.raises is not None:
             raise self.raises
+
+    @property
+    def messages(self) -> list[str]:
+        return [entry.body for entry in self.posted]
 
 
 @dataclass
@@ -125,7 +137,7 @@ def _main(
     setup: Setup,
     *extra: str,
     runner: FakeRunner | None = None,
-    notifier: FakeNotifier | None = None,
+    inbox: FakeInbox | None = None,
     now: datetime = NOW,
     stdout: StringIO | None = None,
     stderr: StringIO | None = None,
@@ -141,7 +153,7 @@ def _main(
             *extra,
         ],
         runner=runner,
-        notifier=FakeNotifier() if notifier is None else notifier,
+        inbox=FakeInbox() if inbox is None else inbox,
         clock=lambda: TIMESTAMP,
         utc_now=lambda: now,
         stdout=StringIO() if stdout is None else stdout,
@@ -154,9 +166,9 @@ def _read_log(setup: Setup) -> list[str]:
 
 
 def _run(
-    setup: Setup, runner: FakeRunner, *extra: str, notifier: FakeNotifier | None = None
+    setup: Setup, runner: FakeRunner, *extra: str, inbox: FakeInbox | None = None
 ) -> tuple[int, list[str]]:
-    code = _main(setup, *extra, runner=runner, notifier=notifier)
+    code = _main(setup, *extra, runner=runner, inbox=inbox)
     return code, _read_log(setup)
 
 
@@ -348,13 +360,13 @@ class TestNormalRunConfig:
     def test_missing_config_logs_one_line_and_exits_zero(self, setup: Setup) -> None:
         setup.config.unlink()
         runner = FakeRunner()
-        notifier = FakeNotifier()
+        inbox = FakeInbox()
 
-        code = _main(setup, runner=runner, notifier=notifier)
+        code = _main(setup, runner=runner, inbox=inbox)
 
         assert code == 0
         assert runner.calls == []
-        assert notifier.messages == []
+        assert inbox.messages == []
         lines = _read_log(setup)
         assert len(lines) == 1
         assert lines[0].startswith(f"{TIMESTAMP} openbao-backup: not configured")
@@ -373,9 +385,9 @@ class TestNormalRunConfig:
     ) -> None:
         setup.config.write_text(text, encoding="utf-8")
         runner = FakeRunner()
-        notifier = FakeNotifier()
+        inbox = FakeInbox()
 
-        code = _main(setup, runner=runner, notifier=notifier)
+        code = _main(setup, runner=runner, inbox=inbox)
 
         assert code == 2
         assert runner.calls == []
@@ -383,21 +395,22 @@ class TestNormalRunConfig:
         assert len(lines) == 1
         assert lines[0].startswith(f"{TIMESTAMP} openbao-backup: ")
         assert fragment in lines[0]
-        (message,) = notifier.messages
-        assert "config is invalid" in message
-        assert fragment in message
-        assert str(setup.log) in message
+        (entry,) = inbox.posted
+        assert (entry.key, entry.severity) == ("config", "critical")
+        assert entry.title == "OpenBao backup config is invalid"
+        assert fragment in entry.body
+        assert str(setup.log) in entry.body
 
-    def test_invalid_config_with_a_failing_notifier_still_exits_two(self, setup: Setup) -> None:
+    def test_invalid_config_with_a_failing_inbox_still_exits_two(self, setup: Setup) -> None:
         setup.config.write_text("{", encoding="utf-8")
-        notifier = FakeNotifier(raises=backup.NotificationError("osascript exit code 1"))
+        inbox = FakeInbox(raises=backup.InboxError("cannot write an entry"))
 
-        code = _main(setup, runner=FakeRunner(), notifier=notifier)
+        code = _main(setup, runner=FakeRunner(), inbox=inbox)
 
         assert code == 2
         lines = _read_log(setup)
         assert len(lines) == 2
-        assert lines[1] == f"{TIMESTAMP} openbao-backup: notification failed: osascript exit code 1"
+        assert lines[1] == f"{TIMESTAMP} openbao-backup: inbox entry failed: cannot write an entry"
 
     def test_config_problem_appends_to_an_existing_log(self, setup: Setup) -> None:
         setup.config.unlink()
@@ -415,19 +428,19 @@ class TestCheckConfig:
     def test_missing_config_reports_on_stderr_and_writes_no_log(self, setup: Setup) -> None:
         setup.config.unlink()
         runner = FakeRunner()
-        notifier = FakeNotifier()
+        inbox = FakeInbox()
         stderr = StringIO()
         stdout = StringIO()
 
         code = _main(
-            setup, "--check-config", runner=runner, notifier=notifier, stdout=stdout, stderr=stderr
+            setup, "--check-config", runner=runner, inbox=inbox, stdout=stdout, stderr=stderr
         )
 
         assert code == 2
         assert "not configured" in stderr.getvalue()
         assert stdout.getvalue() == ""
         assert runner.calls == []
-        assert notifier.messages == []
+        assert inbox.messages == []
         assert not setup.log.parent.exists()
 
     def test_checkout_without_taskfile_reports_on_stderr_and_writes_no_log(
@@ -435,12 +448,12 @@ class TestCheckConfig:
     ) -> None:
         (setup.checkout / backup.TASKFILE).unlink()
         runner = FakeRunner()
-        notifier = FakeNotifier()
+        inbox = FakeInbox()
         stderr = StringIO()
         stdout = StringIO()
 
         code = _main(
-            setup, "--check-config", runner=runner, notifier=notifier, stdout=stdout, stderr=stderr
+            setup, "--check-config", runner=runner, inbox=inbox, stdout=stdout, stderr=stderr
         )
 
         assert code == 2
@@ -448,29 +461,29 @@ class TestCheckConfig:
         assert str(setup.checkout) in stderr.getvalue()
         assert stdout.getvalue() == ""
         assert runner.calls == []
-        assert notifier.messages == []
+        assert inbox.messages == []
         assert not setup.log.parent.exists()
 
     def test_invalid_config_reports_on_stderr_and_writes_no_log(self, setup: Setup) -> None:
         setup.config.write_text("{", encoding="utf-8")
-        notifier = FakeNotifier()
+        inbox = FakeInbox()
         stderr = StringIO()
 
-        code = _main(setup, "--check-config", runner=FakeRunner(), notifier=notifier, stderr=stderr)
+        code = _main(setup, "--check-config", runner=FakeRunner(), inbox=inbox, stderr=stderr)
 
         assert code == 2
         assert "is not valid JSON" in stderr.getvalue()
-        assert notifier.messages == []
+        assert inbox.messages == []
         assert not setup.log.parent.exists()
 
     def test_valid_config_prints_ok_and_does_not_run_the_backup(self, setup: Setup) -> None:
         runner = FakeRunner()
-        notifier = FakeNotifier()
+        inbox = FakeInbox()
         stdout = StringIO()
         stderr = StringIO()
 
         code = _main(
-            setup, "--check-config", runner=runner, notifier=notifier, stdout=stdout, stderr=stderr
+            setup, "--check-config", runner=runner, inbox=inbox, stdout=stdout, stderr=stderr
         )
 
         assert code == 0
@@ -478,7 +491,7 @@ class TestCheckConfig:
         assert HOST in stdout.getvalue()
         assert stderr.getvalue() == ""
         assert runner.calls == []
-        assert notifier.messages == []
+        assert inbox.messages == []
         assert not setup.log.parent.exists()
 
 
@@ -807,12 +820,12 @@ sys.modules[spec.name] = module
 spec.loader.exec_module(module)
 
 
-class SilentNotifier:
-    def notify(self, message):
+class SilentInbox:
+    def post(self, report):
         pass
 
 
-raise SystemExit(module.main(sys.argv[2:], notifier=SilentNotifier()))
+raise SystemExit(module.main(sys.argv[2:], inbox=SilentInbox()))
 """
 
 
@@ -1076,8 +1089,18 @@ def _steps(setup: Setup, *tasks: str) -> str:
     return f"In {setup.checkout} run " + ", then ".join(f'"{task}"' for task in tasks) + "."
 
 
-def _alert(setup: Setup, message: str) -> str:
-    return f"{message} See {setup.log}."
+def _posted(setup: Setup, key: str, severity: str, message: str, detail: str = "") -> Posted:
+    text = f"{message} {detail}" if detail else message
+    return Posted(key, severity, message, f"{text} See {setup.log}.")
+
+
+def _failure(setup: Setup, outcome: str) -> Posted:
+    return Posted(
+        f"backup:{HOST}",
+        "critical",
+        f"OpenBao backup of {HOST} failed",
+        _failure_message(setup, outcome),
+    )
 
 
 def _logged(message: str, detail: str) -> str:
@@ -1089,16 +1112,14 @@ def _with_status(
     document: JsonValue,
     runner: FakeRunner | None = None,
     now: datetime = NOW,
-) -> tuple[int, list[str], list[str]]:
+) -> tuple[int, list[str], list[Posted]]:
     _write_status(setup, document)
-    notifier = FakeNotifier()
-    code = _main(
-        setup, runner=FakeRunner() if runner is None else runner, notifier=notifier, now=now
-    )
-    return code, _read_log(setup), notifier.messages
+    inbox = FakeInbox()
+    code = _main(setup, runner=FakeRunner() if runner is None else runner, inbox=inbox, now=now)
+    return code, _read_log(setup), inbox.posted
 
 
-class TestFailureNotifications:
+class TestFailureEntries:
     @pytest.mark.parametrize(
         ("runner", "outcome"),
         [
@@ -1126,48 +1147,59 @@ class TestFailureNotifications:
             ),
         ],
     )
-    def test_each_failure_raises_one_notification_naming_host_and_log(
+    def test_each_failure_leaves_one_critical_entry_naming_host_and_log(
         self, setup: Setup, runner: FakeRunner, outcome: str
     ) -> None:
-        notifier = FakeNotifier()
+        inbox = FakeInbox()
 
-        code, lines = _run(setup, runner, notifier=notifier)
+        code, lines = _run(setup, runner, inbox=inbox)
 
         assert code == 1
-        (message,) = notifier.messages
-        assert message.startswith(f"OpenBao backup of {HOST}: ")
-        assert outcome in message
-        assert message.endswith(f"See {setup.log}.")
+        (entry,) = inbox.posted
+        assert (entry.key, entry.severity) == (f"backup:{HOST}", "critical")
+        assert entry.title == f"OpenBao backup of {HOST} failed"
+        assert entry.body.startswith(f"OpenBao backup of {HOST}: ")
+        assert outcome in entry.body
+        assert entry.body.endswith(f". See {setup.log}.")
         assert any(outcome in line for line in lines[1:])
 
-    def test_checkout_without_taskfile_raises_one_notification(self, setup: Setup) -> None:
+    def test_checkout_without_taskfile_leaves_one_failure_entry(self, setup: Setup) -> None:
         (setup.checkout / backup.TASKFILE).unlink()
         runner = FakeRunner()
-        notifier = FakeNotifier()
+        inbox = FakeInbox()
 
-        code, _ = _run(setup, runner, notifier=notifier)
+        code, _ = _run(setup, runner, inbox=inbox)
 
         assert code == 1
         assert runner.calls == []
-        (message,) = notifier.messages
-        assert message.startswith(f"OpenBao backup of {HOST}: ")
-        assert backup.TASKFILE in message
-        assert str(setup.checkout) in message
-        assert message.endswith(f"See {setup.log}.")
+        (entry,) = inbox.posted
+        assert (entry.key, entry.severity) == (f"backup:{HOST}", "critical")
+        assert backup.TASKFILE in entry.body
+        assert str(setup.checkout) in entry.body
+        assert entry.body.endswith(f"See {setup.log}.")
 
-    def test_a_successful_backup_raises_no_notification(self, setup: Setup) -> None:
-        notifier = FakeNotifier()
+    def test_a_successful_backup_leaves_no_entry(self, setup: Setup) -> None:
+        inbox = FakeInbox()
 
-        code, _ = _run(setup, FakeRunner(), notifier=notifier)
+        code, _ = _run(setup, FakeRunner(), inbox=inbox)
 
         assert code == 0
-        assert notifier.messages == []
+        assert inbox.posted == []
 
-    def test_the_log_path_in_the_notification_is_the_expanded_log_option(
+    def test_a_failing_inbox_never_changes_the_backup_exit_code(self, setup: Setup) -> None:
+        inbox = FakeInbox(raises=backup.InboxError("cannot write an entry"))
+
+        failed, lines = _run(setup, FakeRunner(code=2), inbox=inbox)
+        ok, _ = _run(setup, FakeRunner(code=0), inbox=inbox)
+
+        assert (failed, ok) == (1, 0)
+        assert lines[-1] == f"{PREFIX}: inbox entry failed: cannot write an entry"
+
+    def test_the_log_path_in_the_entry_is_the_expanded_log_option(
         self, setup: Setup, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     ) -> None:
         monkeypatch.setenv("HOME", str(tmp_path))
-        notifier = FakeNotifier()
+        inbox = FakeInbox()
 
         backup.main(
             [
@@ -1179,13 +1211,13 @@ class TestFailureNotifications:
                 str(setup.backups),
             ],
             runner=FakeRunner(code=1),
-            notifier=notifier,
+            inbox=inbox,
             clock=lambda: TIMESTAMP,
             utc_now=lambda: NOW,
         )
 
-        (message,) = notifier.messages
-        assert message.endswith(f"See {tmp_path / 'Logs/openbao-backup.log'}.")
+        (entry,) = inbox.posted
+        assert entry.body.endswith(f"See {tmp_path / 'Logs/openbao-backup.log'}.")
 
 
 def _assert_names_the_missing_task(setup: Setup, outcome: str) -> None:
@@ -1197,12 +1229,10 @@ def _assert_names_the_missing_task(setup: Setup, outcome: str) -> None:
 
 
 class TestTaskNotFound:
-    def test_exit_200_names_the_missing_task_in_the_log_and_one_notification(
-        self, setup: Setup
-    ) -> None:
-        notifier = FakeNotifier()
+    def test_exit_200_names_the_missing_task_in_the_log_and_one_entry(self, setup: Setup) -> None:
+        inbox = FakeInbox()
 
-        code, lines = _run(setup, FakeRunner(code=200), notifier=notifier)
+        code, lines = _run(setup, FakeRunner(code=200), inbox=inbox)
 
         lines = _result_lines(setup, lines)
         assert code == 1
@@ -1210,29 +1240,29 @@ class TestTaskNotFound:
         outcome = lines[-1].removeprefix(f"{PREFIX}: ")
         assert outcome != lines[-1]
         _assert_names_the_missing_task(setup, outcome)
-        assert notifier.messages == [_failure_message(setup, outcome)]
+        assert inbox.posted == [_failure(setup, outcome)]
 
     @pytest.mark.parametrize("task_code", [199, 201])
     def test_neighbouring_exit_codes_keep_the_plain_message(
         self, setup: Setup, task_code: int
     ) -> None:
-        notifier = FakeNotifier()
+        inbox = FakeInbox()
 
-        code, lines = _run(setup, FakeRunner(code=task_code), notifier=notifier)
+        code, lines = _run(setup, FakeRunner(code=task_code), inbox=inbox)
 
         outcome = f"backup failed (exit code {task_code})"
         assert code == 1
         assert _result_lines(setup, lines)[-1] == f"{PREFIX}: {outcome}"
-        assert notifier.messages == [_failure_message(setup, outcome)]
+        assert inbox.posted == [_failure(setup, outcome)]
 
     def test_exit_200_of_the_real_runner_names_the_missing_task(
         self, setup: Setup, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         _install_task(tmp_path / "bin", 'echo "task: Task does not exist"; exit 200')
         monkeypatch.setenv("PATH", f"{tmp_path / 'bin'}:/usr/bin:/bin")
-        notifier = FakeNotifier()
+        inbox = FakeInbox()
 
-        code = _main(setup, notifier=notifier)
+        code = _main(setup, inbox=inbox)
 
         lines = _result_lines(setup, _read_log(setup))
         assert code == 1
@@ -1241,21 +1271,21 @@ class TestTaskNotFound:
         outcome = lines[2].removeprefix(f"{PREFIX}: ")
         assert outcome != lines[2]
         _assert_names_the_missing_task(setup, outcome)
-        assert notifier.messages == [_failure_message(setup, outcome)]
+        assert inbox.posted == [_failure(setup, outcome)]
 
     def test_exit_201_of_the_real_runner_keeps_the_plain_message(
         self, setup: Setup, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         _install_task(tmp_path / "bin", "exit 201")
         monkeypatch.setenv("PATH", f"{tmp_path / 'bin'}:/usr/bin:/bin")
-        notifier = FakeNotifier()
+        inbox = FakeInbox()
 
-        code = _main(setup, notifier=notifier)
+        code = _main(setup, inbox=inbox)
 
         outcome = "backup failed (exit code 201)"
         assert code == 1
         assert _result_lines(setup, _read_log(setup))[-1] == f"{PREFIX}: {outcome}"
-        assert notifier.messages == [_failure_message(setup, outcome)]
+        assert inbox.posted == [_failure(setup, outcome)]
 
 
 class TestExpiryFindings:
@@ -1269,17 +1299,17 @@ class TestExpiryFindings:
             pytest.param(timedelta(seconds=1), "in less than a day", id="one-second"),
         ],
     )
-    def test_expiry_within_fourteen_days_is_notified_and_logged_after_the_result(
+    def test_expiry_within_fourteen_days_is_a_warning_entry_and_logged_after_the_result(
         self, setup: Setup, left: timedelta, phrase: str
     ) -> None:
         expires_at = _iso(NOW + left)
 
-        code, lines, messages = _with_status(setup, _status_document(expires_at=expires_at))
+        code, lines, posted = _with_status(setup, _status_document(expires_at=expires_at))
 
         message = f"{_subject()} expires {phrase}: rotate it."
         detail = f"It expires at {expires_at}. {_steps(setup, ROTATE)}"
         assert code == 0
-        assert messages == [_alert(setup, message)]
+        assert posted == [_posted(setup, f"secret-id:{HOST}", "warning", message, detail)]
         assert lines[1] == f"{PREFIX}: backup ok (exit code 0)"
         assert lines[2:] == [_logged(message, detail)]
 
@@ -1291,13 +1321,13 @@ class TestExpiryFindings:
             pytest.param(timedelta(days=90), id="90-days"),
         ],
     )
-    def test_expiry_beyond_fourteen_days_is_not_notified(
+    def test_expiry_beyond_fourteen_days_leaves_no_entry(
         self, setup: Setup, left: timedelta
     ) -> None:
-        code, lines, messages = _with_status(setup, _status_document(expires_at=_iso(NOW + left)))
+        code, lines, posted = _with_status(setup, _status_document(expires_at=_iso(NOW + left)))
 
         assert code == 0
-        assert messages == []
+        assert posted == []
         assert len(lines) == 2
 
     @pytest.mark.parametrize(
@@ -1311,37 +1341,49 @@ class TestExpiryFindings:
     def test_past_expiry_is_reported_as_expired(self, setup: Setup, left: timedelta) -> None:
         expires_at = _iso(NOW + left)
 
-        code, lines, messages = _with_status(setup, _status_document(expires_at=expires_at))
+        code, lines, posted = _with_status(setup, _status_document(expires_at=expires_at))
 
         message = f"{_subject()} has expired: rotate it."
         detail = f"It expires at {expires_at}. {_steps(setup, ROTATE)}"
         assert code == 0
-        assert messages == [_alert(setup, message)]
+        assert posted == [_posted(setup, f"secret-id:{HOST}", "critical", message, detail)]
         assert lines[2:] == [_logged(message, detail)]
 
     def test_a_secret_id_that_never_expires_is_reconciled_then_rotated(self, setup: Setup) -> None:
-        code, lines, messages = _with_status(setup, _status_document(expires_at=None))
+        code, lines, posted = _with_status(setup, _status_document(expires_at=None))
 
         message = f"{_subject()} never expires: reconcile the policy, then rotate it."
         detail = _steps(setup, RECONCILE, ROTATE)
         assert code == 0
-        assert messages == [_alert(setup, message)]
+        assert posted == [_posted(setup, f"secret-id:{HOST}", "warning", message, detail)]
         assert lines[2:] == [_logged(message, detail)]
 
-    def test_a_failing_backup_with_an_expiring_secret_id_raises_both_failure_first(
+    def test_expiring_and_expired_are_filed_under_one_key(self, setup: Setup) -> None:
+        _, _, expiring = _with_status(
+            setup, _status_document(expires_at=_iso(NOW + timedelta(days=2)))
+        )
+        _, _, expired = _with_status(
+            setup, _status_document(expires_at=_iso(NOW - timedelta(days=1)))
+        )
+
+        assert [entry.key for entry in (*expiring, *expired)] == [f"secret-id:{HOST}"] * 2
+        assert (expiring[0].severity, expired[0].severity) == ("warning", "critical")
+
+    def test_a_failing_backup_with_an_expiring_secret_id_posts_both_failure_first(
         self, setup: Setup
     ) -> None:
         expires_at = _iso(NOW + timedelta(days=2))
 
-        code, lines, messages = _with_status(
+        code, lines, posted = _with_status(
             setup, _status_document(expires_at=expires_at), runner=FakeRunner(code=2)
         )
 
         assert code == 1
-        assert len(messages) == 2
-        assert messages[0] == _failure_message(setup, "backup failed (exit code 2)")
+        assert len(posted) == 2
+        assert posted[0] == _failure(setup, "backup failed (exit code 2)")
         message = f"{_subject()} expires in 2 days: rotate it."
-        assert messages[1] == _alert(setup, message)
+        assert (posted[1].key, posted[1].severity) == (f"secret-id:{HOST}", "warning")
+        assert posted[1].title == message
         assert lines[1] == f"{PREFIX}: backup failed (exit code 2)"
         assert lines[2].startswith(f"{PREFIX}: {message} It expires at {expires_at}. ")
         assert len(lines) == 3
@@ -1359,26 +1401,33 @@ class TestForbiddenLookupFinding:
     def test_reconciles_the_policy_alone_and_reports_no_expiry(
         self, setup: Setup, expires_at: str | None
     ) -> None:
-        code, lines, messages = _with_status(
+        code, lines, posted = _with_status(
             setup, _status_document(lookup="forbidden", expires_at=expires_at)
         )
 
         message = f"Backup of {HOST} may not look up its secret ID: reconcile the policy."
+        detail = _steps(setup, RECONCILE)
         assert code == 0
-        assert messages == [_alert(setup, message)]
-        assert lines[2:] == [_logged(message, _steps(setup, RECONCILE))]
+        assert posted == [_posted(setup, f"secret-id:{HOST}", "warning", message, detail)]
+        assert lines[2:] == [_logged(message, detail)]
 
-    def test_a_stale_forbidden_status_raises_the_stale_and_the_forbidden_finding(
+    def test_a_stale_forbidden_status_posts_the_stale_and_the_forbidden_finding(
         self, setup: Setup
     ) -> None:
         checked_at = NOW - timedelta(days=5)
 
-        _, lines, messages = _with_status(
+        _, lines, posted = _with_status(
             setup, _status_document(lookup="forbidden", checked_at=_iso(checked_at))
         )
 
         forbidden = f"Backup of {HOST} may not look up its secret ID: reconcile the policy."
-        assert messages == [_alert(setup, STALE_MESSAGE), _alert(setup, forbidden)]
+        stale_detail = (
+            f"It was last checked at {_iso(checked_at)}: the backups have not been checking it."
+        )
+        assert posted == [
+            _posted(setup, f"secret-id-status:{HOST}", "warning", STALE_MESSAGE, stale_detail),
+            _posted(setup, f"secret-id:{HOST}", "warning", forbidden, _steps(setup, RECONCILE)),
+        ]
         assert len(lines) == 4
         assert lines[2].startswith(f"{PREFIX}: {STALE_MESSAGE} ")
         assert f"It was last checked at {_iso(checked_at)}" in lines[2]
@@ -1393,14 +1442,18 @@ class TestStaleStatus:
             pytest.param(timedelta(days=30), id="30-days"),
         ],
     )
-    def test_a_status_older_than_three_days_is_notified(self, setup: Setup, age: timedelta) -> None:
+    def test_a_status_older_than_three_days_is_a_warning_entry(
+        self, setup: Setup, age: timedelta
+    ) -> None:
         checked_at = _iso(NOW - age)
 
-        code, lines, messages = _with_status(setup, _status_document(checked_at=checked_at))
+        code, lines, posted = _with_status(setup, _status_document(checked_at=checked_at))
 
         detail = f"It was last checked at {checked_at}: the backups have not been checking it."
         assert code == 0
-        assert messages == [_alert(setup, STALE_MESSAGE)]
+        assert posted == [
+            _posted(setup, f"secret-id-status:{HOST}", "warning", STALE_MESSAGE, detail)
+        ]
         assert lines[2:] == [_logged(STALE_MESSAGE, detail)]
 
     @pytest.mark.parametrize(
@@ -1413,10 +1466,10 @@ class TestStaleStatus:
         ],
     )
     def test_a_status_up_to_three_days_old_is_not_stale(self, setup: Setup, age: timedelta) -> None:
-        code, lines, messages = _with_status(setup, _status_document(checked_at=_iso(NOW - age)))
+        code, lines, posted = _with_status(setup, _status_document(checked_at=_iso(NOW - age)))
 
         assert code == 0
-        assert messages == []
+        assert posted == []
         assert len(lines) == 2
 
     def test_stale_and_expiring_are_two_findings_stale_first(self, setup: Setup) -> None:
@@ -1424,10 +1477,13 @@ class TestStaleStatus:
             checked_at=_iso(NOW - timedelta(days=4)), expires_at=_iso(NOW + timedelta(days=1))
         )
 
-        _, lines, messages = _with_status(setup, document)
+        _, lines, posted = _with_status(setup, document)
 
         expiring = f"{_subject()} expires in 1 day: rotate it."
-        assert messages == [_alert(setup, STALE_MESSAGE), _alert(setup, expiring)]
+        assert [(entry.key, entry.title) for entry in posted] == [
+            (f"secret-id-status:{HOST}", STALE_MESSAGE),
+            (f"secret-id:{HOST}", expiring),
+        ]
         assert len(lines) == 4
         assert lines[2].startswith(f"{PREFIX}: {STALE_MESSAGE} It was last checked at ")
         assert lines[3].startswith(f"{PREFIX}: {expiring} It expires at ")
@@ -1471,15 +1527,19 @@ UNUSABLE_MESSAGE = f"Secret ID status of {HOST} is unusable."
 
 class TestUnusableStatus:
     @pytest.mark.parametrize("text", UNUSABLE_STATUS)
-    def test_raises_one_notification_and_keeps_the_exit_code(self, setup: Setup, text: str) -> None:
+    def test_posts_one_warning_and_keeps_the_exit_code(self, setup: Setup, text: str) -> None:
         setup.status.parent.mkdir(parents=True)
         setup.status.write_text(text, encoding="utf-8")
-        notifier = FakeNotifier()
+        inbox = FakeInbox()
 
-        code = _main(setup, runner=FakeRunner(), notifier=notifier)
+        code = _main(setup, runner=FakeRunner(), inbox=inbox)
 
         assert code == 0
-        assert notifier.messages == [_alert(setup, UNUSABLE_MESSAGE)]
+        (entry,) = inbox.posted
+        assert (entry.key, entry.severity) == (f"secret-id-status:{HOST}", "warning")
+        assert entry.title == UNUSABLE_MESSAGE
+        assert str(setup.status) in entry.body
+        assert entry.body.endswith(f"See {setup.log}.")
         lines = _read_log(setup)
         assert len(lines) == 3
         assert lines[2].startswith(f"{PREFIX}: {UNUSABLE_MESSAGE} ")
@@ -1494,78 +1554,80 @@ class TestUnusableStatus:
     ) -> None:
         setup.status.parent.mkdir(parents=True)
         setup.status.write_text(json.dumps(_status_document(lookup=lookup)), encoding="utf-8")
-        notifier = FakeNotifier()
+        inbox = FakeInbox()
 
-        code = _main(setup, runner=FakeRunner(), notifier=notifier)
+        code = _main(setup, runner=FakeRunner(), inbox=inbox)
 
         assert code == 0
-        assert notifier.messages == [_alert(setup, UNUSABLE_MESSAGE)]
+        assert [entry.title for entry in inbox.posted] == [UNUSABLE_MESSAGE]
 
-    def test_a_failing_backup_keeps_exit_one_and_adds_the_unusable_notification(
+    def test_a_failing_backup_keeps_exit_one_and_adds_the_unusable_entry(
         self, setup: Setup
     ) -> None:
         setup.status.parent.mkdir(parents=True)
         setup.status.write_text("{", encoding="utf-8")
-        notifier = FakeNotifier()
+        inbox = FakeInbox()
 
-        code = _main(setup, runner=FakeRunner(code=3), notifier=notifier)
+        code = _main(setup, runner=FakeRunner(code=3), inbox=inbox)
 
         assert code == 1
-        assert len(notifier.messages) == 2
-        assert notifier.messages[0] == _failure_message(setup, "backup failed (exit code 3)")
-        assert notifier.messages[1] == _alert(setup, UNUSABLE_MESSAGE)
+        assert [entry.key for entry in inbox.posted] == [
+            f"backup:{HOST}",
+            f"secret-id-status:{HOST}",
+        ]
+        assert inbox.posted[0] == _failure(setup, "backup failed (exit code 3)")
 
     def test_a_status_path_that_cannot_be_read_is_unusable(self, setup: Setup) -> None:
         setup.status.mkdir(parents=True)
-        notifier = FakeNotifier()
+        inbox = FakeInbox()
 
-        code = _main(setup, runner=FakeRunner(), notifier=notifier)
+        code = _main(setup, runner=FakeRunner(), inbox=inbox)
 
         assert code == 0
-        assert notifier.messages == [_alert(setup, UNUSABLE_MESSAGE)]
+        assert [entry.title for entry in inbox.posted] == [UNUSABLE_MESSAGE]
         assert _read_log(setup)[2].startswith(f"{PREFIX}: {UNUSABLE_MESSAGE} cannot read ")
 
 
 class TestMissingStatus:
-    def test_logs_one_line_after_the_result_and_notifies_nothing(self, setup: Setup) -> None:
-        notifier = FakeNotifier()
+    def test_logs_one_line_after_the_result_and_posts_nothing(self, setup: Setup) -> None:
+        inbox = FakeInbox()
 
-        code, lines = _run(setup, FakeRunner(), notifier=notifier)
+        code, lines = _run(setup, FakeRunner(), inbox=inbox)
 
         assert code == 0
-        assert notifier.messages == []
+        assert inbox.posted == []
         assert lines[1] == f"{PREFIX}: backup ok (exit code 0)"
         assert lines[2:] == [_status_line(setup)]
 
-    def test_a_failing_backup_raises_only_the_failure_notification(self, setup: Setup) -> None:
-        notifier = FakeNotifier()
+    def test_a_failing_backup_posts_only_the_failure_entry(self, setup: Setup) -> None:
+        inbox = FakeInbox()
 
-        code, lines = _run(setup, FakeRunner(code=1), notifier=notifier)
+        code, lines = _run(setup, FakeRunner(code=1), inbox=inbox)
 
         assert code == 1
-        assert notifier.messages == [_failure_message(setup, "backup failed (exit code 1)")]
+        assert inbox.posted == [_failure(setup, "backup failed (exit code 1)")]
         assert lines[-1] == _status_line(setup)
 
     def test_an_existing_host_directory_without_the_file_is_still_missing(
         self, setup: Setup
     ) -> None:
         setup.status.parent.mkdir(parents=True)
-        notifier = FakeNotifier()
+        inbox = FakeInbox()
 
-        _, lines = _run(setup, FakeRunner(), notifier=notifier)
+        _, lines = _run(setup, FakeRunner(), inbox=inbox)
 
-        assert notifier.messages == []
+        assert inbox.posted == []
         assert lines[-1] == _status_line(setup)
 
     def test_a_status_of_another_host_is_not_read(self, setup: Setup) -> None:
         other = setup.backups / "other-server" / backup.AUTOMATION_STATUS_FILE
         other.parent.mkdir(parents=True)
         other.write_text(json.dumps(_status_document(lookup="forbidden")), encoding="utf-8")
-        notifier = FakeNotifier()
+        inbox = FakeInbox()
 
-        _, lines = _run(setup, FakeRunner(), notifier=notifier)
+        _, lines = _run(setup, FakeRunner(), inbox=inbox)
 
-        assert notifier.messages == []
+        assert inbox.posted == []
         assert lines[-1] == _status_line(setup)
 
 
@@ -1581,219 +1643,185 @@ class TestDefaultBackupsDirectory:
             json.dumps(_status_document(expires_at=_iso(NOW + timedelta(days=2)))),
             encoding="utf-8",
         )
-        notifier = FakeNotifier()
+        inbox = FakeInbox()
 
         code = backup.main(
             ["--config", str(setup.config), "--log", str(setup.log)],
             runner=FakeRunner(),
-            notifier=notifier,
+            inbox=inbox,
             clock=lambda: TIMESTAMP,
             utc_now=lambda: NOW,
         )
 
         assert code == 0
-        assert notifier.messages == [f"{_subject()} expires in 2 days: rotate it. See {setup.log}."]
+        assert [entry.title for entry in inbox.posted] == [
+            f"{_subject()} expires in 2 days: rotate it."
+        ]
 
 
-class TestNotificationFailure:
+class TestInboxFailure:
     def test_is_logged_after_the_findings_and_keeps_exit_zero(self, setup: Setup) -> None:
         _write_status(setup, _status_document(expires_at=_iso(NOW + timedelta(days=2))))
-        notifier = FakeNotifier(raises=backup.NotificationError("osascript exit code 1"))
+        inbox = FakeInbox(raises=backup.InboxError("cannot write an entry"))
 
-        code, lines = _run(setup, FakeRunner(), notifier=notifier)
+        code, lines = _run(setup, FakeRunner(), inbox=inbox)
 
         assert code == 0
         message = f"{_subject()} expires in 2 days: rotate it."
-        assert notifier.messages == [_alert(setup, message)]
+        assert [entry.title for entry in inbox.posted] == [message]
         assert lines[2].startswith(f"{PREFIX}: {message} It expires at ")
-        assert lines[3:] == [f"{PREFIX}: notification failed: osascript exit code 1"]
+        assert lines[3:] == [f"{PREFIX}: inbox entry failed: cannot write an entry"]
 
     def test_keeps_exit_one_for_a_failed_backup(self, setup: Setup) -> None:
-        notifier = FakeNotifier(raises=backup.NotificationError("osascript timed out after 5 s"))
+        inbox = FakeInbox(raises=backup.InboxError("no space left"))
 
-        code, lines = _run(setup, FakeRunner(code=2), notifier=notifier)
+        code, lines = _run(setup, FakeRunner(code=2), inbox=inbox)
 
         assert code == 1
-        assert lines[-1] == f"{PREFIX}: notification failed: osascript timed out after 5 s"
+        assert lines[-1] == f"{PREFIX}: inbox entry failed: no space left"
 
-    def test_one_failed_notification_does_not_suppress_the_others(self, setup: Setup) -> None:
+    def test_one_failed_entry_does_not_suppress_the_others(self, setup: Setup) -> None:
         _write_status(setup, _status_document(expires_at=None))
-        notifier = FakeNotifier(raises=backup.NotificationError("denied"))
+        inbox = FakeInbox(raises=backup.InboxError("denied"))
 
-        code, lines = _run(setup, FakeRunner(code=2), notifier=notifier)
-
-        assert code == 1
-        assert len(notifier.messages) == 2
-        assert lines[-2:] == [f"{PREFIX}: notification failed: denied"] * 2
-
-
-@dataclass
-class OsascriptCall:
-    argv: list[str]
-    stdin: int
-    capture_output: bool
-    text: bool
-    timeout: float
-    check: bool
-
-
-@dataclass
-class FakeOsascript:
-    returncode: int = 0
-    stderr: str = ""
-    raises: Exception | None = None
-    calls: list[OsascriptCall] = field(default_factory=list)
-
-    def run(
-        self,
-        argv: Sequence[str],
-        *,
-        stdin: int,
-        capture_output: bool,
-        text: bool,
-        timeout: float,
-        check: bool,
-    ) -> subprocess.CompletedProcess[str]:
-        self.calls.append(OsascriptCall(list(argv), stdin, capture_output, text, timeout, check))
-        if self.raises is not None:
-            raise self.raises
-        return subprocess.CompletedProcess(list(argv), self.returncode, "", self.stderr)
-
-
-def _fake_osascript(monkeypatch: pytest.MonkeyPatch, fake: FakeOsascript) -> None:
-    monkeypatch.setattr(backup.subprocess, "run", fake.run)
-
-
-class TestOsascriptNotifier:
-    HOSTILE = (
-        'done" & (do shell script "touch /tmp/pwned") & "\nline two \\ \'quoted\' $(id) `tick`'
-    )
-
-    def test_the_message_and_title_travel_as_arguments_not_as_script_text(
-        self, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
-        fake = FakeOsascript()
-        _fake_osascript(monkeypatch, fake)
-
-        backup.OsascriptNotifier().notify(self.HOSTILE)
-
-        (call,) = fake.calls
-        assert call.argv[0] == "/usr/bin/osascript"
-        assert call.argv[-2:] == [self.HOSTILE, backup.NOTIFICATION_TITLE]
-        script = "\n".join(call.argv[1:-2])
-        assert "item 1 of argv" in script
-        assert "pwned" not in script
-        assert backup.NOTIFICATION_TITLE not in script
-
-    def test_main_without_a_notifier_notifies_through_osascript(
-        self, setup: Setup, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
-        fake = FakeOsascript()
-        _fake_osascript(monkeypatch, fake)
-
-        code = backup.main(
-            [
-                "--config",
-                str(setup.config),
-                "--log",
-                str(setup.log),
-                "--backups",
-                str(setup.backups),
-            ],
-            runner=FakeRunner(code=1),
-            clock=lambda: TIMESTAMP,
-            utc_now=lambda: NOW,
-        )
+        code, lines = _run(setup, FakeRunner(code=2), inbox=inbox)
 
         assert code == 1
-        (call,) = fake.calls
-        assert call.argv[0] == "/usr/bin/osascript"
-        assert call.argv[-2:] == [
-            _failure_message(setup, "backup failed (exit code 1)"),
-            backup.NOTIFICATION_TITLE,
-        ]
+        assert len(inbox.posted) == 2
+        assert lines[-2:] == [f"{PREFIX}: inbox entry failed: denied"] * 2
 
-    def test_a_notice_osascript_cannot_take_is_logged_and_keeps_the_failure_code(
-        self, setup: Setup, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
-        _fake_osascript(monkeypatch, FakeOsascript(raises=ValueError("embedded null byte")))
 
-        code = backup.main(
-            [
-                "--config",
-                str(setup.config),
-                "--log",
-                str(setup.log),
-                "--backups",
-                str(setup.backups),
-            ],
-            runner=FakeRunner(code=1),
-            clock=lambda: TIMESTAMP,
-            utc_now=lambda: NOW,
-        )
+def _home_inbox(home: Path) -> Path:
+    return home / ".local/state/inbox"
 
-        assert code == 1
-        assert _read_log(setup)[-1] == (
-            f"{PREFIX}: notification failed: cannot start osascript: embedded null byte"
-        )
 
-    def test_the_call_is_bounded_and_detached_from_the_terminal(
-        self, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
-        fake = FakeOsascript()
-        _fake_osascript(monkeypatch, fake)
-
-        backup.OsascriptNotifier().notify("hello")
-
-        (call,) = fake.calls
-        assert call.timeout == backup.NOTIFY_TIMEOUT_SECONDS
-        assert call.stdin == subprocess.DEVNULL
-        assert call.check is False
-
-    @pytest.mark.parametrize(
-        ("fake", "reason"),
+def _main_with_the_home_inbox(setup: Setup, runner: FakeRunner) -> int:
+    return backup.main(
         [
-            pytest.param(
-                FakeOsascript(returncode=1, stderr="execution error: Not allowed (-1743)\n"),
-                "execution error: Not allowed (-1743)",
-                id="exit-with-stderr",
-            ),
-            pytest.param(
-                FakeOsascript(returncode=3, stderr=" \n"),
-                "osascript exit code 3",
-                id="exit-without-stderr",
-            ),
-            pytest.param(
-                FakeOsascript(raises=subprocess.TimeoutExpired(["osascript"], 5.0)),
-                "osascript timed out after 5 s",
-                id="timeout",
-            ),
-            pytest.param(
-                FakeOsascript(raises=FileNotFoundError(2, "No such file or directory")),
-                "cannot start osascript: No such file or directory",
-                id="not-found",
-            ),
-            pytest.param(
-                FakeOsascript(raises=OSError("boom")),
-                "cannot start osascript: boom",
-                id="os-error-without-reason",
-            ),
-            pytest.param(
-                FakeOsascript(raises=ValueError("embedded null byte")),
-                "cannot start osascript: embedded null byte",
-                id="nul-byte-in-argument",
-            ),
+            "--config",
+            str(setup.config),
+            "--log",
+            str(setup.log),
+            "--backups",
+            str(setup.backups),
         ],
+        runner=runner,
+        clock=lambda: TIMESTAMP,
+        utc_now=lambda: NOW,
+        stdout=StringIO(),
+        stderr=StringIO(),
     )
-    def test_a_failed_call_raises_a_notification_error_with_the_reason(
-        self, monkeypatch: pytest.MonkeyPatch, fake: FakeOsascript, reason: str
+
+
+class TestMainWithTheHomeInbox:
+    def test_a_failed_backup_leaves_one_critical_entry_naming_the_log(
+        self, setup: Setup, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        _fake_osascript(monkeypatch, fake)
+        home = tmp_path / "home"
+        monkeypatch.setenv("HOME", str(home))
+        before = int(time.time())
 
-        with pytest.raises(backup.NotificationError) as raised:
-            backup.OsascriptNotifier().notify("hello")
+        code = _main_with_the_home_inbox(setup, FakeRunner(code=2))
 
-        assert str(raised.value) == reason
+        (path,) = _home_inbox(home).iterdir()
+        document = json.loads(path.read_text(encoding="utf-8"))
+        assert code == 1
+        assert path.name.startswith("openbao-backup-")
+        assert document["source"] == "openbao-backup"
+        assert document["key"] == f"backup:{HOST}"
+        assert document["severity"] == "critical"
+        assert document["title"] == f"OpenBao backup of {HOST} failed"
+        assert document["body"] == _failure_message(setup, "backup failed (exit code 2)")
+        assert document["log"] == str(setup.log)
+        assert before <= document["first_seen"] == document["last_seen"] <= int(time.time())
+        assert document["count"] == 1
+
+    def test_a_second_failure_replaces_the_entry_and_counts_it(
+        self, setup: Setup, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        home = tmp_path / "home"
+        monkeypatch.setenv("HOME", str(home))
+
+        _main_with_the_home_inbox(setup, FakeRunner(code=2))
+        _main_with_the_home_inbox(setup, FakeRunner(code=3))
+
+        (path,) = _home_inbox(home).iterdir()
+        document = json.loads(path.read_text(encoding="utf-8"))
+        assert document["count"] == 2
+        assert document["body"].startswith(f"OpenBao backup of {HOST}: backup failed (exit code 3)")
+
+    def test_a_successful_backup_creates_no_inbox(
+        self, setup: Setup, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        home = tmp_path / "home"
+        monkeypatch.setenv("HOME", str(home))
+
+        code = _main_with_the_home_inbox(setup, FakeRunner(code=0))
+
+        assert code == 0
+        assert not _home_inbox(home).exists()
+
+    def test_an_inbox_that_cannot_be_written_is_logged_and_keeps_the_exit_code(
+        self, setup: Setup, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        home = tmp_path / "home"
+        monkeypatch.setenv("HOME", str(home))
+        _home_inbox(home).parent.mkdir(parents=True)
+        _home_inbox(home).write_text("not a directory", encoding="utf-8")
+
+        failed = _main_with_the_home_inbox(setup, FakeRunner(code=2))
+        ok = _main_with_the_home_inbox(setup, FakeRunner(code=0))
+
+        assert (failed, ok) == (1, 0)
+        reasons = [line for line in _read_log(setup) if "inbox entry failed" in line]
+        assert len(reasons) == 1
+        assert f"cannot write an entry in {_home_inbox(home)}" in reasons[0]
+
+    def test_a_crash_leaves_a_critical_entry_and_still_raises(
+        self, setup: Setup, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        home = tmp_path / "home"
+        monkeypatch.setenv("HOME", str(home))
+
+        with pytest.raises(RuntimeError, match="boom"):
+            _main_with_the_home_inbox(setup, FakeRunner(raises=RuntimeError("boom")))
+
+        (path,) = _home_inbox(home).iterdir()
+        document = json.loads(path.read_text(encoding="utf-8"))
+        assert (document["key"], document["severity"]) == ("crash", "critical")
+        assert document["title"] == "OpenBao backup crashed"
+
+    def test_an_invalid_config_leaves_a_config_entry(
+        self, setup: Setup, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        home = tmp_path / "home"
+        monkeypatch.setenv("HOME", str(home))
+        setup.config.write_text("{", encoding="utf-8")
+
+        code = _main_with_the_home_inbox(setup, FakeRunner())
+
+        (path,) = _home_inbox(home).iterdir()
+        document = json.loads(path.read_text(encoding="utf-8"))
+        assert code == 2
+        assert (document["key"], document["severity"]) == ("config", "critical")
+
+    def test_an_unwritable_log_leaves_the_backup_entry(
+        self, setup: Setup, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        home = tmp_path / "home"
+        monkeypatch.setenv("HOME", str(home))
+        setup.log.parent.mkdir()
+        setup.log.parent.chmod(0o500)
+        try:
+            code = _main_with_the_home_inbox(setup, FakeRunner())
+        finally:
+            setup.log.parent.chmod(0o700)
+
+        (path,) = _home_inbox(home).iterdir()
+        document = json.loads(path.read_text(encoding="utf-8"))
+        assert code == 1
+        assert (document["key"], document["severity"]) == (f"backup:{HOST}", "critical")
+        assert document["title"] == f"OpenBao backup of {HOST} did not run"
 
 
 @pytest.fixture
@@ -1808,60 +1836,61 @@ def readonly_log_dir(setup: Setup) -> Iterator[Path]:
 
 @pytest.mark.usefixtures("readonly_log_dir")
 class TestUnwritableLog:
-    def test_valid_config_fails_with_one_notification_and_never_runs_the_backup(
+    def test_valid_config_fails_with_one_critical_entry_and_never_runs_the_backup(
         self, setup: Setup
     ) -> None:
         runner = FakeRunner()
-        notifier = FakeNotifier()
+        inbox = FakeInbox()
         stderr = StringIO()
 
-        code = _main(setup, runner=runner, notifier=notifier, stderr=stderr)
+        code = _main(setup, runner=runner, inbox=inbox, stderr=stderr)
 
         assert code == 1
         assert runner.calls == []
-        (message,) = notifier.messages
-        assert message.startswith(
+        (entry,) = inbox.posted
+        assert (entry.key, entry.severity) == (f"backup:{HOST}", "critical")
+        assert entry.title == f"OpenBao backup of {HOST} did not run"
+        assert entry.body.startswith(
             f"OpenBao backup of {HOST} did not run; cannot write the log {setup.log}: "
         )
-        assert stderr.getvalue() == f"openbao-backup: {message}\n"
+        assert stderr.getvalue() == f"openbao-backup: {entry.body}\n"
 
-    def test_invalid_config_fails_with_exit_one_and_one_notification_naming_the_log(
+    def test_invalid_config_fails_with_exit_one_and_one_entry_naming_the_log(
         self, setup: Setup
     ) -> None:
         setup.config.write_text("{", encoding="utf-8")
-        notifier = FakeNotifier()
+        inbox = FakeInbox()
         stderr = StringIO()
 
-        code = _main(setup, runner=FakeRunner(), notifier=notifier, stderr=stderr)
+        code = _main(setup, runner=FakeRunner(), inbox=inbox, stderr=stderr)
 
         assert code == 1
-        (message,) = notifier.messages
-        assert message.startswith("OpenBao backup config is invalid: ")
-        assert "is not valid JSON" in message
-        assert f"; cannot write the log {setup.log}: " in message
-        assert stderr.getvalue() == f"openbao-backup: {message}\n"
+        (entry,) = inbox.posted
+        assert (entry.key, entry.severity) == ("config", "critical")
+        assert entry.body.startswith("OpenBao backup config is invalid: ")
+        assert "is not valid JSON" in entry.body
+        assert f"; cannot write the log {setup.log}: " in entry.body
+        assert stderr.getvalue() == f"openbao-backup: {entry.body}\n"
 
     def test_missing_config_is_silent_apart_from_stderr(self, setup: Setup) -> None:
         setup.config.unlink()
-        notifier = FakeNotifier()
+        inbox = FakeInbox()
         stderr = StringIO()
 
-        code = _main(setup, runner=FakeRunner(), notifier=notifier, stderr=stderr)
+        code = _main(setup, runner=FakeRunner(), inbox=inbox, stderr=stderr)
 
         assert code == 1
-        assert notifier.messages == []
+        assert inbox.posted == []
         assert stderr.getvalue().startswith("openbao-backup: cannot write the log")
 
-    def test_a_failing_notifier_is_reported_on_stderr_and_keeps_exit_one(
-        self, setup: Setup
-    ) -> None:
-        notifier = FakeNotifier(raises=backup.NotificationError("osascript exit code 1"))
+    def test_a_failing_inbox_is_reported_on_stderr_and_keeps_exit_one(self, setup: Setup) -> None:
+        inbox = FakeInbox(raises=backup.InboxError("cannot write an entry"))
         stderr = StringIO()
 
-        code = _main(setup, runner=FakeRunner(), notifier=notifier, stderr=stderr)
+        code = _main(setup, runner=FakeRunner(), inbox=inbox, stderr=stderr)
 
         assert code == 1
-        assert "notification failed: osascript exit code 1" in stderr.getvalue()
+        assert "inbox entry failed: cannot write an entry" in stderr.getvalue()
 
 
 def _crash_message(setup: Setup, error: str) -> str:
@@ -1869,19 +1898,19 @@ def _crash_message(setup: Setup, error: str) -> str:
 
 
 class TestCrashGuard:
-    def test_an_unexpected_error_is_notified_reported_on_stderr_and_re_raised(
+    def test_an_unexpected_error_leaves_an_entry_reports_on_stderr_and_is_re_raised(
         self, setup: Setup
     ) -> None:
         crash = RuntimeError("boom")
-        notifier = FakeNotifier()
+        inbox = FakeInbox()
         stderr = StringIO()
 
         with pytest.raises(RuntimeError) as raised:
-            _main(setup, runner=FakeRunner(raises=crash), notifier=notifier, stderr=stderr)
+            _main(setup, runner=FakeRunner(raises=crash), inbox=inbox, stderr=stderr)
 
         message = _crash_message(setup, "RuntimeError: boom")
         assert raised.value is crash
-        assert notifier.messages == [message]
+        assert inbox.posted == [Posted("crash", "critical", "OpenBao backup crashed", message)]
         assert stderr.getvalue() == f"openbao-backup: {message}\n"
 
     def test_the_log_does_not_claim_a_result_for_a_crashed_run(self, setup: Setup) -> None:
@@ -1893,7 +1922,7 @@ class TestCrashGuard:
         ]
 
     def test_an_error_after_the_task_ran_is_guarded_too(self, setup: Setup) -> None:
-        notifier = FakeNotifier()
+        inbox = FakeInbox()
         stderr = StringIO()
 
         def broken_clock() -> NoReturn:
@@ -1911,7 +1940,7 @@ class TestCrashGuard:
                     str(setup.backups),
                 ],
                 runner=FakeRunner(),
-                notifier=notifier,
+                inbox=inbox,
                 clock=lambda: TIMESTAMP,
                 utc_now=broken_clock,
                 stdout=StringIO(),
@@ -1919,46 +1948,46 @@ class TestCrashGuard:
             )
 
         message = _crash_message(setup, "ValueError: clock broke")
-        assert notifier.messages == [message]
+        assert inbox.messages == [message]
         assert stderr.getvalue() == f"openbao-backup: {message}\n"
 
-    def test_a_failing_notifier_does_not_hide_the_original_error(self, setup: Setup) -> None:
+    def test_a_failing_inbox_does_not_hide_the_original_error(self, setup: Setup) -> None:
         crash = RuntimeError("boom")
-        notifier = FakeNotifier(raises=backup.NotificationError("osascript exit code 1"))
+        inbox = FakeInbox(raises=backup.InboxError("cannot write an entry"))
         stderr = StringIO()
 
         with pytest.raises(RuntimeError) as raised:
-            _main(setup, runner=FakeRunner(raises=crash), notifier=notifier, stderr=stderr)
+            _main(setup, runner=FakeRunner(raises=crash), inbox=inbox, stderr=stderr)
 
         message = _crash_message(setup, "RuntimeError: boom")
         assert raised.value is crash
-        assert notifier.messages == [message]
+        assert inbox.messages == [message]
         assert stderr.getvalue() == (
             f"openbao-backup: {message}\n"
-            "openbao-backup: notification failed: osascript exit code 1\n"
+            "openbao-backup: inbox entry failed: cannot write an entry\n"
         )
 
-    def test_a_notifier_failing_with_any_error_does_not_replace_the_original(
+    def test_an_inbox_failing_with_any_error_does_not_replace_the_original(
         self, setup: Setup
     ) -> None:
         crash = RuntimeError("boom")
-        notifier = FakeNotifier(raises=ValueError("embedded null byte"))
+        inbox = FakeInbox(raises=ValueError("embedded null byte"))
         stderr = StringIO()
 
         with pytest.raises(RuntimeError) as raised:
-            _main(setup, runner=FakeRunner(raises=crash), notifier=notifier, stderr=stderr)
+            _main(setup, runner=FakeRunner(raises=crash), inbox=inbox, stderr=stderr)
 
         assert raised.value is crash
         assert stderr.getvalue() == (
             f"openbao-backup: {_crash_message(setup, 'RuntimeError: boom')}\n"
-            "openbao-backup: notification failed: embedded null byte\n"
+            "openbao-backup: inbox entry failed: embedded null byte\n"
         )
 
-    def test_the_notice_shows_the_expanded_log_path(
+    def test_the_entry_shows_the_expanded_log_path(
         self, setup: Setup, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         monkeypatch.setenv("HOME", str(tmp_path))
-        notifier = FakeNotifier()
+        inbox = FakeInbox()
 
         with pytest.raises(RuntimeError, match="boom"):
             backup.main(
@@ -1971,26 +2000,26 @@ class TestCrashGuard:
                     str(setup.backups),
                 ],
                 runner=FakeRunner(raises=RuntimeError("boom")),
-                notifier=notifier,
+                inbox=inbox,
                 clock=lambda: TIMESTAMP,
                 utc_now=lambda: NOW,
                 stdout=StringIO(),
                 stderr=StringIO(),
             )
 
-        (message,) = notifier.messages
+        (message,) = inbox.messages
         assert message.endswith(f"See {tmp_path / 'x.log'}.")
         assert "~" not in message
 
     def test_a_failing_backup_is_not_treated_as_a_crash(self, setup: Setup) -> None:
-        notifier = FakeNotifier()
+        inbox = FakeInbox()
         stderr = StringIO()
 
-        code = _main(setup, runner=FakeRunner(code=1), notifier=notifier, stderr=stderr)
+        code = _main(setup, runner=FakeRunner(code=1), inbox=inbox, stderr=stderr)
 
         assert code == 1
         assert stderr.getvalue() == ""
-        assert all("crashed" not in message for message in notifier.messages)
+        assert all(entry.key != "crash" for entry in inbox.posted)
 
 
 CRASH_DRIVER = """\
@@ -2009,25 +2038,23 @@ class CrashingRunner:
         raise RuntimeError("boom")
 
 
-class RecordingNotifier:
-    def notify(self, message):
-        with open(os.environ["NOTIFICATIONS"], "a", encoding="utf-8") as sink:
-            sink.write(message + "\\n")
+class RecordingInbox:
+    def post(self, report):
+        with open(os.environ["POSTED"], "a", encoding="utf-8") as sink:
+            sink.write(report.body + "\\n")
 
 
 raise SystemExit(
-    module.main(sys.argv[2:], runner=CrashingRunner(), notifier=RecordingNotifier())
+    module.main(sys.argv[2:], runner=CrashingRunner(), inbox=RecordingInbox())
 )
 """
 
 
 class TestCrashInAProcess:
-    def test_exits_one_with_a_traceback_after_one_notification(
-        self, setup: Setup, tmp_path: Path
-    ) -> None:
+    def test_exits_one_with_a_traceback_after_one_entry(self, setup: Setup, tmp_path: Path) -> None:
         driver = tmp_path / "crash_driver.py"
         driver.write_text(CRASH_DRIVER, encoding="utf-8")
-        notifications = tmp_path / "notifications.txt"
+        posted = tmp_path / "posted.txt"
 
         result = subprocess.run(
             [
@@ -2041,7 +2068,7 @@ class TestCrashInAProcess:
                 "--backups",
                 str(setup.backups),
             ],
-            env={**os.environ, "NOTIFICATIONS": str(notifications)},
+            env={**os.environ, "POSTED": str(posted)},
             stdin=subprocess.DEVNULL,
             capture_output=True,
             text=True,
@@ -2051,7 +2078,7 @@ class TestCrashInAProcess:
 
         message = _crash_message(setup, "RuntimeError: boom")
         assert result.returncode == 1
-        assert notifications.read_text(encoding="utf-8").splitlines() == [message]
+        assert posted.read_text(encoding="utf-8").splitlines() == [message]
         notice = f"openbao-backup: {message}"
         assert notice in result.stderr
         assert "Traceback (most recent call last)" in result.stderr

@@ -514,6 +514,16 @@
     mode: "0700"
   tags: [configs, dotfiles]
 
+# The inbox the background jobs report into and the top bar reads (README.md,
+# "Inbox"). Its senders create it the same way when it is missing.
+- name: Ensure the private inbox directory exists
+  ansible.builtin.file:
+    path: "{{ devbox_paths.dotfiles_root_dir }}/.local/state/inbox"
+    state: directory
+    mode: "0700"
+  when: ansible_facts['os_family'] == 'Darwin'
+  tags: [configs, dotfiles]
+
 # The directory copy above has no --delete, so a function dropped from the repo
 # lingers in ~/.config/fish/functions/ until removed here.
 - name: Remove retired fish prompt functions

@@ -29,7 +29,8 @@ Framework text: Anatoly Levenchuk, with AI assistance. [CC BY 4.0](https://creat
 | 6 | [GOALS.6 - Make a professional goal workable for the person pursuing it](#goals6---make-a-professional-goal-workable-for-the-person-pursuing-it) | Stable | personal goal; intention; planning; competing aims; learning; persistence | GOALS.1–4; LDR.1; HCD.2; human planning research |
 | 7 | [GOALS.7 - Assign and continue goal-directed AI work](#goals7---assign-and-continue-goal-directed-ai-work) | Stable | AI agent; mandate; context; completion; persistence; autonomy; blocked task | GOALS.1–4; C.43; actual system capabilities and authority |
 | 8 | [GOALS.8 - Use goal evidence in conversations, recognition and personnel decisions](#goals8---use-goal-evidence-in-conversations-recognition-and-personnel-decisions) | Stable | CFR; feedback; recognition; compensation; promotion; privacy; attribution | LDR.1; HRM.1–3; OPS.22; GOALS.2 |
-| 9 | [GOALS.9 - Acquire, sustain or replace the practice of working with goals](#goals9---acquire-sustain-or-replace-the-practice-of-working-with-goals) | Stable | adoption; OKR learning; capability; culture; support; practice cost; retirement | HCD; OCE.9–10; GOALS.1–8; C.11.DUA |
+| 9 | [GOALS.9 - Acquire, sustain or replace the practice of working with goals](#goals9---acquire-sustain-or-replace-the-practice-of-working-with-goals) | Stable | adoption; OKR learning; capability; culture; support; practice cost; retirement | HCD; OCE.9–10; GOALS.1–8, GOALS.10; C.11.DUA |
+| 10 | [GOALS.10 - Design how goal measures guide the choice of work](#goals10---design-how-goal-measures-guide-the-choice-of-work) | Stable | incentives; priority; allocation of effort; selection; reward hacking; ties | GOALS.1–3; C.11; ECO.5; MA.9; OPS.22 |
 
 # Goals and OKR Readme
 
@@ -44,6 +45,14 @@ These entries help you find a useful first operation. If you have been asked to 
 - **First useful result or blocker:** A test that recognizes the promised result, a judgement about achievement under the criterion in force, or the particular conclusion the evidence still leaves open.
 - **Start with:** GOALS.2, using the actual goal and cases.
 - **Stop or return:** Use sufficient existing evidence directly. Return to GOALS.1 if participants disagree about the result itself.
+
+### SELECTION — What work will the measure favour?
+
+- **Situation:** We know what counts as success. We now want to use the count to allocate work or choose a method.
+- **Question:** Which work could that decision displace?
+- **First useful result or blocker:** A way to select work that protects the required results, or the choice that makes a proposed rule fail.
+- **Start with:** [GOALS.10](#goals10---design-how-goal-measures-guide-the-choice-of-work). Find the last decision that can still protect the contribution at risk.
+- **Stop or return:** Keep a rule that already does the job. Reconsider it when the work on offer, the grounds for choosing or the obligations change.
 
 ### REVISION — A goal no longer fits the work
 
@@ -106,19 +115,21 @@ Fourth, agents perform the work through which a goal can be achieved. The holder
 
 Fifth, GOALS.4 connects observation to diagnosis and a warranted continuation. It uses [C.43](../../FPF-Spec.md), which supplies the full connection of observation, choice and action. The domain addition here concerns which goal-related meaning changes: a forecast, a means hypothesis, an achievement test, a resource allocation, an aspiration or a commitment. An adverse observation can leave the goal sound; a goal can become obsolete while every indicator is green.
 
+**What if the assessment directs the work?** One arrangement may recognize every delivery correctly yet leave urgent jobs waiting. [GOALS.10](#goals10---design-how-goal-measures-guide-the-choice-of-work) takes the obligations from GOALS.1, evidence from GOALS.2 and feasible allocations from GOALS.3. Which allocations would the assessment allow someone to choose? Use the result to revise the way work is assigned. If that changes whose work is observed, return to GOALS.2 before using the next report.
+
 These are relations to use as needed. A service with an established goal and valid evidence can enter at a capacity conflict. A new inquiry may start with the decision it could improve. A participant may first expose an unwanted consequence that requires revising the aim. The organization does not need to restart goal construction whenever a current report changes.
 
 ### GOALS.Reference:2.1 - The whole changes a constituent action
 
 Consider a company promising both an advisory service and staff able to frame and question its AI-assisted recommendations. An employee can frame the question in a client case and practise that contribution in the same episode. A client's acceptance can complete a service order whose terms make it the closing event. If the goal concerns benefit in the client's subsequent work, follow the advice into that work. For a decision about assigning the employee another case, examine their own framing under the assistance that will then be available.
 
-When the agent supplies the entire framing, credit the framing to the agent. To judge the client result, establish which recommendation was produced and delivered under the order. If the employee saw the agent's framing, it can serve as a worked example. For a capability decision, look for a comparable case the employee has already framed. If development is needed, have the employee frame a suitable next case before seeing the agent's version, compare the reasoning and receive qualified feedback. Provide time for that work. If practice in this client case was itself promised, account for the missed opportunity under its terms. A claim that staff acquired a capability during the programme also needs a basis for what they could do earlier. Attributing the change to the programme calls for a comparison with what their ordinary work would have produced.
+Suppose the agent alone framed this case. Seeing that choice can help the employee follow it. Judge the client result under the order’s terms. For capability, look for comparable framing by the employee. If development is needed, allow time for another attempt, comparison and feedback. Observe the employee’s choice before giving the answer when assessing independent framing. If practice on this case was promised, account for the missed occasion. A claim of learning needs a prior basis for comparison. Attributing the change to the programme calls for comparison with ordinary work.
 
 Conversely, a difficult first attempt can reveal that the human framing criterion was too broad for the available preparation. HCD can narrow the next learning contribution while GOALS.3 revisits which later service reliance remains supported. This return changes the whole arrangement through what happens in one constituent action. It also shows why a shared work episode need not make its service and learning results interchangeable.
 
 ### GOALS.Reference:2.2 - Joint conditions and useful partial results
 
-Three teams each need one specialist this week. If their required work occupies the specialist for 12, 10 and 10 separate hours, 24 usable hours leave eight uncovered however the work is ordered. Check whether the same performance could meet more than one team's terms. Count it once where it does. Then place each remaining use in time against continuing work and each recipient's deadline. Moving eight hours out of this week helps only if the later provision and the receiving dates permit it. GOALS.3 uses these findings to compare the available undertakings.
+Can one performance meet several teams’ requirements? Count that work once. Then place each use of the specialist’s time against continuing work and each deadline. A deferral helps only if both the later provision and the receiving dates permit it. [GOALS.3 §5](#goals35---archetypal-grounding) shows how a dependency can defeat a plan that fits the weekly total.
 
 A partial result can still be useful: a completed investigation can allow a decision while implementation remains unfunded; several completed refunds can benefit their recipients while other cases remain open. State what the evidence establishes and what the receiving work still needs. The criterion for stopping the current task is the result it was assigned, including its actual conditions. A broader development programme may continue through newly attainable questions after that task ends.
 
@@ -143,6 +154,7 @@ Use the full methods below when the work raises their questions. Their results c
 | Direction, inquiry and strategic signals | [STR](<STRATEGY-PRINCIPLES-FRAMEWORK.md>), especially STR.7 and STR.12, supplies a strategic choice, warranted inquiry or qualified signal. GOALS keeps that meaning in the selected aims and revisions. | A changed strategic premise or an inquiry no longer able to affect the decision. |
 | Usable help and joint agreement | [LDR.1 and LDR.2](<LEADERSHIP-PRINCIPLES-FRAMEWORK.md>) supply the needed assistance and an agreement on a complete proposal. | Missing participation, contribution, authority or support. |
 | Personnel evidence and terms | [HRM.1–3](<HUMAN-RESOURCE-MANAGEMENT-PRINCIPLES-FRAMEWORK.md>) supply coherent work/people arrangements, assessment and remuneration/progression decisions. GOALS.8 gives them appropriate goal evidence. | Changed role, permitted data use, tools, attribution or reward rule. |
+| How a proposed incentive might change the work | [ECO.5 §4.2](https://fpf.tools/ECO.5:4.2) helps compare the terms of acting or declining. [MA.9 §§4.2–4.3](https://fpf.tools/MA.9:4.2) traces how using an account can affect a decision. Use these in GOALS.10 to distinguish what could be chosen from what the incentive actually changed. | Rebuild the comparison if offers, costs or what the chooser can see change. Revisit a claim about the response when its evidence or a rival explanation changes. |
 | A human learning programme and qualified evidence | HCD.2, HCD.9, HCD.11–12 and HCD.15 in [HCD](<../Human Capability Engineering DPF Suite/HUMAN-CAPABILITY-DEVELOPMENT-PRINCIPLES-FRAMEWORK.md>) supply feasible learning, practice with feedback, assessment, transfer and continuing development. | Changed target performance, allowed help, provider access or later work. |
 | A practice that works in an organization | [OCE.9 and OCE.10](<ORGANIZATION-CHANGE-ENGINEERING-PRINCIPLES-FRAMEWORK.md>) supply realization of a bounded capability and investigation of participation or recurrent-practice difficulties. GOALS.9 identifies the goal-practice contribution needed. | An ineffective assignment, unsupported contribution, displaced service or changed working condition. |
 | A warranted continuation or a missing Method | C.43, C.11.DUA and C.39 in [FPF Core](../../FPF-Spec.md) supply control, appraisal of further work and development of the missing way. | Changed reliance or an additional inquiry whose gain no longer warrants its burden. |
@@ -162,7 +174,7 @@ The initial KRs are “publish a FAQ”, “launch a bot” and “reduce incomi
 | **O1, committed:** By the end of week 4, settle the 100 opening-cohort refund obligations and give every affected customer a usable confirmation of the outcome. | **KR1.1:** All 100 cases have a completed correct payment or a valid final settlement under their applicable terms, with no unresolved amount, recipient or authorization error. **KR1.2:** Every customer has received an accurate confirmation through the agreed channel, identifying the actual settlement and any action still required of them. Both KRs are mandatory. A confirmation of a future answer does not satisfy KR1.1. |
 | **O2, aspirational:** Improve settlement timeliness and reduce mean manual effort per eligible request in the selected service window. | **KR2.1:** At least 95% of all eligible requests received in week 3 reach a correct payment or valid final settlement within five working days of receipt; every case also meets its individual contractual deadline. **KR2.2:** Mean manual handling effort for that same complete cohort is at most 12 minutes per request, including exceptions and its allocated checking and maintenance work. Both KRs are required for the stated improvement. Correct amounts, recipients, authorization and agreed customer access remain required conditions. |
 
-Eligibility follows the existing service terms and is checked at receipt. Difficult eligible cases remain in their cohort. In this case the incoming requests' contractual deadline is ten working days, so the five-day target is an improvement. Requests arriving at the end of week 3 can still receive their full five-day observation by the end of week 4. Any cases open then remain tracked to their actual contractual deadline. O1's fixed opening cohort and O2's new cohort are separate; improving the latter leaves the earlier obligations intact.
+Eligibility follows the existing service terms and is checked at receipt. Difficult eligible cases remain in their cohort. A target of five working days tightens the contractual limit of ten working days for the specified share. Judge improvement against the comparable window below. Requests arriving at the end of week 3 can still receive their full five-day observation by the end of week 4. Any cases open then remain tracked to their actual contractual deadline. O1's fixed opening cohort and O2's new cohort are separate; improving the latter leaves the earlier obligations intact.
 
 The preceding comparable service window had 85% completed within five working days and 20 minutes of manual effort per request. The initial O2 forecast falls short of the desired improvement: 90% within five days and 15 minutes per request, against the desired 95% and 12 minutes. The team chooses the ambitious improvement while protecting the current contractual service. Other teams plan on confirmed staffing and contributions, not on the hoped-for effort saving. O1 has funded payments, the required authorizations and a feasible processing arrangement; its initial forecast is all 100 completed by the agreed date. A threatened payment or dependency will reopen that forecast and the response.
 
@@ -212,7 +224,7 @@ At closure, the service owner retires the completed opening-cohort objective. Th
 
 The next service change introduces cross-border cases with different authorization and settlement conditions. The team first commissions a bounded inquiry into those conditions and available payment means. Of the ten specialist hours available next week, two go to this inquiry and eight remain for the identified service and learning support. The inquiry's useful result is an evidenced choice of a workable arrangement or the specific obstacle that prevents one. The resulting scope and means will determine a new service objective and its evidence; the old 40-case result cannot establish performance for the new population.
 
-The closing CFR conversation recognizes the specialist's timely dependency finding and the service staff's case follow-through as contributions to the shared result. Any remuneration or promotion question returns to its actual terms and personnel evidence through GOALS.8. The group keeps the joint-capacity and all-KRs-together tests in the existing service conversation and drops the separate bot-launch slide report that those decisions have replaced. Goal-work support continues where participants still need it. This first completed cycle supplies a useful arrangement and a basis for judging its continuing burden and value through GOALS.9.
+The closing CFR conversation recognizes the technical owner for identifying the dependency, the specialist for confirming the revised sequence and the service staff for following the cases through. Any remuneration or promotion question returns to its actual terms and personnel evidence through GOALS.8. The group keeps the joint-capacity and all-KRs-together tests in the existing service conversation and drops the separate bot-launch slide report that those decisions have replaced. Goal-work support continues where participants still need it. This first completed cycle supplies a useful arrangement and a basis for judging its continuing burden and value through GOALS.9.
 
 
 
@@ -389,9 +401,17 @@ When choosing a new objective, first establish why it is worth pursuing. For an 
 
 If the rule will decide achievement for every eligible case, test whether it recognizes every permitted way to succeed. For a sufficient sign of achievement, establish what its presence proves. When the sign is absent, another permitted way may still have succeeded. Obtain the evidence needed to decide that case or leave the judgement open. Then consider what the available people, means and time can actually achieve. A sound test can describe a valid settlement that this service cannot currently deliver. For a feasibility question, an established incompatibility can complete the answer. For a proposed objective, state the missing provision or change its scope under the sponsor's authority. For an existing obligation, report the shortfall and seek a remedy under its terms. Judge what was achieved from evidence of the result by its due time.
 
-Explain how the KRs combine. Some are jointly necessary conditions; some express independent contributions; others are alternatives or diagnostic signals. A mandatory privacy, safety or contractual condition retains its force even when other scores are high. Average scores can summarize a defined compensable set, but an average must not decide a claim whose logic is conjunctive. Keep this decision visible when a tool offers averaging by default.
+Explain how the KRs combine. Some are jointly necessary conditions; some express independent contributions; others are alternatives or diagnostic signals. When a tool averages scores, can high marks conceal a failed mandatory condition? Preserve each privacy, safety and contractual requirement. An exact mean of one for binary pass scores requires every test to pass. A lower cutoff can allow compensation.
 
 For necessity, ask whether another permitted way could achieve the objective while a proposed KR fails. If so, passing that KR is unnecessary on this way of achieving the objective. It may still identify a legitimate alternative, supply a diagnostic signal or express an independently wanted result. State how it is used. Revise a rule that makes it mandatory for every legitimate success.
+
+**Did the same recipients get both parts?** Follow the [deliveries](https://fpf.tools/OPS.11.1:4.4) to the unit the goal concerns. If both parts must reach the same person on the same order, match by person and order. Receiving each part on a different order will not do. Count recipients only when meeting both conditions for the person suffices.
+
+Of the same N eligible recipients, let a be the number who got the first part and b the number who got the second. The number who got both is at most min(a, b): they belong to both groups. At most N − a of the second group can lie outside the first, so at least max(0, a + b − N) got both. With these counts alone both extremes are attainable: place as many of the second group as possible outside the first or as many as possible inside it.
+
+For a goal requiring at least k recipients to meet both, a lower bound of k or more settles success; an upper bound below k settles failure. If the bounds leave both answers open, seek a tighter constraint or link the observations for the recipients who could change the verdict. Knowing that the threshold was met need not tell you who still needs help.
+
+A sound verdict can leave another question. If the KRs now determine which cases, proposals or performers get a chance, [derive which choices that use permits](#goals104---solution). Recheck the evidence if selection changes who is seen or what can be reported.
 
 #### GOALS.2:4.4 - Preserve exceptions, learning and uncertainty
 
@@ -606,9 +626,9 @@ Use OPS.22 for interpretation of operating performance and GOALS.8 for any perso
 
 ### GOALS.4:5 - Archetypal Grounding
 
-A product team aims to reduce failed customer imports. Its early KR tracks successful test imports. Those tests all pass, yet some eligible customers still fail because their file variants were excluded. This establishes a gap in the test coverage. If the goal promised every eligible import would succeed, one confirmed failure defeats it. If the goal specified a reduction in the failure rate, apply the baseline and criterion to the full eligible population or use a bound sufficient for that comparison. The team can repair the parser and the tests while it determines what the earlier period achieved.
+A product team aims to reduce failed customer imports. Its early KR tracks successful test imports. Those tests all pass, yet some eligible imports fail on variants absent from those tests. This establishes a gap in the test coverage. If the goal promised every eligible import would succeed, one confirmed failure defeats it. If the goal specified a reduction in the failure rate, apply the baseline and criterion to the full eligible population or use a bound sufficient for that comparison. Extend coverage and trace the failures before choosing a parser change. The earlier result can be assessed in parallel.
 
-Now suppose the customer retires that integration and moves to a different service. Continuing to optimize the old importer would no longer supply the valued result. The owner can end the improvement, preserve any remaining support obligation and redirect the available work. The same technical progress has a different meaning under the changed recipient need.
+Now suppose the last customer relying on that integration retires it and moves to a different service. Continuing to optimize the old importer would no longer supply the valued result. The owner can end the improvement, preserve any remaining support obligation and redirect the available work. The same technical progress has a different meaning under the changed recipient need.
 
 A separate investigation has reached its agreed answer: the proposed method does not meet the required accuracy under usable conditions. The inquiry closes successfully, the deployment goal remains unmet, and the decision owner declines deployment.
 
@@ -683,11 +703,13 @@ Start with the useful changes the organization seeks and the current conditions 
 
 Select objectives from the results the participants need to achieve or sustain. Follow an intended or observed use through its relevant handovers. What must be available at each handover, and can the existing or proposed arrangements supply it? When a change is needed, compare its gain with what other recipients must retain. Use GOALS.1 to choose beneficiaries, horizon and scope. A goal can concern an improvement, an inquiry, a capability or maintenance of an adequate condition. Keep continuing service and other obligations in the capacity account even when the published agenda highlights only change.
 
-Limit the active agenda through actual capacity, dependencies and the cost of attention. Decline or defer lower-value proposals with intelligible reasons. A small fixed count is an optional local convenience, not the basis of focus. A team with one unsupported objective is no more focused in practice than a team with five incompatible ones.
+Compare feasible sets of objectives with obligations intact. What would deferring each proposal free up or rule out? A proposal with little direct value may enable another. Give reasons for exclusions. A short list can still exceed the team’s capacity or attention.
 
 #### GOALS.5:4.3 - Build the objective and its KR set together
 
 For each objective, use GOALS.2 to explain what the KRs together establish for the relevant population and horizon, including the required conditions. A successful case and a plausible false success can help locate a missing distinction. Use an existing criterion or a covering argument directly when it already settles the question. Keep an activity in the plan when it is a means, or include it as a KR when the completed activity is itself promised. Qualitative professional acceptance can be more faithful than an invented percentage.
+
+Will the team decide what to take on by its effect on the KRs? [Compare what could displace what](#goals1041---recover-the-choice-while-it-can-still-change-the-work) before giving those results priority over continuing service.
 
 Agree the objective's mode and any distinct modes within its contributions. In a **committed** undertaking, the parties plan and provide for the promised result under its terms and respond promptly to threatened failure. In an **aspirational** undertaking, they deliberately pursue a worthwhile uncertain improvement with agreed effort, evidence and reconsideration. Separate the uncertain outcome from any commitments made to supply particular contributions. A single label over a mixed set can hide what other teams may rely on.
 
@@ -726,7 +748,7 @@ A software group wants customers to import usable records with less support work
 
 The teams discover that the same security specialist is needed for the importer and an existing contractual release. The contractual work has a current commitment; the importer improvement is aspirational. They retain the release, agree a later importer review window and keep a bounded investigation moving now. They do not treat the aspirational forecast as capacity that the release can use. A dependency failure is brought to the responsible parties immediately rather than waiting for the quarter review.
 
-At period end, imports improve for the previously supported file types. A new type is still unsupported. Before choosing the next goal, apply the original scope. A goal confined to the named types can be met on their evidence. If success was due for every eligible type and the new type was eligible, its failed imports defeat that claim. For an aggregate improvement, include eligible imports of the new type and apply the agreed comparison or a sufficient bound. The group can then decide how to serve it in the next period. The colleague who enabled security review receives recognition for that contribution. GOALS.8 supplies the separate grounds for a promotion decision.
+At period end, imports improve for the previously supported file types. A new type is still unsupported. Before choosing the next goal, check usable imports and the support work they required against the agreed criteria for the eligible types. If the promise covered only the named types, assess those. If success was due for every eligible type and the new type was eligible, its failed imports defeat that claim. For an aggregate improvement, include eligible imports of the new type and apply the agreed comparison or a sufficient bound. The group can then decide how to serve it in the next period. The colleague who enabled security review receives recognition for that contribution. GOALS.8 supplies the separate grounds for a promotion decision.
 
 Contrast an established service with a clear daily response rule, adequate data and no current cross-team priority problem. Converting each queue measure into a quarterly OKR would add little. It can retain its service control and use a separate improvement objective only when a consequential change warrants one.
 
@@ -823,7 +845,7 @@ Return the decision the person and the people relying on the work need. A decisi
 
 An analyst wants to learn how to frame ambiguous client questions while delivering this month's reports. An agent currently frames the questions and writes the reports. The company receives a useful output, but that arrangement provides little practice of the intended human operation.
 
-The analyst and provider identify a suitable forthcoming case. The analyst frames it before seeing the agent's proposal, explains which decision the answer must support, compares the alternatives and receives feedback on a missed assumption. The delivery arrangement retains qualified help. A later materially different case can support a transfer claim under its stated assistance. The week includes time for framing and feedback; the existing delivery allocation changes accordingly.
+The analyst and provider identify a suitable forthcoming case. The analyst frames it before seeing the agent's proposal, explains which decision the answer must support, compares the alternatives and receives feedback on a missed assumption. The delivery arrangement retains qualified help. On a later, materially different case, check whether the analyst adapts that reasoning with the agreed help. The week includes time for framing and feedback; the existing delivery allocation changes accordingly.
 
 Now change the condition: the only current need is an accurate report by tomorrow, and no independent human mastery is required. The competent agent's result with the necessary assurance can be sufficient. Requiring the analyst to learn and duplicate every operation would change the task and its cost. A later voluntary development aim can be considered separately.
 
@@ -906,13 +928,15 @@ Keep the current goal, relevant decisions, accepted results and material remaind
 
 Choose the continuation arrangement from the actual system. A persistent execution can continue within its budget. A new session may need explicit recovery of the task and saved work. Scheduled later work requires an effective scheduling mechanism. A written promise to return later does not establish that mechanism. Before relying on it, verify the relevant supported behavior and identify what happens at interruption or exhaustion.
 
-On resumption, recover what is complete, what remains and any newer instruction that changes the task. Continue from actual evidence. If an external dependency is missing, return its exact effect and preserve independent useful work; avoid repeating the same unavailable action without a changed condition.
+On resumption, recover completed work, newer instructions and what remains. Before repeating a consequential action, establish whether it took effect or could still do so. If uncertain, hold dependent work, report what remains open and continue independent work. Retry a blocked action when the blocking condition changes.
 
 #### GOALS.7:4.4 - Judge completion against the receiving use
 
 Before claiming completion, compare the actual result with the original goal and its latest valid clarifications. Have the necessary actions been performed, the required contributions obtained and the result made usable to its recipient? A successful tool call can establish that the operation ran. A saved artifact can establish availability. Subject correctness and authorization can require different evidence.
 
 Distinguish the result wanted by the recipient, the criterion and environment used to evaluate it, and any reward used to train or select the model. Establish what a reported score warrants under that configuration. When the agent can alter tests, data or a judge that supplies completion evidence, preserve an independently controlled basis for the consequential claim or arrange a suitable independent replay. An authorized improvement to the evaluator needs its own grounds. Use GOALS.2 to examine how apparent success could leave the wanted result absent, and obtain the technical evaluation method appropriate to the system and consequence.
+
+When choosing an answer, a policy or a reward, [recover the selection procedure](#goals1044---find-out-what-gives-one-action-an-advantage). A check on the final answer may leave the learner free to pursue a different result.
 
 Use checks selected for the actual failure consequence, including independent judgement where required. The authoring agent cannot supply independence from its own authorship. Reuse matching results when the candidate and conditions are unchanged. An inability to complete a required step yields a bounded result and a precise unmet condition, rather than a changed definition of success.
 
@@ -955,7 +979,7 @@ Capabilities vary by model, configuration, tools and task. Evaluate the required
 
 ### GOALS.7:9 - Consequences
 
-The agent can do substantial work with fewer avoidable handoffs while returning meaningful exceptions and results. The arrangement also makes interruption and failure recoverable. It requires current knowledge of the system that will do the work; no general prompt can guarantee arbitrary competence or persistence.
+The agent can do substantial work with fewer avoidable handoffs. Recovery extends to results and conditions the system can actually restore or re-establish. Check its limits before relying on continuation.
 
 ### GOALS.7:10 - Architectural Rationale
 
@@ -1022,7 +1046,7 @@ Goal evidence can inform a personnel decision when its interpretation fits that 
 
 Apply the remuneration or progression rule in force. Which result qualifies, who is eligible and what further decision, if any, does the rule require? The terms may reward a shared achievement or specify an act the individual must perform. A valid fixed rule can settle entitlement and amount as soon as its conditions are established. A discretionary award requires the decision entrusted to its holder. HRM.3 supplies the relevant remuneration process.
 
-When someone proposes to use goal evidence for a different personnel decision, establish whether that use is permitted, what the evidence supports for this decision and who has authority to act. Give the recipient the supported finding and any uncertainty that matters to the choice.
+When someone proposes to use goal evidence for a different personnel decision, establish whether that use is permitted, what the evidence supports for this decision and who has authority to act. Give the recipient the supported finding and any uncertainty that matters to the choice. Before using the assessment to steer future effort, [compare the work it could encourage or displace](#goals1044---find-out-what-gives-one-action-an-advantage).
 
 ### GOALS.8:5 - Archetypal Grounding
 
@@ -1079,7 +1103,7 @@ GOALS.2 supplies the achievement evidence and GOALS.4 its changing context. LDR.
 
 **Use this when** the agents responsible for the work need to establish or sustain a goal practice, repeated failures persist, or the present practice should change or end. The result depends on the decision at hand. For a proposed launch, establish how the participants could provide the practice. For an appointment, establish the contribution available under the intended conditions. For a report that the practice has continued, use evidence of its use in the period claimed.
 
-If competent participants supply the needed result under current conditions, use that contribution. Add an intervention only for a contribution that is missing.
+Use competent existing provision where it suffices. Consider a change for a missing contribution or an attainable gain after transition and continuing costs.
 
 ### GOALS.9:2 - Problem
 
@@ -1131,7 +1155,7 @@ A group introduces OKRs through a presentation and a tool. Participants can fill
 
 The first repaired cycle meets its terms with the provider's assistance. That evidence can close a commission for this cycle. For a promise of continuing supported use, establish that participants and the provider can cover the coming work, including timely help with exceptions. If another team is to continue after the provider leaves, establish how its members and any available support can supply the required work together. Use comparable earlier performance where it establishes that conclusion. To establish that it did continue, use evidence from its work after the departure.
 
-For a constructed cost comparison, 20 participants spend 30 minutes every two weeks on a review: 10 participant-hours per event. Adding 15 minutes adds 5 participant-hours each time. If an existing event actually supplies the same decisions, combine or replace it rather than count both. If the extra time settles an otherwise costly dependency, its burden may be justified. The arithmetic alone says nothing about the decision's value.
+For a constructed cost comparison, 20 participants spend 30 minutes every two weeks on a review: 10 participant-hours per event. Adding 15 minutes adds 5 participant-hours each time. If an existing event serves the same decisions, consider combining the meetings. Count both until one actually stops. If the extra time settles an otherwise costly dependency, its burden may be justified. The arithmetic alone says nothing about the decision's value.
 
 ### GOALS.9:6 - Bias-Annotation
 
@@ -1170,9 +1194,173 @@ Doerr's difficult introductions, participation cases, CFR and resources show tha
 
 ### GOALS.9:12 - Relations
 
-GOALS.1–8 supply the subject operations to be performed. HCD develops and qualifies human contributions; OCE realizes the organizational arrangement; LDR provides help. C.11.DUA appraises additional work. A recurring substantive omission returns to its method owner rather than being hidden in local coaching.
+GOALS.1–8 and GOALS.10 supply the subject operations to be performed. HCD develops and qualifies human contributions; OCE realizes the organizational arrangement; LDR provides help. C.11.DUA appraises additional work. A recurring substantive omission returns to its method owner rather than being hidden in local coaching.
 
 ### GOALS.9:End
+
+## GOALS.10 - Design how goal measures guide the choice of work
+
+**Type:** Method pattern.
+**Status:** Stable.
+
+### GOALS.10:1 - Problem frame
+
+**Use this when** you are deciding what work to favour, which provider to engage or which method to keep on the strength of progress towards a goal. The measure may be quite right about the work already done. Before using it to award the next job, ask **what someone could leave undone by taking the job that earns most credit**.
+
+Return a way to use the assessment that protects the required results under the stated conditions, a conflict that rules out a proposal or the precise choice you cannot yet justify. You may need to change the work on offer. If a sound rule already covers the choice, use it. For a verdict on work delivered, use [GOALS.2](#goals2---construct-evidence-of-achievement-and-a-jointly-sufficient-kr-set). For an award due under agreed terms, apply those terms.
+
+### GOALS.10:2 - Problem
+
+Once the assessment affects selection, it can change the work attempted, the people served and the evidence available about alternatives. Even an exact count of useful results can favour an allocation that leaves a binding commitment unmet. Adding a check at delivery may come too late to recover the lost opportunity.
+
+### GOALS.10:3 - Forces
+
+People doing the work may know which task can wait. A common priority can make promises easier to coordinate but miss that local difference. Protecting a contribution by assigning it separately can cost flexibility elsewhere. Discretion lets a competent chooser use local knowledge and also leaves more choices to account for when promising a result.
+
+### GOALS.10:4 - Solution
+
+*Who can choose what instead? → What must still get done? → Which choices can the assessment leave in play? → What can we change before the work is displaced?*
+
+#### GOALS.10:4.1 - Recover the choice while it can still change the work
+
+Start with a contribution someone relies on. Work back from its last useful time to the decision that could still provide or displace it. Follow the assessment to whoever gets the assignment, credit, payment or further chance. Follow the work to whoever chooses how to spend the time. If they differ, find out how the consequence for one could change what the other does. A promise to a contractor need not reach the person who schedules the visit.
+
+What could each do instead with the same means? Use the actual offers, permissions, information and time then available. Include declining the work, changing whom to serve, bringing a later job forward, dropping help to a colleague and changing what gets reported where possible. To find a less obvious alternative, take a scarce contribution away from work the assessment misses. Where could the chooser use it to get a better assessment? Conversely, what else could improve together with the measured work?
+
+**Compare complete ways of going on.** Include the other work that must move and the means to do it later. Where the decision selects a performer, follow what that performer could in turn select. For a choice now with a later response, require a response that can be chosen on the information available then. Separate plans for futures the chooser cannot tell apart may give no usable plan. When one choice changes later offers, rebuild the later choices from that point ([C.40 §4.8.3](https://fpf.tools/C.40:4.8.3)).
+
+Use the relevant scale. To judge one decision, hold fixed how the rest of the work will be handled or account for its possible responses. For a standing rule, cover the different situations in which it will operate, including those its use can bring about. If several parties can choose independently, include the combinations they can actually produce together ([STR.16 §4.4.1](https://fpf.tools/STR.16:4.4.1)).
+
+#### GOALS.10:4.2 - Separate what would serve the goal from what could be chosen
+
+**Which alternatives would do?** Take the terms of each [commitment](https://fpf.tools/GOALS.1:4.2) and the results needed by the recipients. For each alternative, check who would get what, with what support, by when, and which demands on others would remain. Carry necessary conditions together. For an investigation, protect the ability to return a warranted adverse answer. For learning, protect the learner's own opportunity to do the part to be learnt. For an ambition, decide what opportunities to preserve and how much risk to take. A forecast helps with this judgement; it cannot release a commitment.
+
+Settle what is required before comparing further gains. Keep competing improvements separate where the parties have given no ground for trading them. Even an option undominated on the measures of improvement may breach an obligation. When outcomes are uncertain, apply the agreed treatment of risk. An adequate expectation need not assure delivery to each recipient. A choice that keeps delivery possible needs an effective follow-up before anyone can rely on delivery.
+
+**Which alternatives might be selected under the rule?** For the very same alternatives, derive what the decision maker would see and what follows from it. Use the applicable procedure, including limits on search, thresholds, discretion, ties and the option to withhold a decision. Consider how the rule could change the evidence itself. If some actions are forbidden but still possible, distinguish a guarantee conditional on compliance from one relying on effective prevention.
+
+For each situation, put the answers side by side. **To assure an acceptable choice, establish that there is at least one possible outcome of the procedure and every possible outcome is acceptable.** Count a failure to decide in time among the outcomes whenever it can happen. One usable option shows that the work can be done, not that the rule will select it. A single selectable failure defeats the assurance. A list covering every possible outcome and more can establish protection if every item on it is acceptable and a real outcome is assured. Finding a failure on that wider list calls for checking whether it can occur. If no available option will do, changing the ranking alone cannot help.
+
+#### GOALS.10:4.3 - Derive the comparisons the promise requires
+
+**May we take a step?** Start with each way of working that could be in use. Find what may replace it, given the evidence then available. Compare each permitted change with what it displaces. If no step may lose a protected quality, exclude every substitution that loses it. If the initial state meets a requirement and each step preserves it, every finite sequence of such steps preserves it. This says nothing yet about making progress or finishing on time.
+
+What if each of two eligible options improves one protected quality at the expense of another? Suppose either can be in use and the other offered in its place. Give each option one fixed numerical score. A rule allowing every switch without a drop in score must let at least one switch through. At equal scores it allows both. If neither quality may fall, leave these options incomparable for replacement or require a separate check before switching. Both can still belong among the options offered for an initial choice.
+
+**What can be chosen at the end?** From each set that could reach the decision together, find all the alternatives the procedure could return. If any top scorer can be chosen, an unacceptable alternative must lose strictly to **some** available alternative. An inversion between two options that can never come first may be harmless here. Conversely, even without a strict inversion, a tie for first place can allow a loss.
+
+If the promise is to return only undominated options, exclude any option an eligible rival improves on in at least one respect without losing in any other. If the promise is to return a best result, every possible return must be at least as good as every eligible rival under the agreed preference ([C.11](https://fpf.tools/C.11)). When the purpose is to give the recipient several viable choices, check the promised range and what the recipient will know when choosing.
+
+**What if the chooser can settle for less?** Use a numerical margin only when the procedure or a justified model supplies one. With a finite nonempty set, suppose any option within a shortfall of δ or less from the highest score may be returned. Each unacceptable option must then trail some offered option by **more** than δ. Otherwise it is within reach of the top. If the permitted shortfall is strictly less than a positive δ, a gap of exactly δ excludes it. Use the same comparison for all allowed ties at δ = 0 under the inclusive rule. When the chooser can return anything above a fixed threshold, compare with the threshold instead. A better rival no longer rules out the bad option.
+
+#### GOALS.10:4.4 - Find out what gives one action an advantage
+
+**Work towards an objective.** An OKR can prompt a discussion, guide the next assignment or influence what gets rewarded. Trace which of these actually happens. To compare allocations of effort, move time from one contribution to another and work out how each key result and each duty would change. Would that move now win time, recognition or another assignment? A team can improve a measured contribution by dropping work another team needs. If the measures only prompt a conversation, examine what the participants can decide in it. Do not assume that they maximize a score.
+
+**An incentive to a participant.** Compare what each choice offers the chooser after the effort and other opportunities it costs. Where effort on two jobs competes, reducing the reward for one can improve the relative terms of doing the other without measuring that other job any better. Where doing one helps with the other, count that contribution too. Use [ECO.5 §4.2](https://fpf.tools/ECO.5:4.2) for the terms, exposure and the option of declining. Paying more for every action alike can attract a participant without changing the allocation once engaged.
+
+For a risk-neutral chooser paid a common sum plus a fee per verified unit, suppose the choice is among finitely many allocations. Hold their availability, acceptability, expected unit counts, costs and other terms fixed as the fee varies. Compare a wanted allocation with a rival. Subtract the rival's expected units and cost from the corresponding quantities for the wanted allocation. The wanted allocation pays better when the fee times the difference in expected units exceeds the difference in cost.
+
+A positive difference in expected units gives a strict lower bound on the fee, a negative one a strict upper bound. At equal expected counts only a lower cost gives an advantage. If risk, timing or the value of other work matters, use the comparison appropriate to this participant.
+
+Suppose the chooser maximizes this return and can take **any** tied maximum. With at least one option available, every maximizing choice is acceptable precisely when each unacceptable rival loses to some acceptable option. Otherwise the best unacceptable return at least matches the best acceptable one, if any. For each rival keep fees that let **at least one** acceptable challenger beat it. Take the union over those challengers, then intersect the results across **all** unacceptable rivals and situations sharing the fee. Include the outside option if participation is open, using its actual return. If the work depends on participation, a tie for first place allowing refusal fails the test. Apply payment and other feasibility limits. If nothing remains, this fee scheme cannot give the guarantee under these assumptions.
+
+**A person pursuing an intention.** Someone can still want to do the work and miss the occasion to start. If the assessment merely draws attention, check whether the person noticed the cue, could act then and still endorsed the aim. Change the cue, means or competing demands where that is the difficulty ([GOALS.6 §4.3](https://fpf.tools/GOALS.6:4.3)). A larger reward may leave the same occasion unavailable.
+
+**An AI system.** Locate the selection. A service may score several answers and return one. Check what can be generated together and what that selector can return. A developer choosing a policy instead compares ways of acting across situations. Derive their consequences in the intended environment, including how often each situation is reached. An ordering by expected reward can protect a comparison of expectations while allowing failure on a particular job. If a learner uses the reward to generate further policies, establish which changes the learning procedure can actually make before relying on a conclusion about its output. A check on submitted answers cannot by itself secure that process. Protect the evaluation from interference where needed ([GOALS.7 §4.4](https://fpf.tools/GOALS.7:4.4)).
+
+#### GOALS.10:4.5 - Can one priority rule serve several situations?
+
+Suppose the chooser knows a category for each option by decision time. The job is to set one strict order of a finite list of categories. Any such order is available. Take any option in the highest category present. No other consideration narrows the choice. Use a finite collection of nonempty sets of available options with their categories fixed, covering the intended situations. Work out which options would serve in each set before choosing the order. A category is safe **in that set** when it is present and every option in it would serve.
+
+1. Choose a category still present that is safe wherever it appears among the sets still under consideration. Put it first among the remaining categories. Set aside all the sets containing it: their choices are now protected.
+2. Repeat until all sets are covered. Put any unused categories last in any order. A choice in a set depends only on the first category to cover it.
+3. Stuck with sets still uncovered? For each category still present, keep a set that shows why it cannot come first. Every proposed order must put some remaining category ahead of the others. In its offending set that exposes an unacceptable option. No order can serve even these sets.
+
+A safe first choice never costs a solution. Moving it up protects every set containing it and changes nothing in any other set. This is the [ordering argument of C.40 §4.8.4](https://fpf.tools/C.40:4.8.4) in reverse: for each unsafe category in a set, at least one safe category from that set must precede it. A category mixing good and bad options need not be split if a safer choice can always take precedence.
+
+**If each step must be protected instead**, fix the finite list of categories and possible switches. Suppose a switch on this list is allowed **if and only if** it leads to equal or higher priority. For each switch that would break the promise, put the category in use strictly ahead of the proposed replacement. In this finite problem a chain back to its start rules out a common order, even if it has just one link. Otherwise repeatedly put next a category with no outstanding predecessor. There must be one: following predecessors indefinitely in a finite list would repeat one. This protects every step against those losses. Check separately that a required move can still be made. If a dispatcher can authorize exceptions, return to §4.3 and include those switches too.
+
+The order calculation is exact for fixed sets and comparisons. Different situations need not occur together for their demands on the same standing rule to conflict. But can every situation used in the argument still arise **under that rule**? If the priorities themselves change what gets offered or attempted, reconstruct the reachable choices under each proposed rule. A conflict confined to cases the rule prevents cannot refute it. Check what the prevention itself costs the recipients.
+
+#### GOALS.10:4.6 - Repair the part that permits the loss
+
+**Which difference would change the choice?** Take an unacceptable alternative that the rule leaves open. What would need to displace it, who can secure that move and by when?
+
+* If the same observation calls for different choices, look for a single acceptable move across the situations the chooser cannot distinguish. If none exists, a rule on that observation alone cannot work. Find a distinction available in time, let someone who already knows it decide, or change the options until a common move suffices.
+* If the chooser can tell the difference but has reason to act against it, change what earns priority, alter the terms, reserve the scarce contribution or separate the competing assignments. If only ties cause the problem, see whether an available and authorized tie break settles all of them.
+* If an acceptable option never reaches the chooser, restore the means to propose or perform it, change the sequence or secure another provider. If reaching the aim is no longer worthwhile, reconsider it with the sponsor. Only a valid change to the terms can release what is already due.
+
+Compare repairs on the same obligations and available means. Rebuild the alternatives, what each can deliver and what can be selected, including the cost of distinguishing them. Who will provide the new information or take over the displaced work? Keep the existing acceptance test where it still answers its question. Recheck it if selection can now change who gets counted or how the evidence is produced. Return the warranted use, conditions and remaining limits to whoever can decide. For implementation, secure the necessary decisions and provision and follow the change into use.
+
+**What actually changed?** Recover what was offered, what the chooser knew, what was chosen and who got the result. Ask what could otherwise explain the change, including a different mix of work or access to help ([MA.9 §4.3](https://fpf.tools/MA.9:4.3), [OPS.22 §4.3](https://fpf.tools/OPS.22:4.3)). To credit the assessment with a change, establish how its use made the difference against a supported alternative. Rescoring completed work cannot recover what an earlier rule kept out ([E.23 §4.1a](https://fpf.tools/E.23:4.1a)). Seek the missing evidence when it can change the decision. Otherwise keep the conclusion conditional.
+
+### GOALS.10:5 - Archetypal Grounding
+
+#### GOALS.10:5.1 - The press has one slot left today
+
+A print shop can run one batch now and the other tomorrow morning. The jobs in each batch share a collection time. The shop counts each order correctly when its prints pass inspection. A planner proposes to give the next slot to the batch that will complete more orders. The orders can all be printed correctly; what can that priority cost the shop?
+
+Each row is a possible booking situation. All orders in the batch due today have to be ready this afternoon. The other customers can collect after tomorrow's run. Both slots are assured. Either batch, including inspection, takes exactly one slot. Today's run finishes before the afternoon collection. No other press or slot is available.
+
+| Orders in one batch | Orders in the other | Due today | Which batch can run first? |
+| ---: | ---: | ---: | --- |
+| 8 | 5 | 5 | Only the five. Running eight now leaves five late. |
+| 8 | 5 | 8 | Only the eight. Running five now leaves eight late. |
+
+Will a better table of points per batch size do? **Neither size can go first in the table.** Whatever the points, the same two counts reach the scheduler. A tie allowing either batch fails to protect both promises too. Counting accepted orders still tells the shop what it produced.
+
+Can the booking clerk mark the batch due today before releasing the slot? If so, put that mark first. It protects both situations. If the scheduler cannot see the dates, the clerk could instead reserve today's slot at booking and offer the scheduler only work that fits the reservation. This requires control of the slot as well as access to the date. If both batches are already due today, neither repair supplies a second run. Seek capacity or an agreed change and report the risk now.
+
+#### GOALS.10:5.2 - May the assistant replace its answer?
+
+An editor uses an AI assistant to prepare a comparison. An answer must include the quoted price of each proposal and the limitation on each quoted price. A checker counts the prices it can verify. A draft with both prices and both limitations scores two. A shorter draft omitting a limitation also scores two. Both are available.
+
+Now add a third draft. It contains both prices, the price of an optional extension and every applicable limitation. The checker verifies all three prices, so the draft scores three. If the service must choose a highest scorer among all three, it returns that complete draft. If it may replace the first draft with an equally scoring draft and send it immediately, it may drop a limitation. The third draft does nothing to protect that step. If generating the third draft requires keeping the first for another round, replacing it early can remove the three-point option altogether.
+
+For the replacement rule the editor can require both prices and their limitations to survive each edit, checking the actual claims against the offers. If only the delivered answer matters, the editor can instead check the finalists before selection, arranging how to obtain a qualified answer if none passes. Does the editor still have the offers and time to do that? Neither arrangement tells the developer what policy training on price counts will produce.
+
+### GOALS.10:6 - Bias-Annotation
+
+Work that never reached the competition may leave no trace in a winner's file. Include those who could not enter, work that was transferred and recipients still waiting where their outcomes matter. A supervisor's description of a reward can differ from what a participant had reason to expect. Respect limits on access to individual records and on their use.
+
+### GOALS.10:7 - Conformance Checklist
+
+* Whose choice does the assessment affect, by what route, with which alternatives and information at the time?
+* What must survive for the recipients? Does the claim concern one step, a final choice, a continuing arrangement or a change observed in use?
+* For a proposed guarantee, why can the procedure produce a choice and why would each permitted choice do? If time runs out, what happens to the commitment? For a rejection, which attainable loss or conflict defeats what claim?
+* For a repair, what changes the decisive comparison or the work available, who can make the change and what else would it displace?
+* What do the records establish about the choices and their causes? What conclusion still depends on assumptions?
+
+### GOALS.10:8 - Common Anti-Patterns and How to Avoid Them
+
+**Rewarding what can be verified.** Keep the useful observation. Follow the proposed reward to the work it could displace before using it.
+
+**Assuming the right tie break.** Ask who could still choose otherwise. A preference written in the brief may be absent from the selection procedure.
+
+**Protecting everything by freezing the choice.** A rule that blocks every change can preserve today's result while making tomorrow's obligation impossible. Establish how the needed work will start.
+
+### GOALS.10:9 - Consequences
+
+The planner can retain a sound acceptance test while changing assignments or withdrawing a use of the measure. A conflict can justify obtaining earlier information, at a cost to those who must provide it. For a narrow rejection one comparison can suffice. Assuring a standing arrangement may require investigating many combinations. Stop at the decision the evidence supports.
+
+### GOALS.10:10 - Architectural Rationale
+
+Acceptance connects an observation to an achievement. Selection connects the use of that observation to the work that will get a chance. Keeping the two decisions separate lets a sponsor change incentives without silently changing what recipients are owed. The same reasoning applies whenever a rule can displace work. Its premises about actual choices have to come from the practice concerned.
+
+### GOALS.10:11 - SoTA-Echoing
+
+[Google's OKR Playbook, trap 6](https://www.whatmatters.com/resources/google-okr-playbook) asks whether success on all key results could leave the objective unmet. Keep that test for achievement. [Holmström and Milgrom, *Multitask Principal–Agent Analyses*, pp. 32–34 and §5.1](https://web.stanford.edu/~milgrom/publishedarticles/Multitask%20Principal%20Agent.pdf) show why the terms for competing tasks and job design matter even with reliable measurement. Use their substitution argument where tasks compete for effort. Their model of splitting tasks between two agents sets aside differences in ability and complementarities between assignments. When these matter, compare what each proposed division lets the participants achieve together. The calculation in §4.4 uses the simpler assumptions of ECO.5.
+
+[Skalse et al., Definition 1](https://papers.neurips.cc/paper_files/paper/2022/file/3d719fee332caa23d5038b8a90e81796-Paper-Conference.pdf#page=5) compare strict reversals of expected returns over a specified policy set. Use this for changes driven by strict improvement. Check equal scores separately when the procedure permits such changes. For designing rewards so that approximately optimal deterministic policies are admissible, [Banihashem et al., pp. 6039–40](https://cdn.aaai.org/ojs/20550/20550-13-24563-1-2-20220628.pdf#page=3) give a model and methods. [Bacchiocchi et al., §2.2](https://arxiv.org/pdf/2502.15523#page=5) design contracts allowing for adverse choices among approximate best responses. Both use a strict shortfall limit. Use the specialist methods when their assumptions and objectives fit. Their optimization problems require more information than ruling out one proposed rule here.
+
+[Möhring, Skutella and Stork](https://doi.org/10.1137/S009753970037727X) give the feasibility method for scheduling with alternative predecessors ([Stork, §2.3, Algorithm 1](https://webdoc.sub.gwdg.de/ebook/diss/2003/tu-berlin/diss/2001/stork_frederik.pdf#page=29)). Section 4.5 derives those alternatives from the decisions a priority rule must protect. It needs the sets of competing options and the acceptable choices within each, but no estimate of willingness to respond to pay. Use it for an actual priority rule, not as a substitute for those estimates in a payment decision.
+
+### GOALS.10:12 - Relations
+
+[GOALS.1](https://fpf.tools/GOALS.1) supplies the aim and the reliance, GOALS.2 the achievement argument and GOALS.3 the joint provision. [E.13 §4.5.1](https://fpf.tools/E.13:4.5.1) constructs a rule for approval when the assessments must preserve particular verdicts. Here even an approved job may have to wait. Take a changed allocation back to GOALS.3, new evidence to GOALS.4 and a proposed change in personnel use to GOALS.8. [A.19.ECS §4.5](https://fpf.tools/A.19.ECS:4.5) develops a change of evaluation.
+
+### GOALS.10:End
 
 # Source return and continued use
 
@@ -1191,7 +1379,7 @@ The practitioner synthesis is John Doerr, *Measure What Matters* (Portfolio/Peng
 | Acquisition, participation and continuing use; chapters 16–21 and Resources 2, 4 and 5 | GOALS.9 develops the capability and support needed for actual use. | A rollout or first facilitated result is being generalized to sustained practice. |
 | Recipient and wider consequences across the company and nonprofit cases | Reference:1–5 and GOALS.1–3 keep eligibility, burden, privacy, participant contribution and protected conditions in the desired result. | The visible result conceals who bears the cost or whose needs were omitted. |
 
-The Library suppliers in Reference:4 provide full professional methods. FPF C.39 and C.43 supply the general construction and control account. The specific joins and worked cases in this framework are a methodological synthesis, not empirical estimates of an OKR effect. Constructed numbers illustrate the reasoning under their stated assumptions.
+The professional methods in Reference:4 serve different decisions. C.39 guides the development of a missing method and C.43 connects observation to control. In GOALS, ask which premise the new evidence changes. A missed dependency can lower a forecast while the commitment stands. Revise the means or renegotiate the commitment with those relying on it (Reference:2). The worked cases help readers trace that difference. Estimating the effects of adopting OKRs requires evidence of use.
 
 ## GOALS.Source:2 - Contemporary contributions and their limits
 
@@ -1210,7 +1398,7 @@ These sources answer different questions. A current publication can report older
 
 ## GOALS.Source:3 - Interpretation and maintenance
 
-The framework code and document qualifier are GOALS. The nine pattern identifiers name separately selectable methods; their order is a reading arrangement. Reference identifies the whole account, while Readme supplies practical entries. The organizational OKR application projects the common methods into its specified use and adds the corresponding arrangements; the human and AI applications retain their distinct conditions.
+The framework code and document qualifier are GOALS. The ten pattern identifiers name separately selectable methods; their order is a reading arrangement. Reference identifies the whole account, while Readme supplies practical entries. The organizational OKR application projects the common methods into its specified use and adds the corresponding arrangements; the human and AI applications retain their distinct conditions.
 
 Keep each method's result, protected conditions and direct supplier connections when adapting the text. A change in source evidence can alter a particular recommendation without invalidating the whole repertoire. A changed supplier method, runtime, population, permission, data use or commitment reopens the applications that rely on it. Return to the affected contribution and retain adequate unchanged results.
 

@@ -2,7 +2,7 @@
 
 **DocID:** `IS` within **FPF Library**.
 
-Edition: [Implementation Facilitation, 22 November 2026](#edition-and-use).
+Edition: [Implementation Facilitation, 24 December 2026](#edition-and-use).
 
 # Table of Contents
 
@@ -128,13 +128,15 @@ A plan, delivered workshop, configured tool, attempted use and successful receiv
 
 Start with who must use the help, what they must accomplish and when. For one handover, evidence of receipt by the intended recipient may settle a delivery question. To establish use, examine what the recipient did with the result. For a recurring service, establish which requests it must handle, when their results are due and which resources or decisions connect them. Requests can coincide, or an earlier use can leave too little time or capacity for a later one. A single piece of advice may serve all recipients. Each may also need a separate examination. Find out which the order promises, when each result must be available and whether the performers responsible for each necessary contribution can act in time.
 
-Follow the work far enough to distinguish outcomes that would change the decision. When two confirmations are required, establish which contributions must be independent. Two reviewers can make separate judgements on one recorded comparison. If the order calls for independent measurements, trace both reports to their measurements and to any shared source of error. If the order concerns one authorized handover and its receipt is established, that question can stop there. For capability, examine the holder's own contribution under the agreed help. If the manager asks how many offices or people used a method, establish what counts as use and count distinct qualifying users in the relevant period. A complete use record that distinguishes them can supply the count. For a share of eligible offices, use or bound the number of eligible offices that used the method and the total eligible in that period. For a threshold, any justified bound on their ratio that decides it can suffice. For a one-by-one follow-up, establish the identities that the follow-up needs. One office can issue many reports. An office that received the instructions may have had no occasion to use them.
+Follow the work far enough to distinguish outcomes that would change the decision. When two confirmations are required, establish which contributions must be independent. Two reviewers can make separate judgements on one recorded comparison. If the order calls for independent measurements, trace both reports to their measurements and to any shared source of error. If the order concerns one authorized handover and its receipt is established, that question can stop there. For capability, examine the holder's own contribution under the agreed help. If the manager asks how many offices or people used a method, establish what counts as use and count distinct qualifying users in the relevant period. A complete use record that distinguishes them can supply the count. For a share of eligible offices, use or bound the number of eligible offices that used the method and the total eligible in that period. The share needs a positive denominator. If nobody qualifies it is undefined. A justified bound on the share can settle a threshold. For a one-by-one follow-up, establish the identities that the follow-up needs. One office can issue many reports. An office that received the instructions may have had no occasion to use them.
 
 Keep track of who could have appeared in each report. A rise in the share of offices using a method can come from newcomers, a change in who reported, or a change of practice within offices that stayed. Suppose the same four offices were eligible in both periods and had comparable work. Complete counts of two user offices earlier and three now establish that at least one of the earlier nonusers used the method in the later period. At most two made this change, since only two were earlier nonusers. They could have used it before both periods. If one office has been replaced, a newcomer can account for the entire gain. A decision that requires three current user offices can still be made. For a threshold, use the lowest or highest number consistent with the records if it settles the decision. A missing return can leave use and nonuse possible. An empty log establishes zero uses when any use would have produced an entry available by the decision date. An estimate from a sample or an incomplete log needs grounds for how the jobs were selected or how reliably use was detected.
 
 The period matters as much as the unit. Two dated jobs can show that a team used the method again. To establish use on every qualifying job, look for evidence covering those jobs, including what the records would show if the team skipped one. During a period with no qualifying jobs, a question about readiness can turn on who was available to do the work with the agreed support. C.36:4 explains how to qualify claims about the groups that carry a practice.
 
 Trace a source when the decision depends on where the practice came from. A dated handover can establish receipt. To establish that another office used the transferred method, identify the operation it took from the source and used in its own work. To judge usefulness, follow the result to the recipient's decision and deadline. One report can arrive in time for one shift and too late for the next decision of another. OCE.13 and CB.10 help establish the benefits and burdens for those affected from adequate existing records or accounts. If asked whether the change improved the service, consider what comparable work would otherwise have delivered. A change of recipients, jobs or recording practice can alter the figures. Use C.28 when the decision depends on distinguishing these explanations.
+
+If the first offer changes who can recognise a need or appear in the records, [compare the same work from before that change](https://fpf.tools/C.46:4.3). An apparent improvement among those who report can accompany a loss among those no longer heard from. [Could their results change the decision?](https://fpf.tools/C.46:4.4)
 
 Use C.11.DUA to judge whether the value of an attainable answer warrants the work, delay and interruption of obtaining it. An existing bounded answer can suffice when the competing explanations leave its conclusion and grounds intact. Mandatory protections stay in force unless an effective authorized change applies.
 
@@ -183,6 +185,7 @@ When a basis changes, use the table to find which contribution may need reconsid
 | A change to a provider, tool, source, permission, workload or recipient condition affects provision. | IS.3 provision and adaptation; A.15.8.MS, HCD or OCE where the needed contribution belongs. |
 | Later work contradicts a target, strategy, fit or causal claim. | A.3.1.MI's exact maintained claim and the professional return that can revise it. |
 | Continued use depends on help that is ending or on a new receiving setting. | The IS.5 continuation, transfer or extension. |
+| Influence, joint work or the ability to guide later changes is in doubt. | IS.6 for whose account informs the decision, IS.7 for how participants and setting interact, IS.8 for what the recipient can do with the remaining support. |
 | Better implementation-support knowledge changes the explanation or useful operation. | The affected helping Method and its examples, source bounds and related returns. |
 | A relied-on FPF or DPF meaning changes. | The affected dependency and the IS instructions that consume it, before relying on unchanged wording. |
 
@@ -282,6 +285,8 @@ A practical way to expose ambiguity is to ask: “If this attempt reveals that t
 
 Agree what information the helper receives, how it will be used and who will receive the result. Where support and evaluation coincide, explain that relationship before inviting candour. A useful arrangement may separate confidential problem-solving from a formal assessment, share only agreed task evidence, or use another qualified performer. Explain what can remain confidential and what the applicable rules require you to disclose.
 
+**Can you use the same evidence for a new decision?** Try to answer the new question from what actually happened, including who chose the work, who could see the relevant facts and what the helper had already supplied. Where a different allocation of work would give the same record, look for evidence from the point where the actions would have differed. Check whether that evidence is available for this use and who can make the new decision. If that person could authorize a new attempt, what choice would the participant still have to make in it?
+
 For voluntary participation, establish consent from the participant’s applicable agreement. Membership and the sponsor’s enthusiasm do not establish it. For an employee or contracted provider, distinguish an existing obligation from optional participation. Use the governing rule to settle a question of rights, or obtain the missing decision from its holder.
 
 #### IS.1:4.4 - Agree a support undertaking that fits the receiving work
@@ -289,6 +294,8 @@ For voluntary participation, establish consent from the participant’s applicab
 Choose a result that meets the undertaking the parties can agree to. If they agree to start with part of the work, establish what it supplies and who remains responsible for the rest. For a failed source lookup, this might mean establishing where it failed, agreeing on a permitted repair and making the repaired route available to the reviewer on the next case. A meeting is useful where it supplies the needed contribution.
 
 Establish which inputs and contributions a feasible undertaking needs. Look for a smaller arrangement when it would help the recipient make a choice or meet a constraint. Check that they can be supplied together at the relevant time. If they cannot, compare changing the first result, rescheduling, obtaining another supplier, using a qualified incumbent or stopping.
+
+**Try the agreement with the helper doing the job perfectly.** What would the recipient still have to do, and what would they still have a chance to do? Reconsider the allocation if the helper would remove the very opportunity someone undertook to provide. When delivery and an attempt are both promised, find out how long the recipient can try while a qualified person can still finish in time. OCE.18:4.2 shows how to work out the timing. Obtain agreement to any change in who may act, the time reserved or the result promised. A feasible arrangement becomes an undertaking through the parties’ actual terms or decisions.
 
 Agree the reach of the undertaking. When a first attempt is useful, agree what it can settle and what commitments extend beyond it. A short engagement can end with a repaired condition. An inquiry can return a qualified question or an established finding, with a decision available when needed. A larger implementation promise needs a workable support strategy and provision. Use IS.3 where either remains open.
 
@@ -312,9 +319,11 @@ The parties rewrite the request:
 
 > For the next two eligible packages, make the current source available, make the challenge recipient and response clear, and observe whether the analysts can complete the check under those conditions. The support practitioner arranges and examines this attempt. The source owner repairs access. The manager authorizes the protected review interval. The technical lead retains the source-validity judgement and release authority.
 
-If the attempt identifies a missing recognition or comparison operation that the analyst needs to learn, the practitioner gives that later-work requirement to a qualified learning provider. For these two packages, examine whether the analysts have access and time for the check, whether a challenge reaches the technical lead, and how the lead responds.
+If the attempt identifies a missing recognition or comparison operation that the analyst needs to learn, tell a qualified learning provider what the analyst will need to recognize or compare in later work. For these two packages, examine whether the analysts have access and time for the check, whether a challenge reaches the technical lead, and how the lead responds.
 
 The manager also asks for individual rankings from these observations. The helper explains what the two-package attempt can establish about support conditions. Comparing analysts would require a suitable assessment and legitimate use of the information. The manager can obtain those or retain the original purpose.
+
+Suppose the manager now wants to assign one analyst to find outdated sources without the lead pointing them out. The two new packages both cite current editions. Who discovered a problem and when? If the lead supplied both replacements before the analysts saw the packages, the final citations tell us little about who would have noticed an outdated source. An analyst who checked whether the replacements support the claims may have made a different, valuable judgement. Look for evidence that the analyst spotted the problem before anyone singled out the reference. If necessary, use a fresh package with an outdated source and the usual means of checking it. Let the analyst decide which references to question. Establish who may use the observations and who may assign the work. A finding that access was restored can stand even when independent recognition is still in doubt.
 
 #### IS.1:5.2 - Make a review practice workable without acquiring the specialty
 
@@ -398,7 +407,7 @@ For a question about one episode, ask what result was needed, what was available
 
 Investigate the implementation difficulty and any response the task requires. Use a qualified current finding directly when it settles the question. An interview, observation or small comparison can resolve a remaining uncertainty. The result may explain the episode, supply useful help, specify an obtainable contribution or identify a limit.
 
-When the commission is to restore the work, use an adequate known response directly. If the recipient also asks why the difficulty arose, establish the cause or say which explanations remain possible after the repair. When an unexpected result after an intervention needs explanation before adaptation, A.3.1.MI:4.5 supplies that developed comparison. When the question is already a human capability diagnosis or an organizational participation difficulty, use HCD.3 or OCE.10, or apply a sufficient diagnosis already available from that practice.
+When the commission is to restore the work, use an adequate known response directly. If the cause also matters, secure perishable evidence before the repair where immediate protection allows. Establish the cause or identify the live explanations. When an unexpected result after an intervention needs explanation before adaptation, A.3.1.MI:4.5 supplies that developed comparison. When the question is already a human capability diagnosis or an organizational participation difficulty, use HCD.3 or OCE.10, or apply a sufficient diagnosis already available from that practice.
 
 ### IS.2:2 - Problem
 
@@ -454,7 +463,7 @@ Silence or non-use can have several explanations. When the question concerns a p
 
 #### IS.2:4.3 - Decide whether another observation is worth obtaining
 
-First establish what the existing evidence supports. If all live explanations warrant restoring the same unavailable input, that response can proceed with its cause open. If the question asks which explanation accounts for past work, or if training and a change in sanctions are competing responses, a discriminating observation may matter.
+First establish what the evidence supports. Where diagnosis matters, preserve evidence that repair would destroy, as far as urgent protection permits. If restoration is within your task and authority and all live explanations warrant restoring the same input, you can proceed with the cause open. To establish what happened, or to choose between training and a change in sanctions, a discriminating observation may matter.
 
 Before commissioning an inquiry, identify an attainable answer and how it could affect the finding, its grounds or the next action. Establish the necessary work, access, provider and timing. With C.11.DUA, compare the full burden with using the current evidence, a reversible start, narrowing the promise or stopping.
 
@@ -535,7 +544,7 @@ A successful contrast can also mislead when it changes several conditions. Keep 
 ### IS.2:7 - Conformance Checklist
 
 - The difficulty is located in the performance, arrangement or range of receiving work the question concerns.
-- Live explanations differ in the action or warranted conclusion they imply.
+- Where the choice or finding still depends on the cause, identify which explanations would change it.
 - Does the finding settle the question the recipient asked? One response may work under several explanations. It can complete a commission to restore service while the cause still requires investigation.
 - A selected inquiry can answer a consequential question about the finding, its grounds or a decision, and warrants its burden.
 - The finding answers the receiving question within its evidence. When a further contribution or action is needed, its scope and availability are clear.
@@ -629,6 +638,8 @@ Establish whether the next use requires a change. If a reference has moved, rest
 
 Specify the receiving result and horizon for the comparison. A completed task and a promise of later mastery can have different value to the recipient. Compare them against the declared requirements and preferences, and use the appropriate decision authority if a trade-off must be settled.
 
+**What could a recipient do without the rest of our help?** Include anything they can already use, even if the first meeting supplied it. When deciding whether to keep that meeting, [reconstruct the alternatives before it](https://fpf.tools/C.46:4.2). Can a person who never attends discover the need and get a suitable contribution in time?
+
 #### IS.3:4.2 - Generate alternatives by changing the obtaining way
 
 Establish the baseline from what the current arrangement can provide, what it leaves unmet and the work it requires. If another way is needed, vary how the contribution would be obtained. Possibilities include the following.
@@ -676,7 +687,7 @@ Use a local variation within the target’s qualified range. A simplified displa
 
 #### IS.3:4.5 - Make performance and support jointly obtainable
 
-For the option or options under consideration, identify who would perform each decisive operation and what it requires at that moment. Check actual capability, usable means, access, timing and permission.
+For the option or options under consideration, identify who would perform each decisive operation and what it requires at that moment. Check actual capability, usable means, access, timing and permission. Before any early commitment, check that the decision maker can choose with the information available then.
 
 Use C.32.MWA.PP to compare materially different arrangements for performance and provision. Examples include shared specialist service and provision within each branch, or expert execution and supported local performance. Consider where the work falls, simultaneous demands and dependencies. Use an applicable existing comparison or selected configuration. A proposal that depends on new relations still needs those relations to become effective. Use C.32.MWA, A.15.8.MS or OCE where the question concerns interacting structures, method-use support or organizational change. Continue with the helping operations and a receiving instruction where either is missing.
 
@@ -760,7 +771,7 @@ The arithmetic case favors a small initial slice because that is the stated rece
 - An adequate existing service or strategy can supply the requested result.
 - Target changes and changes to its introduction or support are distinguishable.
 - Local instructions preserve the decisive operation and its input and receiving conditions.
-- A feasible arrangement connects the necessary performers, means, access and authority at the times their contributions are needed, or identifies the shortfall. For a recurring commitment it also accounts for the choices each party may make and the information available when they must act.
+- Have you established who can act with the means, access, authority and information available at each choice? Distinguish a demonstrated shortfall from an unresolved question of feasibility.
 - A comparison includes the additional work of each alternative and distinguishes the results each promises.
 - If a start is promised, it has a defined scope, effective protection and suitable observations. Report a start as completed when the work has begun.
 - Where an unavailable Method or provider leaves a required contribution missing, its effect on the result is explicit.
@@ -865,7 +876,7 @@ Use a sufficient current arrangement directly. Where provision remains open, ass
 | Continuation | What must be obtained | What would make the choice inappropriate |
 | --- | --- | --- |
 | Retain the present help | A dependable contribution under ordinary demand and agreed terms. | The provider cannot continue, the contribution no longer matters, or its burden exceeds its benefit. |
-| Reduce or make help conditional | Recipients can handle the ordinary cases, recognize the named exception and reach support when it occurs. | Apparent independence still relies on unobserved rescue or exceptions cannot be recognized. |
+| Reduce help or reserve it for exceptions | Remaining support suffices for routine work. The recipient or service can detect exceptions and secure help in time. | Unrecorded rescue still carries the work or exceptions can pass unnoticed. |
 | Transfer provision | Another provider can obtain the required inputs, perform the operation and supply its result in a form the continuing work can use. | Only files or a role title have moved. |
 | Develop recipient capability | Development or provision appropriate to the holder, with evidence of performing the required operation under the intended conditions. | Acquisition by this holder is not wanted, or the necessary development, provision or time cannot be supplied. |
 | Replace the obtaining way | A different qualified source, tool, service or Method can supply the result. | Its limits or access exclude the actual cases. |
@@ -936,7 +947,7 @@ Harbor Design has introduced source-revision comparison. Four analysts already p
 
 The first proposal is to close support after a final webinar. Following actual use changes the decision: analysts do not know how to resolve an inaccessible superseded source, and the specialist has answered three such questions privately. The ordinary practice therefore depends on source recovery as well as comparison capability. The facilitator asks, “Which source edition did the analyst need, and who could obtain it?” For the handover, that edition is a required input to the analyst’s comparison. A correct comparison after the specialist supplies it can establish comparison skill under that support. To retire the specialist’s role, the team still needs a way to obtain the input on a later job.
 
-The source owner can maintain access. A specialist is available for unusual source interpretation on named days. The technical lead agrees to hold affected release recommendations until a qualified response arrives. Urgent work needs a separately qualified route. The plan assigns particular contributions now supplied by the outgoing specialist. The permitted hold lets the lead make a timely decision on an ordinary case before the specialist replies. For an urgent promise, inspect when the specialist and the lead would need to act, including any allowed coincidence of urgent requests. Separate reviews compete for time. A reusable interpretation can cover several cases if each case meets its conditions and the teams can use it by their deadlines.
+The source owner can maintain access. A specialist is available for unusual source interpretation on named days. The technical lead agrees to hold affected release recommendations until a qualified response arrives. Urgent work needs a separately qualified route. The plan assigns particular contributions now supplied by the outgoing specialist. The lead can decide to defer. The recommendation requiring specialist interpretation waits for the reply. For an urgent promise, inspect when the specialist and the lead would need to act, including any allowed coincidence of urgent requests. Separate reviews compete for time. A reusable interpretation can cover several cases if each case meets its conditions and the teams can use it by their deadlines.
 
 A representative transfer case includes an unavailable edition. The analyst returns the missing input, the source owner supplies the recoverable edition, the subject specialist interprets the consequential ambiguity, and the technical lead uses that result. This establishes receipt and use for that case. A failure rate or qualification across other technical subjects needs additional evidence.
 
@@ -1062,7 +1073,7 @@ When the response is open, assess what the current practice supplies. If change 
 
 #### IS.6:4.4 - Obtain the decision and the receiving connection
 
-If a decision or new contribution is needed, give the responsible party the proposed response, the affected parties’ account, unresolved disagreement, material conditions and likely consequences. Decide within your own authority where applicable. Use [OCE.6](https://github.com/ailev/FPF/blob/main/DPFs/Management%20DPF%20Suite/ORGANIZATION-CHANGE-ENGINEERING-PRINCIPLES-FRAMEWORK.md#oce6---establish-holder-assignments-and-enabling-relations-for-organization-change) to establish needed organizational assignments or enabling relations. Identify which undertakings are already in force. A new promise from an external partner needs its acceptance.
+If a decision or new contribution is needed, give the responsible party the proposed response, grounds, unresolved disagreement and consequences within the agreed access terms. If these preclude sharing the account, seek an authorised way to convey its bearing on the decision. Decide within your own authority where applicable. Use [OCE.6](https://github.com/ailev/FPF/blob/main/DPFs/Management%20DPF%20Suite/ORGANIZATION-CHANGE-ENGINEERING-PRINCIPLES-FRAMEWORK.md#oce6---establish-holder-assignments-and-enabling-relations-for-organization-change) to establish needed organizational assignments or enabling relations. Identify which undertakings are already in force. A new promise from an external partner needs its acceptance.
 
 Use sufficient existing evidence to judge whether the revised request can be received and acted on. If a remaining uncertainty matters and another test is justified, examine the relevant part at a suitable scale. In a referral, the referrer might supply the changed request, the agency show what it can do with it, or the recipient identify a remaining obstacle. Use an appropriate alternative source or report the limit where a trial is unavailable. Return the supported finding, obtainable response, warranted refusal or unresolved dependency.
 
@@ -1080,7 +1091,7 @@ In a constructed community-service example, staff report that 30 referrals were 
 
 The broker and the two agencies use CB.15 to follow a de-identified referral together. The receiving agency distinguishes a necessary input from information that can be obtained at the first contact. The responsible owners compare a revised request, a later appointment window and the reminder-only incumbent. A reminder that identifies missing information could help staff complete a request. Even a complete request leaves the problem for people who cannot attend the only appointment window. One agency accepts a bounded change to its intake. The other supplies the revised request and an escalation contact under its own authority.
 
-Issuing 30 referrals establishes the number issued. The agreed intake change supports receipt of qualifying requests under the new conditions. Whether people obtained an appointment in time depends on staffing, hours and subsequent use. An account from one authorized representative can settle the group's decision within that mandate. To attribute a preference or an outcome to individual recipients, obtain evidence about those recipients. The tested referral can establish what happened to its recipient. Reopen the staffing decision if the later window that people need cannot be provided.
+The reported count concerns referrals issued. Following one request through both agencies reveals what each requires. A complete request can reach the agency while the applicant still cannot attend. Check hours and staffing and, with permission, find out whether the person obtained the service in time. Reopen the staffing decision if the later window people need cannot be provided. A representative can settle a group decision within their mandate. For individual preferences and outcomes, obtain evidence about those individuals.
 
 #### IS.6:5.2 - A community without managerial authority
 
@@ -1139,7 +1150,7 @@ A supported explanation of one consequential interaction can answer the question
 
 ### IS.7:2 - Problem
 
-A list of barriers identifies neither the response nor its owner. Training staff cannot supply absent equipment; changing equipment cannot answer a justified objection to the practice; local enthusiasm cannot alter an external funding rule. Conversely, replacing the whole intervention because one contribution was not delivered can discard a useful practice. Trace the interaction that matters to the task. Where a response is needed, choose a suitable action and use evidence from its implementation to judge what changed.
+A list of barriers identifies neither the response nor its owner. Training cannot supply absent equipment. Replacing it can meet an objection to the equipment while leaving a dispute over the purpose of the practice unresolved. Conversely, replacing the whole intervention because one contribution was not delivered can discard a useful practice. Trace the interaction that matters to the task. Where a response is needed, choose a suitable action and use evidence from its implementation to judge what changed.
 
 ### IS.7:3 - Forces
 
@@ -1155,15 +1166,15 @@ A list of barriers identifies neither the response nor its owner. Training staff
 
 #### IS.7:4.1 - Recover the practice and the work in which it must be useful
 
-Use the undertaking from IS.1 and a sufficient IS.2 diagnosis when available. Identify the intended benefit and the target operations that could produce it across the receiving work. Which part of the practice, which participants and which decisions about provision can make a difference to that benefit? Follow each as far as the question requires. Recover the technical grounds, required function, permitted variation and conditions needing renewed judgement from appropriate sources. Seek a practitioner’s judgement or recipient’s account when the needed knowledge or experience lies with them.
+Start with the undertaking (IS.1) and any sufficient diagnosis (IS.2). Which operation could make the intended difference in receiving work? Who uses it and who provides the conditions? Recover its technical grounds, required function, permitted variation and reasons to reconsider.
 
-Research supports claims under the conditions studied. Professional observations can identify an operation or failure absent from those studies. Affected people can identify experienced benefit, burden or exclusion omitted from a service indicator. Connect each source to the claim it supports. Where a consequential difference remains unresolved, use subject expertise or an attainable inquiry when warranted. Technical validity and reported experience require evidence appropriate to each.
+Use research within the conditions studied. A practitioner may reveal a missed operation or failure. Those affected may identify benefit, burden or exclusion absent from an indicator. Which claim can each source support? Use subject expertise or attainable inquiry when resolving a difference matters. Establish technical validity and experienced effects on their own grounds.
 
 #### IS.7:4.2 - Explain the interaction that affects the result
 
-Identify the interaction on which the finding depends. For one performance, trace how the operation obtained its inputs and how its result was used. For a service across settings, consider two arrangements that yield the same result in one setting. A different authority for exceptions, a dependency between performances or different access for other participants can change the answer for the service. Retain distinctions that affect that answer or its explanation. Connect an external rule to the operations it actually governs and the participants whose work it changes.
+Follow one operation from its inputs to its use. Could two arrangements that work here differ elsewhere? Trace who can decide an exception, who depends on an earlier performance and who has access. Connect an external rule to those whose work it governs.
 
-Use [FPF C.40.JD](https://github.com/ailev/FPF/blob/main/FPF-Spec.md#c40jd---develop-a-way-its-holder-and-its-provision-together) when the way of working, its holder and its provision may need to change together. Relate the intervention’s warranted function, the recipient experience and the service conditions. An absence of use might reflect an unavailable occasion, burdensome work, a justified rejection or missing help. Distinguish plausible competing explanations where the finding or response depends on them. A.3.1.MI:4.5 can help compare delivery, mechanism and context and identify evidence that would distinguish the explanations.
+Use [FPF C.40.JD](https://github.com/ailev/FPF/blob/main/FPF-Spec.md#c40jd---develop-a-way-its-holder-and-its-provision-together) when the way of working, its holder and its provision may need to change together. Does low use reflect too few occasions, burden, reasoned rejection or missing help? Compare the intended effect, actual delivery, recipients’ experience and local conditions. Seek evidence where competing explanations would change the finding or the response (A.3.1.MI:4.5).
 
 #### IS.7:4.3 - Select what to change and who can change it
 
@@ -1181,17 +1192,21 @@ The table helps choose a response once the relevant dependency has been establis
 
 #### IS.7:4.4 - Fit the facilitation to the work and the people
 
-Assess the facilitating contribution and the conditions under which its performer can supply it. An internal facilitator may know the work and be available in time. An external facilitator may bring needed expertise or an independent position. A paired arrangement requires a usable division of work, permission and time. Use an existing competent service where its terms fit.
+Use an available competent service when it fits. A local facilitator may know the work and be available in time. An outsider may bring expertise or independence. To pair them, settle authority, timing and division of work.
 
 Use [FPF C.32.MWA.PP](https://github.com/ailev/FPF/blob/main/FPF-Spec.md#c32mwapp---construct-and-compare-method-performance-and-provision-arrangements) to compare complete arrangements when their differences matter. Include access, credibility, expertise, discretion, response time and scarce capacity. Use [FPF A.15.8.MS](https://github.com/ailev/FPF/blob/main/FPF-Spec.md#a158ms---configure-methodological-support-for-work) for needed explanations, tools and other method-use support. If a judgement exceeds a facilitator’s competence, use available qualified expertise or state the limit. Establish what the facilitator may decide and where an unresolved question can go.
 
-Choose how to provide the result in light of the undertaking, risks and any wanted capability. A provider can perform the entire contribution, work alongside a learner, demonstrate an action or observe the learner’s attempt and give feedback. A qualified AI system can itself carry out an assigned comparison or explanation within its access and authority. Preserve confidentiality, applicable consent and affected participants’ ability to correct a claim attributed to them. Evidence from human facilitation requires grounds for transfer to an autonomous AI service.
+**Who will select the occasions for help?** A facilitator who notices an exception can supply the result, work with a participant, demonstrate or give feedback. A team may learn to handle every exception the facilitator brings and miss the next one. If [choosing when to intervene](https://fpf.tools/Library.Reference:9.3.2.2) will belong to the team, find out which signals it will have and let it make that choice. Where the service will continue to flag exceptions, secure that contribution.
+
+Before restricting facilitation to requests, find out how a participant could recognise the occasion to ask. If the first contact gives them that ability, [decide what to keep before the choice](https://fpf.tools/C.46:4.5). A useful first contact can reduce subsequent requests.
+
+Match the arrangement to risk and purpose. A qualified AI can compare or explain within its access and authority. Establish grounds before transferring evidence from human facilitation to an autonomous service. Preserve confidentiality, consent and participants’ ability to correct claims attributed to them.
 
 #### IS.7:4.5 - Prepare and perform a bounded change
 
-For a selected change, establish that the inputs, instructions, permissions, timing, equipment and receiving responses can be supplied. Use adequate existing arrangements. Work through an unresolved handoff with the necessary participants when that would make the connection workable. Use [OCE.6](https://github.com/ailev/FPF/blob/main/DPFs/Management%20DPF%20Suite/ORGANIZATION-CHANGE-ENGINEERING-PRINCIPLES-FRAMEWORK.md#oce6---establish-holder-assignments-and-enabling-relations-for-organization-change) for changed organizational relations and [OCE.11](https://github.com/ailev/FPF/blob/main/DPFs/Management%20DPF%20Suite/ORGANIZATION-CHANGE-ENGINEERING-PRINCIPLES-FRAMEWORK.md#oce11---coordinate-organization-change-work-with-continuing-service) to reconcile the attempt with continuing service. Obtain any missing outside commitment from its holder. If a required condition cannot be supplied, assess a smaller legitimate attempt, another arrangement or a stop as the task requires.
+Check inputs, instructions, permissions, timing, equipment and receiving responses. Keep what works. Resolve an uncertain handover with the participants. Use [OCE.6](https://github.com/ailev/FPF/blob/main/DPFs/Management%20DPF%20Suite/ORGANIZATION-CHANGE-ENGINEERING-PRINCIPLES-FRAMEWORK.md#oce6---establish-holder-assignments-and-enabling-relations-for-organization-change) for changed organizational relations and [OCE.11](https://github.com/ailev/FPF/blob/main/DPFs/Management%20DPF%20Suite/ORGANIZATION-CHANGE-ENGINEERING-PRINCIPLES-FRAMEWORK.md#oce11---coordinate-organization-change-work-with-continuing-service) to reconcile the attempt with continuing service. Obtain any required outside commitment from its holder before relying on it. If a condition fails, consider a smaller legitimate attempt, a different arrangement or stopping.
 
-Use A.3.1.MI for a bounded introduction or for evidence about an earlier one. Keep the target baseline, support provided and evidence of use distinct. An observed outcome has its own grounds. To attribute it to the target, the facilitation or their combination, establish the relevant causal relation. Use a suitable research method when the stronger inference requires it.
+Use A.3.1.MI to introduce a practice or examine an earlier introduction. Separate the baseline, help supplied, evidence of use and outcome. Credit the practice, help or combination only to the extent the causal evidence warrants. Use an appropriate research method if stronger attribution matters.
 
 #### IS.7:4.6 - Adapt the exact contribution and return the next question
 
@@ -1207,7 +1222,7 @@ A constructed service team is introducing a handover practice. The subject speci
 
 An internal facilitator can arrange a local rehearsal but cannot alter the cross-team schedule. The responsible manager receives an OCE.11 coexistence proposal and the data owner receives the access question. Removing the required comparison would change the target practice, so the facilitator does not quietly delete it. While a required authority has not answered, a protected rehearsal with available material can test the explanation. To report a change in ordinary service, establish what occurred under its actual permissions and schedule.
 
-After the enabling conditions are supplied, use A.3.1.MI to establish whether the conversation takes place, whether the information is used and what happens in the receiving work. If the process now occurs but creates an unexpected burden, that result reopens the target or local arrangement. A subsequent improvement in service does not by itself isolate the facilitator's causal contribution.
+Once conditions allow it, did the conversation take place? Did the incoming team use the information? With what result and burden (A.3.1.MI)? Suppose the facilitator always points to the entry that needs checking. Can the team now find it among the records? Where overlooking one would be harmful, let them choose during a protected rehearsal with ordinary aids. Retain the safety check in service. Revisit the practice or provision if it creates a new burden. Improved service alone cannot isolate the facilitator’s effect.
 
 #### IS.7:5.2 - Choosing a shared or a local facilitator
 
@@ -1284,7 +1299,7 @@ A team can complete a change with an expert who recognizes the difficulty, asks 
 
 #### IS.8:4.1 - Specify the subsequent facilitation work and its holder
 
-Identify the later work, its holder and the support that will remain available. A person might recognize and refer a problem. A team might divide the entire facilitation job, or an organization might keep a combination of specialists available. For a performance assessment, select evidence in which the holder makes the decisions the claim entrusts to them. If the team is to design support for later changes, give it the recipients’ needs and the available evidence while its choice of approach is still open. Establish what the team must decide together and which choices it can divide. Earlier work may already show this.
+Identify the later work, its holder and the support that will remain available. A person might recognize and refer a problem. A team might divide the entire facilitation job, or an organization might keep a combination of specialists available. For a performance assessment, select evidence in which the holder makes the decisions the claim entrusts to them. If the team is to design support for later changes, give it the recipients’ needs and the available evidence while its choice of approach is still open. To assess diagnosis of those needs, supply evidence from the recipients’ work and leave the diagnosis to the team. Establish what the team must decide together and which choices it can divide. Earlier work may already show this.
 
 Use [HCD.1](https://github.com/ailev/FPF/blob/main/DPFs/Human%20Capability%20Engineering%20DPF%20Suite/HUMAN-CAPABILITY-DEVELOPMENT-PRINCIPLES-FRAMEWORK.md#hcd1--derive-human-capability-demand-from-representative-later-work) to identify the human capability required and [HCD.3](https://github.com/ailev/FPF/blob/main/DPFs/Human%20Capability%20Engineering%20DPF%20Suite/HUMAN-CAPABILITY-DEVELOPMENT-PRINCIPLES-FRAMEWORK.md#hcd3--diagnose-whether-a-capability-misconception-or-behaviour-limits-work) when the cause of a present difficulty is unclear. Use [OCE.9](https://github.com/ailev/FPF/blob/main/DPFs/Management%20DPF%20Suite/ORGANIZATION-CHANGE-ENGINEERING-PRINCIPLES-FRAMEWORK.md#oce9---realize-a-bounded-organization-capability-increment) for the capability of an organization. Establish how that organization can keep the qualified people and other needed contributions available together. Reuse the capability already established. Specify any specialist judgement, AI assistance or tools included in the claim.
 
@@ -1389,7 +1404,7 @@ At Harbor Design, six analysts prepare technical release recommendations. A spon
 
 The parties agree to cover the next two eligible packages. The source owner will make the editions available and the manager will protect time for review. A consequential difference must reach the technical lead for a response. The helper can arrange and examine the work. The lead judges the technical consequence, and the manager decides about the time.
 
-The contrasting episodes in IS.2:5.1 show an inaccessible source and an adverse response to a justified challenge. Those difficulties need work on access and on the organization’s treatment of challenges. Two analysts also need to learn the comparison operation. Restoring access lets them attempt that operation. Their need for practice has its own evidence.
+The contrasting episodes in IS.2:5.1 show an inaccessible source and an adverse response to a justified challenge. Those difficulties need work on access and on the organization’s treatment of challenges. IS.3 separately assumes two analysts need practice with comparison. Restoring access lets them attempt that operation. The access failure alone cannot establish that need.
 
 ### IS.Application:1.2 - Choose the help and supply its conditions
 
@@ -1421,7 +1436,7 @@ Suppose the temporary specialist is due to leave after further qualified use. Th
 
 The coordinator can arrange the transition and later organize ordinary programmes or service. Identify the work the coordinator actually did, the project or service role in which it was done, and whether the available performers and resources can cover the combination of commitments at the times each falls due.
 
-**Try this with a local commission first.** Take an actual request to decide whether to keep, change or stop the support for a practice. Use the request and the work records available to the decision maker. Send your recommendation to that recipient with the grounds they need to act. Make your first attempt before consulting the worked comparison below. If you are to design the enquiry yourself, start with the recipient's decision while the method of assessment is still open. What differences in how the work was done could change their decision? Use the work itself to choose who or what to follow, how far back to look and which observations would distinguish those alternatives. A division, a job and a dated obligation can have different histories. If every history still possible supports the same action, explain why the recipient can decide now. If the distinction matters and a useful check is available in time, propose it. When reviewing the attempt, credit the choices you made with the help available. If a supplied form already chose the unit, interval and evidence, its correct use can finish that order. For a separate assignment to design an enquiry, use a commission that leaves those choices to you.
+**Try this with a local commission first.** Take an actual request to decide whether to keep, change or stop the support for a practice. Use the request and the work records available to the decision maker. Prepare a recommendation with the grounds the recipient needs. Send it when the actual commission calls for that. Make your first attempt before consulting the worked comparison below. If you are to design the enquiry yourself, start with the recipient's decision while the method of assessment is still open. What differences in how the work was done could change their decision? Use the work itself to choose who or what to follow, how far back to look and which observations would distinguish those alternatives. A division, a job and a dated obligation can have different histories. If every history still possible supports the same action, explain why the recipient can decide now. If the distinction matters and a useful check is available in time, propose it. When reviewing the attempt, credit the choices you made with the help available. If a supplied form already chose the unit, interval and evidence, its correct use can finish that order. For a separate assignment to design an enquiry, use a commission that leaves those choices to you.
 
 **A comparison to use after the attempt.** Six design offices were eligible in October and November. Each had release work on which to compare the old and new editions. In October, North documented a comparison in one release. East, South and West confirmed that they had made none. Hill and Port sent no return. In November, Hill and Port each documented a comparison. East, South and West again confirmed none. North sent no return. Each submitted return covers that office's work for the month. The director can retain the support desk if at least two offices used the comparison in November. She has also been asked whether any office began because another showed it how. Hill used Port's form. Its analyst's signed work notes show that the comparison rule came from Hill's earlier instruction. One recipient used Hill's alert at 16:00 for a decision due at 17:00. A second recipient had commissioned the same alert for a decision that closed at 15:00. This recipient first received it at 16:00.
 
@@ -1455,7 +1470,7 @@ Use the [supplier-availability account](#isreference11---supplier-availability-a
 
 ## IS.Edition:1 - Edition and citation
 
-**Implementation Facilitation — edition of 22 November 2026.** Framework reference code: `IS`. This revision builds on the edition of 21 November 2026.
+**Implementation Facilitation — edition of 24 December 2026.** Framework reference code: `IS`. This revision builds on the edition of 22 November 2026.
 
 This edition includes seven Methods, a Readme, an Architectural Reference, the Harbor Design application and an account of the sources and related frameworks. Use it when helping a recipient establish, restore, adapt or continue a practice under its working conditions. A practitioner introducing a Method independently can use A.3.1.MI. When the undertaking calls for a result supplied by a service, use a qualified service that can deliver it. When it calls for the recipient to learn an operation, establish what the recipient can do under the promised conditions.
 

@@ -6,8 +6,11 @@
 -- The test body follows this file and uses: `world` (what the module asked Hammerspoon to do; its
 -- fields `answer` and `during` script the alert), put(name, content), exists(name), remaining(),
 -- open_list() (the URL event of the bar item), choose(row) (a row picked in the chooser).
--- The alert returns false (Close or Escape, as hs.osascript reports a cancelled button) unless
--- `world.answer` names a button; `world.during()` runs while the alert is open.
+-- `world.front` names the app in front ("terminal" at the start; "hammerspoon" is Hammerspoon
+-- itself, which hs.focus() brings to the front); `world.activations` lists the apps activated.
+-- The alert returns false (Close is the cancel button, so it and Escape both end the script with an
+-- error, as hs.osascript reports it) unless `world.answer` names another button;
+-- `world.during()` runs while the alert is open.
 
 package.path = DATA.root .. "/?.lua"
 package.cpath = ""
@@ -36,8 +39,16 @@ local world = {
 	front_during_alert = nil,
 }
 
+local HAMMERSPOON_APP = "hammerspoon"
+
 local function application(name)
 	return {
+		bundleID = function()
+			if name == HAMMERSPOON_APP then
+				return "org.hammerspoon.Hammerspoon"
+			end
+			return "com.example." .. name
+		end,
 		activate = function()
 			world.activations[#world.activations + 1] = name
 			world.front = name
@@ -111,7 +122,7 @@ hs = {
 		end,
 	},
 	focus = function()
-		world.front = "hammerspoon"
+		world.front = HAMMERSPOON_APP
 	end,
 	osascript = {
 		applescript = function(script)

@@ -787,11 +787,11 @@ class TestUnchanged:
         assert "c.json" not in _as_list(result["calls"])
 
     def test_the_order_of_the_list_shown_is_kept(self, run_lua: RunLua) -> None:
-        shown = [_entry(name, last_seen=1_000) for name in ("c.json", "a.json", "b.json")]
-        files = {name: _file(_doc(last_seen=1_000, count=1)) for name in ("a.json", "b.json")}
-        files["c.json"] = _file(_doc(last_seen=1_000, count=1))
+        names = ["c.json", "a.json", "b.json"]
+        shown = [_entry(name, last_seen=1_000) for name in names]
+        files = {name: _file(_doc(last_seen=1_000, count=1)) for name in names}
 
-        assert self._files_kept(run_lua, shown, files) == ["c.json", "a.json", "b.json"]
+        assert self._files_kept(run_lua, shown, files) == names
 
     @pytest.mark.parametrize("shown", [None, []], ids=["no-list", "empty-list"])
     def test_nothing_shown_deletes_nothing(self, run_lua: RunLua, shown: list[Doc] | None) -> None:

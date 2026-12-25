@@ -69,6 +69,9 @@ def _run(
     *,
     no_frontmost: bool = False,
     button: str | None = None,
+    front_at_open: str | None = None,
+    front_at_choice: str | None = None,
+    front_at_reopen: str | None = None,
 ) -> dict[str, JsonValue]:
     (tmp_path / ".local/state/inbox").mkdir(parents=True)
     data = {
@@ -77,17 +80,33 @@ def _run(
         "docs": DOCS,
         "no_frontmost": no_frontmost,
         "button": button,
+        "front_at_open": front_at_open,
+        "front_at_choice": front_at_choice,
+        "front_at_reopen": front_at_reopen,
     }
     result = run_lua(DRIVER + body, data)
     assert isinstance(result, dict)
     return result
 
 
+HAMMERSPOON_APP: Final = "hammerspoon"
+EXITS: Final = pytest.mark.parametrize(
+    ("button", "opened"),
+    [
+        pytest.param(None, [], id="close-or-escape"),
+        pytest.param("Dismiss", [], id="dismiss"),
+        pytest.param("Open log", [LOG], id="open-log"),
+    ],
+)
+
+
 class TestDetailAlert:
     BODY: Final = """
 put("a.json", "a")
+if DATA.front_at_open then world.front = DATA.front_at_open end
 open_list()
 world.answer = DATA.button
+if DATA.front_at_choice then world.front = DATA.front_at_choice end
 choose({ file = "a.json" })
 print(encode({
   activations = world.activations,
@@ -99,29 +118,53 @@ print(encode({
 }))
 """
 
+    @EXITS
     @pytest.mark.parametrize(
-        ("button", "opened"),
+        "front_at_choice",
         [
-            pytest.param("Close", [], id="close"),
-            pytest.param(None, [], id="escape"),
-            pytest.param("Dismiss", [], id="dismiss"),
-            pytest.param("Open log", [LOG], id="open-log"),
+            pytest.param(None, id="terminal-in-front"),
+            pytest.param(HAMMERSPOON_APP, id="hammerspoon-in-front"),
         ],
     )
-    def test_the_app_that_was_in_front_gets_the_focus_back_after_every_way_out(
-        self, run_lua: RunLua, tmp_path: Path, button: str | None, opened: list[str]
+    def test_the_app_in_front_when_the_list_opened_gets_the_focus_back_after_every_way_out(
+        self,
+        run_lua: RunLua,
+        tmp_path: Path,
+        button: str | None,
+        opened: list[str],
+        front_at_choice: str | None,
     ) -> None:
-        result = _run(run_lua, tmp_path, self.BODY, button=button)
+        result = _run(run_lua, tmp_path, self.BODY, button=button, front_at_choice=front_at_choice)
 
         assert result["alerts_shown"] == 1
-        assert result["front_during_alert"] == "hammerspoon"
+        assert result["front_during_alert"] == HAMMERSPOON_APP
         assert result["activations"] == [PREVIOUS_APP]
         assert result["front"] == PREVIOUS_APP
         assert result["opened"] == opened
 
+    @EXITS
+    def test_with_hammerspoon_in_front_when_the_list_opened_nothing_is_activated(
+        self, run_lua: RunLua, tmp_path: Path, button: str | None, opened: list[str]
+    ) -> None:
+        result = _run(run_lua, tmp_path, self.BODY, button=button, front_at_open=HAMMERSPOON_APP)
+
+        assert result["alerts_shown"] == 1
+        assert result["activations"] == []
+        assert result["opened"] == opened
+
+    @EXITS
+    def test_with_no_app_in_front_when_the_list_opened_nothing_is_activated(
+        self, run_lua: RunLua, tmp_path: Path, button: str | None, opened: list[str]
+    ) -> None:
+        result = _run(run_lua, tmp_path, self.BODY, no_frontmost=True, button=button)
+
+        assert result["alerts_shown"] == 1
+        assert result["activations"] == []
+        assert result["opened"] == opened
+
     @pytest.mark.parametrize(
         ("button", "files"),
-        [("Close", ["a.json"]), (None, ["a.json"]), ("Open log", ["a.json"]), ("Dismiss", [])],
+        [(None, ["a.json"]), ("Open log", ["a.json"]), ("Dismiss", [])],
     )
     def test_only_dismiss_deletes_the_entry(
         self, run_lua: RunLua, tmp_path: Path, button: str | None, files: list[str]
@@ -130,14 +173,37 @@ print(encode({
 
         assert result["files"] == files
 
-    def test_with_no_app_in_front_nothing_is_activated_and_the_entry_still_shows(
+    def test_with_no_app_in_front_a_dismissed_entry_is_still_deleted(
         self, run_lua: RunLua, tmp_path: Path
     ) -> None:
         result = _run(run_lua, tmp_path, self.BODY, no_frontmost=True, button="Dismiss")
 
         assert result["alerts_shown"] == 1
-        assert result["activations"] == []
         assert result["files"] == []
+
+    REOPENED: Final = """
+put("a.json", "a")
+open_list()
+choose(nil)
+if DATA.front_at_reopen then world.front = DATA.front_at_reopen end
+open_list()
+choose({ file = "a.json" })
+print(encode({ activations = world.activations, alerts_shown = #world.scripts }))
+"""
+
+    @pytest.mark.parametrize(
+        ("front_at_reopen", "activations"),
+        [
+            pytest.param("editor", ["editor"], id="another-app"),
+            pytest.param(HAMMERSPOON_APP, [], id="hammerspoon"),
+        ],
+    )
+    def test_the_next_list_returns_to_the_app_in_front_when_it_opened_not_to_the_one_before(
+        self, run_lua: RunLua, tmp_path: Path, front_at_reopen: str, activations: list[str]
+    ) -> None:
+        result = _run(run_lua, tmp_path, self.REOPENED, front_at_reopen=front_at_reopen)
+
+        assert result == {"activations": activations, "alerts_shown": 1}
 
 
 class TestDismiss:

@@ -31,6 +31,12 @@ ALERT: Final = "0xffe46876"
 TRANSPARENT: Final = "0x00000000"
 CPU_ICON: Final = "\uf4bc"
 RAM_ICON: Final = "\uefc5"
+BATTERY_EMPTY: Final = "\uf244"
+BATTERY_QUARTER: Final = "\uf243"
+BATTERY_HALF: Final = "\uf242"
+BATTERY_THREE_QUARTERS: Final = "\uf241"
+BATTERY_FULL: Final = "\uf240"
+BATTERY_CHARGING: Final = "\uf0e7"
 LOAD_COLOURS: Final = [(0, FG), (59, FG), (60, WARN), (84, WARN), (85, ALERT), (100, ALERT)]
 
 type Doc = dict[str, object]
@@ -776,7 +782,9 @@ class TestStatusArgs:
             "--set",
             "battery",
             "drawing=on",
-            "label=BAT 87%+",
+            f"icon={BATTERY_CHARGING}",
+            f"icon.color={FG}",
+            "label=87%",
             f"label.color={FG}",
         ]
 
@@ -889,26 +897,90 @@ class TestStatusArgs:
         assert [hex(ord(char)) for char in ram] == ["0xefc5"]
 
     @pytest.mark.parametrize(
-        ("battery", "label", "colour"),
+        ("battery", "icon", "label", "colour"),
         [
-            pytest.param({"percent": 100, "charging": True}, "BAT 100%+", FG, id="full-charging"),
-            pytest.param({"percent": 87, "charging": False}, "BAT 87%", FG, id="discharging"),
-            pytest.param({"percent": 21, "charging": False}, "BAT 21%", FG, id="just-above-low"),
-            pytest.param({"percent": 20, "charging": False}, "BAT 20%", ALERT, id="low"),
-            pytest.param({"percent": 0, "charging": False}, "BAT 0%", ALERT, id="empty"),
-            pytest.param({"percent": 20, "charging": True}, "BAT 20%+", FG, id="low-but-charging"),
-            pytest.param({"percent": 3, "charging": True}, "BAT 3%+", FG, id="empty-charging"),
-            pytest.param({"percent": 50}, "BAT 50%", FG, id="charging-unknown"),
-            pytest.param({"percent": 87.4, "charging": False}, "BAT 87%", FG, id="rounds-down"),
-            pytest.param({"percent": 87.5, "charging": False}, "BAT 88%", FG, id="rounds-half-up"),
+            pytest.param(
+                {"percent": 100, "charging": True},
+                BATTERY_CHARGING,
+                "100%",
+                FG,
+                id="full-charging",
+            ),
+            pytest.param(
+                {"percent": 87, "charging": False},
+                BATTERY_THREE_QUARTERS,
+                "87%",
+                FG,
+                id="discharging",
+            ),
+            pytest.param(
+                {"percent": 21, "charging": False},
+                BATTERY_QUARTER,
+                "21%",
+                FG,
+                id="just-above-low",
+            ),
+            pytest.param(
+                {"percent": 20, "charging": False}, BATTERY_QUARTER, "20%", ALERT, id="low"
+            ),
+            pytest.param({"percent": 0, "charging": False}, BATTERY_EMPTY, "0%", ALERT, id="empty"),
+            pytest.param(
+                {"percent": 20, "charging": True},
+                BATTERY_CHARGING,
+                "20%",
+                FG,
+                id="low-but-charging",
+            ),
+            pytest.param(
+                {"percent": 3, "charging": True},
+                BATTERY_CHARGING,
+                "3%",
+                FG,
+                id="empty-charging",
+            ),
+            pytest.param({"percent": 50}, BATTERY_HALF, "50%", FG, id="charging-unknown"),
+            pytest.param(
+                {"percent": 87.4, "charging": False},
+                BATTERY_THREE_QUARTERS,
+                "87%",
+                FG,
+                id="rounds-down",
+            ),
+            pytest.param(
+                {"percent": 87.5, "charging": False},
+                BATTERY_FULL,
+                "88%",
+                FG,
+                id="rounds-half-up",
+            ),
+            pytest.param(
+                {"percent": 20.4, "charging": False},
+                BATTERY_QUARTER,
+                "20%",
+                ALERT,
+                id="rounds-down-into-low",
+            ),
+            pytest.param(
+                {"percent": 20.5, "charging": False},
+                BATTERY_QUARTER,
+                "21%",
+                FG,
+                id="rounds-up-out-of-low",
+            ),
         ],
     )
     def test_the_battery_shows_its_level_and_turns_red_when_low_and_not_charging(
-        self, run_lua: RunLua, battery: Doc, label: str, colour: str
+        self, run_lua: RunLua, battery: Doc, icon: str, label: str, colour: str
     ) -> None:
         settings = _settings(_status_args(run_lua, {"battery": battery}))
 
-        assert settings["battery"] == {"drawing": "on", "label": label, "label.color": colour}
+        assert settings["battery"] == {
+            "drawing": "on",
+            "icon": icon,
+            "icon.color": colour,
+            "label": label,
+            "label.color": colour,
+        }
 
     @pytest.mark.parametrize(
         "battery", [None, {}, {"charging": True}], ids=["none", "empty", "no-percent"]
@@ -933,6 +1005,64 @@ class TestStatusArgs:
         assert args.count(f"label={text}") == 2
         assert settings["clock"]["label"] == text
         assert settings["input"]["label"] == text
+
+
+class TestBatteryIcon:
+    @staticmethod
+    def _icon(run_lua: RunLua, percent: int, *, charging: bool) -> str:
+        script = (
+            "local r = dofile(DATA.render)\n"
+            "print(encode(r.battery_icon(DATA.percent, DATA.charging)))"
+        )
+        icon = run_lua(script, {"render": RENDER, "percent": percent, "charging": charging})
+        assert isinstance(icon, str)
+        return icon
+
+    @pytest.mark.parametrize(
+        ("percent", "icon"),
+        [
+            (0, BATTERY_EMPTY),
+            (12, BATTERY_EMPTY),
+            (13, BATTERY_QUARTER),
+            (37, BATTERY_QUARTER),
+            (38, BATTERY_HALF),
+            (62, BATTERY_HALF),
+            (63, BATTERY_THREE_QUARTERS),
+            (87, BATTERY_THREE_QUARTERS),
+            (88, BATTERY_FULL),
+            (100, BATTERY_FULL),
+        ],
+    )
+    def test_the_level_picks_the_glyph_at_every_threshold(
+        self, run_lua: RunLua, percent: int, icon: str
+    ) -> None:
+        assert self._icon(run_lua, percent, charging=False) == icon
+
+    @pytest.mark.parametrize("percent", [0, 13, 38, 63, 88, 100])
+    def test_charging_shows_the_bolt_whatever_the_level(
+        self, run_lua: RunLua, percent: int
+    ) -> None:
+        assert self._icon(run_lua, percent, charging=True) == BATTERY_CHARGING
+
+    @pytest.mark.parametrize(
+        ("percent", "icon"),
+        [
+            (12.4, BATTERY_EMPTY),
+            (12.5, BATTERY_QUARTER),
+            (37.4, BATTERY_QUARTER),
+            (37.5, BATTERY_HALF),
+            (62.4, BATTERY_HALF),
+            (62.5, BATTERY_THREE_QUARTERS),
+        ],
+    )
+    def test_the_status_glyph_follows_the_rounded_level(
+        self, run_lua: RunLua, percent: float, icon: str
+    ) -> None:
+        battery = {"percent": percent, "charging": False}
+
+        settings = _settings(_status_args(run_lua, {"battery": battery}))
+
+        assert settings["battery"]["icon"] == icon
 
 
 class TestEdgeArgs:

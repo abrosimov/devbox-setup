@@ -140,17 +140,53 @@ function M.status_args(s)
 		args[#args + 1] = "battery"
 		args[#args + 1] = "drawing=off"
 	else
+		local percent = math.floor(b.percent + 0.5)
 		local colour = C.fg
-		if not b.charging and b.percent <= 20 then
+		if not b.charging and percent <= 20 then
 			colour = C.alert
 		end
 		args[#args + 1] = "--set"
 		args[#args + 1] = "battery"
 		args[#args + 1] = "drawing=on"
-		args[#args + 1] = string.format("label=BAT %d%%%s", math.floor(b.percent + 0.5), b.charging and "+" or "")
+		args[#args + 1] = "icon=" .. M.battery_icon(percent, b.charging)
+		args[#args + 1] = "icon.color=" .. colour
+		args[#args + 1] = string.format("label=%d%%", percent)
 		args[#args + 1] = "label.color=" .. colour
 	end
 	return args
+end
+
+-- Nerd Font battery glyphs, as UTF-8 bytes for the same reason as CPU_ICON:
+-- nf-fa-battery_empty .. battery_full (U+F244 .. U+F240), and nf-fa-bolt
+-- (U+F0E7) while charging, since the label already gives the level.
+M.BATTERY_ICONS = {
+	empty = "\239\137\132",
+	quarter = "\239\137\131",
+	half = "\239\137\130",
+	three_quarters = "\239\137\129",
+	full = "\239\137\128",
+}
+M.BATTERY_CHARGING_ICON = "\239\131\167"
+
+-- `percent` is the rounded level the label shows.
+function M.battery_icon(percent, charging)
+	if charging then
+		return M.BATTERY_CHARGING_ICON
+	end
+	local I = M.BATTERY_ICONS
+	if percent >= 88 then
+		return I.full
+	end
+	if percent >= 63 then
+		return I.three_quarters
+	end
+	if percent >= 38 then
+		return I.half
+	end
+	if percent >= 13 then
+		return I.quarter
+	end
+	return I.empty
 end
 
 -- nf-fa-upload (U+F093) from the bar's Nerd Font. Written as UTF-8 bytes: a

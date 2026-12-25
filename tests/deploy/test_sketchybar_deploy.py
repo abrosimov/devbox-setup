@@ -56,12 +56,15 @@ PROFILE_NAMES: Final = ("personal", "work")
 INCLUDE_PATH: Final = "darwin/configure_sketchybar.yml"
 WM_INCLUDE_PATH: Final = "darwin/configure_window_manager.yml"
 WORKSPACES: Final = [f"ws.{n}" for n in range(1, 10)]
-SESSION_ITEMS: Final = ["clock", "battery", "input", "inbox"]
+SESSION_ITEMS: Final = ["clock", "input"]
 GAP: Final = "gap.right"
-LOAD_ITEMS: Final = ["ram", "cpu", "edge"]
-RIGHT_ITEMS: Final = [*SESSION_ITEMS, GAP, *LOAD_ITEMS]
+LOAD_ITEMS: Final = ["battery", "ram", "cpu"]
+STATUS_GAP: Final = "gap.status"
+STATUS_ITEMS: Final = ["inbox", "edge"]
+GAPS: Final = {GAP, STATUS_GAP}
+GROUPS: Final = ["workspaces", "session", "load", "status"]
+RIGHT_ITEMS: Final = [*SESSION_ITEMS, GAP, *LOAD_ITEMS, STATUS_GAP, *STATUS_ITEMS]
 RIGHT_ITEMS_WITHOUT_EDGE: Final = [item for item in RIGHT_ITEMS if item != "edge"]
-READINGS: Final = [item for item in RIGHT_ITEMS if item != GAP]
 ITEMS: Final = [*WORKSPACES, *RIGHT_ITEMS]
 WORKSPACE_EVENTS: Final = ["mouse.entered", "mouse.exited", "mouse.scrolled"]
 WINDOW_SLOTS: Final = 12
@@ -435,9 +438,7 @@ class TestRcTemplate:
 
         assert _flag_properties(commands, "--bar")["height"] == "40"
         assert settings["ws.1"]["background.height"] == "28"
-        assert {settings[g]["background.height"] for g in ("workspaces", "session", "load")} == {
-            "34"
-        }
+        assert {settings[g]["background.height"] for g in GROUPS} == {"34"}
         assert _flag_properties(commands, "--default")["label.font"] == font
         assert settings["cpu"]["icon.font"] == font
 
@@ -575,9 +576,9 @@ class TestWorkspaceClick:
         assert [name for name, props in settings.items() if "click_script" in props] == [
             *WORKSPACES,
             "clock",
-            "inbox",
             "ram",
             "cpu",
+            "inbox",
         ]
 
     @pytest.mark.parametrize("number", [1, 5, 9])
@@ -596,25 +597,25 @@ class TestWorkspaceClick:
 
 class TestEdgeItem:
     @pytest.mark.parametrize("profile", PROFILE_NAMES)
-    def test_the_edge_item_is_the_leftmost_of_the_load_group_right_after_cpu(
+    def test_the_edge_item_is_the_leftmost_of_the_status_group_right_after_inbox(
         self, lua: str, tmp_path: Path, profile: str
     ) -> None:
         declared = _declared(_commands(_rendered_run(lua, tmp_path, profile)))
 
         right = [name for name, position in declared if position == "right"]
 
-        assert right[right.index("cpu") + 1 :] == ["edge"]
+        assert right[right.index("inbox") + 1 :] == ["edge"]
         assert dict(declared)["edge"] == "right"
 
     @pytest.mark.parametrize("profile", PROFILE_NAMES)
-    def test_the_cpu_ram_edge_and_inbox_items_alone_draw_an_icon_in_the_configured_font(
+    def test_the_cpu_ram_battery_edge_and_inbox_items_alone_draw_an_icon_in_the_configured_font(
         self, lua: str, tmp_path: Path, profile: str
     ) -> None:
         font = str(_profile_vars(profile)["devbox_sketchybar_font"])
 
         settings = _set_properties(_commands(_rendered_run(lua, tmp_path, profile)))
 
-        for item in ("cpu", "ram", "edge", "inbox"):
+        for item in ("cpu", "ram", "battery", "edge", "inbox"):
             assert settings[item]["icon.drawing"] == "on", item
             assert settings[item]["icon.font"] == font, item
             assert settings[item]["icon.padding_right"] == "4", item
@@ -622,7 +623,7 @@ class TestEdgeItem:
             assert settings[item]["padding_right"] == "6", item
         assert {
             name for name, props in settings.items() if any(k.startswith("icon.") for k in props)
-        } == {"cpu", "ram", "edge", "inbox"}
+        } == {"cpu", "ram", "battery", "edge", "inbox"}
 
     @pytest.mark.parametrize("profile", PROFILE_NAMES)
     def test_the_edge_item_is_declared_when_the_edge_is_enabled(
@@ -650,7 +651,7 @@ class TestEdgeItem:
         assert "edge" not in _set_properties(commands)
 
     @pytest.mark.parametrize("profile", PROFILE_NAMES)
-    def test_a_machine_without_the_edge_still_declares_every_other_item_with_icons_on_cpu_and_ram(
+    def test_a_machine_without_the_edge_still_declares_every_other_item_with_its_icons(
         self, lua: str, tmp_path: Path, profile: str
     ) -> None:
         packages = _edge_packages(profile, enabled=False)
@@ -670,10 +671,10 @@ class TestEdgeItem:
             if key.startswith("icon.")
         } == {
             (item, key)
-            for item in ("cpu", "ram", "inbox")
+            for item in ("cpu", "ram", "battery", "inbox")
             for key in ("icon.drawing", "icon.font", "icon.padding_right")
         }
-        for item in ("cpu", "ram", "inbox"):
+        for item in ("cpu", "ram", "battery", "inbox"):
             assert settings[item]["icon.drawing"] == "on", item
             assert settings[item]["icon.font"] == font, item
 
@@ -702,14 +703,14 @@ class TestInboxItem:
         assert dict(_declared(commands))["inbox"] == "right"
 
     @pytest.mark.parametrize("profile", PROFILE_NAMES)
-    def test_the_inbox_item_is_the_leftmost_of_the_session_group(
+    def test_the_inbox_item_is_the_rightmost_of_the_status_group(
         self, lua: str, tmp_path: Path, profile: str
     ) -> None:
         commands = _commands(_rendered_run(lua, tmp_path, profile))
 
         right = [name for name, position in _declared(commands) if position == "right"]
 
-        assert right[: right.index(GAP)][-1] == "inbox"
+        assert right[right.index(STATUS_GAP) + 1] == "inbox"
 
     @pytest.mark.parametrize("profile", PROFILE_NAMES)
     def test_the_inbox_item_is_always_drawn(self, lua: str, tmp_path: Path, profile: str) -> None:
@@ -735,12 +736,11 @@ class TestInboxItem:
         assert settings["click_script"] == f"open -g hammerspoon://{bound.group(1)}"
 
     @pytest.mark.parametrize("profile", PROFILE_NAMES)
-    def test_the_inbox_is_in_the_session_group(
-        self, lua: str, tmp_path: Path, profile: str
-    ) -> None:
+    def test_the_inbox_is_in_the_status_group(self, lua: str, tmp_path: Path, profile: str) -> None:
         brackets = _brackets(_commands(_rendered_run(lua, tmp_path, profile)))
 
-        assert "inbox" in brackets["session"]
+        assert "inbox" in brackets["status"]
+        assert "inbox" not in brackets["session"]
         assert "inbox" not in brackets["load"]
 
 
@@ -779,14 +779,14 @@ class TestAgreementWithTheRenderer:
         assert driven - declared == set()
 
     @pytest.mark.parametrize("profile", PROFILE_NAMES)
-    def test_every_item_the_rc_declares_is_driven_by_the_renderer_except_the_spacer(
+    def test_every_item_the_rc_declares_is_driven_by_the_renderer_except_the_spacers(
         self, lua: str, run_lua: RunLua, tmp_path: Path, profile: str
     ) -> None:
         declared = {n for n, _ in _declared(_commands(_rendered_run(lua, tmp_path, profile)))}
 
         driven = _driven_items(run_lua, _rift_workspace_names(profile))
 
-        assert declared - driven == {GAP}
+        assert declared - driven == GAPS
 
     @pytest.mark.parametrize("profile", PROFILE_NAMES)
     def test_without_the_edge_the_renderer_drives_only_the_edge_item_beyond_the_rc(
@@ -799,7 +799,7 @@ class TestAgreementWithTheRenderer:
         driven = _driven_items(run_lua, _rift_workspace_names(profile))
 
         assert driven - declared == {"edge"}
-        assert declared - driven == {GAP}
+        assert declared - driven == GAPS
 
     @pytest.mark.parametrize("profile", PROFILE_NAMES)
     def test_the_workspace_items_are_the_workspaces_rift_names(
@@ -1130,7 +1130,7 @@ class TestReloginHint:
 
 class TestPills:
     @pytest.mark.parametrize("profile", PROFILE_NAMES)
-    def test_three_brackets_group_the_workspaces_the_session_and_the_load(
+    def test_four_brackets_group_the_workspaces_the_session_the_load_and_the_status(
         self, lua: str, tmp_path: Path, profile: str
     ) -> None:
         brackets = _brackets(_commands(_rendered_run(lua, tmp_path, profile)))
@@ -1139,10 +1139,11 @@ class TestPills:
             "workspaces": ["/ws\\..*/"],
             "session": SESSION_ITEMS,
             "load": LOAD_ITEMS,
+            "status": STATUS_ITEMS,
         }
 
     @pytest.mark.parametrize("profile", PROFILE_NAMES)
-    def test_a_machine_without_the_edge_has_no_edge_in_the_load_group(
+    def test_a_machine_without_the_edge_has_no_edge_in_the_status_group(
         self, lua: str, tmp_path: Path, profile: str
     ) -> None:
         packages = _edge_packages(profile, enabled=False)
@@ -1151,7 +1152,8 @@ class TestPills:
             _commands(_rendered_run(lua, tmp_path, profile, devbox_packages=packages))
         )
 
-        assert brackets["load"] == ["ram", "cpu"]
+        assert brackets["status"] == ["inbox"]
+        assert brackets["load"] == LOAD_ITEMS
         assert brackets["session"] == SESSION_ITEMS
 
     @pytest.mark.parametrize("profile", PROFILE_NAMES)
@@ -1166,15 +1168,15 @@ class TestPills:
         assert matched == WORKSPACES
 
     @pytest.mark.parametrize("profile", PROFILE_NAMES)
-    def test_the_groups_and_the_spacer_cover_the_right_side_exactly_once(
+    def test_the_groups_and_the_spacers_cover_the_right_side_exactly_once(
         self, lua: str, tmp_path: Path, profile: str
     ) -> None:
         commands = _commands(_rendered_run(lua, tmp_path, profile))
         brackets = _brackets(commands)
 
-        grouped = [*brackets["session"], *brackets["load"]]
+        grouped = [*brackets["session"], *brackets["load"], *brackets["status"]]
 
-        assert sorted([*grouped, GAP]) == sorted(
+        assert sorted([*grouped, *GAPS]) == sorted(
             name for name, position in _declared(commands) if position == "right"
         )
         assert len(grouped) == len(set(grouped))
@@ -1204,7 +1206,7 @@ class TestPills:
         settings = _set_properties(_commands(_rendered_run(lua, tmp_path, profile)))
         height = int(cast("int", _profile_vars(profile)["devbox_sketchybar_height"]))
 
-        for group in ("workspaces", "session", "load"):
+        for group in GROUPS:
             assert settings[group] == {
                 "background.drawing": "on",
                 "background.color": GROUP_BG,
@@ -1215,17 +1217,24 @@ class TestPills:
             }, group
 
     @pytest.mark.parametrize("profile", PROFILE_NAMES)
-    def test_the_spacer_between_the_groups_is_a_blank_fixed_width_item_in_no_group(
-        self, lua: str, tmp_path: Path, profile: str
+    @pytest.mark.parametrize(
+        ("gap", "before", "after"),
+        [
+            pytest.param(GAP, SESSION_ITEMS[-1], LOAD_ITEMS[0], id="session-to-load"),
+            pytest.param(STATUS_GAP, LOAD_ITEMS[-1], STATUS_ITEMS[0], id="load-to-status"),
+        ],
+    )
+    def test_each_spacer_between_two_groups_is_a_blank_fixed_width_item_in_no_group(
+        self, lua: str, tmp_path: Path, profile: str, gap: str, before: str, after: str
     ) -> None:
         commands = _commands(_rendered_run(lua, tmp_path, profile))
-        spacer = _set_properties(commands)[GAP]
+        spacer = _set_properties(commands)[gap]
 
         assert spacer == {"width": "8", "label.drawing": "off"}
-        assert GAP not in list(itertools.chain.from_iterable(_brackets(commands).values()))
+        assert gap not in list(itertools.chain.from_iterable(_brackets(commands).values()))
         right = [name for name, position in _declared(commands) if position == "right"]
-        assert right[right.index(GAP) - 1] == SESSION_ITEMS[-1]
-        assert right[right.index(GAP) + 1] == LOAD_ITEMS[0]
+        assert right[right.index(gap) - 1] == before
+        assert right[right.index(gap) + 1] == after
 
     @pytest.mark.parametrize("profile", PROFILE_NAMES)
     def test_the_workspace_items_are_outlined_in_transparent_until_hovered(
@@ -1728,7 +1737,7 @@ class TestReadingClicks:
         assert returncode == 0
         assert fakes.opened == [opened]
 
-    @pytest.mark.parametrize("item", ["battery", "input", GAP])
+    @pytest.mark.parametrize("item", ["battery", "input", GAP, STATUS_GAP])
     def test_the_other_readings_do_nothing_on_a_click(
         self, lua: str, tmp_path: Path, item: str
     ) -> None:

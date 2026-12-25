@@ -553,6 +553,306 @@ class TestChoices:
         assert [row["file"] for row in rows[:-1]] == [f"{n}.json" for n in range(3)]
 
 
+READER: Final = (
+    "local calls = {}\n"
+    "local function read(name)\n"
+    "  calls[#calls + 1] = name\n"
+    "  return DATA.files[name]\n"
+    "end\n"
+)
+
+type Files = dict[str, Doc]
+
+
+def _file(document: JsonValue = None, mtime: int = 100) -> Doc:
+    if document is None:
+        return {"mtime": mtime}
+    return {"document": document, "mtime": mtime}
+
+
+class TestEntry:
+    @staticmethod
+    def _entry_of(run_lua: RunLua, name: str, files: Files) -> JsonValue:
+        script = _lua(READER + "print(encode(inbox.entry(DATA.name, read)))")
+        return run_lua(script, {"name": name, "files": files})
+
+    def test_a_file_that_is_there_is_the_entry_it_holds_named_by_the_file(
+        self, run_lua: RunLua
+    ) -> None:
+        files = {"a.json": _file(_doc(title="again", count=2), mtime=5)}
+
+        entry = _as_dict(self._entry_of(run_lua, "a.json", files))
+
+        assert entry["file"] == "a.json"
+        assert (entry["title"], entry["count"]) == ("again", 2)
+
+    def test_a_file_that_is_gone_is_no_entry(self, run_lua: RunLua) -> None:
+        files = {"other.json": _file(VALID)}
+
+        assert self._entry_of(run_lua, "gone.json", files) is None
+
+    def test_a_file_that_is_not_json_is_an_unreadable_entry_seen_when_it_was_modified(
+        self, run_lua: RunLua
+    ) -> None:
+        entry = _as_dict(self._entry_of(run_lua, "bad.json", {"bad.json": _file(None, mtime=777)}))
+
+        assert entry["title"] == "Unreadable inbox entry"
+        assert (entry["file"], entry["last_seen"], entry["count"]) == ("bad.json", 777, 1)
+
+
+class TestReadEntries:
+    @staticmethod
+    def _read(run_lua: RunLua, names: list[str] | None, files: Files) -> Doc:
+        script = _lua(
+            READER
+            + "local out = {}\n"
+            + "for _, e in ipairs(inbox.read_entries(DATA.names, read)) do\n"
+            + "  out[#out + 1] = { file = e.file, title = e.title, last_seen = e.last_seen }\n"
+            + "end\n"
+            + "print(encode({ entries = out, calls = calls }))"
+        )
+        return _as_dict(run_lua(script, {"names": names, "files": files}))
+
+    def test_only_the_entry_files_that_are_still_there_are_read_newest_first(
+        self, run_lua: RunLua
+    ) -> None:
+        names = ["a.json", ".x.tmp", "notes.txt", "gone.json", "b.json"]
+        files = {
+            "a.json": _file(_doc(last_seen=100)),
+            ".x.tmp": _file(_doc(last_seen=900)),
+            "notes.txt": _file(_doc(last_seen=900)),
+            "b.json": _file(_doc(last_seen=300)),
+        }
+
+        result = self._read(run_lua, names, files)
+
+        entries = _as_list(result["entries"])
+        assert [_as_dict(entry)["file"] for entry in entries] == ["b.json", "a.json"]
+        assert set(_strings(result["calls"])) == {"a.json", "gone.json", "b.json"}
+
+    def test_a_file_that_is_not_json_is_listed_as_unreadable_seen_when_it_was_modified(
+        self, run_lua: RunLua
+    ) -> None:
+        files = {"good.json": _file(_doc(last_seen=100)), "bad.json": _file(None, mtime=4321)}
+
+        result = self._read(run_lua, ["good.json", "bad.json"], files)
+
+        entries = [_as_dict(entry) for entry in _as_list(result["entries"])]
+        assert [entry["file"] for entry in entries] == ["bad.json", "good.json"]
+        assert entries[0]["title"] == "Unreadable inbox entry"
+        assert entries[0]["last_seen"] == 4321
+
+    @pytest.mark.parametrize("names", [None, []], ids=["no-listing", "empty-directory"])
+    def test_a_directory_without_names_has_no_entries(
+        self, run_lua: RunLua, names: list[str] | None
+    ) -> None:
+        result = self._read(run_lua, names, {})
+
+        assert result["entries"] == []
+        assert result["calls"] == []
+
+    def test_a_directory_of_only_other_files_has_no_entries(self, run_lua: RunLua) -> None:
+        result = self._read(run_lua, [".a.json", "notes.txt", ".tmp"], {})
+
+        assert result["entries"] == []
+        assert result["calls"] == []
+
+
+class TestSameReport:
+    @staticmethod
+    def _same(run_lua: RunLua, shown: Doc, reread: Doc | None) -> JsonValue:
+        script = _lua("print(encode(inbox.same_report(DATA.shown, DATA.reread)))")
+        return run_lua(script, {"shown": shown, "reread": reread})
+
+    def test_the_file_with_the_last_seen_and_count_shown_is_the_same_report(
+        self, run_lua: RunLua
+    ) -> None:
+        shown = _entry("a.json", last_seen=100, count=2)
+
+        assert self._same(run_lua, shown, dict(shown)) is True
+
+    @pytest.mark.parametrize(
+        ("last_seen", "count"),
+        [(160, 2), (100, 3), (160, 3), (40, 2)],
+        ids=["later", "repeat", "later-repeat", "earlier"],
+    )
+    def test_a_report_that_moved_last_seen_or_count_is_another_one(
+        self, run_lua: RunLua, last_seen: int, count: int
+    ) -> None:
+        shown = _entry("a.json", last_seen=100, count=2)
+
+        reread = _entry("a.json", last_seen=last_seen, count=count)
+
+        assert self._same(run_lua, shown, reread) is False
+
+    def test_a_file_that_is_gone_is_not_the_same_report(self, run_lua: RunLua) -> None:
+        assert self._same(run_lua, _entry("a.json"), None) is False
+
+
+class TestUnchanged:
+    @staticmethod
+    def _unchanged(run_lua: RunLua, shown: list[Doc], files: Files) -> Doc:
+        script = _lua(
+            READER
+            + "local list = inbox.unchanged(DATA.shown, read)\n"
+            + "local out = {}\n"
+            + "for _, e in ipairs(list) do out[#out + 1] = e end\n"
+            + "print(encode({ kept = out, calls = calls }))"
+        )
+        return _as_dict(run_lua(script, {"shown": shown, "files": files}))
+
+    def _files_kept(self, run_lua: RunLua, shown: list[Doc], files: Files) -> list[str]:
+        kept = _as_list(self._unchanged(run_lua, shown, files)["kept"])
+        return [str(_as_dict(entry)["file"]) for entry in kept]
+
+    def test_a_file_that_still_holds_the_report_shown_may_be_deleted(self, run_lua: RunLua) -> None:
+        shown = _entry("a.json", last_seen=1_000, count=1)
+        files = {"a.json": _file(_doc(last_seen=1_000, count=1))}
+
+        result = self._unchanged(run_lua, [shown], files)
+
+        assert result["kept"] == [shown]
+
+    @pytest.mark.parametrize(
+        "replacement",
+        [
+            pytest.param(_doc(last_seen=1_060, count=2), id="replaced-and-counted"),
+            pytest.param(_doc(last_seen=1_000, count=2), id="only-the-count-changed"),
+            pytest.param(_doc(last_seen=1_060, count=1), id="only-the-time-changed"),
+            pytest.param(
+                _doc(severity="critical", last_seen=1_060, count=2),
+                id="warning-turned-critical",
+            ),
+        ],
+    )
+    def test_a_file_its_writer_replaced_since_it_was_shown_stays(
+        self, run_lua: RunLua, replacement: Doc
+    ) -> None:
+        shown = _entry("a.json", severity="warning", last_seen=1_000, count=1)
+        files = {"a.json": _file(replacement)}
+
+        assert self._files_kept(run_lua, [shown], files) == []
+
+    def test_a_file_that_is_gone_is_not_returned(self, run_lua: RunLua) -> None:
+        shown = [_entry("a.json", last_seen=1_000), _entry("gone.json", last_seen=1_000)]
+        files = {"a.json": _file(_doc(last_seen=1_000, count=1))}
+
+        assert self._files_kept(run_lua, shown, files) == ["a.json"]
+
+    def test_an_unreadable_entry_is_returned_while_its_modification_time_is_the_one_shown(
+        self, run_lua: RunLua
+    ) -> None:
+        script = _lua(
+            READER
+            + "local shown = { inbox.parse(nil, 'bad.json', 500) }\n"
+            + "print(encode({ same = #inbox.unchanged(shown, read), calls = calls }))"
+        )
+
+        result = _as_dict(run_lua(script, {"files": {"bad.json": _file(None, mtime=500)}}))
+
+        assert result == {"same": 1, "calls": ["bad.json"]}
+
+    def test_an_unreadable_entry_rewritten_since_is_not_returned(self, run_lua: RunLua) -> None:
+        script = _lua(
+            READER + "local shown = { inbox.parse(nil, 'bad.json', 500) }\n"
+            "print(encode(#inbox.unchanged(shown, read)))"
+        )
+
+        assert run_lua(script, {"files": {"bad.json": _file(None, mtime=501)}}) == 0
+
+    def test_an_unreadable_entry_that_became_a_valid_one_is_not_returned(
+        self, run_lua: RunLua
+    ) -> None:
+        script = _lua(
+            READER + "local shown = { inbox.parse(nil, 'bad.json', 500) }\n"
+            "print(encode(#inbox.unchanged(shown, read)))"
+        )
+        files = {"bad.json": _file(_doc(last_seen=800, count=1), mtime=800)}
+
+        assert run_lua(script, {"files": files}) == 0
+
+    def test_dismiss_all_deletes_what_the_list_showed_and_leaves_the_rest(
+        self, run_lua: RunLua
+    ) -> None:
+        shown = [_entry("a.json", last_seen=1_000), _entry("b.json", last_seen=1_000)]
+        files = {
+            "a.json": _file(_doc(last_seen=1_000, count=1)),
+            "b.json": _file(_doc(last_seen=1_500, count=2)),
+            "c.json": _file(_doc(last_seen=1_600, count=1)),
+        }
+
+        result = self._unchanged(run_lua, shown, files)
+
+        assert [_as_dict(entry)["file"] for entry in _as_list(result["kept"])] == ["a.json"]
+        assert "c.json" not in _as_list(result["calls"])
+
+    def test_the_order_of_the_list_shown_is_kept(self, run_lua: RunLua) -> None:
+        shown = [_entry(name, last_seen=1_000) for name in ("c.json", "a.json", "b.json")]
+        files = {name: _file(_doc(last_seen=1_000, count=1)) for name in ("a.json", "b.json")}
+        files["c.json"] = _file(_doc(last_seen=1_000, count=1))
+
+        assert self._files_kept(run_lua, shown, files) == ["c.json", "a.json", "b.json"]
+
+    @pytest.mark.parametrize("shown", [None, []], ids=["no-list", "empty-list"])
+    def test_nothing_shown_deletes_nothing(self, run_lua: RunLua, shown: list[Doc] | None) -> None:
+        script = _lua(READER + "print(encode(inbox.unchanged(DATA.shown, read)))")
+
+        assert run_lua(script, {"shown": shown, "files": {}}) == []
+
+
+class TestChosen:
+    SHOWN: Final = (_entry("a.json", last_seen=300), _entry("b.json", last_seen=200))
+
+    @staticmethod
+    def _chosen(run_lua: RunLua, shown: list[Doc] | None, choice: Doc | None) -> JsonValue:
+        script = _lua("print(encode(inbox.chosen(DATA.shown, DATA.choice)))")
+        return run_lua(script, {"shown": shown, "choice": choice})
+
+    def test_a_closed_list_chooses_nothing(self, run_lua: RunLua) -> None:
+        assert self._chosen(run_lua, list(self.SHOWN), None) is None
+
+    def test_the_dismiss_all_row_stands_for_dismissing_all(self, run_lua: RunLua) -> None:
+        script = _lua(
+            "local rows = inbox.choices(DATA.shown, format_time)\n"
+            "print(encode({ chosen = inbox.chosen(DATA.shown, rows[#rows]),"
+            " constant = inbox.DISMISS_ALL }))"
+        )
+
+        result = _as_dict(run_lua(script, {"shown": list(self.SHOWN)}))
+
+        assert result == {"chosen": "dismiss_all", "constant": "dismiss_all"}
+
+    def test_the_row_of_an_entry_stands_for_that_shown_entry_itself(self, run_lua: RunLua) -> None:
+        script = _lua(
+            "local rows = inbox.choices(DATA.shown, format_time)\n"
+            "local chosen = inbox.chosen(DATA.shown, rows[2])\n"
+            "print(encode({ file = chosen.file, same = chosen == DATA.shown[2] }))"
+        )
+
+        result = _as_dict(run_lua(script, {"shown": list(self.SHOWN)}))
+
+        assert result == {"file": "b.json", "same": True}
+
+    @pytest.mark.parametrize(
+        "choice",
+        [
+            pytest.param({"file": "new.json"}, id="arrived-since"),
+            pytest.param({"file": ""}, id="empty-file"),
+            pytest.param({"text": "Dismiss all"}, id="no-action-no-file"),
+            pytest.param({"action": "other"}, id="unknown-action"),
+            pytest.param({}, id="empty-row"),
+        ],
+    )
+    def test_a_row_that_matches_no_shown_entry_chooses_nothing(
+        self, run_lua: RunLua, choice: Doc
+    ) -> None:
+        assert self._chosen(run_lua, list(self.SHOWN), choice) is None
+
+    @pytest.mark.parametrize("shown", [None, []], ids=["no-list", "empty-list"])
+    def test_nothing_shown_matches_no_row(self, run_lua: RunLua, shown: list[Doc] | None) -> None:
+        assert self._chosen(run_lua, shown, {"file": "a.json"}) is None
+
+
 LITERAL: Final = r'"((?:[^"\\]|\\.)*)"'
 ALERT_SCRIPT: Final = re.compile(
     r"return button returned of \(display alert "

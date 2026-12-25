@@ -62,6 +62,7 @@ class WatchHarness:
     now: float = float(START)
     free: int | None = 10_000 * GIB
     stderr: str = ""
+    log_file: str | None = None
 
     def run(self, content: str | None, *, at_minute: float | None = None) -> int:
         if at_minute is not None:
@@ -69,9 +70,12 @@ class WatchHarness:
         self.metrics.content = content
         stdout = StringIO()
         stderr = StringIO()
+        environment = {"HOME": str(self.home), "OTELBOX_STORAGE_DIR": str(self.storage_dir)}
+        if self.log_file is not None:
+            environment[watch.LOG_ENV] = self.log_file
         result = watch.main(
             platform_name="Darwin",
-            environment={"HOME": str(self.home), "OTELBOX_STORAGE_DIR": str(self.storage_dir)},
+            environment=environment,
             http=self.metrics,
             disk_free=self.disk_free,
             clock=lambda: self.now,
@@ -383,6 +387,36 @@ class TestRunBoundaries:
         assert path.stat().st_mode & 0o777 == 0o600
         assert harness.inbox_dir.stat().st_mode & 0o777 == 0o700
         assert harness.leftovers() == []
+
+    def test_the_entry_names_the_launchd_log_the_agent_sets(self, harness: WatchHarness) -> None:
+        harness.log_file = "/Users/me/Library/Logs/otelbox-edge-watch.log"
+
+        harness.run(exposition({"traces": 85 * GIB}, {"traces": 1}))
+
+        assert watch.LOG_ENV == "OTELBOX_EDGE_WATCH_LOG_FILE"
+        assert harness.entries()["queue_fill"]["log"] == (
+            "/Users/me/Library/Logs/otelbox-edge-watch.log"
+        )
+
+    def test_every_condition_names_the_log(self, harness: WatchHarness) -> None:
+        harness.log_file = "/logs/watch.log"
+        harness.free = 6 * GIB
+
+        harness.run(exposition({"traces": 85 * GIB}, {"traces": 1}))
+
+        entries = harness.entries()
+        assert set(entries) == {"queue_fill", "disk"}
+        assert {entry["log"] for entry in entries.values()} == {"/logs/watch.log"}
+
+    @pytest.mark.parametrize("log_file", [None, ""], ids=["unset", "empty"])
+    def test_a_run_from_a_shell_has_no_log(
+        self, harness: WatchHarness, log_file: str | None
+    ) -> None:
+        harness.log_file = log_file
+
+        harness.run(exposition({"traces": 85 * GIB}, {"traces": 1}))
+
+        assert harness.entries()["queue_fill"]["log"] is None
 
     def test_an_entry_that_cannot_be_written_is_retried_and_the_exit_code_stays_zero(
         self, harness: WatchHarness

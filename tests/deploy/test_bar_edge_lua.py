@@ -556,6 +556,7 @@ def _watch_run(
             storage_dir=tmp_path,
             state_path=state_path,
             inbox_dir=tmp_path / "inbox",
+            log=None,
             clock=lambda: next(clock),
             disk_free=lambda _path: free,
             stdout=io.StringIO(),

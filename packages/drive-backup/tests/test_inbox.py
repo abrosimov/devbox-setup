@@ -20,7 +20,12 @@ KEY = "run"
 
 
 def _post(
-    directory: Path, now: int, *, key: str = KEY, severity: inbox.Severity = "critical"
+    directory: Path,
+    now: int,
+    *,
+    key: str = KEY,
+    severity: inbox.Severity = "critical",
+    log: Path | None = None,
 ) -> None:
     inbox.post(
         directory,
@@ -28,6 +33,7 @@ def _post(
         severity=severity,
         title=f"title at {now}",
         body=f"body at {now}",
+        log=log,
         now=now,
     )
 
@@ -96,10 +102,40 @@ def test_text_that_needs_escaping_survives_a_round_trip(tmp_path: Path) -> None:
     title = 'caf\u00e9 \u2713 \u65e5\u672c "quoted"'
     body = 'line one\nline two\ttab \\ backslash \u0000 nul \u2028 "q"'
 
-    inbox.post(tmp_path, key=KEY, severity="info", title=title, body=body, now=NOW)
+    inbox.post(tmp_path, key=KEY, severity="info", title=title, body=body, log=None, now=NOW)
 
     document = _read(_path(tmp_path))
     assert (document["title"], document["body"]) == (title, body)
+
+
+def test_the_log_is_recorded_as_its_path_string(tmp_path: Path) -> None:
+    log = Path("/Users/me/Library/Logs/drive-backup.log")
+
+    _post(tmp_path, NOW, log=log)
+
+    assert _read(_path(tmp_path))["log"] == "/Users/me/Library/Logs/drive-backup.log"
+
+
+def test_a_repeat_takes_the_log_of_the_latest_report(tmp_path: Path) -> None:
+    _post(tmp_path, NOW, log=Path("/logs/old.log"))
+    _post(tmp_path, LATER, log=None)
+    _post(tmp_path, LATEST, log=Path("/logs/new.log"))
+
+    document = _read(_path(tmp_path))
+    assert document["log"] == "/logs/new.log"
+    assert document["count"] == 3
+
+
+def test_log_path_is_the_launchd_agents_log_when_the_variable_is_set() -> None:
+    assert inbox.LOG_ENV == "DRIVE_BACKUP_LOG_FILE"
+    assert inbox.log_path({inbox.LOG_ENV: "/Users/me/Library/Logs/drive-backup.log"}) == Path(
+        "/Users/me/Library/Logs/drive-backup.log"
+    )
+
+
+@pytest.mark.parametrize("env", [{}, {inbox.LOG_ENV: ""}], ids=["unset", "empty"])
+def test_log_path_is_none_for_a_run_from_a_shell(env: dict[str, str]) -> None:
+    assert inbox.log_path(env) is None
 
 
 def test_a_repeat_replaces_the_entry_keeps_first_seen_and_counts(tmp_path: Path) -> None:

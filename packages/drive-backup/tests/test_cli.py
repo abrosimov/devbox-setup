@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from drive_backup import cli
+from drive_backup import cli, inbox
 
 type JsonValue = bool | int | float | str | list[JsonValue] | dict[str, JsonValue] | None
 type Entry = dict[str, JsonValue]
@@ -18,6 +18,7 @@ def env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
     monkeypatch.setenv("AION_AUTOPOIESEON", str(tmp_path / "Work"))
     monkeypatch.delenv("XDG_CONFIG_HOME", raising=False)
     monkeypatch.delenv("XDG_STATE_HOME", raising=False)
+    monkeypatch.delenv(inbox.LOG_ENV, raising=False)
     return tmp_path
 
 
@@ -110,6 +111,58 @@ def test_run_reports_failure_with_a_critical_entry_carrying_the_error(
     assert entry["title"] == "drive-backup failed"
     assert isinstance(entry["body"], str)
     assert str(env / "Work/drive/base") in entry["body"]
+    assert entry["log"] is None
+
+
+def test_a_failed_run_names_the_launchd_log_when_the_agent_sets_it(
+    env: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("MNEMOSYNE_PERISTASEOS", "work")
+    monkeypatch.setenv(inbox.LOG_ENV, str(env / "Library/Logs/drive-backup.log"))
+    cfg = _write(env / "c.toml", '[[dir]]\nname = "c"\npath = "~/.c"\n')
+
+    assert cli.main(["--config", str(cfg), "run"]) == cli.EXIT_FAILED
+
+    (entry,) = _entries(env)
+    assert entry["key"] == "run"
+    assert entry["log"] == str(env / "Library/Logs/drive-backup.log")
+
+
+def test_a_bad_config_names_the_launchd_log_when_the_agent_sets_it(
+    env: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv(inbox.LOG_ENV, str(env / "Library/Logs/drive-backup.log"))
+
+    assert cli.main(["run"]) == cli.EXIT_CONFIG
+
+    (entry,) = _entries(env)
+    assert entry["key"] == "config"
+    assert entry["log"] == str(env / "Library/Logs/drive-backup.log")
+
+
+@pytest.mark.parametrize("value", [None, ""], ids=["unset", "empty"])
+def test_a_bad_config_has_no_log_without_a_usable_log_variable(
+    env: Path, monkeypatch: pytest.MonkeyPatch, value: str | None
+) -> None:
+    if value is not None:
+        monkeypatch.setenv(inbox.LOG_ENV, value)
+
+    cli.main(["run"])
+
+    (entry,) = _entries(env)
+    assert entry["log"] is None
+
+
+def test_a_failed_run_has_no_log_when_the_variable_is_empty(
+    env: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("MNEMOSYNE_PERISTASEOS", "work")
+    monkeypatch.setenv(inbox.LOG_ENV, "")
+    cfg = _write(env / "c.toml", '[[dir]]\nname = "c"\npath = "~/.c"\n')
+
+    assert cli.main(["--config", str(cfg), "run"]) == cli.EXIT_FAILED
+
+    (entry,) = _entries(env)
     assert entry["log"] is None
 
 

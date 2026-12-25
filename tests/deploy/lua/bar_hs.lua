@@ -1,0 +1,222 @@
+-- Driver of tests/deploy/test_bar_inbox_actions_lua.py: loads modules/bar.lua against a fake `hs`
+-- and starts it, so a test can drive the inbox list and an entry's detail as the user does.
+-- DATA: root (the .hammerspoon directory), home (HOME for the run, with .local/state/inbox in it),
+-- docs (file content -> the document hs.json.decode returns for it; any other content does not
+-- decode), no_frontmost (hs.application.frontmostApplication() returns nil).
+-- The test body follows this file and uses: `world` (what the module asked Hammerspoon to do; its
+-- fields `answer` and `during` script the alert), put(name, content), exists(name), remaining(),
+-- open_list() (the URL event of the bar item), choose(row) (a row picked in the chooser).
+-- The alert returns false (Close or Escape, as hs.osascript reports a cancelled button) unless
+-- `world.answer` names a button; `world.during()` runs while the alert is open.
+
+package.path = DATA.root .. "/?.lua"
+package.cpath = ""
+
+local real_getenv = os.getenv
+os.getenv = function(name)
+	if name == "HOME" then
+		return DATA.home
+	end
+	return real_getenv(name)
+end
+
+local inbox_dir = DATA.home .. "/.local/state/inbox"
+
+local world = {
+	front = "terminal",
+	activations = {},
+	opened = {},
+	alerts = {},
+	scripts = {},
+	handlers = {},
+	rows = nil,
+	on_choice = nil,
+	answer = nil,
+	during = nil,
+	front_during_alert = nil,
+}
+
+local function application(name)
+	return {
+		activate = function()
+			world.activations[#world.activations + 1] = name
+			world.front = name
+		end,
+	}
+end
+
+local function inert()
+	local object = {}
+	for _, method in ipairs({ "start", "stop", "terminate", "setCallback", "isRunning", "running" }) do
+		object[method] = function()
+			return method == "start"
+		end
+	end
+	object.finished = function()
+		return true
+	end
+	return object
+end
+
+local function names_in(directory)
+	local names = {}
+	local listing = io.popen('ls -A "' .. directory .. '"')
+	for name in listing:lines() do
+		names[#names + 1] = name
+	end
+	listing:close()
+	return names
+end
+
+hs = {
+	fs = {
+		attributes = function(path, key)
+			if key == "mode" and path:match("/sketchybar$") then
+				return "file"
+			end
+			if key == "modification" then
+				return 1000
+			end
+			return nil
+		end,
+		dir = function(path)
+			local names, position = names_in(path), 0
+			return function()
+				position = position + 1
+				return names[position]
+			end, {}
+		end,
+	},
+	json = {
+		decode = function(content)
+			local document = DATA.docs[content]
+			if document == nil then
+				error("not JSON", 0)
+			end
+			return document
+		end,
+	},
+	application = {
+		frontmostApplication = function()
+			if DATA.no_frontmost then
+				return nil
+			end
+			return application(world.front)
+		end,
+		applicationsForBundleID = function()
+			return {}
+		end,
+		infoForBundleID = function()
+			return nil
+		end,
+	},
+	focus = function()
+		world.front = "hammerspoon"
+	end,
+	osascript = {
+		applescript = function(script)
+			world.scripts[#world.scripts + 1] = script
+			world.front_during_alert = world.front
+			if world.during ~= nil then
+				world.during()
+			end
+			if world.answer == nil then
+				return false, nil, { OSAScriptErrorMessageKey = "User canceled." }
+			end
+			return true, world.answer, {}
+		end,
+	},
+	open = function(path)
+		world.opened[#world.opened + 1] = path
+	end,
+	alert = {
+		show = function(message)
+			world.alerts[#world.alerts + 1] = message
+		end,
+	},
+	chooser = {
+		new = function(callback)
+			world.on_choice = callback
+			return {
+				placeholderText = function() end,
+				choices = function(_, rows)
+					world.rows = rows
+				end,
+				show = function() end,
+			}
+		end,
+	},
+	urlevent = {
+		bind = function(name, handler)
+			world.handlers[name] = handler
+		end,
+	},
+	task = {
+		new = function()
+			return inert()
+		end,
+	},
+	timer = {
+		doEvery = inert,
+		doAfter = inert,
+		secondsSinceEpoch = function()
+			return 0
+		end,
+		delayed = { new = inert },
+	},
+	host = {
+		vmStat = function()
+			return { memSize = 16, pageSize = 1 }
+		end,
+		cpuUsage = inert,
+	},
+	battery = {
+		percentage = function()
+			return nil
+		end,
+		isCharging = function()
+			return false
+		end,
+	},
+	keycodes = {
+		currentSourceID = function()
+			return "com.apple.keylayout.US"
+		end,
+	},
+	distributednotifications = { new = inert },
+	screen = { watcher = { new = inert } },
+	http = {
+		asyncGet = function() end,
+	},
+}
+
+local function put(name, content)
+	local file = assert(io.open(inbox_dir .. "/" .. name, "w"))
+	file:write(content)
+	file:close()
+end
+
+local function exists(name)
+	local file = io.open(inbox_dir .. "/" .. name, "r")
+	if file == nil then
+		return false
+	end
+	file:close()
+	return true
+end
+
+local function remaining()
+	local names = names_in(inbox_dir)
+	table.sort(names)
+	return names
+end
+
+require("modules.bar").start()
+
+local function open_list()
+	world.handlers.inbox()
+end
+
+local function choose(row)
+	world.on_choice(row)
+end

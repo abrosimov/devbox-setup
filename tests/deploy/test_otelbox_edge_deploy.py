@@ -562,6 +562,16 @@ def test_watch_reads_free_space_on_the_volume_the_edge_writes_its_wal_to() -> No
     )
 
 
+def test_the_log_the_watch_names_in_its_inbox_entries_is_the_one_launchd_writes() -> None:
+    plist = _render_watch_plist()
+
+    named = plist["EnvironmentVariables"]["OTELBOX_EDGE_WATCH_LOG_FILE"]
+
+    assert named == "/Users/tester/Library/Logs/otelbox-edge-watch.log"
+    assert plist["StandardOutPath"] == named
+    assert plist["StandardErrorPath"] == named
+
+
 def test_watch_runs_the_deployed_entry_point_every_five_minutes() -> None:
     plist = _render_watch_plist()
     install = _block("OpenTelemetry edge watch — install and schedule")["block"]

@@ -128,14 +128,16 @@ for n = 1, 9 do
 end
 group("workspaces", { "/ws\\..*/" })
 
--- Right side, rightmost first, in two groups: the session (inbox, input source,
--- battery, clock) and the load. The otelbox edge item exists only where the
--- edge runs; Hammerspoon reads the declared items and sets it only then.
-local SESSION = { "clock", "battery", "input", "inbox" }
-local LOAD = { "ram", "cpu", {% if devbox_packages.otelbox_edge.enabled | default(true) %}"edge"{% endif %} }
+-- Right side, rightmost first, in three groups: the session (input source,
+-- clock), the machine (battery, RAM, CPU) and the status of background work
+-- (inbox, otelbox edge). The edge item exists only where the edge runs;
+-- Hammerspoon reads the declared items and sets it only then.
+local SESSION = { "clock", "input" }
+local LOAD = { "battery", "ram", "cpu" }
+local STATUS = { "inbox", {% if devbox_packages.otelbox_edge.enabled | default(true) %}"edge"{% endif %} }
 -- These items have an icon: a Nerd Font glyph that Hammerspoon sets.
 local ICON_PROPS = { "icon.drawing=on", "icon.font=" .. FONT, "icon.padding_right=4" }
-local ICON = { cpu = ICON_PROPS, ram = ICON_PROPS, edge = ICON_PROPS, inbox = ICON_PROPS }
+local ICON = { cpu = ICON_PROPS, ram = ICON_PROPS, battery = ICON_PROPS, edge = ICON_PROPS, inbox = ICON_PROPS }
 -- A reading opens the app that explains it; the inbox opens Hammerspoon's list
 -- (modules/bar.lua binds hammerspoon://inbox).
 local CLICK = {
@@ -154,12 +156,18 @@ local function right(items)
 		add("--add", "item", item, "right", "--set", item, table.unpack(props))
 	end
 end
+-- A transparent gap between two groups.
+local function gap(name)
+	add("--add", "item", name, "right", "--set", name, "width=8", "label.drawing=off")
+end
 right(SESSION)
--- A transparent gap between the two groups.
-add("--add", "item", "gap.right", "right", "--set", "gap.right", "width=8", "label.drawing=off")
+gap("gap.right")
 right(LOAD)
+gap("gap.status")
+right(STATUS)
 group("session", SESSION)
 group("load", LOAD)
+group("status", STATUS)
 
 local function quote(s)
 	return "'" .. s:gsub("'", "'\\''") .. "'"

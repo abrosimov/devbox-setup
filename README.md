@@ -226,8 +226,9 @@ stay below it.
   (`devbox_sketchybar_height`, `devbox_sketchybar_font`). It declares the
   items and runs no update scripts. `tasks/darwin/configure_sketchybar.yml`
   runs it as a `brew services` service and reloads it after a change.
-- **Look and mouse.** The workspaces, the load (edge, CPU, RAM) and the session
-  (inbox, input source, battery, clock) each sit in a rounded pill. A workspace
+- **Look and mouse.** The workspaces, the status of background work (edge,
+  inbox), the machine (CPU, RAM, battery) and the session (input source, clock)
+  each sit in a rounded pill. A workspace
   is outlined while the pointer is over it; a click switches to it, and
   scrolling over it switches to the next or previous one, at most once a
   second. A click on CPU or RAM opens Activity Monitor, one on the clock opens
@@ -251,8 +252,9 @@ stay below it.
   - an activity mark (yellow) on a hidden workspace where a window opened or a
     title's unread counter `(N)` / `[N]` grew; messengers never mark it, and
     the mark clears when the workspace is shown;
-  - input source, the otelbox edge, CPU, RAM, battery and the clock on the
-    right;
+  - the otelbox edge, the inbox, CPU, RAM, battery, input source and the clock
+    on the right; the battery shows a glyph for its level (a bolt while
+    charging) and its percentage, red at 20% or less when not charging;
   - the otelbox edge item (`edge`, only where
     `devbox_packages.otelbox_edge.enabled` is true, since the rc declares it
     only there): the fill of the fullest exporter queue, read every 15 seconds

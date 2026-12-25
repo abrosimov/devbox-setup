@@ -14,6 +14,8 @@ M.DISMISS = "Dismiss"
 M.OPEN_LOG = "Open log"
 M.CLOSE = "Close"
 M.DISMISS_ALL = "dismiss_all"
+-- What a click on the item says while the inbox has no entry.
+M.EMPTY = "Inbox is empty"
 
 local RANK = { info = 1, warning = 2, critical = 3 }
 local ALERT_TYPES = { info = "informational", warning = "warning", critical = "critical" }

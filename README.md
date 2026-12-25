@@ -265,10 +265,10 @@ stay below it.
     15 minutes old. `✕`, dimmed, means `:8888` did not answer; `--`, dimmed
     and without markers, means no poll has finished yet or `:8888` answered
     without a finite exporter queue;
-  - the inbox item (`inbox`), hidden while `~/.local/state/inbox/` holds no
-    entry: an inbox glyph and the number of entries, red when one of them is
-    critical, yellow when one is a warning and neutral otherwise
-    ([Inbox](#inbox)).
+  - the inbox item (`inbox`), always shown: an inbox glyph and the number of
+    entries in `~/.local/state/inbox/`, red when one of them is critical,
+    yellow when one is a warning and neutral otherwise; the glyph alone, neutral,
+    when the inbox is empty ([Inbox](#inbox)).
 
   Workspaces come from one long-running `rift-cli subscribe mach '*'`: each
   event triggers `rift-cli query workspaces`, and the model
@@ -282,7 +282,7 @@ stay below it.
 
 Four background jobs report into a file inbox, `~/.local/state/inbox/`, to be read when convenient, rather than through macOS notifications: the [OpenBao daily backup](#openbao-daily-backup), the [otelbox edge watch](#otlp-telemetry-otelbox-edge), the [pub mode](#pub-mode) reconciler and the [drive backup](#drive-backup). The playbook creates the directory with mode `0700` (`tasks/install_configs.yml`), and a sender that finds it missing creates it the same way.
 
-**Reading it.** The top bar's `inbox` item is hidden while the inbox is empty; otherwise it shows the number of entries, red when one of them is critical, yellow when one is a warning and neutral otherwise. Hammerspoon re-reads the directory whenever it changes and on the bar's two-second tick. A click on the item opens a list, newest first, with each entry's title, source, the time it was last reported and, for a repeat, how many times it was. Choosing an entry shows its full text with **Dismiss**, **Open log** (when the entry names a log) and **Close**; **Dismiss all**, the last row of the list, empties the inbox. Dismissing deletes the entry's file, so `rm ~/.local/state/inbox/*.json` does the same from a shell. A file the bar cannot read as an entry is listed as "Unreadable inbox entry", so it can be dismissed too.
+**Reading it.** The top bar's `inbox` item is always shown. While the inbox is empty it shows its glyph alone, in the neutral colour; otherwise it adds the number of entries and takes the colour of the worst of them: red when one is critical, yellow when one is a warning and neutral otherwise. Hammerspoon re-reads the directory whenever it changes and on the bar's two-second tick. A click on the empty inbox briefly shows "Inbox is empty"; otherwise it opens a list, newest first, with each entry's title, source, the time it was last reported and, for a repeat, how many times it was. Choosing an entry shows its full text with **Dismiss**, **Open log** (when the entry names a log) and **Close**; **Dismiss all**, the last row of the list, empties the inbox. Dismissing deletes the entry's file, so `rm ~/.local/state/inbox/*.json` does the same from a shell. A file the bar cannot read as an entry is listed as "Unreadable inbox entry", so it can be dismissed too.
 
 **Repeats.** A sender files each condition under a key of its own. Reporting it again replaces the entry, keeps the time it was first reported and counts the repeat, so a job that fails every day leaves one entry rather than one per day. When and how often to report stays each sender's own decision: the watch reports a level once until it clears, pub mode reports nothing an interactive terminal already shows. A sender that cannot write its entry says so in its log or on stderr, and its exit code does not change.
 

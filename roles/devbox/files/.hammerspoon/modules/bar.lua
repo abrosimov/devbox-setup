@@ -426,6 +426,7 @@ local inbox_chooser
 local function open_inbox()
 	refresh_inbox()
 	if #inbox_entries == 0 then
+		hs.alert.show(inbox_model.EMPTY)
 		return
 	end
 	shown_entries = inbox_entries

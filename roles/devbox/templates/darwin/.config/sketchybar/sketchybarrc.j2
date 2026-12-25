@@ -130,8 +130,7 @@ group("workspaces", { "/ws\\..*/" })
 
 -- Right side, rightmost first, in two groups: the session (inbox, input source,
 -- battery, clock) and the load. The otelbox edge item exists only where the
--- edge runs; Hammerspoon reads the declared items and sets it only then. The
--- inbox item starts hidden: Hammerspoon shows it while the inbox has entries.
+-- edge runs; Hammerspoon reads the declared items and sets it only then.
 local SESSION = { "clock", "battery", "input", "inbox" }
 local LOAD = { "ram", "cpu", {% if devbox_packages.otelbox_edge.enabled | default(true) %}"edge"{% endif %} }
 -- These items have an icon: a Nerd Font glyph that Hammerspoon sets.
@@ -156,7 +155,6 @@ local function right(items)
 	end
 end
 right(SESSION)
-add("--set", "inbox", "drawing=off")
 -- A transparent gap between the two groups.
 add("--add", "item", "gap.right", "right", "--set", "gap.right", "width=8", "label.drawing=off")
 right(LOAD)

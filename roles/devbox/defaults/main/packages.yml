@@ -15,7 +15,6 @@ devbox_brew_taps:
   - ktr0731/evans          # evans gRPC REPL (upstream frozen since 2023, kept for the REPL UX)
   - smudge/smudge          # nightlight (Night Shift CLI, removed from homebrew-core)
   - hashicorp/tap          # vault, terraform, consul — HashiCorp official tap
-  - ArtemYurov/tomobar     # TomoBar Pomodoro menu bar app (actively-maintained TomatoBar fork)
 
 # =============================================================================
 # Homebrew formulae and casks
@@ -166,7 +165,6 @@ devbox_brew_secondary_casks:
   - hammerspoon                # Lua scripting bridge to macOS; also the launcher (Seal Spoon)
   - karabiner-elements         # Key remap for built-in laptop kb (Kinesis has its own ZMK)
   - betterdisplay              # HiDPI for external monitors (replaces one-key-hidpi note)
-  - tomobar                    # Pomodoro menu bar timer (TomatoBar fork; tap ArtemYurov/tomobar)
 
 # Secondary casks installed with `--no-binaries` (mirrors the docker-desktop
 # pattern). Required for pkg-based casks whose installer writes root-owned

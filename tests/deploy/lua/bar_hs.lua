@@ -180,6 +180,38 @@ hs = {
 			return { memSize = 16, pageSize = 1 }
 		end,
 		cpuUsage = inert,
+		volumeInformation = function()
+			return {}
+		end,
+	},
+	-- Offline, with no camera, microphone or output device.
+	network = {
+		primaryInterfaces = function()
+			return false, false
+		end,
+	},
+	wifi = {
+		interfaces = function()
+			return nil
+		end,
+	},
+	camera = {
+		allCameras = function()
+			return {}
+		end,
+	},
+	audiodevice = {
+		allInputDevices = function()
+			return {}
+		end,
+		defaultOutputDevice = function()
+			return nil
+		end,
+		watcher = {
+			setCallback = function() end,
+			start = function() end,
+			stop = function() end,
+		},
 	},
 	battery = {
 		percentage = function()

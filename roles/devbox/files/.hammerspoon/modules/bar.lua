@@ -9,10 +9,14 @@ local render = require("modules.bar_render")
 local edge_model = require("modules.bar_edge")
 local inbox_model = require("modules.bar_inbox")
 local bottom = require("modules.bar_bottom")
+local system = require("modules.bar_system")
 
 local M = {}
 
 local TICK = 2
+-- The disk fills slowly, and the Bluetooth battery API is private and costly;
+-- a change of the output device re-reads the headphones at once.
+local SLOW_POLL = 60
 local CPU_SAMPLE = 1.0
 local REFRESH_DELAY = 0.05
 local RESTART_MIN, RESTART_MAX = 2, 60
@@ -74,6 +78,8 @@ local edge
 -- Likewise for the inbox item, which an rc older than this module lacks.
 local inbox_declared
 local inbox_entries = {}
+local network, disk, headphones
+local privacy = {}
 
 local quiet_cache = {}
 local function is_quiet(bundle_id)
@@ -128,6 +134,9 @@ local push_top = pusher(function()
 end, function()
 	local args = render.workspace_args(view, display_index)
 	append(args, render.status_args(status))
+	append(args, system.network_args(network))
+	append(args, system.disk_args(disk))
+	append(args, system.headphones_args(headphones))
 	if edge_declared then
 		append(args, render.edge_args(edge))
 	end
@@ -141,6 +150,7 @@ local push_bottom = pusher(function()
 	return bottom_bar
 end, function()
 	local args = bottom.window_args(bottom.window_slots(snapshot, display_index))
+	append(args, system.privacy_args(privacy))
 	return append(args, bottom.pub_args(pub))
 end)
 
@@ -271,6 +281,60 @@ local function read_battery()
 		return nil
 	end
 	return { percent = percent, charging = hs.battery.isCharging() == true }
+end
+
+local function read_network()
+	local primary = hs.network.primaryInterfaces()
+	local wifi = (hs.wifi.interfaces() or {})[1]
+	local n = { primary = primary, wifi = wifi }
+	if wifi ~= nil then
+		-- nil while Hammerspoon has no Location Services access.
+		n.ssid = hs.wifi.currentNetwork(wifi)
+	end
+	-- Only a tunnel hides the link under it, and listing every interface's
+	-- addresses is not free.
+	if system.is_tunnel(primary) then
+		n.interfaces = {}
+		for _, name in ipairs(hs.network.interfaces() or {}) do
+			local details = hs.network.interfaceDetails(name)
+			if details ~= nil and details.IPv4 ~= nil then
+				n.interfaces[#n.interfaces + 1] = name
+			end
+		end
+	end
+	return system.network_state(n)
+end
+
+local function read_privacy()
+	local p = { camera = false, mic = false }
+	for _, camera in ipairs(hs.camera.allCameras() or {}) do
+		if camera:isInUse() then
+			p.camera = true
+			break
+		end
+	end
+	for _, device in ipairs(hs.audiodevice.allInputDevices() or {}) do
+		if device:inUse() then
+			p.mic = true
+			break
+		end
+	end
+	return p
+end
+
+local function read_headphones()
+	local output = hs.audiodevice.defaultOutputDevice()
+	if output == nil or output:transportType() ~= "Bluetooth" then
+		return nil
+	end
+	local ok, devices = pcall(hs.battery.privateBluetoothBatteryInfo)
+	return system.headphones_percent({ name = output:name(), bluetooth = true }, ok and devices or nil)
+end
+
+local function slow_poll()
+	disk = system.disk_percent(hs.host.volumeInformation())
+	headphones = read_headphones()
+	push()
 end
 
 local function read_input()
@@ -444,6 +508,8 @@ local function tick()
 	status.ram = render.memory_percent(hs.host.vmStat())
 	status.battery = read_battery()
 	status.clock = os.date("%a %d %b %H:%M")
+	network = read_network()
+	privacy = read_privacy()
 	pub = bottom.pub_state(read_pub_lease(), os.time())
 	inbox_entries = read_inbox()
 	-- The symlink exists only while Rift is the window manager. A push to a
@@ -465,7 +531,7 @@ local function tick()
 	push()
 end
 
-local tick_timer, edge_timer, screen_watcher, input_watcher
+local tick_timer, edge_timer, slow_timer, screen_watcher, input_watcher
 
 function M.start()
 	sketchybar = find_sketchybar()
@@ -497,6 +563,17 @@ function M.start()
 	tick()
 	edge_timer = hs.timer.doEvery(EDGE_POLL, poll_bar)
 	poll_bar()
+	slow_timer = hs.timer.doEvery(SLOW_POLL, slow_poll)
+	slow_poll()
+
+	-- hs.audiodevice has one process-wide watcher; this module is its only user.
+	hs.audiodevice.watcher.setCallback(function(event)
+		if event == "dOut" then
+			headphones = read_headphones()
+			push()
+		end
+	end)
+	hs.audiodevice.watcher.start()
 end
 
 -- Called on reload too (init.lua), so the subscriber process does not outlive
@@ -506,6 +583,7 @@ function M.stop()
 	for _, obj in pairs({
 		tick_timer,
 		edge_timer,
+		slow_timer,
 		restart_timer,
 		screen_watcher,
 		input_watcher,
@@ -514,6 +592,8 @@ function M.stop()
 		obj:stop()
 	end
 	hs.urlevent.bind(INBOX_URL_EVENT, nil)
+	hs.audiodevice.watcher.stop()
+	hs.audiodevice.watcher.setCallback(nil)
 	if subscriber ~= nil then
 		local running = subscriber
 		subscriber = nil

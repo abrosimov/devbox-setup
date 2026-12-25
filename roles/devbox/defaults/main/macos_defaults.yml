@@ -215,7 +215,6 @@ devbox_night_shift:
 devbox_login_items:
   - Hammerspoon
   - BetterDisplay
-  - TomoBar
 
 # Profile extension point — overridden in profiles/*.yml.
 devbox_extra_login_items: []

@@ -46,6 +46,7 @@ RIFT_TEMPLATE = ROLE / "templates/darwin/.config/rift/config.toml.j2"
 TASKS_FILE = ROLE / "tasks/darwin/configure_sketchybar.yml"
 MAIN_DARWIN = ROLE / "tasks/main_darwin.yml"
 MAIN_TASKS = ROLE / "tasks/main.yml"
+HAMMERSPOON = ROLE / "files/.hammerspoon"
 RENDER_LUA = ROLE / "files/.hammerspoon/modules/bar_render.lua"
 BOTTOM_LUA = ROLE / "files/.hammerspoon/modules/bar_bottom.lua"
 BAR_LUA = ROLE / "files/.hammerspoon/modules/bar.lua"
@@ -56,9 +57,9 @@ PROFILE_NAMES: Final = ("personal", "work")
 INCLUDE_PATH: Final = "darwin/configure_sketchybar.yml"
 WM_INCLUDE_PATH: Final = "darwin/configure_window_manager.yml"
 WORKSPACES: Final = [f"ws.{n}" for n in range(1, 10)]
-SESSION_ITEMS: Final = ["clock", "input"]
+SESSION_ITEMS: Final = ["clock", "input", "network"]
 GAP: Final = "gap.right"
-LOAD_ITEMS: Final = ["battery", "ram", "cpu"]
+LOAD_ITEMS: Final = ["headphones", "battery", "disk", "ram", "cpu"]
 STATUS_GAP: Final = "gap.status"
 STATUS_ITEMS: Final = ["inbox", "edge"]
 GAPS: Final = {GAP, STATUS_GAP}
@@ -66,10 +67,22 @@ GROUPS: Final = ["workspaces", "session", "load", "status"]
 RIGHT_ITEMS: Final = [*SESSION_ITEMS, GAP, *LOAD_ITEMS, STATUS_GAP, *STATUS_ITEMS]
 RIGHT_ITEMS_WITHOUT_EDGE: Final = [item for item in RIGHT_ITEMS if item != "edge"]
 ITEMS: Final = [*WORKSPACES, *RIGHT_ITEMS]
+ICON_ITEMS_WITHOUT_EDGE: Final = (
+    "network",
+    "headphones",
+    "battery",
+    "disk",
+    "ram",
+    "cpu",
+    "inbox",
+)
+ICON_ITEMS: Final = (*ICON_ITEMS_WITHOUT_EDGE, "edge")
 WORKSPACE_EVENTS: Final = ["mouse.entered", "mouse.exited", "mouse.scrolled"]
 WINDOW_SLOTS: Final = 12
 WINDOWS: Final = [f"win.{n}" for n in range(1, WINDOW_SLOTS + 1)]
-BOTTOM_ITEMS: Final = [*WINDOWS, "pub"]
+PRIVACY_ITEMS: Final = ["privacy.camera", "privacy.mic"]
+BOTTOM_RIGHT_ITEMS: Final = ["pub", *PRIVACY_ITEMS]
+BOTTOM_ITEMS: Final = [*WINDOWS, *BOTTOM_RIGHT_ITEMS]
 GROUP_BG: Final = "0xff2a2a37"
 GROUP_BORDER: Final = "0xff363646"
 ACCENT: Final = "0xff7e9cd8"
@@ -389,6 +402,8 @@ class TestRcTemplate:
         assert bar["display"] == "all"
         assert bar["sticky"] == "on"
         assert bar["height"] == str(_profile_vars(profile)["devbox_sketchybar_height"])
+        assert bar["padding_left"] == "6"
+        assert bar["padding_right"] == str(_profile_vars(profile)["devbox_sketchybar_right_inset"])
 
     @pytest.mark.parametrize("profile", PROFILE_NAMES)
     def test_items_default_to_the_configured_font_without_icons(
@@ -424,18 +439,24 @@ class TestRcTemplate:
 
         assert workspace < group < height
 
-    def test_the_height_and_font_variables_reach_the_bar_the_pills_and_the_default_font(
+    def test_the_height_font_and_inset_variables_reach_the_bar_the_pills_and_the_default_font(
         self, lua: str, tmp_path: Path
     ) -> None:
         font = "Kirill's $HOME Mono:Bold:13.0"
 
         commands = _commands(
             _rendered_run(
-                lua, tmp_path, "personal", devbox_sketchybar_height=40, devbox_sketchybar_font=font
+                lua,
+                tmp_path,
+                "personal",
+                devbox_sketchybar_height=40,
+                devbox_sketchybar_font=font,
+                devbox_sketchybar_right_inset=57,
             )
         )
         settings = _set_properties(commands)
 
+        assert _flag_properties(commands, "--bar")["padding_right"] == "57"
         assert _flag_properties(commands, "--bar")["height"] == "40"
         assert settings["ws.1"]["background.height"] == "28"
         assert {settings[g]["background.height"] for g in GROUPS} == {"34"}
@@ -608,14 +629,14 @@ class TestEdgeItem:
         assert dict(declared)["edge"] == "right"
 
     @pytest.mark.parametrize("profile", PROFILE_NAMES)
-    def test_the_cpu_ram_battery_edge_and_inbox_items_alone_draw_an_icon_in_the_configured_font(
+    def test_the_readings_edge_and_inbox_items_alone_draw_an_icon_in_the_configured_font(
         self, lua: str, tmp_path: Path, profile: str
     ) -> None:
         font = str(_profile_vars(profile)["devbox_sketchybar_font"])
 
         settings = _set_properties(_commands(_rendered_run(lua, tmp_path, profile)))
 
-        for item in ("cpu", "ram", "battery", "edge", "inbox"):
+        for item in ICON_ITEMS:
             assert settings[item]["icon.drawing"] == "on", item
             assert settings[item]["icon.font"] == font, item
             assert settings[item]["icon.padding_right"] == "4", item
@@ -623,7 +644,7 @@ class TestEdgeItem:
             assert settings[item]["padding_right"] == "6", item
         assert {
             name for name, props in settings.items() if any(k.startswith("icon.") for k in props)
-        } == {"cpu", "ram", "battery", "edge", "inbox"}
+        } == set(ICON_ITEMS)
 
     @pytest.mark.parametrize("profile", PROFILE_NAMES)
     def test_the_edge_item_is_declared_when_the_edge_is_enabled(
@@ -671,10 +692,10 @@ class TestEdgeItem:
             if key.startswith("icon.")
         } == {
             (item, key)
-            for item in ("cpu", "ram", "battery", "inbox")
+            for item in ICON_ITEMS_WITHOUT_EDGE
             for key in ("icon.drawing", "icon.font", "icon.padding_right")
         }
-        for item in ("cpu", "ram", "battery", "inbox"):
+        for item in ICON_ITEMS_WITHOUT_EDGE:
             assert settings[item]["icon.drawing"] == "on", item
             assert settings[item]["icon.font"] == font, item
 
@@ -746,6 +767,8 @@ class TestInboxItem:
 
 def _driven_items(run_lua: RunLua, workspace_names: list[str]) -> set[str]:
     script = """
+package.path = DATA.root .. "/?.lua"
+local system = require("modules.bar_system")
 local render = dofile(DATA.render)
 local view = {}
 for i, name in ipairs(DATA.names) do
@@ -761,9 +784,17 @@ local edge = render.edge_args({ state = "ok", percent = 12, level = "ok", marker
 for _, arg in ipairs(edge) do args[#args + 1] = arg end
 local inbox = render.inbox_args({ count = 2, level = "warning" })
 for _, arg in ipairs(inbox) do args[#args + 1] = arg end
+for _, list in ipairs({
+  system.network_args({ kind = "wired", vpn = false }),
+  system.disk_args(50),
+  system.headphones_args(80),
+}) do
+  for _, arg in ipairs(list) do args[#args + 1] = arg end
+end
 print(encode(args))
 """
-    args = cast("list[str]", run_lua(script, {"render": str(RENDER_LUA), "names": workspace_names}))
+    data = {"root": str(HAMMERSPOON), "render": str(RENDER_LUA), "names": workspace_names}
+    args = cast("list[str]", run_lua(script, data))
     return {args[i + 1] for i, arg in enumerate(args) if arg == "--set"}
 
 
@@ -1737,7 +1768,9 @@ class TestReadingClicks:
         assert returncode == 0
         assert fakes.opened == [opened]
 
-    @pytest.mark.parametrize("item", ["battery", "input", GAP, STATUS_GAP])
+    @pytest.mark.parametrize(
+        "item", ["battery", "disk", "headphones", "network", "input", GAP, STATUS_GAP]
+    )
     def test_the_other_readings_do_nothing_on_a_click(
         self, lua: str, tmp_path: Path, item: str
     ) -> None:
@@ -1752,7 +1785,7 @@ class TestBottomRcTemplate:
         assert _render(BOTTOM_TEMPLATE, profile).startswith("#!/usr/bin/env lua\n")
 
     @pytest.mark.parametrize("profile", PROFILE_NAMES)
-    def test_it_declares_the_window_slots_then_the_pub_item_in_one_call_to_bottom_bar(
+    def test_it_declares_the_window_slots_then_pub_camera_and_mic_in_one_call_to_bottom_bar(
         self, lua: str, tmp_path: Path, profile: str
     ) -> None:
         commands = _commands(_bottom_run(lua, tmp_path, profile))
@@ -1760,12 +1793,15 @@ class TestBottomRcTemplate:
         assert [name for name, _ in _declared(commands)] == BOTTOM_ITEMS
 
     @pytest.mark.parametrize("profile", PROFILE_NAMES)
-    def test_the_windows_sit_left_and_the_pub_lease_right(
+    def test_the_windows_sit_left_and_the_pub_lease_and_privacy_indicators_right(
         self, lua: str, tmp_path: Path, profile: str
     ) -> None:
         positions = dict(_declared(_commands(_bottom_run(lua, tmp_path, profile))))
 
-        assert positions == {**dict.fromkeys(WINDOWS, "left"), "pub": "right"}
+        assert positions == {
+            **dict.fromkeys(WINDOWS, "left"),
+            **dict.fromkeys(BOTTOM_RIGHT_ITEMS, "right"),
+        }
 
     @pytest.mark.parametrize("profile", PROFILE_NAMES)
     def test_it_talks_to_the_bottom_bar_instance_not_to_the_top_bar(
@@ -1827,21 +1863,24 @@ class TestBottomRcTemplate:
             assert int(properties["background.height"]) < height, window
 
     @pytest.mark.parametrize("profile", PROFILE_NAMES)
-    def test_the_pub_item_starts_hidden_and_is_the_only_item_with_an_icon(
+    def test_the_pub_and_privacy_items_start_hidden_and_alone_draw_an_icon(
         self, lua: str, tmp_path: Path, profile: str
     ) -> None:
         font = str(_profile_vars(profile)["devbox_sketchybar_font"])
 
         settings = _set_properties(_commands(_bottom_run(lua, tmp_path, profile)))
 
-        assert settings["pub"]["drawing"] == "off"
-        assert settings["pub"]["icon.drawing"] == "on"
-        assert settings["pub"]["icon.font"] == font
+        for item in BOTTOM_RIGHT_ITEMS:
+            assert settings[item]["drawing"] == "off", item
+            assert settings[item]["icon.drawing"] == "on", item
+            assert settings[item]["icon.font"] == font, item
+        for item in PRIVACY_ITEMS:
+            assert settings[item]["label.drawing"] == "off", item
         assert {
             n for n, props in settings.items() if any(k.startswith("icon.") for k in props)
-        } == {"pub"}
+        } == set(BOTTOM_RIGHT_ITEMS)
 
-    def test_the_height_and_font_variables_reach_the_bar_the_pills_and_the_icon(
+    def test_the_height_and_font_variables_reach_the_bar_the_pills_and_the_icons(
         self, lua: str, tmp_path: Path
     ) -> None:
         font = "Kirill's $HOME Mono:Bold:13.0"
@@ -1856,7 +1895,7 @@ class TestBottomRcTemplate:
         assert _flag_properties(commands, "--bar")["height"] == "40"
         assert {settings[window]["background.height"] for window in WINDOWS} == {"34"}
         assert _flag_properties(commands, "--default")["label.font"] == font
-        assert settings["pub"]["icon.font"] == font
+        assert {settings[item]["icon.font"] for item in BOTTOM_RIGHT_ITEMS} == {font}
 
     def test_the_bottom_bar_height_is_independent_of_the_top_bar_height(
         self, lua: str, tmp_path: Path
@@ -1971,16 +2010,20 @@ class TestBottomRcAgreement:
         ]
 
     @pytest.mark.parametrize("profile", PROFILE_NAMES)
-    def test_every_item_bar_bottom_sets_is_declared_and_every_declared_item_is_set(
+    def test_every_item_the_bottom_feed_sets_is_declared_and_every_declared_item_is_set(
         self, lua: str, run_lua: RunLua, tmp_path: Path, profile: str
     ) -> None:
         script = """
+package.path = DATA.root .. "/?.lua"
+local system = require("modules.bar_system")
 local b = dofile(DATA.bottom)
 local args = b.window_args({})
+for _, arg in ipairs(system.privacy_args({})) do args[#args + 1] = arg end
 for _, arg in ipairs(b.pub_args({ label = "x", level = "ok" })) do args[#args + 1] = arg end
 print(encode(args))
 """
-        args = cast("list[str]", run_lua(script, {"bottom": str(BOTTOM_LUA)}))
+        data = {"root": str(HAMMERSPOON), "bottom": str(BOTTOM_LUA)}
+        args = cast("list[str]", run_lua(script, data))
         driven = {args[i + 1] for i, arg in enumerate(args) if arg == "--set"}
         declared = {n for n, _ in _declared(_commands(_bottom_run(lua, tmp_path, profile)))}
 

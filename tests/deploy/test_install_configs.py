@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import plistlib
 import re
 from pathlib import Path
 
@@ -14,6 +15,10 @@ LOCAL_PLAYBOOK = REPO_ROOT / "playbooks/local.yml"
 KARABINER_DIR = REPO_ROOT / "roles/devbox/files/.config/karabiner"
 KARABINER_SEED = KARABINER_DIR / "karabiner.json"
 CAPS_LOCK_ASSET = KARABINER_DIR / "assets/complex_modifications/caps_lock_rift_super.json"
+LAYOUT_ASSET = KARABINER_DIR / "assets/complex_modifications/macbook_keyboard_layout_select.json"
+PROG_INFO_PLIST = (
+    REPO_ROOT / "roles/devbox/files/Library/Keyboard Layouts/Prog.bundle/Contents/Info.plist"
+)
 CORE_DEFAULTS = REPO_ROOT / "roles/devbox/defaults/main/core.yml"
 CAPS_LOCK_RULE = "Caps Lock → Control+Option"
 LAYOUT_RULE = "Tap Left/Right Command → English, Tap Left/Right Option → Russian"
@@ -175,12 +180,96 @@ def test_the_sync_ignores_which_side_or_order_the_two_modifiers_use(
     assert _emitted_families(rule) == _rift_super_families("Ctrl + Alt")
 
 
-def test_caps_lock_asset_rules_equal_the_seed_rules_of_the_same_description() -> None:
-    rules = json.loads(CAPS_LOCK_ASSET.read_text())["rules"]
+@pytest.mark.parametrize(
+    ("asset", "description"),
+    [(CAPS_LOCK_ASSET, CAPS_LOCK_RULE), (LAYOUT_ASSET, LAYOUT_RULE)],
+    ids=["caps-lock", "layout-select"],
+)
+def test_asset_rules_equal_the_seed_rules_of_the_same_description(
+    asset: Path, description: str
+) -> None:
+    rules = json.loads(asset.read_text())["rules"]
 
-    assert [rule["description"] for rule in rules] == [CAPS_LOCK_RULE]
+    assert [rule["description"] for rule in rules] == [description]
     for rule in rules:
         assert _rules_described(_seed_rules(), rule["description"]) == [rule]
+
+
+def _prog_input_source_ids() -> dict[str, str]:
+    info = plistlib.loads(PROG_INFO_PLIST.read_bytes())
+    return {
+        name.removeprefix("KLInfo_"): entry["TISInputSourceID"]
+        for name, entry in info.items()
+        if name.startswith("KLInfo_")
+    }
+
+
+def _layout_rule(source: str) -> dict:
+    if source == "asset":
+        [rule] = json.loads(LAYOUT_ASSET.read_text())["rules"]
+        return rule
+    [rule] = _rules_described(_seed_rules(), LAYOUT_RULE)
+    return rule
+
+
+_LAYOUT_KEY_TO_LAYOUT = {
+    "left_command": "EN-Prog",
+    "right_command": "EN-Prog",
+    "left_option": "RU-Prog",
+    "right_option": "RU-Prog",
+}
+
+
+def test_prog_bundle_declares_exactly_the_english_and_russian_layouts() -> None:
+    assert _prog_input_source_ids() == {
+        "EN-Prog": "tech.abrosimov.keylayout.enprog",
+        "RU-Prog": "tech.abrosimov.keylayout.ruprog",
+    }
+
+
+@pytest.mark.parametrize("source", ["asset", "seed"])
+def test_layout_rule_taps_select_the_prog_layouts_by_declared_input_source_id(
+    source: str,
+) -> None:
+    declared = _prog_input_source_ids()
+    manipulators = _layout_rule(source)["manipulators"]
+
+    assert sorted(m["from"]["key_code"] for m in manipulators) == sorted(_LAYOUT_KEY_TO_LAYOUT)
+    for manipulator in manipulators:
+        [action] = manipulator["to_if_alone"]
+        selector = action["select_input_source"]
+        expected = declared[_LAYOUT_KEY_TO_LAYOUT[manipulator["from"]["key_code"]]]
+        pattern = selector["input_source_id"]
+
+        assert list(selector) == ["input_source_id"]
+        assert [i for i in declared.values() if re.search(pattern, i)] == [expected]
+        assert re.search(pattern, "x." + expected) is None
+        assert re.search(pattern, expected + ".x") is None
+
+
+type Json = bool | int | float | str | list[Json] | dict[str, Json] | None
+
+
+def _input_source_selectors(node: Json) -> list[Json]:
+    match node:
+        case {"select_input_source": selector, **rest}:
+            return [selector, *_input_source_selectors(list(rest.values()))]
+        case dict():
+            return _input_source_selectors(list(node.values()))
+        case list():
+            return [s for child in node for s in _input_source_selectors(child)]
+        case _:
+            return []
+
+
+@pytest.mark.parametrize("path", [LAYOUT_ASSET, KARABINER_SEED], ids=["asset", "seed"])
+def test_no_karabiner_input_source_selector_uses_language(path: Path) -> None:
+    selectors = _input_source_selectors(json.loads(path.read_text()))
+
+    assert selectors
+    for selector in selectors:
+        assert isinstance(selector, dict)
+        assert set(selector) == {"input_source_id"}
 
 
 def test_git_hook_sync_uses_openrsync_compatible_permissions() -> None:
@@ -188,7 +277,10 @@ def test_git_hook_sync_uses_openrsync_compatible_permissions() -> None:
         "Sync global git hooks (one-way, --delete purges non-managed hooks like stale git-lfs)"
     )
 
-    assert task["ansible.posix.synchronize"]["rsync_opts"] == [
+    synchronize = task["ansible.posix.synchronize"]
+    assert isinstance(synchronize, dict)
+
+    assert synchronize["rsync_opts"] == [
         "--exclude=.DS_Store",
         "--chmod=Du=rwx,Dgo=rx,Fu=rwx,Fgo=rx",
     ]

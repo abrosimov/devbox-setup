@@ -16,6 +16,7 @@ devbox_brew_taps:
   - smudge/smudge          # nightlight (Night Shift CLI, removed from homebrew-core)
   - hashicorp/tap          # vault, terraform, consul — HashiCorp official tap
   - ArtemYurov/tomobar     # TomoBar Pomodoro menu bar app (actively-maintained TomatoBar fork)
+  - abrosimov/tap          # mechane tools (abrosimov/mechane), e.g. mechane-keylayout
 
 # =============================================================================
 # Homebrew formulae and casks
@@ -122,6 +123,7 @@ devbox_brew_secondary:
   - grafana/grafana/gcx  # Grafana CLI — PromQL/LogQL/Tempo queries via Grafana datasources
   - mongosh                 # MongoDB shell (homebrew/core — was mongodb/brew, moved upstream 2026)
   - hashicorp/tap/vault     # HashiCorp Vault CLI (tap: hashicorp/tap)
+  - abrosimov/tap/mechane-keylayout  # Installs and verifies the EN-Prog / RU-Prog keyboard layouts
 
 # Upgraded on every run, even with devbox_upgrade_mode=false. uv resolves `.python-version`
 # against the CPython release list compiled into its binary: a stale uv knows

@@ -124,7 +124,7 @@ function M.choices(entries, format_time)
 	if #rows > 0 then
 		rows[#rows + 1] = {
 			text = "Dismiss all",
-			subText = string.format("Delete all %d entries", #rows),
+			subText = #rows == 1 and "Delete the entry" or string.format("Delete all %d entries", #rows),
 			action = M.DISMISS_ALL,
 		}
 	end

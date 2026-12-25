@@ -69,7 +69,7 @@ def post(
 def _previous_sighting(path: Path, now: int) -> tuple[int, int]:
     try:
         document: JsonValue = json.loads(path.read_text(encoding="utf-8"))
-    except OSError, ValueError:
+    except OSError, RecursionError, ValueError:
         return now, 1
     match document:
         case {"first_seen": int(first_seen), "count": int(count)} if (

@@ -964,7 +964,7 @@ class InboxWriter:
 def _previous_sighting(path: Path, now: int) -> tuple[int, int]:
     try:
         document: object = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except (OSError, RecursionError, ValueError):
         return now, 1
     if not isinstance(document, dict):
         return now, 1

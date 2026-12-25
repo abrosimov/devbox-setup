@@ -102,6 +102,26 @@ add(
 	"drawing=off"
 )
 
+-- The camera and microphone, each drawn only while an app uses it: the
+-- indicators macOS draws in the menu bar the top bar replaces. Left of the
+-- pub lease: added after it, so further left.
+for _, item in ipairs({ "privacy.camera", "privacy.mic" }) do
+	add(
+		"--add",
+		"item",
+		item,
+		"right",
+		"--set",
+		item,
+		"icon.drawing=on",
+		"icon.font=" .. FONT,
+		"label.drawing=off",
+		"padding_left=4",
+		"padding_right=4",
+		"drawing=off"
+	)
+end
+
 local function quote(s)
 	return "'" .. s:gsub("'", "'\\''") .. "'"
 end

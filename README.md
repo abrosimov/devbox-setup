@@ -227,8 +227,11 @@ stay below it.
   items and runs no update scripts. `tasks/darwin/configure_sketchybar.yml`
   runs it as a `brew services` service and reloads it after a change.
 - **Look and mouse.** The workspaces, the status of background work (edge,
-  inbox), the machine (CPU, RAM, battery) and the session (input source, clock)
-  each sit in a rounded pill. A workspace
+  inbox), the machine (CPU, RAM, disk, battery, headphones) and the session
+  (network, input source, clock) each sit in a rounded pill. The bar keeps
+  `devbox_sketchybar_right_inset` points free at its right end, where macOS
+  still draws its camera and microphone dot while the menu bar is hidden. A
+  workspace
   is outlined while the pointer is over it; a click switches to it, and
   scrolling over it switches to the next or previous one, at most once a
   second. A click on CPU or RAM opens Activity Monitor, one on the clock opens
@@ -252,9 +255,22 @@ stay below it.
   - an activity mark (yellow) on a hidden workspace where a window opened or a
     title's unread counter `(N)` / `[N]` grew; messengers never mark it, and
     the mark clears when the workspace is shown;
-  - the otelbox edge, the inbox, CPU, RAM, battery, input source and the clock
-    on the right; the battery shows a glyph for its level (a bolt while
-    charging) and its percentage, red at 20% or less when not charging;
+  - the otelbox edge, the inbox, CPU, RAM, disk, battery, headphones, network,
+    input source and the clock on the right; the battery shows a glyph for its
+    level (a bolt while charging) and its percentage, red at 20% or less when
+    not charging;
+  - the disk: the share of the data volume in use, read every minute, yellow
+    from 80% and red from 90%;
+  - the headphones: drawn only while the default output is a Bluetooth device
+    that reports its level (Apple and Beats headphones, through
+    `hs.battery.privateBluetoothBatteryInfo`, a private API); AirPods show the
+    lower bud; read every minute and when the output device changes;
+  - the network: Wi-Fi with the network's name, a cable, or offline in red, and
+    a lock while the default route runs through a tunnel (VPN, WARP). macOS
+    gives the Wi-Fi name only to an app with Location Services access, so
+    without it for Hammerspoon the item shows the Wi-Fi glyph alone;
+  - on the bottom bar, left of the pub lease, a camera (green) and a
+    microphone (yellow) while any app uses one;
   - the otelbox edge item (`edge`, only where
     `devbox_packages.otelbox_edge.enabled` is true, since the rc declares it
     only there): the fill of the fullest exporter queue, read every 15 seconds

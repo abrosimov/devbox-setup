@@ -530,6 +530,19 @@ class TestChoices:
         assert rows[-1]["subText"] == "Delete all 4 entries"
         assert len(rows) == 5
 
+    def test_dismiss_all_for_a_single_entry_does_not_say_all_one_entries(
+        self, run_lua: RunLua
+    ) -> None:
+        rows = self._rows(run_lua, [_entry("only.json")])
+
+        assert [row["text"] for row in rows] == ["title of only.json", "Dismiss all"]
+        assert rows[-1]["subText"] == "Delete the entry"
+
+    def test_dismiss_all_for_two_entries_is_the_plural_form(self, run_lua: RunLua) -> None:
+        rows = self._rows(run_lua, [_entry("a.json"), _entry("b.json")])
+
+        assert rows[-1]["subText"] == "Delete all 2 entries"
+
     def test_every_entry_row_names_its_file_so_the_choice_acts_on_that_entry(
         self, run_lua: RunLua
     ) -> None:

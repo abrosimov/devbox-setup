@@ -162,6 +162,7 @@ DAMAGED = [
     pytest.param(b"{", id="truncated"),
     pytest.param(b"not json at all", id="prose"),
     pytest.param(b"\xff\xfe\x00\x01", id="undecodable"),
+    pytest.param(b"[" * 200_000, id="nested-too-deep"),
     pytest.param(b"[]", id="array"),
     pytest.param(b"null", id="null"),
     pytest.param(b'"text"', id="string"),

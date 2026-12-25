@@ -3,7 +3,7 @@
 It runs under the plain `lua` interpreters tests/deploy/conftest.py finds. Its contract is to
 agree with scripts/otelbox_edge: the same exposition text and the same watch.json that the
 Python side parses and writes must give the same fill, level and alerts in Lua, because the
-bar and the macOS notification must never disagree about a queue.
+bar and the inbox entry must never disagree about a queue.
 """
 
 from __future__ import annotations
@@ -11,7 +11,6 @@ from __future__ import annotations
 import io
 import json
 import math
-import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Final, cast
@@ -535,11 +534,6 @@ class _ScriptedHttp:
         return next(self.bodies)
 
 
-class _AcceptingSystem:
-    def run(self, arguments: list[str]) -> subprocess.CompletedProcess[str]:
-        return subprocess.CompletedProcess(arguments, 0, "", "")
-
-
 @dataclass(frozen=True)
 class _Recorded:
     document: Doc
@@ -559,9 +553,9 @@ def _watch_run(
     for _ in runs:
         runner = watch.Watch(
             _ScriptedHttp(bodies),
-            _AcceptingSystem(),
             storage_dir=tmp_path,
             state_path=state_path,
+            inbox_dir=tmp_path / "inbox",
             clock=lambda: next(clock),
             disk_free=lambda _path: free,
             stdout=io.StringIO(),

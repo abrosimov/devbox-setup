@@ -622,7 +622,7 @@ local function tick()
 			end
 		end)
 	end
-	if next(display_index) == nil then
+	if not render.displays_complete(display_index, snapshot) then
 		refresh_displays()
 	end
 	check_rift()

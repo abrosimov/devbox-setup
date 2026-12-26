@@ -1,8 +1,10 @@
-"""Behaviour of bar_badges, the pure half of the unread counters of apps on the bar.
+"""Behaviour of the unread counters of apps on the bar: bar_badges and the poll in bar.lua.
 
-The module has no hs.* calls, so it runs under the `lua` interpreters that
+bar_badges has no hs.* calls, so it runs under the `lua` interpreters that
 tests/deploy/conftest.py finds. The `lsappinfo` outputs are the shapes the tool prints
-for `info -only StatusLabel <bundle ID>`.
+for `info -only StatusLabel <bundle ID>`. The poll runs in bar.lua against the fake `hs`
+of lua/bar_hs.lua: the test answers each read and looks at the colour the bar gives the
+hidden workspace holding the app.
 """
 
 from __future__ import annotations
@@ -22,12 +24,57 @@ class RunLua(Protocol):
     def __call__(self, script: str, data: Mapping[str, JsonValue]) -> JsonValue: ...
 
 
-BADGES: Final = str(
-    Path(__file__).resolve().parents[2] / "roles/devbox/files/.hammerspoon/modules/bar_badges.lua"
-)
+HERE: Final = Path(__file__).resolve().parent
+HAMMERSPOON: Final = HERE.parents[1] / "roles/devbox/files/.hammerspoon"
+DRIVER: Final = (HERE / "lua/bar_hs.lua").read_text(encoding="utf-8")
+BADGES: Final = str(HAMMERSPOON / "modules/bar_badges.lua")
 
 TELEGRAM: Final = "ru.keepcoder.Telegram"
 TEAMS: Final = "com.microsoft.teams2"
+
+FG: Final = "0xffdcd7ba"
+WARN: Final = "0xffff9e3b"
+
+POLL_BODY: Final = """
+local function tasks(matches)
+  local found = {}
+  for _, task in ipairs(world.tasks) do
+    if matches(task) then found[#found + 1] = task end
+  end
+  return found
+end
+local function asks(first, second)
+  return function(task) return task.args[1] == first and task.args[2] == second end
+end
+local function answer(found, output) found[#found].callback(0, output) end
+local function reads()
+  return tasks(function(task) return task.path == "/usr/bin/lsappinfo" end)
+end
+local function next_poll()
+  for i = #world.timers, 1, -1 do
+    if world.timers[i].seconds == 30 then return world.timers[i].fn() end
+  end
+end
+local function label_colour(item)
+  answer(tasks(asks("query", "workspaces")), "workspaces")
+  local pushes = tasks(function(task) return task.args[1] == "--set" end)
+  local current
+  for _, arg in ipairs(pushes[#pushes].args) do
+    if arg:match("^ws%.") then current = arg end
+    local colour = arg:match("^label%.color=(.*)$")
+    if current == item and colour then return colour end
+  end
+end
+answer(tasks(asks("--query", "displays")), "displays")
+local colours = {}
+for i, read in ipairs(DATA.reads) do
+  if i > 1 then next_poll() end
+  assert(#reads() == i, "poll " .. i .. " did not read the app")
+  reads()[i].callback(read.code, read.out)
+  colours[i] = label_colour("ws.2")
+end
+print(encode(colours))
+"""
 
 
 def _settings(run_lua: RunLua, decoded: JsonValue) -> JsonValue:
@@ -157,15 +204,17 @@ class TestCount:
             pytest.param("10", 10, id="two-digits"),
             pytest.param("007", 7, id="leading-zeros"),
             pytest.param(" 4 ", 4, id="padded"),
+            pytest.param("12 ", 12, id="trailing-space"),
+            pytest.param("99+", 99, id="capped"),
             pytest.param("•", 1, id="bullet"),
             pytest.param("!", 1, id="exclamation"),
-            pytest.param("3 new", 1, id="number-then-text"),
+            pytest.param("3 new", 3, id="number-then-text"),
             pytest.param("v2", 1, id="text-then-number"),
             pytest.param("-5", 1, id="signed"),
-            pytest.param("2.5", 1, id="decimal"),
+            pytest.param("2.5", 2, id="decimal"),
         ],
     )
-    def test_a_number_counts_as_itself_and_any_other_mark_as_one(
+    def test_a_leading_number_counts_as_itself_and_any_other_mark_as_one(
         self, run_lua: RunLua, label: str | None, count: int
     ) -> None:
         script = "local badges = dofile(DATA.badges)\nprint(encode(badges.count(DATA.label)))"
@@ -204,6 +253,7 @@ class TestGrown:
             pytest.param("", "", False, id="still-none"),
             pytest.param("", "0", False, id="zero-appears"),
             pytest.param("10", "9", False, id="falls"),
+            pytest.param("99+", "5", False, id="capped-number-falls"),
             pytest.param("3", "", False, id="cleared"),
             pytest.param("•", "1", False, id="mark-to-one"),
             pytest.param("1", "!", False, id="one-to-mark"),
@@ -242,3 +292,47 @@ print(encode(badges.document(DATA.labels, DATA.read_at)))
                 "com.example.mail": {"label": "•", "count": 1},
             },
         }
+
+
+def _read(label: str) -> Mapping[str, JsonValue]:
+    return {"code": 0, "out": f'"StatusLabel"={{ "label"="{label}" }}\n'}
+
+
+class TestPollAfterAReadThatTellsNothing:
+    @pytest.mark.parametrize(
+        ("unreadable", "last", "colour"),
+        [
+            pytest.param({"code": 15, "out": ""}, "3", FG, id="terminated-then-the-same-count"),
+            pytest.param({"code": 0, "out": ""}, "3", FG, id="not-running-then-the-same-count"),
+            pytest.param({"code": 15, "out": ""}, "4", WARN, id="terminated-then-growth"),
+        ],
+    )
+    def test_the_workspace_is_marked_only_when_the_count_grew_past_the_last_label(
+        self,
+        run_lua: RunLua,
+        tmp_path: Path,
+        unreadable: Mapping[str, JsonValue],
+        last: str,
+        colour: str,
+    ) -> None:
+        settings = tmp_path / ".config/hammerspoon/bar.json"
+        settings.parent.mkdir(parents=True)
+        settings.write_text("settings", encoding="utf-8")
+        (tmp_path / ".local/state/inbox").mkdir(parents=True)
+        window = {"window_server_id": 5, "bundle_id": TELEGRAM, "title": ""}
+        docs: Mapping[str, JsonValue] = {
+            "settings": {"badge_poll_seconds": 30, "badge_apps": [TELEGRAM]},
+            "displays": [{"UUID": "D1", "arrangement-id": 1}],
+            "workspaces": [
+                {"name": "1", "display_uuid": "D1", "is_active": True, "windows": []},
+                {"name": "2", "display_uuid": "D1", "is_active": False, "windows": [window]},
+            ],
+        }
+        data: Mapping[str, JsonValue] = {
+            "root": str(HAMMERSPOON),
+            "home": str(tmp_path),
+            "docs": docs,
+            "reads": [_read("3"), unreadable, _read(last)],
+        }
+
+        assert run_lua(DRIVER + POLL_BODY, data) == [FG, FG, colour]

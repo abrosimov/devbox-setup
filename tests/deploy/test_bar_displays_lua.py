@@ -1,8 +1,10 @@
-"""bar.lua re-reads the displays while Rift names one the bar does not know.
+"""bar.lua replaces a stale display index.
 
-bar.lua runs against the fake `hs` of lua/bar_hs.lua with both bars present. The test answers
-`sketchybar --query displays` and `rift-cli query workspaces`, runs the tick, and reads which
-workspaces and window slots the last push to each bar draws, and on which display.
+A stale index that lacks a display Rift names is read again on the next tick; one that still
+covers them all is read again by the slow poll. bar.lua runs against the fake `hs` of
+lua/bar_hs.lua with both bars present. The test answers `sketchybar --query displays` and
+`rift-cli query workspaces`, runs the module's timers, and reads which workspaces and window
+slots the last push to each bar draws, and on which display.
 """
 
 from __future__ import annotations
@@ -26,7 +28,11 @@ HERE: Final = Path(__file__).resolve().parent
 HAMMERSPOON: Final = HERE.parents[1] / "roles/devbox/files/.hammerspoon"
 DRIVER: Final = (HERE / "lua/bar_hs.lua").read_text(encoding="utf-8")
 
-# `ticks` holds, per tick, the document that answers a display query made on that tick.
+TICK: Final = 2
+SLOW_POLL: Final = 60
+
+# `steps` holds, per timer run, its interval and the document that answers a display query made
+# during that run.
 BODY: Final = """
 local function tasks(first, second)
   local found = {}
@@ -71,12 +77,14 @@ end
 answer_latest(display_queries(), "first")
 answer_workspaces()
 local report = { before = drawn(), queries = {} }
-for i, document in ipairs(DATA.ticks) do
+for i, step in ipairs(DATA.steps) do
+  local seconds, document = step[1], step[2]
   local asked = #display_queries()
-  world.repeating[2]()
+  world.repeating[seconds]()
   report.queries[i] = #display_queries() - asked
   if report.queries[i] > 0 then answer_latest(display_queries(), document) end
-  answer_workspaces()
+  -- Only the tick queries Rift.
+  if seconds == 2 then answer_workspaces() end
 end
 report.after = drawn()
 print(encode(report))
@@ -95,6 +103,40 @@ def _workspace(name: str, display: str, *, active: bool, wsid: int) -> Mapping[s
 
 def _displays(*uuids: str) -> Sequence[JsonValue]:
     return [{"UUID": uuid, "arrangement-id": n} for n, uuid in enumerate(uuids, start=1)]
+
+
+def _report(
+    run_lua: RunLua,
+    tmp_path: Path,
+    *,
+    stale: tuple[str, ...],
+    current: tuple[str, ...],
+    workspace_displays: tuple[str, ...],
+    steps: Sequence[tuple[int, str]],
+) -> JsonValue:
+    """Start bar.lua on the stale display set, then run the timers in `steps`.
+
+    Workspace n is active on the n-th of `workspace_displays` and holds one window. A step's
+    document is "stale" or "current".
+    """
+    (tmp_path / ".local/state/inbox").mkdir(parents=True)
+    docs: Mapping[str, JsonValue] = {
+        "first": _displays(*stale),
+        "stale": _displays(*stale),
+        "current": _displays(*current),
+        "workspaces": [
+            _workspace(str(n), display, active=True, wsid=n)
+            for n, display in enumerate(workspace_displays, start=1)
+        ],
+    }
+    data: Mapping[str, JsonValue] = {
+        "root": str(HAMMERSPOON),
+        "home": str(tmp_path),
+        "docs": docs,
+        "bottom_bar": True,
+        "steps": [list(step) for step in steps],
+    }
+    return run_lua(DRIVER + BODY, data)
 
 
 class TestStaleDisplayAnswer:
@@ -120,25 +162,14 @@ class TestStaleDisplayAnswer:
         second_display: str,
         before: Mapping[str, str],
     ) -> None:
-        (tmp_path / ".local/state/inbox").mkdir(parents=True)
-        docs: Mapping[str, JsonValue] = {
-            "first": _displays(*stale),
-            "stale": _displays(*stale),
-            "current": _displays(*current),
-            "workspaces": [
-                _workspace("1", "D1", active=True, wsid=1),
-                _workspace("2", second_display, active=True, wsid=2),
-            ],
-        }
-        data: Mapping[str, JsonValue] = {
-            "root": str(HAMMERSPOON),
-            "home": str(tmp_path),
-            "docs": docs,
-            "bottom_bar": True,
-            "ticks": ["stale", "current", "current", "current"],
-        }
-
-        report = run_lua(DRIVER + BODY, data)
+        report = _report(
+            run_lua,
+            tmp_path,
+            stale=stale,
+            current=current,
+            workspace_displays=("D1", second_display),
+            steps=[(TICK, "stale"), (TICK, "current"), (TICK, "current"), (TICK, "current")],
+        )
 
         assert report == {
             # An empty Lua table encodes as a JSON array.
@@ -146,3 +177,46 @@ class TestStaleDisplayAnswer:
             "queries": [1, 1, 0, 0],
             "after": {"ws.1": "1", "ws.2": "2", "win.1": "1", "win.2": "2"},
         }
+
+    @pytest.mark.parametrize(
+        ("stale", "current", "workspace_displays", "before", "after"),
+        [
+            pytest.param(
+                ("EXTERNAL", "D1"),
+                ("D1",),
+                ("D1",),
+                {"ws.1": "2", "win.1": "2"},
+                {"ws.1": "1", "win.1": "1"},
+                id="disconnect-renumbers-the-remaining-display",
+            ),
+            pytest.param(
+                ("D1", "D2"),
+                ("D2", "D1"),
+                ("D1", "D2"),
+                {"ws.1": "1", "ws.2": "2", "win.1": "1", "win.2": "2"},
+                {"ws.1": "2", "ws.2": "1", "win.1": "2", "win.2": "1"},
+                id="arrangement-numbers-swapped",
+            ),
+        ],
+    )
+    def test_the_slow_poll_replaces_an_index_that_still_covers_every_display_of_rift(
+        self,
+        run_lua: RunLua,
+        tmp_path: Path,
+        stale: tuple[str, ...],
+        current: tuple[str, ...],
+        workspace_displays: tuple[str, ...],
+        before: Mapping[str, str],
+        after: Mapping[str, str],
+    ) -> None:
+        report = _report(
+            run_lua,
+            tmp_path,
+            stale=stale,
+            current=current,
+            workspace_displays=workspace_displays,
+            steps=[(TICK, "current"), (SLOW_POLL, "current"), (TICK, "current")],
+        )
+
+        # The ticks ask nothing, so only the slow poll can have corrected the numbers.
+        assert report == {"before": before, "queries": [0, 1, 0], "after": after}

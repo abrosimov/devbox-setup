@@ -225,7 +225,7 @@ devbox_packages:
   # asset, so `version` is the only pin; Renovate bumps it.
   weaver:
     repository: "open-telemetry/weaver"
-    version: "0.29.0"
+    version: "0.30.0"
     asset: "weaver-aarch64-apple-darwin"
 
   # otelbox edge — durable OpenTelemetry edge collector. The `otelcol-otelbox`

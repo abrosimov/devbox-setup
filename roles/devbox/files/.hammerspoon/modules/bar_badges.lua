@@ -43,12 +43,13 @@ function M.parse_label(output)
 	return label
 end
 
--- A label is a number ("3"), or a mark without one ("•", "!") that counts as 1.
+-- A label is a number ("3"), a capped one ("99+", counted as its number), or
+-- a mark without one ("•", "!") that counts as 1.
 function M.count(label)
 	if label == nil or label == "" then
 		return 0
 	end
-	local n = label:match("^%s*(%d+)%s*$")
+	local n = label:match("^%s*(%d+)")
 	if n ~= nil then
 		return tonumber(n)
 	end

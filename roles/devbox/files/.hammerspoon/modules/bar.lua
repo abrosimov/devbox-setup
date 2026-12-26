@@ -405,15 +405,26 @@ poll_badges = function()
 			end
 		end
 	end)
+	-- A read that tells nothing keeps the app's last label: a failed or cut
+	-- lsappinfo, or empty output, which is what an app that is not running
+	-- gives. Counting it as "no unread" would make the next read look like
+	-- growth. An app first read that way starts from "".
+	local function unknown(app)
+		return badge_labels and badge_labels[app] or ""
+	end
 	for _, app in ipairs(settings.apps) do
 		local task = hs.task.new(LSAPPINFO, function(code, out)
-			labels[app] = code == 0 and badges.parse_label(out) or ""
+			if code ~= 0 or out == nil or not out:match("%S") then
+				labels[app] = unknown(app)
+			else
+				labels[app] = badges.parse_label(out) or ""
+			end
 			done()
 		end, { "info", "-only", "StatusLabel", app })
 		if task:start() then
 			badge_tasks[#badge_tasks + 1] = task
 		else
-			labels[app] = ""
+			labels[app] = unknown(app)
 			done()
 		end
 	end

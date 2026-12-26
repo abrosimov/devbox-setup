@@ -269,6 +269,15 @@ stay below it.
     a lock while the default route runs through a tunnel (VPN, WARP). macOS
     gives the Wi-Fi name only to an app with Location Services access, so
     without it for Hammerspoon the item shows the Wi-Fi glyph alone;
+  - unread counters of the apps in `devbox_bar_badge_apps` (bundle IDs, set
+    per profile): the label each app gives its Dock tile, which it keeps
+    setting while the Dock hides badges, read with `lsappinfo` every
+    `devbox_bar_badge_poll_seconds` (0 stops it). A counter that grows sets
+    the activity mark on each hidden workspace holding the app's window,
+    messengers included. Every reading is written to
+    `~/.local/state/bar/badges.json`. Both settings land in
+    `~/.config/hammerspoon/bar.json`, which Hammerspoon re-reads before each
+    poll, so a change needs no reload;
   - on the bottom bar, left of the pub lease, a camera (green) and a
     microphone (yellow) while any app uses one;
   - the otelbox edge item (`edge`, only where

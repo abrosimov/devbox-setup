@@ -597,6 +597,107 @@ class TestQuietApps:
         assert _marked(view) == ["2"]
 
 
+_BADGED: Final = "ru.keepcoder.Telegram"
+
+_MARK_TWICE: Final = """
+local model = dofile(DATA.model)
+local state = model.new()
+local apps = { [DATA.app] = true }
+local added = {
+  model.mark_apps(state, DATA.snapshot, apps),
+  model.mark_apps(state, DATA.snapshot, apps),
+}
+local marked = {}
+for _, entry in ipairs(model.update(state, DATA.snapshot)) do
+  if entry.marked then marked[#marked + 1] = entry.name end
+end
+print(encode({ added = added, marked = marked }))
+"""
+
+
+class TestMarkApps:
+    def test_only_the_hidden_workspaces_holding_the_app_are_marked(self, run_lua: RunLua) -> None:
+        snapshot = _desk(
+            {
+                "1": [_win(1, bundle=_BADGED)],
+                "2": [_win(2, bundle=_BADGED)],
+                "3": [_win(3), _win(4, bundle=_BADGED)],
+            }
+        )
+
+        result = run_lua(_MARK_TWICE, {"model": MODEL, "app": _BADGED, "snapshot": snapshot})
+
+        assert result == {"added": [True, False], "marked": ["2", "3"]}
+
+    @pytest.mark.parametrize(
+        "windows",
+        [
+            pytest.param({"1": [_win(1, bundle=_BADGED)]}, id="app-only-on-the-visible-one"),
+            pytest.param({"2": [_win(2, bundle="com.example.mail")]}, id="app-not-in-the-set"),
+            pytest.param({"2": [_win(2, bundle=None)]}, id="window-without-a-bundle-id"),
+        ],
+    )
+    def test_nothing_else_is_marked(self, run_lua: RunLua, windows: dict[str, list[Doc]]) -> None:
+        data = {"model": MODEL, "app": _BADGED, "snapshot": _desk(windows)}
+
+        assert run_lua(_MARK_TWICE, data) == {"added": [False, False], "marked": []}
+
+    def test_the_next_update_shows_the_mark_until_the_workspace_is_visited(
+        self, run_lua: RunLua
+    ) -> None:
+        script = """
+local model = dofile(DATA.model)
+local state = model.new()
+model.update(state, DATA.hidden)
+local added = model.mark_apps(state, DATA.hidden, { [DATA.app] = true })
+local marked = {}
+for i, snapshot in ipairs({ DATA.hidden, DATA.hidden, DATA.visited, DATA.hidden }) do
+  marked[i] = {}
+  for _, entry in ipairs(model.update(state, snapshot)) do
+    if entry.marked then marked[i][#marked[i] + 1] = entry.name end
+  end
+end
+print(encode({ added = added, marked = marked }))
+"""
+        windows = {"2": [_win(5, bundle=_BADGED)]}
+        data = {
+            "model": MODEL,
+            "app": _BADGED,
+            "hidden": _desk(windows),
+            "visited": _desk(windows, active="2"),
+        }
+
+        assert run_lua(script, data) == {"added": True, "marked": [["2"], ["2"], [], []]}
+
+    def test_a_messenger_that_raises_no_activity_mark_is_still_marked(
+        self, run_lua: RunLua
+    ) -> None:
+        script = """
+local model = dofile(DATA.model)
+local state = model.new()
+local function is_quiet(bundle) return bundle == DATA.app end
+local function marked(view)
+  local names = {}
+  for _, entry in ipairs(view) do
+    if entry.marked then names[#names + 1] = entry.name end
+  end
+  return names
+end
+model.update(state, DATA.before, is_quiet)
+local activity = marked(model.update(state, DATA.after, is_quiet))
+model.mark_apps(state, DATA.after, { [DATA.app] = true })
+print(encode({ activity, marked(model.update(state, DATA.after, is_quiet)) }))
+"""
+        data = {
+            "model": MODEL,
+            "app": _BADGED,
+            "before": _desk(),
+            "after": _desk({"2": [_win(5, bundle=_BADGED)]}),
+        }
+
+        assert run_lua(script, data) == [[], ["2"]]
+
+
 class TestWindowIdentity:
     def test_a_window_without_any_identity_is_ignored(self, run_lua: RunLua) -> None:
         nameless: Doc = {"title": "(5) Inbox", "bundle_id": "com.example.app"}

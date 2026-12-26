@@ -433,6 +433,9 @@ end
 local function slow_poll()
 	disk = system.disk_percent(hs.host.volumeInformation())
 	headphones = read_headphones()
+	-- A stale answer can also look complete: after a disconnect it still lists
+	-- the remaining display, under the arrangement number it had before.
+	refresh_displays()
 	push()
 end
 

@@ -251,6 +251,22 @@ function M.display_index(displays)
 	return index
 end
 
+-- Whether `display_index` covers every display the decoded `rift-cli query
+-- workspaces` names. An empty index is never complete. A query made while
+-- macOS is still rearranging displays can return the old set, and an index
+-- built from it hides every workspace on the new ones until it is read again.
+function M.displays_complete(display_index, workspaces)
+	if display_index == nil or next(display_index) == nil then
+		return false
+	end
+	for _, ws in ipairs(workspaces or {}) do
+		if type(ws.display_uuid) == "string" and display_index[ws.display_uuid] == nil then
+			return false
+		end
+	end
+	return true
+end
+
 -- Short name of the current input source, from its source ID
 -- ("com.apple.keylayout.Russian" → "RU", "com.apple.keylayout.ABC" → "EN").
 function M.input_label(source_id)

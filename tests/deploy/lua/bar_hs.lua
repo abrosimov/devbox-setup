@@ -1,11 +1,14 @@
--- Driver of test_bar_inbox_actions_lua.py and of the badge poll tests of test_bar_badges_lua.py:
--- loads modules/bar.lua against a fake `hs` and starts it, so a test can drive the inbox list and
--- an entry's detail as the user does, or answer the commands the module runs.
--- `world.tasks` lists every hs.task as { path, callback, args } and `world.timers` every one-shot
--- timer as { seconds, fn }; none of them runs until a test calls it.
+-- Driver of test_bar_inbox_actions_lua.py, test_bar_displays_lua.py and of the badge poll tests of
+-- test_bar_badges_lua.py: loads modules/bar.lua against a fake `hs` and starts it, so a test can
+-- drive the inbox list and an entry's detail as the user does, or answer the commands the module
+-- runs.
+-- `world.tasks` lists every hs.task as { path, callback, args }, `world.timers` every one-shot
+-- timer as { seconds, fn } and `world.repeating` maps the interval of a repeating timer to its
+-- function; none of them runs until a test calls it.
 -- DATA: root (the .hammerspoon directory), home (HOME for the run, with .local/state/inbox in it),
 -- docs (file content -> the document hs.json.decode returns for it; any other content does not
--- decode), no_frontmost (hs.application.frontmostApplication() returns nil).
+-- decode), no_frontmost (hs.application.frontmostApplication() returns nil), bottom_bar (the
+-- bottom bar's binary exists).
 -- The test body follows this file and uses: `world` (what the module asked Hammerspoon to do; its
 -- fields `answer` and `during` script the alert), put(name, content), exists(name), remaining(),
 -- open_list() (the URL event of the bar item), choose(row) (a row picked in the chooser).
@@ -42,6 +45,7 @@ local world = {
 	front_during_alert = nil,
 	tasks = {},
 	timers = {},
+	repeating = {},
 }
 
 local HAMMERSPOON_APP = "hammerspoon"
@@ -88,7 +92,7 @@ hs = {
 	fs = {
 		mkdir = function() end,
 		attributes = function(path, key)
-			if key == "mode" and path:match("/sketchybar$") then
+			if key == "mode" and (path:match("/sketchybar$") or DATA.bottom_bar and path:match("/bottom_bar$")) then
 				return "file"
 			end
 			if key == "modification" then
@@ -176,7 +180,10 @@ hs = {
 		end,
 	},
 	timer = {
-		doEvery = inert,
+		doEvery = function(seconds, fn)
+			world.repeating[seconds] = fn
+			return inert()
+		end,
 		doAfter = function(seconds, fn)
 			world.timers[#world.timers + 1] = { seconds = seconds, fn = fn }
 			return inert()

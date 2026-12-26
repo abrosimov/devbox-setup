@@ -1404,6 +1404,80 @@ class TestDisplayIndex:
         assert not self._index(run_lua, displays)
 
 
+DISPLAYS_COMPLETE: Final = """
+local r = dofile(DATA.render)
+print(encode(r.displays_complete(DATA.index, DATA.workspaces)))
+"""
+
+
+def _complete_inputs(index: Mapping[str, int] | None, workspaces: Sequence[Doc] | None) -> Doc:
+    return {"render": RENDER, "index": index, "workspaces": workspaces}
+
+
+class TestDisplaysComplete:
+    @pytest.mark.parametrize("index", [None, {}], ids=["missing", "empty"])
+    @pytest.mark.parametrize(
+        "workspaces",
+        [None, [], [_ws("1", display="D1")], [{"name": "1"}]],
+        ids=["no-snapshot", "no-workspaces", "named-display", "unnamed-display"],
+    )
+    def test_without_an_index_nothing_is_complete(
+        self,
+        run_lua: RunLua,
+        index: Mapping[str, int] | None,
+        workspaces: Sequence[Doc] | None,
+    ) -> None:
+        assert run_lua(DISPLAYS_COMPLETE, _complete_inputs(index, workspaces)) is False
+
+    @pytest.mark.parametrize("workspaces", [None, []], ids=["no-snapshot", "no-workspaces"])
+    def test_an_index_is_complete_while_rift_names_no_display(
+        self, run_lua: RunLua, workspaces: Sequence[Doc] | None
+    ) -> None:
+        assert run_lua(DISPLAYS_COMPLETE, _complete_inputs({"D1": 1}, workspaces)) is True
+
+    def test_an_index_covering_every_named_display_is_complete(self, run_lua: RunLua) -> None:
+        workspaces = [_ws("1", display="D2"), _ws("2", display="D1"), _ws("3", display="D2")]
+
+        assert run_lua(DISPLAYS_COMPLETE, _complete_inputs({"D1": 1, "D2": 2}, workspaces)) is True
+
+    def test_a_display_no_workspace_is_on_does_not_matter(self, run_lua: RunLua) -> None:
+        inputs = _complete_inputs({"D1": 1, "D2": 2}, [_ws("1", display="D1")])
+
+        assert run_lua(DISPLAYS_COMPLETE, inputs) is True
+
+    @pytest.mark.parametrize("position", [0, 1, 2], ids=["first", "middle", "last"])
+    def test_one_unknown_display_anywhere_makes_it_incomplete(
+        self, run_lua: RunLua, position: int
+    ) -> None:
+        workspaces = [_ws(str(n), display="D1") for n in range(3)]
+        workspaces[position] = _ws(str(position), display="D2")
+
+        assert run_lua(DISPLAYS_COMPLETE, _complete_inputs({"D1": 1}, workspaces)) is False
+
+    def test_a_replaced_display_set_is_incomplete(self, run_lua: RunLua) -> None:
+        inputs = _complete_inputs({"OLD": 1}, [_ws("1", display="D1")])
+
+        assert run_lua(DISPLAYS_COMPLETE, inputs) is False
+
+    @pytest.mark.parametrize(
+        "workspace",
+        [
+            pytest.param({"name": "1"}, id="absent"),
+            pytest.param({"name": "1", "display_uuid": 7}, id="number"),
+            pytest.param({"name": "1", "display_uuid": True}, id="boolean"),
+            pytest.param({"name": "1", "display_uuid": {}}, id="table"),
+        ],
+    )
+    def test_a_workspace_without_a_string_uuid_is_ignored(
+        self, run_lua: RunLua, workspace: Doc
+    ) -> None:
+        alone = _complete_inputs({"D1": 1}, [workspace])
+        then_unknown = _complete_inputs({"D1": 1}, [workspace, _ws("2", display="D2")])
+
+        assert run_lua(DISPLAYS_COMPLETE, alone) is True
+        assert run_lua(DISPLAYS_COMPLETE, then_unknown) is False
+
+
 class TestInputLabel:
     @pytest.mark.parametrize(
         ("source", "label"),

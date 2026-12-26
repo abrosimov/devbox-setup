@@ -48,3 +48,7 @@ devbox_extra_brew_casks_no_binaries:
 
 # The langfuse skill reads its API keys from the login Keychain (make langfuse-config).
 devbox_langfuse_host: "https://langfuse.abrosimov.tech"
+
+# Apps whose unread counter marks the hidden workspace holding their window.
+devbox_bar_badge_apps:
+  - ru.keepcoder.Telegram

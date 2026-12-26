@@ -10,6 +10,7 @@ local edge_model = require("modules.bar_edge")
 local inbox_model = require("modules.bar_inbox")
 local bottom = require("modules.bar_bottom")
 local system = require("modules.bar_system")
+local badges = require("modules.bar_badges")
 
 local M = {}
 
@@ -35,6 +36,14 @@ local INBOX_DIR = HOME .. "/.local/state/inbox"
 -- The item's click_script opens hammerspoon://inbox (sketchybarrc).
 local INBOX_URL_EVENT = "inbox"
 local HAMMERSPOON_BUNDLE_ID = "org.hammerspoon.Hammerspoon"
+
+-- Written by configure_sketchybar.yml; re-read before every badge poll.
+local BAR_SETTINGS = HOME .. "/.config/hammerspoon/bar.json"
+local BADGE_STATE_DIR = HOME .. "/.local/state/bar"
+local BADGE_STATE = BADGE_STATE_DIR .. "/badges.json"
+local LSAPPINFO = "/usr/bin/lsappinfo"
+-- A poll whose lsappinfo runs have not all answered by then is cut short.
+local BADGE_TIMEOUT = 10
 
 -- The symlink that names the second SketchyBar instance (configure_sketchybar.yml).
 local BOTTOM_BAR = HOME .. "/.local/bin/bottom_bar"
@@ -331,6 +340,85 @@ local function read_headphones()
 	return system.headphones_percent({ name = output:name(), bluetooth = true }, ok and devices or nil)
 end
 
+local function read_json(path)
+	local file = io.open(path, "r")
+	if file == nil then
+		return nil
+	end
+	local content = file:read("a")
+	file:close()
+	local ok, decoded = pcall(hs.json.decode, content or "")
+	return ok and decoded or nil
+end
+
+-- Replaced by a rename, so a reader never sees half a file.
+local function write_badge_state(labels)
+	hs.fs.mkdir(BADGE_STATE_DIR)
+	local tmp = BADGE_STATE .. ".tmp"
+	local file = io.open(tmp, "w")
+	if file == nil then
+		return
+	end
+	file:write(hs.json.encode(badges.document(labels, os.time()), true))
+	file:close()
+	os.rename(tmp, BADGE_STATE)
+end
+
+-- nil until the first poll of the current list has answered: the baseline.
+local badge_labels
+local badge_timer, badge_watchdog
+local badge_tasks = {}
+
+local poll_badges
+local function schedule_badges(seconds)
+	badge_timer = hs.timer.doAfter(seconds, poll_badges)
+end
+
+poll_badges = function()
+	local settings = badges.settings(read_json(BAR_SETTINGS))
+	if settings.poll == 0 or #settings.apps == 0 then
+		-- Off: forget the baseline, and look at the settings again later.
+		badge_labels = nil
+		schedule_badges(badges.DEFAULT_POLL)
+		return
+	end
+	local labels, pending = {}, #settings.apps
+	local function done()
+		pending = pending - 1
+		if pending > 0 then
+			return
+		end
+		badge_watchdog:stop()
+		badge_tasks = {}
+		local grown = badges.grown(badge_labels, labels)
+		badge_labels = labels
+		write_badge_state(labels)
+		if next(grown) ~= nil and model.mark_apps(state, snapshot, grown) then
+			refresh_workspaces()
+		end
+		schedule_badges(settings.poll)
+	end
+	badge_watchdog = hs.timer.doAfter(BADGE_TIMEOUT, function()
+		for _, task in ipairs(badge_tasks) do
+			if task:isRunning() then
+				task:terminate()
+			end
+		end
+	end)
+	for _, app in ipairs(settings.apps) do
+		local task = hs.task.new(LSAPPINFO, function(code, out)
+			labels[app] = code == 0 and badges.parse_label(out) or ""
+			done()
+		end, { "info", "-only", "StatusLabel", app })
+		if task:start() then
+			badge_tasks[#badge_tasks + 1] = task
+		else
+			labels[app] = ""
+			done()
+		end
+	end
+end
+
 local function slow_poll()
 	disk = system.disk_percent(hs.host.volumeInformation())
 	headphones = read_headphones()
@@ -565,6 +653,7 @@ function M.start()
 	poll_bar()
 	slow_timer = hs.timer.doEvery(SLOW_POLL, slow_poll)
 	slow_poll()
+	poll_badges()
 
 	-- hs.audiodevice has one process-wide watcher; this module is its only user.
 	hs.audiodevice.watcher.setCallback(function(event)
@@ -594,6 +683,16 @@ function M.stop()
 	hs.urlevent.bind(INBOX_URL_EVENT, nil)
 	hs.audiodevice.watcher.stop()
 	hs.audiodevice.watcher.setCallback(nil)
+	for _, timer in pairs({ badge_timer, badge_watchdog }) do
+		timer:stop()
+	end
+	for _, task in ipairs(badge_tasks) do
+		task:setCallback(nil)
+		if task:isRunning() then
+			task:terminate()
+		end
+	end
+	badge_tasks = {}
 	if subscriber ~= nil then
 		local running = subscriber
 		subscriber = nil

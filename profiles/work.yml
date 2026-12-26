@@ -42,3 +42,7 @@ devbox_superpowers_enabled: true
 devbox_extra_claude_plugins:
   - name: superpowers
     marketplace: claude-plugins-official
+
+# Apps whose unread counter marks the hidden workspace holding their window.
+devbox_bar_badge_apps:
+  - com.microsoft.teams2

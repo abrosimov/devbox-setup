@@ -28,6 +28,8 @@ from typing import TYPE_CHECKING, Final, cast
 
 import pytest
 import yaml
+from ansible.parsing.dataloader import DataLoader
+from ansible.template import Templar, trust_as_template
 from jinja2 import Environment, StrictUndefined, Undefined, select_autoescape
 
 if TYPE_CHECKING:
@@ -93,6 +95,7 @@ SERVICE: Final = "community.general.homebrew_services"
 TEMPLATE: Final = "ansible.builtin.template"
 DIRECTORY: Final = "ansible.builtin.file"
 COMMAND: Final = "ansible.builtin.command"
+COPY: Final = "ansible.builtin.copy"
 HOME: Final = "/Users/tester"
 USER_UID: Final = 501
 AGENT_LABEL: Final = "local.bottom-bar"
@@ -228,10 +231,21 @@ def _bottom_args(fragment: str, *, nth: int = 0) -> Doc:
     return args
 
 
+def _is_settings_task(task: Doc) -> bool:
+    return "Hammerspoon bar settings" in str(task["name"])
+
+
 def _by_module(module: str) -> Doc:
-    matches = [task for task in _top_tasks() if module in task]
+    matches = [task for task in _top_tasks() if module in task and not _is_settings_task(task)]
     assert len(matches) == 1, module
     return matches[0]
+
+
+def _settings_args(module: str) -> dict[str, str]:
+    (task,) = [task for task in _top_tasks() if module in task and _is_settings_task(task)]
+    args = task[module]
+    assert isinstance(args, dict)
+    return {str(key): str(value) for key, value in args.items()}
 
 
 def _args_of(module: str) -> Doc:
@@ -963,7 +977,7 @@ class TestConfigureTasks:
     def test_the_tasks_run_in_the_order_directory_config_service_reload(self) -> None:
         modules = [_module_of(task) for task in _top_tasks()]
 
-        assert modules == [DIRECTORY, TEMPLATE, SERVICE, COMMAND]
+        assert modules == [DIRECTORY, TEMPLATE, DIRECTORY, COPY, SERVICE, COMMAND]
 
     def test_the_top_bar_tasks_come_first_and_the_bottom_bar_tasks_after_all_of_them(self) -> None:
         names = [str(task["name"]) for task in _all_tasks()]
@@ -975,6 +989,37 @@ class TestConfigureTasks:
     def test_every_task_carries_the_sketchybar_tag_including_those_inside_blocks(self) -> None:
         for task in _all_tasks():
             assert "sketchybar" in cast("list[str]", task["tags"]), task["name"]
+
+
+class TestBarSettingsFile:
+    @pytest.mark.parametrize(
+        ("profile", "app"),
+        [("personal", "ru.keepcoder.Telegram"), ("work", "com.microsoft.teams2")],
+    )
+    def test_each_profile_writes_its_own_apps_and_the_interval(
+        self, profile: str, app: str
+    ) -> None:
+        templar = Templar(loader=DataLoader(), variables=_profile_vars(profile))
+
+        content = templar.template(trust_as_template(_settings_args(COPY)["content"]))
+
+        assert json.loads(str(content)) == {"badge_poll_seconds": 30, "badge_apps": [app]}
+
+    def test_it_lands_where_the_bar_reads_it_outside_the_hammerspoon_directory(self) -> None:
+        variables = {"devbox_paths": {"dotfiles_root_dir": HOME}}
+        templar = Templar(loader=DataLoader(), variables=variables)
+
+        dest, directory = (
+            Path(str(templar.template(trust_as_template(path))))
+            for path in (_settings_args(COPY)["dest"], _settings_args(DIRECTORY)["path"])
+        )
+
+        assert dest == Path(HOME, ".config/hammerspoon/bar.json")
+        assert not dest.is_relative_to(Path(HOME, ".hammerspoon"))
+        assert directory == dest.parent
+        assert f'local BAR_SETTINGS = HOME .. "/{dest.relative_to(HOME)}"' in BAR_LUA.read_text(
+            encoding="utf-8"
+        )
 
 
 class TestInclude:

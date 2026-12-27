@@ -111,6 +111,14 @@ devbox_sketchybar_font: "MesloLGS Nerd Font Mono:Bold:13.0"
 # menu bar even while the menu bar is hidden, and nothing can move it; the
 # inset keeps the clock clear of it.
 devbox_sketchybar_right_inset: 24
+# Unread counters of apps (the Dock badge label, which apps keep setting while
+# the Dock hides badges). Hammerspoon reads the apps listed, by bundle ID, every
+# devbox_bar_badge_poll_seconds with one `lsappinfo` each; a counter that grows
+# marks the hidden workspace holding the app's window, and every reading is
+# written to ~/.local/state/bar/badges.json. 0 or an empty list stops reading.
+# Both land in ~/.config/hammerspoon/bar.json, re-read before every poll.
+devbox_bar_badge_poll_seconds: 30
+devbox_bar_badge_apps: []
 # Height of the notch area a MacBook's built-in display keeps above every
 # window; Rift lays windows out below it, so on that display the top gap is
 # reduced by this much (the playbook finds the display with

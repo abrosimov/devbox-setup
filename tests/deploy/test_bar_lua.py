@@ -597,6 +597,107 @@ class TestQuietApps:
         assert _marked(view) == ["2"]
 
 
+_BADGED: Final = "ru.keepcoder.Telegram"
+
+_MARK_TWICE: Final = """
+local model = dofile(DATA.model)
+local state = model.new()
+local apps = { [DATA.app] = true }
+local added = {
+  model.mark_apps(state, DATA.snapshot, apps),
+  model.mark_apps(state, DATA.snapshot, apps),
+}
+local marked = {}
+for _, entry in ipairs(model.update(state, DATA.snapshot)) do
+  if entry.marked then marked[#marked + 1] = entry.name end
+end
+print(encode({ added = added, marked = marked }))
+"""
+
+
+class TestMarkApps:
+    def test_only_the_hidden_workspaces_holding_the_app_are_marked(self, run_lua: RunLua) -> None:
+        snapshot = _desk(
+            {
+                "1": [_win(1, bundle=_BADGED)],
+                "2": [_win(2, bundle=_BADGED)],
+                "3": [_win(3), _win(4, bundle=_BADGED)],
+            }
+        )
+
+        result = run_lua(_MARK_TWICE, {"model": MODEL, "app": _BADGED, "snapshot": snapshot})
+
+        assert result == {"added": [True, False], "marked": ["2", "3"]}
+
+    @pytest.mark.parametrize(
+        "windows",
+        [
+            pytest.param({"1": [_win(1, bundle=_BADGED)]}, id="app-only-on-the-visible-one"),
+            pytest.param({"2": [_win(2, bundle="com.example.mail")]}, id="app-not-in-the-set"),
+            pytest.param({"2": [_win(2, bundle=None)]}, id="window-without-a-bundle-id"),
+        ],
+    )
+    def test_nothing_else_is_marked(self, run_lua: RunLua, windows: dict[str, list[Doc]]) -> None:
+        data = {"model": MODEL, "app": _BADGED, "snapshot": _desk(windows)}
+
+        assert run_lua(_MARK_TWICE, data) == {"added": [False, False], "marked": []}
+
+    def test_the_next_update_shows_the_mark_until_the_workspace_is_visited(
+        self, run_lua: RunLua
+    ) -> None:
+        script = """
+local model = dofile(DATA.model)
+local state = model.new()
+model.update(state, DATA.hidden)
+local added = model.mark_apps(state, DATA.hidden, { [DATA.app] = true })
+local marked = {}
+for i, snapshot in ipairs({ DATA.hidden, DATA.hidden, DATA.visited, DATA.hidden }) do
+  marked[i] = {}
+  for _, entry in ipairs(model.update(state, snapshot)) do
+    if entry.marked then marked[i][#marked[i] + 1] = entry.name end
+  end
+end
+print(encode({ added = added, marked = marked }))
+"""
+        windows = {"2": [_win(5, bundle=_BADGED)]}
+        data = {
+            "model": MODEL,
+            "app": _BADGED,
+            "hidden": _desk(windows),
+            "visited": _desk(windows, active="2"),
+        }
+
+        assert run_lua(script, data) == {"added": True, "marked": [["2"], ["2"], [], []]}
+
+    def test_a_messenger_that_raises_no_activity_mark_is_still_marked(
+        self, run_lua: RunLua
+    ) -> None:
+        script = """
+local model = dofile(DATA.model)
+local state = model.new()
+local function is_quiet(bundle) return bundle == DATA.app end
+local function marked(view)
+  local names = {}
+  for _, entry in ipairs(view) do
+    if entry.marked then names[#names + 1] = entry.name end
+  end
+  return names
+end
+model.update(state, DATA.before, is_quiet)
+local activity = marked(model.update(state, DATA.after, is_quiet))
+model.mark_apps(state, DATA.after, { [DATA.app] = true })
+print(encode({ activity, marked(model.update(state, DATA.after, is_quiet)) }))
+"""
+        data = {
+            "model": MODEL,
+            "app": _BADGED,
+            "before": _desk(),
+            "after": _desk({"2": [_win(5, bundle=_BADGED)]}),
+        }
+
+        assert run_lua(script, data) == [[], ["2"]]
+
+
 class TestWindowIdentity:
     def test_a_window_without_any_identity_is_ignored(self, run_lua: RunLua) -> None:
         nameless: Doc = {"title": "(5) Inbox", "bundle_id": "com.example.app"}
@@ -1301,6 +1402,80 @@ class TestDisplayIndex:
     @pytest.mark.parametrize("displays", [[], None], ids=["empty", "missing"])
     def test_no_displays_give_an_empty_index(self, run_lua: RunLua, displays: object) -> None:
         assert not self._index(run_lua, displays)
+
+
+DISPLAYS_COMPLETE: Final = """
+local r = dofile(DATA.render)
+print(encode(r.displays_complete(DATA.index, DATA.workspaces)))
+"""
+
+
+def _complete_inputs(index: Mapping[str, int] | None, workspaces: Sequence[Doc] | None) -> Doc:
+    return {"render": RENDER, "index": index, "workspaces": workspaces}
+
+
+class TestDisplaysComplete:
+    @pytest.mark.parametrize("index", [None, {}], ids=["missing", "empty"])
+    @pytest.mark.parametrize(
+        "workspaces",
+        [None, [], [_ws("1", display="D1")], [{"name": "1"}]],
+        ids=["no-snapshot", "no-workspaces", "named-display", "unnamed-display"],
+    )
+    def test_without_an_index_nothing_is_complete(
+        self,
+        run_lua: RunLua,
+        index: Mapping[str, int] | None,
+        workspaces: Sequence[Doc] | None,
+    ) -> None:
+        assert run_lua(DISPLAYS_COMPLETE, _complete_inputs(index, workspaces)) is False
+
+    @pytest.mark.parametrize("workspaces", [None, []], ids=["no-snapshot", "no-workspaces"])
+    def test_an_index_is_complete_while_rift_names_no_display(
+        self, run_lua: RunLua, workspaces: Sequence[Doc] | None
+    ) -> None:
+        assert run_lua(DISPLAYS_COMPLETE, _complete_inputs({"D1": 1}, workspaces)) is True
+
+    def test_an_index_covering_every_named_display_is_complete(self, run_lua: RunLua) -> None:
+        workspaces = [_ws("1", display="D2"), _ws("2", display="D1"), _ws("3", display="D2")]
+
+        assert run_lua(DISPLAYS_COMPLETE, _complete_inputs({"D1": 1, "D2": 2}, workspaces)) is True
+
+    def test_a_display_no_workspace_is_on_does_not_matter(self, run_lua: RunLua) -> None:
+        inputs = _complete_inputs({"D1": 1, "D2": 2}, [_ws("1", display="D1")])
+
+        assert run_lua(DISPLAYS_COMPLETE, inputs) is True
+
+    @pytest.mark.parametrize("position", [0, 1, 2], ids=["first", "middle", "last"])
+    def test_one_unknown_display_anywhere_makes_it_incomplete(
+        self, run_lua: RunLua, position: int
+    ) -> None:
+        workspaces = [_ws(str(n), display="D1") for n in range(3)]
+        workspaces[position] = _ws(str(position), display="D2")
+
+        assert run_lua(DISPLAYS_COMPLETE, _complete_inputs({"D1": 1}, workspaces)) is False
+
+    def test_a_replaced_display_set_is_incomplete(self, run_lua: RunLua) -> None:
+        inputs = _complete_inputs({"OLD": 1}, [_ws("1", display="D1")])
+
+        assert run_lua(DISPLAYS_COMPLETE, inputs) is False
+
+    @pytest.mark.parametrize(
+        "workspace",
+        [
+            pytest.param({"name": "1"}, id="absent"),
+            pytest.param({"name": "1", "display_uuid": 7}, id="number"),
+            pytest.param({"name": "1", "display_uuid": True}, id="boolean"),
+            pytest.param({"name": "1", "display_uuid": {}}, id="table"),
+        ],
+    )
+    def test_a_workspace_without_a_string_uuid_is_ignored(
+        self, run_lua: RunLua, workspace: Doc
+    ) -> None:
+        alone = _complete_inputs({"D1": 1}, [workspace])
+        then_unknown = _complete_inputs({"D1": 1}, [workspace, _ws("2", display="D2")])
+
+        assert run_lua(DISPLAYS_COMPLETE, alone) is True
+        assert run_lua(DISPLAYS_COMPLETE, then_unknown) is False
 
 
 class TestInputLabel:

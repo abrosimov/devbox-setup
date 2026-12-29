@@ -2,6 +2,11 @@
 profile: null
 use_default_rules: true
 
+# make installs requirements.yml (from git, with --no-deps) before linting.
+# Without offline, ansible-lint installs it again with dependency resolution,
+# which contacts galaxy.ansible.com and fails whenever Galaxy is down.
+offline: true
+
 # Advisory rules — surface but don't fail. Backlog in
 # roles/devbox/files/dot_claude/future_projects/ansible_lint_pending.md.
 warn_list:

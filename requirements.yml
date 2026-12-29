@@ -1,7 +1,11 @@
+# Collections come from their GitHub tags, not from Galaxy, so an outage of
+# galaxy.ansible.com cannot block a provisioning run or CI. Neither collection
+# declares dependencies, and they are installed with --no-deps, which keeps
+# ansible-galaxy from asking Galaxy to resolve any. Renovate bumps the tags.
 collections:
-  - name: community.general
-    version: ">=10.1.0"
-    source: https://galaxy.ansible.com
-  - name: ansible.posix
-    version: ">=1.6.0"
-    source: https://galaxy.ansible.com
+  - name: https://github.com/ansible-collections/community.general.git
+    type: git
+    version: 13.5.1
+  - name: https://github.com/ansible-collections/ansible.posix.git
+    type: git
+    version: 2.2.2

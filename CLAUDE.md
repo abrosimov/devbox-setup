@@ -268,7 +268,7 @@ When working in `roles/devbox/files/dot_claude/` and `dot_ai/` you are editing f
 
 ## Dependencies
 
-Requires Ansible with `community.general` collection (>=10.1.0):
+Requires Ansible with the `community.general` and `ansible.posix` collections, pinned in `requirements.yml` to GitHub tags (not Galaxy, so a Galaxy outage blocks neither a run nor CI; Renovate bumps the tags). `make` installs them; by hand:
 ```bash
-ansible-galaxy collection install -r requirements.yml
+ansible-galaxy collection install --no-deps -r requirements.yml
 ```

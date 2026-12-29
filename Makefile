@@ -105,7 +105,7 @@ $(COLLECTIONS_SENTINEL): requirements.yml
 		exit 1; \
 	}
 	@echo "Installing Ansible collections from requirements.yml..."
-	@ansible-galaxy collection install -r requirements.yml
+	@ansible-galaxy collection install --no-deps -r requirements.yml
 	@mkdir -p $(dir $@)
 	@touch $@
 

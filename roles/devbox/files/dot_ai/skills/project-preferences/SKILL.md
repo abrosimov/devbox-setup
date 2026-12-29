@@ -46,7 +46,7 @@ Enforcement: non-blocking PostToolUse hook `bin/post_edit_cyrillic_guard.py` war
 
 ### Rules (Stricter Than Community)
 
-- **No runtime panics** — `panic()` and `Must*()` ONLY in `init()`, `main()` before server starts, or test helpers. FORBIDDEN in handlers, methods, any runtime code
+- **No runtime panics** — `panic()` and `Must*()` ONLY in `init()`, `main()` before server starts, or test helpers. FORBIDDEN in handlers, methods, any runtime code, and in package-level `var` initialisers: declare `var re *regexp.Regexp` and assign it in `init()`
 - **No `log.Fatal`** — return error instead
 - **No `interfaces.go` files** — define interfaces where consumed
 - **No split test files** — no `*_internal_test.go`

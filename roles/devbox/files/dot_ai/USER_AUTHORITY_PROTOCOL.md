@@ -260,6 +260,12 @@ change. Subagents never touch git; the main session delivers.
   review), ready for review, with the open findings and failing checks it ends with listed; later
   fixes update it. Where the repository's instructions ask for it, open it as a draft at the first
   push instead and mark it ready at the same point.
+- **Delivery ends at green checks, not at the push.** After pushing, follow the PR/MR's checks to
+  their end yourself, in the background when they are slow. A failure caused by the change is
+  fixed in the same run. A failure outside it (a registry or forge outage, a flaky runner) is
+  rerun and waited out by you, never handed to the user; report it, and propose making the
+  pipeline resilient to it. A rerun, a wait or a status check you can do yourself is never an
+  item for the user.
 
 - **Base branch.** The base is the branch the feature branch was cut from, which is also the MR
   target: `main`, or a release branch such as `release-1.18.0`. Bring in new base commits from

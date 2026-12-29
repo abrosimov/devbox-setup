@@ -233,7 +233,7 @@ jobs:
     name: gitleaks
     permissions:
       contents: read
-    uses: abrosimov/.github/.github/workflows/gitleaks.yml@e36e256f06b78fa6c96fe6ab0dd3e58a2c120462 # master
+    uses: abrosimov/.github/.github/workflows/gitleaks.yml@79e188b168be52a1005fa5bcbb3118df0c22b8bb # master
 
   # The one check the baseline ruleset from gh-repo-settings requires: it
   # stands for every job above, so the ruleset names a single check however

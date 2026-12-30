@@ -20,7 +20,9 @@ by the workload's tag_template (reading the forge through glab when it needs a p
 Scenarios written, per workload: rollout-<name> (image tag and digest against the expected
 ones, rollout finished, pods ready, restarts of the watched container since the baseline) and
 probes-<name> (every httpGet probe of the container and the profile's extra probe paths answer
-2xx); and helm-<release>. The fragment goes to --out (or stdout) for evidence_merge.py.
+2xx); and helm-<release>. Each id ends in -<environment> (the --environment-id, else the
+target's name), so the same check before and after merge are two scenarios of one evidence
+file. The fragment goes to --out (or stdout) for evidence_merge.py.
 
 Exit status: 0 when nothing failed, 1 when a scenario failed, 2 on a profile, context or forge
 error, 4 when a scenario is blocked and none failed.
@@ -392,10 +394,21 @@ def check(
     environment = environment_for(cluster, expected, refs, today, environment_id)
     return CheckResult(
         Fragment(
-            environment=environment, scenarios=tuple(scenarios), not_checked=tuple(not_checked)
+            environment=environment,
+            scenarios=tuple(in_environment(line, environment.id) for line in scenarios),
+            not_checked=tuple(not_checked),
         ),
         restarts,
     )
+
+
+def in_environment(line: ScenarioLine, environment_id: str) -> ScenarioLine:
+    """Suffix the id with the environment's, so the same check on two targets keeps both.
+
+    Evidence ids are unique across environments, and evidence_merge replaces a scenario by id:
+    without the suffix the post-merge rollout would replace the pre-merge one.
+    """
+    return line.model_copy(update={"id": scenario_id(line.id, environment_id)})
 
 
 def parse_pairs(values: list[str] | None, flag: str) -> dict[str, str]:

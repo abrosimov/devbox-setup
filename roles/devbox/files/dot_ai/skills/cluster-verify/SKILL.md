@@ -86,9 +86,12 @@ serve exits 3 and goes under "Not checked" with the reason.
 
 | Scenario | PASS when | WARN | FAIL |
 | --- | --- | --- | --- |
-| `helm-<release>` | the release status is `deployed` | | any other status |
-| `rollout-<workload>` | the container runs the expected tag (and digest, with `--digest`), the rollout finished, every pod is ready, no new restarts | a newer build than expected, restarts since `--restarts-baseline`, no build found | another tag, rollout unfinished, a pod not ready, wrong digest |
-| `probes-<workload>` | every httpGet probe of the container and the profile's `probe_paths` answer 2xx on a ready pod | | a non-2xx answer |
+| `helm-<release>-<env>` | the release status is `deployed` | | any other status |
+| `rollout-<workload>-<env>` | the container runs the expected tag (and digest, with `--digest`), the rollout finished, every pod is ready, no new restarts | a newer build than expected, restarts since `--restarts-baseline`, no build found | another tag, rollout unfinished, a pod not ready, wrong digest |
+| `probes-<workload>-<env>` | every httpGet probe of the container and the profile's `probe_paths` answer 2xx on a ready pod | | a non-2xx answer |
+
+`<env>` is the evidence environment id (`--environment-id`, else the target name), so a rollout
+checked on local before merge and on dev after it stay two scenarios of the same evidence file.
 
 Probes go through `kubectl port-forward` by default, `--probes ingress` uses the target's public
 host, `--probes none` lists them under "Not checked". Unreadable parts are BLOCKED. Exit 1 on a

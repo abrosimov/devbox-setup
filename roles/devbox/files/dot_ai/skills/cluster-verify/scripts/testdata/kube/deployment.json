@@ -1,0 +1,43 @@
+{
+  "apiVersion": "apps/v1",
+  "kind": "Deployment",
+  "metadata": {
+    "name": "shop-orders-api",
+    "namespace": "shop",
+    "generation": 7,
+    "labels": {"app.service": "shop-orders-api"}
+  },
+  "spec": {
+    "replicas": 2,
+    "selector": {"matchLabels": {"app.service": "shop-orders-api"}},
+    "template": {
+      "metadata": {"labels": {"app.service": "shop-orders-api"}},
+      "spec": {
+        "containers": [
+          {
+            "name": "orders-api",
+            "image": "registry.example.com/acme/orders-api:dev-512",
+            "ports": [{"containerPort": 8080}, {"name": "health", "containerPort": 8081}],
+            "livenessProbe": {"httpGet": {"path": "/live", "port": 8081}, "periodSeconds": 10},
+            "readinessProbe": {"httpGet": {"path": "/ready", "port": "health"}, "periodSeconds": 5}
+          },
+          {
+            "name": "log-shipper",
+            "image": "registry.example.com/tools/log-shipper:1.4.0"
+          }
+        ]
+      }
+    }
+  },
+  "status": {
+    "observedGeneration": 7,
+    "replicas": 2,
+    "updatedReplicas": 2,
+    "readyReplicas": 2,
+    "availableReplicas": 2,
+    "conditions": [
+      {"type": "Available", "status": "True", "reason": "MinimumReplicasAvailable"},
+      {"type": "Progressing", "status": "True", "reason": "NewReplicaSetAvailable"}
+    ]
+  }
+}

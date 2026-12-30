@@ -13,7 +13,8 @@ merge order, and the cluster targets. Profiles live in ``~/.config/delivery/prof
 
   show                 print the whole profile as JSON, paths unexpanded
   get KEY.PATH         print one value: a scalar as text, an object as JSON;
-                       paths.vault, paths.projects_root and paths.ticket_search_roots are expanded
+                       paths.vault, paths.projects_root, paths.ticket_search_roots and
+                       targets.NAME.kubeconfig are expanded
   merge-order REPO...  print the repositories in merge order, one per line
   validate FILE        check a profile file without installing it
 
@@ -157,10 +158,63 @@ class Repo(_Model):
     merge_after: tuple[NonEmpty, ...] = ()
 
 
-class Cluster(_Model):
+Phase = Literal["pre-merge", "post-merge"]
+# What a verification scenario may need from a cluster. `gpu-maybe` means the cluster has GPU
+# nodes whose free capacity must be probed before a GPU scenario runs.
+Capability = Literal["gpu", "gpu-maybe", "real-idp", "multi-node", "data"]
+
+
+class Workload(_Model):
+    """A workload a repository's image runs as on a target, and how its image is tagged."""
+
+    kind: Literal["deployment", "statefulset", "daemonset"] = "deployment"
+    name: NonEmpty
+    container: NonEmpty
+    # Placeholders: {pipeline_iid}, {pipeline_id}, {sha}, {short_sha}. None: the tag is not
+    # derived from the commit, and the deployed tag is reported without being compared.
+    tag_template: NonEmpty | None = None
+    probe_port: Annotated[int, Field(ge=1, le=65535)] | None = None
+    probe_paths: tuple[NonEmpty, ...] = ()
+
+
+class CdWait(_Model):
+    timeout_minutes: PositiveInt = 40
+    poll_seconds: PositiveInt = 60
+
+
+class GpuProbe(_Model):
+    resources: tuple[NonEmpty, ...] = Field(("nvidia.com/gpu", "amd.com/gpu"), min_length=1)
+
+
+class Target(_Model):
+    """A cluster that changes are verified on, before or after merge."""
+
     description: NonEmpty
-    url: str | None = None
-    kubeconfig: str | None = None
+    phase: Phase
+    access: Literal["read-write", "read-only"]
+    kubeconfig: NonEmpty
+    context: NonEmpty
+    api_server: NonEmpty | None = None
+    namespace: NonEmpty
+    release: NonEmpty | None = None
+    registry: NonEmpty | None = None
+    hosts: dict[NonEmpty, NonEmpty] = {}
+    capabilities: tuple[Capability, ...] = ()
+    workloads: dict[NonEmpty, tuple[Workload, ...]] = {}
+    cd_wait: CdWait | None = None
+    gpu_probe: GpuProbe | None = None
+    # Commands the deploy skill of a writable target runs, by name; read by that skill only.
+    deploy: dict[NonEmpty, str] = {}
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Target:
+        if self.access == "read-only" and self.deploy:
+            msg = "a read-only target carries no deploy commands"
+            raise ValueError(msg)
+        if "gpu-maybe" in self.capabilities and self.gpu_probe is None:
+            msg = "capability gpu-maybe needs a gpu_probe section"
+            raise ValueError(msg)
+        return self
 
 
 class DeliveryProfile(_Model):
@@ -172,7 +226,7 @@ class DeliveryProfile(_Model):
     forge: Forge
     tracker: Tracker
     repos: dict[NonEmpty, Repo] = Field(min_length=1)
-    clusters: dict[NonEmpty, Cluster] = {}
+    targets: dict[NonEmpty, Target] = {}
 
     @field_validator("publish_word")
     @classmethod
@@ -190,6 +244,11 @@ class DeliveryProfile(_Model):
                 msg = f"repos.{name}.merge_after names unknown repos: {', '.join(unknown)}"
                 raise ValueError(msg)
         _topological(self.repos, list(self.repos))
+        for name, target in self.targets.items():
+            unknown = [repo for repo in target.workloads if repo not in self.repos]
+            if unknown:
+                msg = f"targets.{name}.workloads names unknown repos: {', '.join(unknown)}"
+                raise ValueError(msg)
         return self
 
     def _expand(self, template: str) -> Path:
@@ -226,6 +285,17 @@ class DeliveryProfile(_Model):
         except KeyError:
             msg = f"repo {name!r} is not in profile {self.name!r}"
             raise ProfileError(msg) from None
+
+    def target(self, name: str) -> Target:
+        try:
+            return self.targets[name]
+        except KeyError:
+            known = ", ".join(sorted(self.targets)) or "none"
+            msg = f"target {name!r} is not in profile {self.name!r} (known: {known})"
+            raise ProfileError(msg) from None
+
+    def target_kubeconfig(self, name: str) -> Path:
+        return self._expand(self.target(name).kubeconfig)
 
     def merge_order(self, names: list[str]) -> list[str]:
         for name in names:
@@ -320,6 +390,9 @@ def get_value(profile: DeliveryProfile, dotted: str) -> Json:
         return str(profile.projects_root())
     if dotted == "paths.ticket_search_roots":
         return [str(path) for path in profile.ticket_search_dirs()]
+    parts = dotted.split(".")
+    if len(parts) == 3 and parts[0] == "targets" and parts[2] == "kubeconfig":
+        return str(profile.target_kubeconfig(parts[1]))
     node: Json = profile.model_dump(mode="json")
     for part in dotted.split("."):
         if not isinstance(node, dict) or part not in node:

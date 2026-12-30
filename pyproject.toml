@@ -50,7 +50,7 @@ dev = [
     "grpcio>=1.60",
     "cryptography>=42",
     # The delivery skills' scripts (delivery-profile, verification-report,
-    # mr-delivery, tracker-delivery, ticket-delivery) parse their files through
+    # mr-delivery, tracker-delivery, ticket-delivery, cluster-verify) parse their files through
     # pydantic models. At run time they declare it as PEP 723 inline metadata
     # and run under `uv run --script`; their tests run in this venv.
     "pydantic>=2.10",
@@ -297,6 +297,14 @@ search-path = [
     "roles/devbox/files/dot_agy/bin",
     "roles/devbox/files/dot_ai/skills/techne-fewer-permission-prompts/scripts",
     "roles/devbox/files/dot_ai/skills/ci-pipeline/scripts",
+    # The delivery skills import each other's scripts by putting the sibling
+    # skill's scripts/ directory on sys.path at run time.
+    "roles/devbox/files/dot_ai/skills/delivery-profile/scripts",
+    "roles/devbox/files/dot_ai/skills/verification-report/scripts",
+    "roles/devbox/files/dot_ai/skills/mr-delivery/scripts",
+    "roles/devbox/files/dot_ai/skills/tracker-delivery/scripts",
+    "roles/devbox/files/dot_ai/skills/ticket-delivery/scripts",
+    "roles/devbox/files/dot_ai/skills/cluster-verify/scripts",
     "scripts",
     # tests/scripts/ is a flat directory too: the ai-config tests import the
     # shared builder helper (ai_config_fixtures) as a sibling, the way pytest's

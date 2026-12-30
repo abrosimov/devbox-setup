@@ -9,7 +9,7 @@ description: >
   or when a profile fails to load. Also use instead of hard-coding a vault path, a Jira field id
   or a reviewer login, as the profile is the single source for them.
 problem: "Workplace facts (vault path, Jira field ids, reviewer, merge order of repositories) were hard-coded in several skills and drifted apart."
-related: [ticket-delivery, mr-delivery, tracker-delivery, verification-report, schema-first-pydantic]
+related: [ticket-delivery, mr-delivery, tracker-delivery, verification-report, cluster-verify, schema-first-pydantic]
 ---
 
 # Delivery profile
@@ -33,6 +33,7 @@ and the only parser are `scripts/profile_load.py` (pydantic models); a complete 
 ```bash
 uv run --script <dir>/scripts/profile_load.py get paths.vault          # expanded path
 uv run --script <dir>/scripts/profile_load.py get tracker.fields.test_steps
+uv run --script <dir>/scripts/profile_load.py get targets.dev.kubeconfig   # expanded path
 uv run --script <dir>/scripts/profile_load.py merge-order REPO...      # one per line
 uv run --script <dir>/scripts/profile_load.py show                     # whole profile, JSON
 uv run --script <dir>/scripts/profile_load.py validate FILE            # before installing one
@@ -52,7 +53,7 @@ the message names the field.
 | `forge` | host, CLI, assignee, reviewer suggestion, `auto_merge`, `merge_dependencies`, `review_bot`, `max_fix_rounds` | The reviewer is always asked; `default` is only the suggestion |
 | `tracker` | site, cloud id, projects, field ids, transitions by target status, `publish_transition` | Transition names are recorded, but the call targets the status |
 | `repos` | `forge_path`, `default_branch`, `merge_after` | `merge_after` edges must name known repos and form no cycle |
-| `clusters` | description, optional URL and kubeconfig | Targets for verification before and after merge |
+| `targets` | per cluster: `phase`, `access`, `kubeconfig`, `context`, `api_server`, `namespace`, `release`, `registry`, `hosts`, `capabilities`, `workloads` by repo (name, container, `tag_template`, probe paths), `cd_wait`, `gpu_probe`, `deploy` | Where verification runs before and after merge (`cluster-verify`); `deploy` is only for a `read-write` target and is read by its deploy skill |
 
 Ticket notes are found by searching `ticket_search_roots` for `<KEY>.md`, never by computing a
 path: see the `ticket-delivery` skill.

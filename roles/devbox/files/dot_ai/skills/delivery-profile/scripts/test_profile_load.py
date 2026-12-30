@@ -189,3 +189,63 @@ def test_cli_validate_accepts_the_reference() -> None:
 def test_cli_merge_order(capsys) -> None:
     assert pl.main(["merge-order", "installer", "orders-api"]) == 0
     assert capsys.readouterr().out.split() == ["orders-api", "installer"]
+
+
+def test_targets_hold_local_and_dev() -> None:
+    targets = pl.load_profile().targets
+    assert targets["local"].phase == "pre-merge"
+    assert targets["local"].capabilities == ()
+    assert targets["dev"].access == "read-only"
+    assert targets["dev"].cd_wait is not None
+    assert targets["dev"].cd_wait.timeout_minutes == 40
+    workload = targets["dev"].workloads["orders-api"][0]
+    assert workload.container == "orders-api"
+    assert workload.tag_template == "dev-{pipeline_iid}"
+
+
+def test_target_kubeconfig_expands(tmp_path: Path) -> None:
+    profile = pl.load_profile()
+    assert profile.target_kubeconfig("dev") == tmp_path / "work" / "configurations" / "dev.yaml"
+
+
+def test_cli_get_expands_a_target_kubeconfig(tmp_path: Path, capsys) -> None:
+    assert pl.main(["get", "targets.dev.kubeconfig"]) == 0
+    expected = tmp_path / "work" / "configurations" / "dev.yaml"
+    assert capsys.readouterr().out.strip() == str(expected)
+
+
+def test_unknown_target_is_an_error() -> None:
+    with pytest.raises(pl.ProfileError, match="staging"):
+        pl.load_profile().target("staging")
+
+
+def test_target_workloads_must_name_known_repos(profiles: Path) -> None:
+    data = _acme_data()
+    data["targets"]["dev"]["workloads"]["ghost"] = [{"name": "ghost", "container": "ghost"}]
+    _write(profiles, "acme", data)
+    with pytest.raises(pl.ProfileError, match="ghost"):
+        pl.load_profile()
+
+
+def test_read_only_target_carries_no_deploy_commands(profiles: Path) -> None:
+    data = _acme_data()
+    data["targets"]["dev"]["deploy"] = {"backend": "make restart"}
+    _write(profiles, "acme", data)
+    with pytest.raises(pl.ProfileError, match="read-only"):
+        pl.load_profile()
+
+
+def test_gpu_maybe_needs_a_gpu_probe(profiles: Path) -> None:
+    data = _acme_data()
+    del data["targets"]["dev"]["gpu_probe"]
+    _write(profiles, "acme", data)
+    with pytest.raises(pl.ProfileError, match="gpu_probe"):
+        pl.load_profile()
+
+
+def test_unknown_capability_is_rejected(profiles: Path) -> None:
+    data = _acme_data()
+    data["targets"]["local"]["capabilities"] = ["quantum"]
+    _write(profiles, "acme", data)
+    with pytest.raises(pl.ProfileError, match="capabilities"):
+        pl.load_profile()

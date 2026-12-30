@@ -1,0 +1,47 @@
+{
+  "apiVersion": "v1",
+  "kind": "List",
+  "items": [
+    {
+      "metadata": {"name": "train-1", "namespace": "ws-a"},
+      "spec": {
+        "nodeName": "gpu-a",
+        "containers": [
+          {"name": "main", "resources": {"requests": {"nvidia.com/gpu": "4"}, "limits": {"nvidia.com/gpu": "4"}}}
+        ]
+      },
+      "status": {"phase": "Running"}
+    },
+    {
+      "metadata": {"name": "serve-1", "namespace": "ws-b"},
+      "spec": {
+        "nodeName": "gpu-a",
+        "initContainers": [
+          {"name": "warmup", "resources": {"limits": {"nvidia.com/gpu": "3"}}}
+        ],
+        "containers": [
+          {"name": "main", "resources": {"limits": {"nvidia.com/gpu": "2"}}},
+          {"name": "sidecar", "resources": {"requests": {"cpu": "100m"}}}
+        ]
+      },
+      "status": {"phase": "Running"}
+    },
+    {
+      "metadata": {"name": "waiting-1", "namespace": "ws-c"},
+      "spec": {
+        "containers": [
+          {"name": "main", "resources": {"requests": {"nvidia.com/gpu": "2"}, "limits": {"nvidia.com/gpu": "2"}}}
+        ]
+      },
+      "status": {"phase": "Pending"}
+    },
+    {
+      "metadata": {"name": "api-1", "namespace": "mlops"},
+      "spec": {
+        "nodeName": "cpu-d",
+        "containers": [{"name": "main", "resources": {"requests": {"cpu": "1"}}}]
+      },
+      "status": {"phase": "Running"}
+    }
+  ]
+}

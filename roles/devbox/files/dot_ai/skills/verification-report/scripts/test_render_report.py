@@ -215,12 +215,14 @@ def test_jira_screenshot_without_attachment_is_a_warning() -> None:
         (["PASS", "BLOCKED", "FAIL"], "Fail"),
     ],
 )
-def test_overall_result(statuses: list[str], expected: str) -> None:
+def test_overall_result(statuses: list[rr.Status], expected: str) -> None:
     assert rr.overall(statuses) == expected
 
 
 @pytest.mark.parametrize("phase", [None, "pre-merge", "post-merge"])
-def test_jira_report_passes_the_jira_text_checker(checker: ModuleType, phase: str | None) -> None:
+def test_jira_report_passes_the_jira_text_checker(
+    checker: ModuleType, phase: rr.Phase | None
+) -> None:
     text = rr.render_jira(_evidence(), phase=phase).text
     assert _findings(checker, text, allow_code_links=False) == []
 

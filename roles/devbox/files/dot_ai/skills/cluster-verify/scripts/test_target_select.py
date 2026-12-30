@@ -68,3 +68,31 @@ def test_cli_prints_json_and_exits_3_on_unmet(tmp_path: Path, capsys) -> None:
     assert ts.main([str(plan)]) == 3
     rows = json.loads(capsys.readouterr().out)
     assert [row["target"] for row in rows] == ["local", None]
+
+
+PLAN_WITH_TEST_PLAN = """\
+repos: [orders-api, web-ui]
+scenarios:
+  - id: anonymous-refused
+    title: Anonymous call is refused
+    criterion: An anonymous call to the orders API answers 401.
+    method: api-tool
+    evidence: shop-7-local.jsonl
+  - id: order-list-page
+    criterion: The order list shows the new column.
+    method: browser
+"""
+
+
+def test_the_ticket_test_plan_fields_are_kept(tmp_path: Path) -> None:
+    plan = ts.load_plan(_plan(tmp_path, PLAN_WITH_TEST_PLAN))
+    assert plan.repos == ("orders-api", "web-ui")
+    first, second = plan.scenarios
+    assert (first.method, first.evidence) == ("api-tool", "shop-7-local.jsonl")
+    assert first.criterion == "An anonymous call to the orders API answers 401."
+    assert (second.method, second.evidence) == ("browser", None)
+
+
+def test_an_unknown_method_is_rejected(tmp_path: Path) -> None:
+    with pytest.raises(ts.PlanError, match="method"):
+        ts.load_plan(_plan(tmp_path, "scenarios:\n  - id: s\n    method: telepathy\n"))

@@ -16,9 +16,12 @@ EVIDENCE is the verification-report evidence file. When it does not exist yet, -
 the ticket and the tracker URL comes from the delivery profile. A scenario or environment with
 an id already present replaces the old one, so a rerun overwrites its earlier result. The merged
 file is validated against the verification-report schema before it is written; nothing is
-written when any input is invalid.
+written when any input is invalid. When EVIDENCE lies in a delivery run
+(``<ticket-dir>/delivery/evidence/``, beside ``state.yaml``), the status of each merged scenario
+is also recorded in the run state.
 
-Exit status: 0 on success, 2 on an invalid input, evidence file or profile.
+Exit status: 0 on success, 2 on an invalid input, evidence file or profile, or a run state that
+cannot be read (the evidence is then already written).
 """
 
 from __future__ import annotations
@@ -29,10 +32,11 @@ from pathlib import Path
 from typing import Annotated, Final, Literal
 
 SKILLS: Final[Path] = Path(__file__).resolve().parents[2]
-for _sibling in ("delivery-profile", "verification-report"):
+for _sibling in ("delivery-profile", "verification-report", "ticket-delivery"):
     sys.path.insert(0, str(SKILLS / _sibling / "scripts"))
 
 import render_report  # noqa: E402  # WHY: the sibling skills' directories join the path first
+import state  # noqa: E402  # WHY: as above
 from profile_load import ProfileError, load_profile  # noqa: E402  # WHY: as above
 from pydantic import BaseModel, ConfigDict, Field, ValidationError  # noqa: E402  # WHY: as above
 from render_report import (  # noqa: E402  # WHY: as above
@@ -198,7 +202,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         existing = render_report.load_evidence(args.evidence) if args.evidence.exists() else None
-        merged = merge(existing, _read_fragment(args), _ticket(args.ticket), args.environment)
+        fragment = _read_fragment(args)
+        merged = merge(existing, fragment, _ticket(args.ticket), args.environment)
     except (MergeError, ProfileError, OSError) as err:
         print(err, file=sys.stderr)
         return 2
@@ -211,6 +216,29 @@ def main(argv: list[str] | None = None) -> int:
         counts[scenario.status] = counts.get(scenario.status, 0) + 1
     summary = ", ".join(f"{status} {count}" for status, count in sorted(counts.items()))
     print(f"{args.evidence}: {len(merged.environments)} environments, {summary}")
+    return _record_in_run(args.evidence, fragment)
+
+
+def run_dir(evidence: Path) -> Path | None:
+    """The delivery directory of a run whose evidence this is: ``<delivery>/evidence/*.json``."""
+    if evidence.parent.name != "evidence":
+        return None
+    delivery = evidence.parent.parent
+    return delivery if state.state_path(delivery).is_file() else None
+
+
+def _record_in_run(evidence: Path, fragment: Fragment) -> int:
+    """Mirror the merged results into the run state, so the next stage sees them."""
+    delivery = run_dir(evidence.resolve())
+    if delivery is None or not fragment.scenarios:
+        return 0
+    results = {line.id: line.status for line in fragment.scenarios}
+    try:
+        state.record_scenarios(delivery, results)
+    except state.StateError as err:
+        print(f"the evidence was merged, but the run state was not updated: {err}", file=sys.stderr)
+        return 2
+    print(f"{state.state_path(delivery)}: recorded {len(results)} scenario results")
     return 0
 
 

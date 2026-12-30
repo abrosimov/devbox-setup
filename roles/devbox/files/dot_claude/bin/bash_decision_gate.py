@@ -29,6 +29,13 @@ Three phases:
             (effective_cwd, allowed_dirs, /tmp, $TMPDIR) → deny
         (f) redundant-cd — leading ``cd <path>`` whose resolved target is
             already effective_cwd → deny (Shell discipline)
+        (g) cluster-mutation — kubectl apply/delete/patch/scale/edit/replace and
+            rollout restart, helm upgrade/install/uninstall/rollback, oi
+            deploy/upgrade, k3d cluster create/delete, the installer's
+            localcluster up.sh/down.sh, make cleanup/prepare-cluster → ask,
+            unless kubectl/helm name the local cluster (--context
+            k3d-localcluster, or a localcluster --kubeconfig). A deny in any
+            other segment still wins over the ask.
       effective_cwd tracks ``cd <path> &&`` and ``git -C <path>`` shifts.
 
   Phase 3 — Positive allow signal
@@ -1054,6 +1061,7 @@ def check_shell_inline_exec(
             ),
             rule="shell-inline-unparseable",
         )
+    held: Decision | None = None
     for tree in trees:
         for cmd_node, cwd in walk_commands(tree, eff_cwd):
             inner_argv = _extract_argv(cmd_node)
@@ -1070,7 +1078,9 @@ def check_shell_inline_exec(
             )
             if d is not None and d.behavior == "deny":
                 return d
-    return None
+            if d is not None and d.behavior == "ask" and held is None:
+                held = d
+    return held
 
 
 # ----- (c) secret-path check -----
@@ -1368,6 +1378,140 @@ def check_redundant_cd(argv: list[str], eff_cwd: Path) -> Decision | None:
     )
 
 
+# ----- (g) cluster mutation -----
+
+# Commands that change a cluster or the platform on it. They are held for the user
+# (`ask`) unless the command names the local k3d cluster explicitly, because the
+# machine's current kube context may point at a shared cluster.
+KUBECTL_MUTATIONS: Final[frozenset[str]] = frozenset(
+    {"apply", "delete", "patch", "scale", "edit", "replace"},
+)
+HELM_MUTATIONS: Final[frozenset[str]] = frozenset(
+    {"upgrade", "install", "uninstall", "rollback", "delete", "del", "un"},
+)
+OI_MUTATIONS: Final[frozenset[str]] = frozenset({"deploy", "upgrade"})
+K3D_CLUSTER_MUTATIONS: Final[frozenset[str]] = frozenset({"delete", "create"})
+MAKE_MUTATIONS: Final[frozenset[str]] = frozenset({"cleanup", "prepare-cluster"})
+LOCALCLUSTER_SCRIPTS: Final[tuple[str, ...]] = (
+    "localcluster/scripts/up.sh",
+    "localcluster/scripts/down.sh",
+)
+LOCAL_CONTEXT: Final[str] = "k3d-localcluster"
+# Global options of kubectl and helm that take the next word as their value.
+KUBE_VALUE_OPTS: Final[frozenset[str]] = frozenset(
+    {
+        "-n",
+        "--namespace",
+        "--context",
+        "--kube-context",
+        "--kubeconfig",
+        "-s",
+        "--server",
+        "--cluster",
+        "--user",
+        "--token",
+        "--as",
+        "--request-timeout",
+    },
+)
+_CLUSTER_ASK_REASON: Final[str] = (
+    "HELD [cluster-mutation]: `{what}` changes a cluster, and the command does not name the "
+    "local cluster. Confirm the target with the user, or name the local cluster explicitly "
+    "(`--context k3d-localcluster`, or a localcluster kubeconfig with --kubeconfig)."
+)
+
+
+def _option_values(argv: list[str], names: tuple[str, ...]) -> list[str]:
+    values: list[str] = []
+    for i, arg in enumerate(argv):
+        for name in names:
+            if arg == name and i + 1 < len(argv):
+                values.append(argv[i + 1])
+            elif arg.startswith(f"{name}="):
+                values.append(arg.split("=", 1)[1])
+    return values
+
+
+def _positionals(argv: list[str]) -> list[str]:
+    words: list[str] = []
+    skip = False
+    for arg in argv[1:]:
+        if skip:
+            skip = False
+            continue
+        if arg in KUBE_VALUE_OPTS:
+            skip = True
+            continue
+        if arg.startswith("-"):
+            continue
+        words.append(arg)
+    return words
+
+
+def _names_local_cluster(argv: list[str], context_opt: str) -> bool:
+    contexts = _option_values(argv, (context_opt,))
+    if contexts:
+        return all(context == LOCAL_CONTEXT for context in contexts)
+    kubeconfigs = _option_values(argv, ("--kubeconfig",))
+    return bool(kubeconfigs) and all("localcluster" in path for path in kubeconfigs)
+
+
+def _cluster_mutation(argv: list[str]) -> str | None:
+    """The mutating verb of a cluster command, or None when it reads or targets local."""
+    tool = _tool(argv)
+    words = _positionals(argv)
+    verb = words[0] if words else ""
+    if tool == "kubectl":
+        mutating = verb in KUBECTL_MUTATIONS or words[:2] == ["rollout", "restart"]
+        if mutating and not _names_local_cluster(argv, "--context"):
+            return " ".join(["kubectl", *words[:2]]) if verb == "rollout" else f"kubectl {verb}"
+    elif tool == "helm":
+        if verb in HELM_MUTATIONS and not _names_local_cluster(argv, "--kube-context"):
+            return f"helm {verb}"
+    elif tool == "oi":
+        if verb in OI_MUTATIONS:
+            return f"oi {verb}"
+    elif tool == "k3d":
+        if verb == "cluster" and len(words) > 1 and words[1] in K3D_CLUSTER_MUTATIONS:
+            return f"k3d cluster {words[1]}"
+    elif tool == "make":
+        targets = [w for w in _make_targets(argv) if w in MAKE_MUTATIONS]
+        if targets:
+            return f"make {targets[0]}"
+    run = argv[1] if tool in SHELL_INLINE_BIN and len(argv) > 1 else (argv[0] if argv else "")
+    script = run.removeprefix("./")
+    if any(script.endswith(name) for name in LOCALCLUSTER_SCRIPTS):
+        return script
+    return None
+
+
+def _make_targets(argv: list[str]) -> list[str]:
+    targets: list[str] = []
+    skip = False
+    for arg in argv[1:]:
+        if skip:
+            skip = False
+            continue
+        if arg in {"-C", "-f", "--directory", "--file", "--makefile", "-j", "-I"}:
+            skip = True
+            continue
+        if arg.startswith("-") or "=" in arg:
+            continue
+        targets.append(arg)
+    return targets
+
+
+def check_cluster_mutation(argv: list[str]) -> Decision | None:
+    what = _cluster_mutation(argv)
+    if what is None:
+        return None
+    return Decision(
+        behavior="ask",
+        reason=_CLUSTER_ASK_REASON.format(what=what),
+        rule="cluster-mutation",
+    )
+
+
 # ----- Phase 2 driver -----
 
 
@@ -1406,7 +1550,9 @@ def _analyze_segment(
     d = check_write_escape(cmd_node, argv, eff_cwd, extra_writable)
     if d is not None:
         return d
-    return None
+    # Last, and an `ask` rather than a deny: the callers keep looking for a deny in the
+    # remaining segments before they return it.
+    return check_cluster_mutation(argv)
 
 
 # ============================================================
@@ -1617,6 +1763,7 @@ def evaluate(
     extra_writable = _writable_paths(allowed_dirs)
 
     segments: list[tuple[object, Path]] = []
+    held: Decision | None = None
     for tree in trees:
         for node, scwd in walk_commands(tree, eff_cwd):
             argv = _extract_argv(node)
@@ -1631,8 +1778,12 @@ def evaluate(
                 audit_dirs,
                 extra_writable,
             )
-            if d is not None:
+            if d is not None and d.behavior == "ask":
+                held = held or d
+            elif d is not None:
                 return d
+    if held is not None:
+        return held
 
     # Phase 3 — positive allow against settings.json
     for node, _ in segments:
@@ -1671,6 +1822,10 @@ def main() -> int:
         return hooks.BLOCK
     if decision.behavior == "allow":
         hooks.write_decision("allow")
+        return hooks.ALLOW
+    if decision.behavior == "ask":
+        log_miss(cmd, cwd, "ask", decision.rule)
+        hooks.write_decision("ask", reason=decision.reason)
         return hooks.ALLOW
 
     # defer — silent fall-through; log for telemetry

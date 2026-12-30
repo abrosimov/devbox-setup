@@ -385,11 +385,15 @@
             {%- set _ = host_args.append('--add-host=' ~ h ~ ':host-gateway') -%}
           {%- endif -%}
         {%- endfor -%}
+        {%- set volume_args = [] -%}
+        {%- for v in (s.volumes | default([])) -%}
+          {%- set _ = volume_args.append('--volume=' ~ (v.host | expanduser) ~ ':' ~ v.container) -%}
+        {%- endfor -%}
         {%- set env_args = [] -%}
         {%- for k, v in (s.env | default({})).items() -%}
           {%- set _ = env_args.extend(['-e', k ~ '=' ~ v]) -%}
         {%- endfor -%}
-        {%- set argv = args + host_args + env_args + [s.image] + (s.cmd_args | default([])) -%}
+        {%- set argv = args + host_args + volume_args + env_args + [s.image] + (s.cmd_args | default([])) -%}
         {%- set spec = {'type': 'stdio', 'command': 'docker', 'args': argv, 'env': {}} -%}
         {%- set _ = specs.update({s.name: spec}) -%}
       {%- endfor -%}
@@ -434,6 +438,20 @@
   when:
     - devbox_mcp_docker_servers | length > 0
     - devbox_docker_info.rc | default(1) != 0
+  tags: [configs, claude, mcp]
+
+# Docker creates a missing bind-mount source owned by root; creating it here keeps
+# it the user's, so files the server writes there (Playwright screenshots) can be
+# copied and removed without sudo.
+- name: Create the host directories of Docker MCP server volumes
+  ansible.builtin.file:
+    path: "{{ item.host | expanduser }}"
+    state: directory
+    mode: "0700"
+  loop: "{{ devbox_mcp_docker_servers | selectattr('volumes', 'defined') | map(attribute='volumes') | flatten }}"
+  become: "{{ not (devbox_skip_become | default(false)) }}"
+  become_user: "{{ devbox_user.login }}"
+  when: devbox_claude_cli_path.rc == 0
   tags: [configs, claude, mcp]
 
 - name: Pull Docker MCP server images

@@ -617,6 +617,15 @@
             "type": "command"
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "command": "~/.claude/bin/.venv/bin/python ~/.claude/bin/language_guard.py prompt",
+            "timeout": 5,
+            "type": "command"
+          }
+        ]
       }
     ],
     "Stop": [
@@ -633,6 +642,15 @@
         "hooks": [
           {
             "command": "~/.claude/bin/.venv/bin/python ~/.claude/bin/stop_user_actions_guard.py",
+            "type": "command"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "command": "~/.claude/bin/.venv/bin/python ~/.claude/bin/language_guard.py stop",
+            "timeout": 5,
             "type": "command"
           }
         ]

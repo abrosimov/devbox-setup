@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 
 import evidence_merge as em
 import pytest
+import yaml
 from fake_kube import install_profile
 
 if TYPE_CHECKING:
@@ -222,3 +223,41 @@ def test_merged_evidence_renders(tmp_path: Path) -> None:
     assert (
         "Deployed `orders-api` at `89abcdef` (`dev-512`)" in em.render_report.render_mr(loaded).text
     )
+
+
+def _delivery_run(tmp_path: Path) -> Path:
+    delivery = tmp_path / "SHOP-42" / "delivery"
+    (delivery / "evidence").mkdir(parents=True)
+    state = {"ticket": "SHOP-42", "profile": "acme", "scenarios": {"old": "PASS"}}
+    (delivery / "state.yaml").write_text(json.dumps(state), "utf-8")
+    return delivery
+
+
+def test_results_are_recorded_in_the_run_beside_the_evidence(tmp_path: Path, capsys) -> None:
+    delivery = _delivery_run(tmp_path)
+    evidence = delivery / "evidence" / "evidence.json"
+    fragment = _fragment(tmp_path, [_scenario("a"), _scenario("gpu", "BLOCKED")])
+    assert em.main(["add", str(evidence), "--fragment", str(fragment), "--ticket", "SHOP-42"]) == 0
+    state = yaml.safe_load((delivery / "state.yaml").read_text("utf-8"))
+    assert state["scenarios"] == {"old": "PASS", "a": "PASS", "gpu": "BLOCKED"}
+    assert "recorded 2 scenario results" in capsys.readouterr().out
+
+
+def test_evidence_outside_a_run_records_nothing(tmp_path: Path, capsys) -> None:
+    evidence = tmp_path / "evidence" / "evidence.json"
+    fragment = _fragment(tmp_path, [_scenario("a")])
+    assert em.main(["add", str(evidence), "--fragment", str(fragment), "--ticket", "SHOP-42"]) == 0
+    assert "recorded" not in capsys.readouterr().out
+    assert not (tmp_path / "state.yaml").exists()
+
+
+def test_an_unreadable_run_state_fails_after_the_evidence_is_written(
+    tmp_path: Path, capsys
+) -> None:
+    delivery = _delivery_run(tmp_path)
+    (delivery / "state.yaml").write_text("stage: S99\n", "utf-8")
+    evidence = delivery / "evidence" / "evidence.json"
+    fragment = _fragment(tmp_path, [_scenario("a")])
+    assert em.main(["add", str(evidence), "--fragment", str(fragment), "--ticket", "SHOP-42"]) == 2
+    assert evidence.is_file()
+    assert "state.yaml" in capsys.readouterr().err

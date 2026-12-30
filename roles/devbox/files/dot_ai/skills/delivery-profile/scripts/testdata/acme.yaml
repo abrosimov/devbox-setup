@@ -6,6 +6,7 @@ language:
   chat: ru
   artefacts: en
 publish_word: публикуй
+recipes_skill: acme-verify-recipes
 paths:
   projects_root: $AION_AUTOPOIESEON
   vault: $AION_AUTOPOIESEON/acme-notes
@@ -84,6 +85,7 @@ targets:
           probe_port: 8081
           probe_paths:
             - /startup
+    deploy_skill: acme-local-deploy
     deploy:
       orders-api: make deploy-local
   dev:

@@ -83,6 +83,11 @@ make claude-pull     # alias for claude-pull-review: reconcile reviewed live cha
 make validate-claude # validate agent/skill library cross-references
 make validate-skills # structural validation of skill evals (fast, CI-safe)
 
+# Claude Desktop (claude.ai) skills: roles/devbox/files/desktop_skills/<name>/ (name + description
+# frontmatter only, Markdown only), checked and zipped to the gitignored build/desktop-skills/ for
+# upload by hand; nothing deploys them
+make desktop-skills
+
 # Skill trigger evaluation (requires claude CLI, run from regular terminal)
 make eval-skills                          # all skills with trigger_evals.json
 make eval-skills SKILL=lint-discipline    # single skill
@@ -156,7 +161,7 @@ Protected files: `_init_env_confidential.fish` is copied only if absent (`force:
 ### MCP Server Registration (`apply_configs.yml`)
 
 Three transport types configured in `defaults/main/claude.yml`:
-- **Docker** (`mcp_docker_servers`) — containers via `docker run --rm -i` (sequentialthinking, playwright)
+- **Docker** (`mcp_docker_servers`) — containers via `docker run --rm -i` (sequentialthinking, playwright); an entry's `volumes` (`{host, container}`) become `--volume` bind mounts whose host directories the playbook creates first, so playwright's `--output-dir` (auto-named screenshots) lands in `~/.cache/playwright-mcp-output` on the host
 - **Script** (`mcp_script_servers`) — wrapper scripts in `~/.claude/bin/` (memory-upstream, memory-downstream)
 - **HTTP** (`mcp_http_servers + devbox_extra_mcp_http_servers`) — remote endpoints (profile extras), registered via `claude mcp add-json`; an entry's optional `headers_helper` becomes the server's `headersHelper`, so a bearer token is obtained at connect time (e.g. `tamias mcp-headers`) instead of being stored in `~/.claude.json`
 
@@ -222,6 +227,9 @@ Current per-profile differences:
 | `bin/post_edit_lint.py`, `bin/stop_quality.py` | Scoped to the session's own edits: `post_edit_lint` records each edited path under `~/.claude/state/sessions/<session_id>/` and reports findings within 25 lines of the lines the edit touched; `stop_quality` lints only the recorded files and formats nothing but their Go (`goimports -local`). It blocks the end of the turn (`{"decision":"block"}`) while the project's own linters and type checkers report a finding within 25 lines of a line `git diff -U0 HEAD` shows as changed (a session file Git does not track counts as changed throughout in the Claude tree), at most 3 times per change fingerprint and per turn; findings further away are listed as not blocking, and it fails open when Git cannot answer. Neither repeats a report within a session. `dot_agy/bin/stop_quality.py` gates the same way for Antigravity | `~/.claude/bin/` |
 | `bin/pre_edit_lint_guard.py` | PreToolUse hook on Edit, Write, MultiEdit and NotebookEdit that blocks escape-hatch typing (`Any`, `dict`/`Mapping[str, object]`, `-> object`, `cast(`, `**kw: object`/`Any`, `Callable[...,`) and test skip/xfail markers on added lines. A lint suppression passes only with an explicit rule code and a same-line `WHY: <reason>` or `TEMP: <issue URL>` | `~/.claude/bin/` |
 | `bin/local_hooks.py` | Stop/SessionEnd dispatcher for machine-local hook commands listed in `~/.claude/local-hooks.json` (`{"<Event>": [{"command": "...", "timeout": 30}]}`, shipped from the gitignored local overlay); fail-open: always exits 0, no stdout | `~/.claude/bin/` |
+| `bin/delivery_publish_gate.py` | Publish gate of the ticket-delivery skills: on UserPromptSubmit (`prompt`) a message that is exactly a delivery profile's publish word records an approval of the session's pending tracker drafts under `~/.claude/state/delivery/approvals/`; on PreToolUse (`pretool`) it denies the Atlassian write tools for a ticket whose drafts lack an approval newer than them and matching their digest. No profile directory: everything passes; an unreadable profile or manifest: writes are denied | `~/.claude/bin/` |
+| `bin/language_guard.py` | Reply in the user's language. UserPromptSubmit (`prompt`) records the prompt's Cyrillic share in the session state and, when Cyrillic dominates, adds a reminder to the context; Stop (`stop`) blocks a reply whose prose (fenced blocks, block quotes, inline code, URLs, paths and identifiers removed) is under 30% Cyrillic when the user's last prose prompt was mostly Cyrillic, at most 3 times in a row (the block counter of `stop_user_actions_guard.py`). SubagentStop is not checked; fails open | `~/.claude/bin/` |
+| `bin/bash_decision_gate.py` | PreToolUse hook on Bash: deny rules, structural checks and the allow-list match (its docstring lists them). Its `cluster-mutation` check answers `ask` for `kubectl apply/delete/patch/scale/edit/replace/rollout restart`, `helm upgrade/install/uninstall/rollback`, `oi deploy/upgrade`, `k3d cluster create/delete`, `localcluster/scripts/up.sh`/`down.sh` and `make cleanup`/`prepare-cluster`, unless kubectl or helm name the local cluster (`--context k3d-localcluster` or a localcluster `--kubeconfig`); `make restart` and `make migrate_local` pass | `~/.claude/bin/` |
 | `settings.json.j2` | Default permissions (allow/deny); Jinja rendered by `scripts/ai-config` | `~/.claude/settings.json` |
 | `settings.json.j2` → `hooks` | Pre/post tool-call hooks, session lifecycle, logging | `~/.claude/settings.json` |
 | `dot_ai/agents/*.md` | Shared Markdown agent sources | `~/.claude/agents/`, `~/.gemini/config/agents/` |

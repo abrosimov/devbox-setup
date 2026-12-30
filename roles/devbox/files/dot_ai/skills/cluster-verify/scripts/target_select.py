@@ -7,11 +7,13 @@
 
   target_select.py PLAN [--profile NAME]
 
-PLAN is the ticket's scenarios file (YAML): ``scenarios: [{id, title?, needs?, gpus?, phase?}]``
-with needs drawn from gpu, real-idp, multi-node and data. Each scenario goes to the first
-target that offers every need, pre-merge targets before post-merge ones and in profile order
-otherwise; ``phase`` pins it to one phase. A ``gpu`` need is met by a ``gpu`` target, or by a
-``gpu-maybe`` one after gpu_probe.py finds ``gpus`` (default 1) free there.
+PLAN is the ticket's scenarios file (YAML): ``repos?: [NAME]`` and ``scenarios: [{id, title?,
+criterion?, method?, evidence?, needs?, gpus?, phase?}]`` with needs drawn from gpu, real-idp,
+multi-node and data, and method from api-tool, browser, integration-tests and cluster-check.
+Each scenario goes to the first target that offers every need, pre-merge targets before
+post-merge ones and in profile order otherwise; ``phase`` pins it to one phase. A ``gpu`` need
+is met by a ``gpu`` target, or by a ``gpu-maybe`` one after gpu_probe.py finds ``gpus``
+(default 1) free there.
 
 Prints a JSON list: id, target, phase, gpu_probe, gpus, unmet.
 
@@ -39,6 +41,7 @@ __all__ = ["load_profile"]
 UNMET_EXIT: Final[int] = 3
 PHASE_ORDER: Final[dict[str, int]] = {"pre-merge": 0, "post-merge": 1}
 Need = Literal["gpu", "real-idp", "multi-node", "data"]
+Method = Literal["api-tool", "browser", "integration-tests", "cluster-check"]
 
 
 class PlanError(Exception):
@@ -52,12 +55,19 @@ class _Model(BaseModel):
 class PlannedScenario(_Model):
     id: Annotated[str, Field(pattern=r"^[a-z0-9][a-z0-9-]*$")]
     title: str | None = None
+    # The acceptance criterion the scenario proves, how it is checked, and the file under
+    # delivery/evidence/ its result lands in: the ticket's test plan, read by ticket-delivery.
+    criterion: Annotated[str, Field(min_length=1)] | None = None
+    method: Method | None = None
+    evidence: Annotated[str, Field(min_length=1)] | None = None
     needs: tuple[Need, ...] = ()
     gpus: PositiveInt = 1
     phase: Phase | None = None
 
 
 class Plan(_Model):
+    # The repositories the ticket changes, by their profile names.
+    repos: tuple[Annotated[str, Field(min_length=1)], ...] = ()
     scenarios: tuple[PlannedScenario, ...] = Field(min_length=1)
 
 

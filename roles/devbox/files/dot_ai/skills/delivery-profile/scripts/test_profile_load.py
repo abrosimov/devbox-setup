@@ -249,3 +249,18 @@ def test_unknown_capability_is_rejected(profiles: Path) -> None:
     _write(profiles, "acme", data)
     with pytest.raises(pl.ProfileError, match="capabilities"):
         pl.load_profile()
+
+
+def test_a_writable_target_names_its_deploy_skill() -> None:
+    profile = pl.load_profile()
+    assert profile.target("local").deploy_skill == "acme-local-deploy"
+    assert profile.target("dev").deploy_skill is None
+    assert profile.recipes_skill == "acme-verify-recipes"
+
+
+def test_read_only_target_names_no_deploy_skill(profiles: Path) -> None:
+    data = _acme_data()
+    data["targets"]["dev"]["deploy_skill"] = "acme-local-deploy"
+    _write(profiles, "acme", data)
+    with pytest.raises(pl.ProfileError, match="read-only"):
+        pl.load_profile()

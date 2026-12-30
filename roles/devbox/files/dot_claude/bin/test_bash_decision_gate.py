@@ -1158,3 +1158,93 @@ def test_cd_unknown_user_tilde_relative_escape_denies_write() -> None:
     d = _eval("cd ~0 && rm ../../outside")
     assert d.behavior == "deny"
     assert d.rule == "write-escape"
+
+
+# ============================================================
+# Cluster mutations: held for the user unless they name the local cluster
+# ============================================================
+
+CLUSTER_ALLOW = [*DEFAULT_ALLOW, "kubectl *", "helm *", "k3d *", "oi *", "bash *"]
+
+
+@pytest.mark.parametrize(
+    "cmd",
+    [
+        "kubectl apply -f deploy.yaml",
+        "kubectl -n mlops delete pod web-0",
+        "kubectl --context dev patch deploy api -p {}",
+        "kubectl scale deploy api --replicas=0",
+        "kubectl edit cm settings",
+        "kubectl replace -f cm.yaml",
+        "kubectl rollout restart deploy/api",
+        "kubectl --kubeconfig ~/.kube/dev.yaml apply -f x.yaml",
+        "kubectl --kubeconfig ~/.kube/localcluster.yaml --context dev apply -f x.yaml",
+        "helm upgrade oicm ./chart -n mlops",
+        "helm install x ./chart",
+        "helm uninstall oicm -n mlops",
+        "helm rollback oicm 3",
+        "helm --kube-context dev upgrade oicm ./chart",
+        "oi deploy",
+        "oi upgrade STAGE=oicm-app",
+        "k3d cluster delete localcluster",
+        "k3d cluster create other",
+        "localcluster/scripts/up.sh",
+        "bash ./localcluster/scripts/down.sh",
+        "make cleanup",
+        "make -C installer prepare-cluster",
+        "cd /tmp && kubectl apply -f x.yaml",
+        "bash -c 'kubectl delete ns mlops'",
+    ],
+)
+def test_cluster_mutations_ask(cmd: str) -> None:
+    d = _eval(cmd, allow=CLUSTER_ALLOW)
+    assert d.behavior == "ask", cmd
+    assert d.rule == "cluster-mutation"
+    assert d.reason is not None
+    assert "local" in d.reason
+
+
+@pytest.mark.parametrize(
+    "cmd",
+    [
+        "kubectl --context k3d-localcluster apply -f x.yaml",
+        "kubectl --context=k3d-localcluster -n mlops delete pod web-0",
+        "kubectl --kubeconfig ~/.kube/localcluster.yaml rollout restart deploy/api",
+        "kubectl --kubeconfig=/w/localcluster/cluster-kubeconfig.yaml scale deploy a --replicas=1",
+        "helm --kube-context k3d-localcluster upgrade oicm ./chart",
+        "helm upgrade oicm ./chart --kubeconfig ~/.kube/localcluster.yaml -n mlops",
+        "make restart",
+        "PRUNE=0 make restart",
+        "make migrate_local",
+        "kubectl get pods -n mlops",
+        "kubectl rollout status deploy/api",
+        "helm status oicm",
+        "helm list -A",
+        "k3d cluster list",
+        "k3d cluster start localcluster",
+        "oi show-hosts",
+        "make test",
+    ],
+)
+def test_reads_and_local_cluster_changes_do_not_ask(cmd: str) -> None:
+    d = _eval(cmd, allow=CLUSTER_ALLOW)
+    assert d.behavior == "allow", (cmd, d)
+
+
+def test_a_deny_elsewhere_in_the_command_wins_over_the_ask() -> None:
+    d = _eval("kubectl apply -f x.yaml && python3 -c 'print(1)'", allow=CLUSTER_ALLOW)
+    assert d.behavior == "deny"
+    assert d.rule == "interp-inline-exec"
+
+
+def test_main_emits_ask_for_a_cluster_mutation(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(bdg, "_load_bash_allow_patterns", lambda: CLUSTER_ALLOW)
+    monkeypatch.setattr(bdg, "_load_allowed_dirs", list)
+    rc, stdout, _ = _run_main(
+        monkeypatch,
+        {"tool_name": "Bash", "tool_input": {"command": "helm upgrade oicm ./c"}, "cwd": TEST_CWD},
+    )
+    assert rc == hooks.ALLOW
+    output = json.loads(stdout)["hookSpecificOutput"]
+    assert output["permissionDecision"] == "ask"
+    assert "cluster-mutation" in output["permissionDecisionReason"]

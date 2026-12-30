@@ -52,6 +52,7 @@ def test_init_creates_the_run(ticket: Path, capsys) -> None:
 
 def test_init_is_idempotent(ticket: Path) -> None:
     assert st.main(["init", "SHOP-7"]) == 0
+    st.main(["gate", "SHOP-7", "G1", "--approve"])
     st.main(["advance", "SHOP-7", "--to", "S2"])
     assert st.main(["init", "SHOP-7"]) == 0
     assert _state(ticket)["stage"] == "S2"
@@ -66,6 +67,7 @@ def test_init_refuses_a_single_file_note(capsys) -> None:
 @pytest.mark.usefixtures("ticket")
 def test_advance_one_stage_at_a_time(capsys) -> None:
     st.main(["init", "SHOP-7"])
+    st.main(["gate", "SHOP-7", "G1", "--approve"])
     assert st.main(["advance", "SHOP-7", "--to", "S3"]) == 3
     assert "S2" in capsys.readouterr().err
     assert st.main(["advance", "SHOP-7", "--to", "S2"]) == 0
@@ -73,12 +75,12 @@ def test_advance_one_stage_at_a_time(capsys) -> None:
 
 def test_g1_guards_implementation(ticket: Path, capsys) -> None:
     st.main(["init", "SHOP-7"])
-    st.main(["advance", "SHOP-7", "--to", "S2"])
     capsys.readouterr()
-    assert st.main(["advance", "SHOP-7", "--to", "S3"]) == 3
+    assert st.main(["advance", "SHOP-7", "--to", "S2"]) == 3
     assert "G1" in capsys.readouterr().err
+    assert _state(ticket)["stage"] == "S1"
     assert st.main(["gate", "SHOP-7", "G1", "--approve", "--note", "plan v2"]) == 0
-    assert st.main(["advance", "SHOP-7", "--to", "S3"]) == 0
+    assert st.main(["advance", "SHOP-7", "--to", "S2"]) == 0
     assert _state(ticket)["gates"]["G1"]["note"] == "plan v2"
 
 
@@ -86,19 +88,98 @@ def _walk_to(stage: str) -> None:
     st.main(["init", "SHOP-7"])
     st.main(["gate", "SHOP-7", "G1", "--approve"])
     for target in st.STAGE_IDS[1 : st.STAGE_IDS.index(stage) + 1]:
-        if target == "S6":
+        if target == "S7":
             st.main(["gate", "SHOP-7", "G2", "--reviewer", "jdoe"])
         assert st.main(["advance", "SHOP-7", "--to", target]) == 0, target
 
 
 def test_g2_guards_the_review_loop(ticket: Path, capsys) -> None:
-    _walk_to("S5")
+    _walk_to("S6")
     capsys.readouterr()
-    assert st.main(["advance", "SHOP-7", "--to", "S6"]) == 3
+    assert st.main(["advance", "SHOP-7", "--to", "S7"]) == 3
     assert "G2" in capsys.readouterr().err
     assert st.main(["gate", "SHOP-7", "G2", "--reviewer", "jdoe"]) == 0
-    assert st.main(["advance", "SHOP-7", "--to", "S6"]) == 0
+    assert st.main(["advance", "SHOP-7", "--to", "S7"]) == 0
     assert _state(ticket)["gates"]["G2"]["reviewer"] == "jdoe"
+
+
+def test_advancing_to_the_current_stage_changes_nothing(ticket: Path) -> None:
+    _walk_to("S3")
+    before = (ticket / "delivery" / "state.yaml").read_bytes()
+    assert st.main(["advance", "SHOP-7", "--to", "S3"]) == 0
+    assert (ticket / "delivery" / "state.yaml").read_bytes() == before
+
+
+def test_an_earlier_stage_is_not_reached_by_advance(ticket: Path, capsys) -> None:
+    _walk_to("S4")
+    capsys.readouterr()
+    assert st.main(["advance", "SHOP-7", "--to", "S2"]) == 3
+    assert "set-stage" in capsys.readouterr().err
+    assert _state(ticket)["stage"] == "S4"
+
+
+def test_repeating_a_gate_keeps_the_first_record(ticket: Path) -> None:
+    st.main(["init", "SHOP-7"])
+    assert st.main(["gate", "SHOP-7", "G1", "--approve", "--note", "first"]) == 0
+    assert st.main(["gate", "SHOP-7", "G2", "--reviewer", "jdoe"]) == 0
+    before = (ticket / "delivery" / "state.yaml").read_bytes()
+    assert st.main(["gate", "SHOP-7", "G1", "--approve"]) == 0
+    assert st.main(["gate", "SHOP-7", "G2", "--reviewer", "jdoe"]) == 0
+    assert (ticket / "delivery" / "state.yaml").read_bytes() == before
+
+
+def test_a_new_reviewer_replaces_the_old_one(ticket: Path) -> None:
+    st.main(["init", "SHOP-7"])
+    st.main(["gate", "SHOP-7", "G2", "--reviewer", "jdoe"])
+    assert st.main(["gate", "SHOP-7", "G2", "--reviewer", "asmith"]) == 0
+    assert _state(ticket)["gates"]["G2"]["reviewer"] == "asmith"
+
+
+def test_deployments_record_the_commits_per_target(ticket: Path) -> None:
+    st.main(["init", "SHOP-7"])
+    assert st.main(["deployed", "SHOP-7", "local", "orders-api=abc1234", "web-ui=def5678"]) == 0
+    assert st.main(["deployed", "SHOP-7", "local", "orders-api=abc9999"]) == 0
+    deployed = _state(ticket)["deployments"]["local"]
+    assert deployed["repos"] == {"orders-api": "abc9999", "web-ui": "def5678"}
+
+
+@pytest.mark.usefixtures("ticket")
+def test_a_deployment_names_a_known_target_and_repo(capsys) -> None:
+    st.main(["init", "SHOP-7"])
+    assert st.main(["deployed", "SHOP-7", "moon", "orders-api=abc1234"]) == 2
+    assert "moon" in capsys.readouterr().err
+    assert st.main(["deployed", "SHOP-7", "local", "ghost=abc1234"]) == 2
+    assert "ghost" in capsys.readouterr().err
+    assert st.main(["deployed", "SHOP-7", "local", "orders-api"]) == 2
+    assert "REPO=SHA" in capsys.readouterr().err
+
+
+def test_steps_are_recorded_once(ticket: Path) -> None:
+    st.main(["init", "SHOP-7"])
+    assert st.main(["step", "SHOP-7", "post-merge-posted"]) == 0
+    first = _state(ticket)["steps"]["post-merge-posted"]
+    assert st.main(["step", "SHOP-7", "post-merge-posted"]) == 0
+    assert _state(ticket)["steps"]["post-merge-posted"] == first
+
+
+@pytest.mark.usefixtures("ticket")
+def test_an_unknown_step_is_refused(capsys) -> None:
+    st.main(["init", "SHOP-7"])
+    assert st.main(["step", "SHOP-7", "lunch"]) == 2
+    assert "lunch" in capsys.readouterr().err
+
+
+def test_record_scenarios_merges_into_the_state(ticket: Path) -> None:
+    st.main(["init", "SHOP-7"])
+    st.main(["scenario", "SHOP-7", "a", "FAIL"])
+    delivery = ticket / "delivery"
+    assert st.record_scenarios(delivery, {"a": "PASS", "b": "BLOCKED"}) is True
+    assert _state(ticket)["scenarios"] == {"a": "PASS", "b": "BLOCKED"}
+
+
+def test_record_scenarios_without_a_run_does_nothing(tmp_path: Path) -> None:
+    assert st.record_scenarios(tmp_path, {"a": "PASS"}) is False
+    assert not (tmp_path / "state.yaml").exists()
 
 
 @pytest.mark.usefixtures("ticket")

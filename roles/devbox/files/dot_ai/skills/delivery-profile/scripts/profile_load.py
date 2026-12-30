@@ -203,13 +203,16 @@ class Target(_Model):
     workloads: dict[NonEmpty, tuple[Workload, ...]] = {}
     cd_wait: CdWait | None = None
     gpu_probe: GpuProbe | None = None
+    # The skill that deploys a writable target, named here so the delivery run needs no
+    # workplace knowledge; it reads `deploy` below.
+    deploy_skill: NonEmpty | None = None
     # Commands the deploy skill of a writable target runs, by name; read by that skill only.
     deploy: dict[NonEmpty, str] = {}
 
     @model_validator(mode="after")
     def _consistent(self) -> Target:
-        if self.access == "read-only" and self.deploy:
-            msg = "a read-only target carries no deploy commands"
+        if self.access == "read-only" and (self.deploy or self.deploy_skill):
+            msg = "a read-only target carries no deploy commands or deploy skill"
             raise ValueError(msg)
         if "gpu-maybe" in self.capabilities and self.gpu_probe is None:
             msg = "capability gpu-maybe needs a gpu_probe section"
@@ -222,6 +225,9 @@ class DeliveryProfile(_Model):
     name: NonEmpty
     language: Language
     publish_word: NonEmpty
+    # The workplace's own skill with the recipes for its clusters (tokens, integration tests),
+    # read by the delivery run so the generic skills stay free of workplace names.
+    recipes_skill: NonEmpty | None = None
     paths: Paths
     forge: Forge
     tracker: Tracker

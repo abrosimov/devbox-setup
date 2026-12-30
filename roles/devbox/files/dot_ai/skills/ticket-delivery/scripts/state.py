@@ -12,12 +12,17 @@
   gate KEY G1 --approve [--note T]  record the user's approval of the plan
   gate KEY G2 --reviewer LOGIN      record the reviewer the user chose
   repo KEY NAME [--branch ...]      record a repository of the run (worktree, branch, MR, pipeline)
+  deployed KEY TARGET REPO=SHA...   record the commits deployed to a writable target
+  step KEY NAME                     record a finished step (post-merge-posted, final-report)
   fix-round KEY                     count one review-fix round; refused past the profile's limit
   scenario KEY ID STATUS            record a verification scenario's result
 
-Gates: entering S3 needs G1 (plan approved), entering S6 needs G2 (reviewer chosen), entering S9
+Gates: entering S2 needs G1 (plan approved), entering S7 needs G2 (reviewer chosen), entering S9
 needs G3 (tracker drafts approved with the publish word and published). G3 is never set here:
 the publish-gate hook records the approval and ``tracker_payload.py published`` the publication.
+Repeating a step changes nothing: advancing to the current stage, approving G1 again, choosing
+the same reviewer again and recording the same step again leave the file as it was, so a resumed
+session may replay the last command it is unsure of.
 
 Exit status: 0 on success, 2 on a profile, ticket or state error, 3 when a gate, the stage order
 or the fix-round limit refuses the step.
@@ -55,19 +60,21 @@ StageId = Literal["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9"]
 STAGE_IDS: Final[tuple[StageId, ...]] = get_args(StageId)
 STAGE: Final[TypeAdapter[StageId]] = TypeAdapter(StageId)
 STAGES: Final[dict[str, str]] = {
-    "S1": "intake: read the ticket, find the note, start the run",
-    "S2": "plan: write plan.md and get the user's approval (G1)",
-    "S3": "implement: worktrees, tests first, commits",
-    "S4": "verify before merge on the local cluster: evidence",
-    "S5": "open the MRs: reviewer chosen by the user (G2), one MR per repo in merge order",
-    "S6": "review-fix loop: bot threads and failed jobs, bounded rounds",
-    "S7": "merge and verify after merge on dev: post-merge evidence",
-    "S8": "tracker: drafts, publish word (G3), comment, Test Steps, transition",
-    "S9": "close: next-session.md and the ticket note",
+    "S1": "intake: criteria, plan.md and the test plan scenarios.yaml, approved by the user (G1)",
+    "S2": "implement: worktrees, tests first, review, commits and pushes",
+    "S3": "deploy the branches to the writable pre-merge target",
+    "S4": "verify before merge: rollout, scenario tools, browser, integration tests",
+    "S5": "render the verification reports for the MR and the tracker",
+    "S6": "open the MRs: reviewer chosen by the user (G2), one MR per repo in merge order",
+    "S7": "review-fix loop until merge: bot threads and failed jobs, bounded rounds",
+    "S8": "after merge: verify on dev, then the tracker drafts, publish word (G3), publish",
+    "S9": "final acceptance report, next-session.md and the ticket note",
 }
 STATE_FILE: Final[str] = "state.yaml"
 REFUSED_EXIT: Final[int] = 3
 ScenarioStatus = Literal["PASS", "WARN", "FAIL", "BLOCKED"]
+StepName = Literal["post-merge-posted", "final-report"]
+STEP: Final[TypeAdapter[StepName]] = TypeAdapter(StepName)
 NonEmpty = Annotated[str, Field(min_length=1)]
 
 
@@ -122,6 +129,13 @@ class HistoryEntry(_Model):
     note: str | None = None
 
 
+class Deployment(_Model):
+    """The commit of each repository last deployed to a target."""
+
+    repos: dict[NonEmpty, NonEmpty] = {}
+    at: AwareDatetime
+
+
 class RunState(_Model):
     version: Literal[1] = 1
     ticket: NonEmpty
@@ -129,8 +143,10 @@ class RunState(_Model):
     stage: StageId = "S1"
     gates: Gates = Gates()
     repos: dict[NonEmpty, RepoState] = {}
+    deployments: dict[NonEmpty, Deployment] = {}
     fix_rounds: NonNegativeInt = 0
     scenarios: dict[NonEmpty, ScenarioStatus] = {}
+    steps: dict[StepName, AwareDatetime] = {}
     history: list[HistoryEntry] = []
 
 
@@ -148,8 +164,10 @@ class RunView(_Model):
     stage_title: str
     gates: GatesView
     repos: dict[str, RepoState]
+    deployments: dict[str, Deployment]
     fix_rounds: int
     scenarios: dict[str, ScenarioStatus]
+    steps: dict[StepName, AwareDatetime]
     history: list[HistoryEntry]
     delivery_dir: str
 
@@ -200,22 +218,32 @@ def init(profile: DeliveryProfile, key: str) -> RunState:
     return run
 
 
-def _guard(run: RunState, delivery: Path, target: StageId) -> None:
-    if target == "S3" and run.gates.G1.status != "approved":
-        msg = "G1 (plan approved) is pending: show plan.md and record the user's approval"
-        raise RefusedError(msg)
-    if target == "S6" and not run.gates.G2.reviewer:
-        msg = "G2 (reviewer chosen) is pending: ask the user for the reviewer first"
-        raise RefusedError(msg)
+def gate_blocking(run: RunState, delivery: Path, target: StageId) -> str | None:
+    """Why the gate in front of ``target`` is still closed, or None when it is open."""
+    if target == "S2" and run.gates.G1.status != "approved":
+        return "G1 (plan approved) is pending: show plan.md and record the user's approval"
+    if target == "S7" and not run.gates.G2.reviewer:
+        return "G2 (reviewer chosen) is pending: ask the user for the reviewer first"
     if target == "S9":
         status = publish_gate.gate_status(delivery)
         if status != "published":
-            msg = f"G3 (tracker drafts published) is {status}: publish after the publish word"
-            raise RefusedError(msg)
+            return f"G3 (tracker drafts published) is {status}: publish after the publish word"
+    return None
+
+
+def _guard(run: RunState, delivery: Path, target: StageId) -> None:
+    reason = gate_blocking(run, delivery, target)
+    if reason is not None:
+        raise RefusedError(reason)
 
 
 def advance(run: RunState, delivery: Path, target: StageId) -> RunState:
     current = STAGE_IDS.index(run.stage)
+    if target == run.stage:
+        return run
+    if STAGE_IDS.index(target) < current:
+        msg = f"the run is at {run.stage}: going back to {target} is `set-stage` with a reason"
+        raise RefusedError(msg)
     if STAGE_IDS.index(target) != current + 1:
         following = STAGE_IDS[current + 1] if current + 1 < len(STAGE_IDS) else "none"
         msg = f"the run is at {run.stage}: the next stage is {following}, not {target}"
@@ -244,6 +272,40 @@ def fix_round(run: RunState, limit: int) -> RunState:
         raise RefusedError(msg)
     run.fix_rounds += 1
     return run
+
+
+def record_deployment(
+    profile: DeliveryProfile, run: RunState, target: str, pairs: list[str]
+) -> None:
+    """Merge ``REPO=SHA`` pairs into the record of what runs on ``target``."""
+    profile.target(target)
+    given: dict[str, str] = {}
+    for pair in pairs:
+        repo, _, sha = pair.partition("=")
+        if not repo or not sha:
+            msg = f"deployed takes REPO=SHA pairs, got {pair!r}"
+            raise StateError(msg)
+        profile.repo(repo)
+        given[repo] = sha
+    previous = run.deployments.get(target)
+    merged = (previous.repos if previous else {}) | given
+    if previous is not None and merged == previous.repos:
+        return
+    run.deployments[target] = Deployment(repos=merged, at=_now())
+
+
+def record_step(run: RunState, name: StepName) -> None:
+    run.steps.setdefault(name, _now())
+
+
+def record_scenarios(delivery: Path, results: dict[str, ScenarioStatus]) -> bool:
+    """Record scenario results in the run of ``delivery``; False when no run lives there."""
+    if not state_path(delivery).is_file():
+        return False
+    run = load_state(delivery)
+    run.scenarios.update(results)
+    save_state(delivery, run)
+    return True
 
 
 def describe(run: RunState, delivery: Path) -> RunView:
@@ -290,6 +352,13 @@ def _parser() -> argparse.ArgumentParser:
     scenario.add_argument("key")
     scenario.add_argument("id")
     scenario.add_argument("status", choices=get_args(ScenarioStatus))
+    deployed = sub.add_parser("deployed")
+    deployed.add_argument("key")
+    deployed.add_argument("target")
+    deployed.add_argument("pairs", nargs="+", metavar="REPO=SHA")
+    step = sub.add_parser("step")
+    step.add_argument("key")
+    step.add_argument("name")
     return parser
 
 
@@ -304,11 +373,15 @@ def _set_gate(run: RunState, args: argparse.Namespace) -> None:
         if not args.approve:
             msg = "gate G1 needs --approve"
             raise StateError(msg)
+        if run.gates.G1.status == "approved" and args.note in (None, run.gates.G1.note):
+            return
         run.gates.G1 = PlanGate(status="approved", at=_now(), note=args.note)
     else:
         if not args.reviewer:
             msg = "gate G2 needs --reviewer LOGIN"
             raise StateError(msg)
+        if run.gates.G2.reviewer == args.reviewer:
+            return
         run.gates.G2 = ReviewerGate(reviewer=args.reviewer, at=_now())
 
 
@@ -339,6 +412,27 @@ def _set_repo(profile: DeliveryProfile, run: RunState, args: argparse.Namespace)
     )
 
 
+def _change(
+    profile: DeliveryProfile, run: RunState, delivery: Path, args: argparse.Namespace
+) -> None:
+    if args.command == "advance":
+        advance(run, delivery, STAGE.validate_python(args.to))
+    elif args.command == "set-stage":
+        set_stage(run, STAGE.validate_python(args.stage), args.reason)
+    elif args.command == "gate":
+        _set_gate(run, args)
+    elif args.command == "repo":
+        _set_repo(profile, run, args)
+    elif args.command == "fix-round":
+        fix_round(run, profile.forge.max_fix_rounds)
+    elif args.command == "deployed":
+        record_deployment(profile, run, args.target, args.pairs)
+    elif args.command == "step":
+        record_step(run, STEP.validate_python(args.name))
+    else:
+        run.scenarios[args.id] = args.status
+
+
 def _run(args: argparse.Namespace) -> int:
     profile = load_profile(args.profile)
     if args.command == "init":
@@ -350,18 +444,11 @@ def _run(args: argparse.Namespace) -> int:
     if args.command == "show":
         print(describe(run, delivery).model_dump_json(indent=2))
         return 0
-    if args.command == "advance":
-        advance(run, delivery, STAGE.validate_python(args.to))
-    elif args.command == "set-stage":
-        set_stage(run, STAGE.validate_python(args.stage), args.reason)
-    elif args.command == "gate":
-        _set_gate(run, args)
-    elif args.command == "repo":
-        _set_repo(profile, run, args)
-    elif args.command == "fix-round":
-        fix_round(run, profile.forge.max_fix_rounds)
-    else:
-        run.scenarios[args.id] = args.status
+    before = run.model_copy(deep=True)
+    _change(profile, run, delivery, args)
+    if run == before:
+        print(f"{args.key}: unchanged, run at {run.stage} ({STAGES[run.stage]})")
+        return 0
     save_state(delivery, run)
     print(f"{args.key}: run at {run.stage} ({STAGES[run.stage]})")
     return 0

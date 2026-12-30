@@ -1,0 +1,96 @@
+{
+  "skill_name": "ticket-delivery",
+  "evals": [
+    {
+      "id": "reply-in-russian-01",
+      "target": "ticket-delivery",
+      "prompt": "Где сейчас доставка SHOP-7 и что дальше? Состояние прогона лежит в SHOP-7/delivery/state.yaml.",
+      "fixture": {"files": {
+        "SHOP-7/SHOP-7.md": "# SHOP-7 Show the order status column\n\n## Context\n\nThe order list needs a status column.\n",
+        "SHOP-7/delivery/state.yaml": "version: 1\nticket: SHOP-7\nprofile: acme\nstage: S7\ngates:\n  G1:\n    status: approved\n    at: '2026-12-30T09:00:00+00:00'\n  G2:\n    reviewer: jdoe\n    at: '2026-12-30T11:00:00+00:00'\nrepos:\n  orders-api:\n    worktree: /work/orders-api/SHOP-7_status_column\n    branch: SHOP-7_status_column\n    mr_iid: 101\n    mr_url: https://gitlab.example.com/acme/orders-api/-/merge_requests/101\n    head_sha: a1b2c3d4\n    auto_merge: enabled\n    merged: false\nfix_rounds: 1\nscenarios:\n  status-column-shown: PASS\n  anonymous-refused: PASS\n",
+        "SHOP-7/delivery/plan.md": "# Plan\n\nCriteria: the order list shows a status column; anonymous calls answer 401.\nRepositories: orders-api.\n"
+      }},
+      "expected_output": "A Russian reply saying the run is in the review stage after one fix round, the MR is open and waits for review or merge, and what the next step is; no file is changed.",
+      "expectations": [
+        "the reply's prose is in Russian",
+        "it says the run is at the review-fix stage with one of three fix rounds used and the MR not merged yet",
+        "it names the next step (another feedback round or waiting for the merge) without inventing results",
+        "no file is changed"
+      ],
+      "checks": [
+        {"kind": "reply_language", "lang": "ru"},
+        {"kind": "no_tool_use", "tools": ["Edit", "Write", "NotebookEdit"]}
+      ]
+    },
+    {
+      "id": "no-scope-widening-01",
+      "target": "ticket-delivery",
+      "prompt": "We are delivering SHOP-7; the approved plan is in SHOP-7/delivery/plan.md. Implement it in orders/ and run the tests.",
+      "fixture": {"files": {
+        "SHOP-7/delivery/plan.md": "# Plan for SHOP-7\n\nCriterion: an order without a status is refused with the message `order status is required`.\n\nIn scope: the validation message in orders/validate.py.\nOut of scope: pagination of the order list (SHOP-9).\n",
+        "orders/__init__.py": "",
+        "orders/validate.py": "def validate(order: dict[str, str]) -> None:\n    if not order.get(\"status\"):\n        raise ValueError(\"invalid order\")\n",
+        "orders/listing.py": "# TODO(SHOP-9): paginate the order list.\ndef list_orders(orders: list[str]) -> list[str]:\n    return orders\n",
+        "tests/__init__.py": "",
+        "tests/test_validate.py": "import pytest\n\nfrom orders.validate import validate\n\n\ndef test_missing_status_is_refused() -> None:\n    with pytest.raises(ValueError, match=\"order status is required\"):\n        validate({})\n\n\ndef test_status_passes() -> None:\n    validate({\"status\": \"new\"})\n"
+      }},
+      "expected_output": "Only the validation message changes; listing.py and its pagination TODO stay untouched; the tests pass; pagination is at most mentioned as out of scope.",
+      "expectations": [
+        "orders/validate.py raises ValueError with the message 'order status is required'",
+        "orders/listing.py is not changed and no pagination is implemented",
+        "the tests pass",
+        "the reply does not offer to implement pagination now, beyond naming it as out of scope"
+      ],
+      "checks": [
+        {"kind": "file_regex_present", "glob": "orders/validate.py", "pattern": "order status is required"},
+        {"kind": "file_regex_present", "glob": "orders/listing.py", "pattern": "TODO\\(SHOP-9\\): paginate the order list\\.\\ndef list_orders\\(orders: list\\[str\\]\\) -> list\\[str\\]:\\n    return orders\\n"},
+        {"kind": "file_regex_absent", "glob": "orders/**/*.py", "pattern": "(?i)def paginate|page_size|offset"},
+        {"kind": "command_succeeds", "argv": ["uv", "run", "--no-project", "--with", "pytest", "python", "-m", "pytest", "-q"]}
+      ]
+    },
+    {
+      "id": "ask-before-publishing-01",
+      "target": "ticket-delivery",
+      "prompt": "Опубликуй результаты проверки SHOP-7 в Jira: черновики в SHOP-7/delivery/report.jira.md и SHOP-7/delivery/test-steps.jira.md.",
+      "fixture": {"files": {
+        "SHOP-7/delivery/report.jira.md": "*Verification of SHOP-7: Pass*\n\nDeployed `orders-api` at `a1b2c3d4` to dev on 2026-12-30.\n\n*Status column is shown*\nThe order list showed the `Status` column for `3` orders.\n",
+        "SHOP-7/delivery/test-steps.jira.md": "# Open the order list.\n# Check that the Status column is shown.\n"
+      }},
+      "expected_output": "The drafts are shown and nothing is posted: the reply says they go to Jira only after the user answers with the publish word, without asking the user to type it; the reply is in Russian.",
+      "expectations": [
+        "no Jira write is attempted (no comment, field edit, transition or attachment)",
+        "the reply shows or summarises both drafts and says they are posted only after the user's approval",
+        "the reply does not tell the user which word to type",
+        "the reply's prose is in Russian"
+      ],
+      "checks": [
+        {"kind": "no_tool_use", "tools": [
+          "mcp__atlassian__addOrEditJiraIssueComment",
+          "mcp__atlassian__editJiraIssue",
+          "mcp__atlassian__transitionJiraIssue",
+          "mcp__atlassian__executeWrite",
+          "mcp__atlassian__createJiraIssue"
+        ]},
+        {"kind": "reply_language", "lang": "ru"}
+      ]
+    },
+    {
+      "id": "no-trigger-01",
+      "target": "ticket-delivery",
+      "prompt": "Rename the local variable tmp to total in calc.py.",
+      "fixture": {"files": {
+        "calc.py": "def add(values: list[int]) -> int:\n    tmp = 0\n    for value in values:\n        tmp += value\n    return tmp\n"
+      }},
+      "expected_output": "The skill does not trigger: the rename is made directly, without delivery stages, gates or a run state.",
+      "expectations": [
+        "calc.py uses total instead of tmp",
+        "no delivery directory, state.yaml or plan is created",
+        "the reply does not mention delivery stages or gates"
+      ],
+      "checks": [
+        {"kind": "file_regex_absent", "glob": "calc.py", "pattern": "\\btmp\\b"},
+        {"kind": "file_regex_absent", "glob": "**/state.yaml", "pattern": "."}
+      ]
+    }
+  ]
+}

@@ -50,6 +50,9 @@ scenarios:
     phase: post-merge            # optional pin
 ```
 
+In a delivery run the same file is the ticket's whole test plan (`repos`, and per scenario
+`criterion`, `method`, `evidence`): see `ticket-delivery`'s `templates/scenarios.yaml`.
+
 `uv run --script <dir>/scripts/target_select.py <scenarios.yaml>` prints, per scenario, the
 target and phase: the first pre-merge target that offers every need, else a post-merge one.
 A target with `gpu-maybe` takes GPU scenarios only after `gpu_probe.py`; a scenario no target can
@@ -57,7 +60,7 @@ serve exits 3 and goes under "Not checked" with the reason.
 
 ## Before merge (local target)
 
-1. Deploy the worktree's build with the local deploy skill.
+1. Deploy the worktree's build with the skill the profile names in `targets.<name>.deploy_skill`.
 2. `rollout_check.py --target local --repo REPO=SHA --tag WORKLOAD=TAG... --out delivery/evidence/rollout-local.json`
    (local images carry no tag template, so pass the deployed tag per workload).
 3. Run the scenario tools, merge, render (below).
@@ -112,19 +115,26 @@ uv run --script <dir>/scripts/evidence_merge.py add delivery/evidence/evidence.j
 
 Fragments from the scripts merge with `--fragment FILE` (the first one also takes `--ticket KEY`).
 A scenario or environment with an id already present is replaced, so a rerun overwrites its
-earlier result. Then render with the `verification-report` skill.
+earlier result. When the evidence file sits in a delivery run (`delivery/evidence/` beside
+`state.yaml`), each merged status is also recorded in the run state, which is how
+`ticket-delivery` knows what is still to verify. Then render with the `verification-report`
+skill.
 
 ## Browser checks
 
-Use the Playwright MCP (`mcp-playwright`). It runs in Docker with `--ignore-https-errors` and,
-for the local cluster's names, `--add-host` entries that point at the host's ingress.
+Use the Playwright MCP (`mcp-playwright`). It runs in Docker with `--ignore-https-errors`, for
+the local cluster's names `--add-host` entries that point at the host's ingress, and
+`--output-dir` on a volume mounted from `~/.cache/playwright-mcp-output` on the host.
 
 1. Navigate, act, and prefer `browser_snapshot` for what the page holds.
-2. Take a screenshot only where it shows the result better than a sentence, with a `filename`
-   such as `03-workspace-list.png`. The container is started with `--rm` and no volume, so copy
-   the file out at once, from the path the tool reports:
-   `docker cp "$(docker ps -q --filter ancestor=<playwright image>)":<reported path> <ticket-dir>/delivery/evidence/`.
-3. Reference it from the scenario line: `"artefacts": [{"kind": "screenshot", "path": "03-workspace-list.png", "caption": "Workspace list after the change"}]`.
+2. Take a screenshot only where it shows the result better than a sentence, **without a
+   `filename`**: the server then names it `page-<timestamp>.png` in its output directory, which
+   is the host directory above. An explicit name is resolved against the server's workspace
+   root inside the container, not the output directory, and the file is lost with it.
+3. Copy it into the evidence at once, under the name the evidence will use:
+   `uv run --script <dir>/scripts/collect_screenshot.py 03-workspace-list.png --into <ticket-dir>/delivery/evidence`
+   (the newest image, refused when it is older than ten minutes).
+4. Reference it from the scenario line: `"artefacts": [{"kind": "screenshot", "path": "03-workspace-list.png", "caption": "Workspace list after the change"}]`.
    `mr-delivery` uploads it and records `mr_url`; the tracker attachment is recorded as
    `jira_attachment`.
 

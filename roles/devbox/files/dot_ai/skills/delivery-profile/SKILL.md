@@ -49,11 +49,12 @@ the message names the field.
 | --- | --- | --- |
 | `language` | `chat`, `artefacts` | Chat replies in one, tracker and MR drafts in the other |
 | `publish_word` | the exact word that releases tracker drafts | The publish-gate hook compares the whole message to it |
+| `recipes_skill` | the workplace's own skill of cluster recipes (tokens, integration tests) | Optional; `ticket-delivery` loads it in the verify stages |
 | `paths` | `projects_root`, `vault`, `ticket_search_roots`, `base_checkout`, `worktree` | `$VARS` expand from the environment, `{projects_root}`, `{repo}`, `{branch}` are filled in; an unset variable is an error |
 | `forge` | host, CLI, assignee, reviewer suggestion, `auto_merge`, `merge_dependencies`, `review_bot`, `max_fix_rounds` | The reviewer is always asked; `default` is only the suggestion |
 | `tracker` | site, cloud id, projects, field ids, transitions by target status, `publish_transition` | Transition names are recorded, but the call targets the status |
 | `repos` | `forge_path`, `default_branch`, `merge_after` | `merge_after` edges must name known repos and form no cycle |
-| `targets` | per cluster: `phase`, `access`, `kubeconfig`, `context`, `api_server`, `namespace`, `release`, `registry`, `hosts`, `capabilities`, `workloads` by repo (name, container, `tag_template`, probe paths), `cd_wait`, `gpu_probe`, `deploy` | Where verification runs before and after merge (`cluster-verify`); `deploy` is only for a `read-write` target and is read by its deploy skill |
+| `targets` | per cluster: `phase`, `access`, `kubeconfig`, `context`, `api_server`, `namespace`, `release`, `registry`, `hosts`, `capabilities`, `workloads` by repo (name, container, `tag_template`, probe paths), `cd_wait`, `gpu_probe`, `deploy_skill`, `deploy` | Where verification runs before and after merge (`cluster-verify`); `deploy_skill` and `deploy` are only for a `read-write` target: the skill that deploys it, and the commands that skill runs |
 
 Ticket notes are found by searching `ticket_search_roots` for `<KEY>.md`, never by computing a
 path: see the `ticket-delivery` skill.

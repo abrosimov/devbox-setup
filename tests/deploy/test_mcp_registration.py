@@ -115,6 +115,7 @@ def test_selection_runs_between_reading_and_changing_the_registrations() -> None
 BUILD = "Build declared Claude Code MCP server specs"
 PULL = "Pull Docker MCP server images"
 DOCKER_INFO = "Check that the Docker daemon answers"
+VOLUME_DIRS = "Create the host directories of Docker MCP server volumes"
 DEFAULTS = REPO_ROOT / "roles/devbox/defaults/main/claude.yml"
 
 type DockerServer = dict[str, str | bool | list[str] | list[dict[str, str]] | dict[str, str]]
@@ -215,6 +216,36 @@ def test_cmd_args_follow_the_image() -> None:
     ]
 
 
+def test_volumes_bind_a_host_directory_before_the_image() -> None:
+    server: DockerServer = {
+        "name": "browser",
+        "image": "example/browser:v1",
+        "volumes": [{"host": "/srv/out", "container": "/home/node/output"}],
+        "cmd_args": ["--output-dir=/home/node/output"],
+    }
+
+    assert _docker_args([server])["browser"] == [
+        "run",
+        "--rm",
+        "-i",
+        "--volume=/srv/out:/home/node/output",
+        "example/browser:v1",
+        "--output-dir=/home/node/output",
+    ]
+
+
+def test_a_volume_host_path_under_home_is_expanded() -> None:
+    server: DockerServer = {
+        "name": "browser",
+        "image": "example/browser:v1",
+        "volumes": [{"host": "~/.cache/out", "container": "/out"}],
+    }
+
+    args = _docker_args([server])["browser"]
+
+    assert args[3] == f"--volume={Path.home()}/.cache/out:/out"
+
+
 def _default_docker_servers() -> list[DockerServer]:
     defaults = yaml.safe_load(DEFAULTS.read_text(encoding="utf-8"))
     servers = defaults["devbox_mcp_docker_servers"]
@@ -231,7 +262,32 @@ def test_playwright_image_is_pinned_and_tolerates_local_certificates() -> None:
     assert repository == "mcr.microsoft.com/playwright/mcp"
     assert tag.startswith("v")
     assert tag != "latest"
-    assert playwright["cmd_args"] == ["--ignore-https-errors", "--isolated"]
+    assert playwright["cmd_args"][:2] == ["--ignore-https-errors", "--isolated"]
+
+
+def test_playwright_writes_its_output_files_to_a_host_directory() -> None:
+    playwright = next(s for s in _default_docker_servers() if s["name"] == "playwright")
+    volumes = playwright["volumes"]
+    assert isinstance(volumes, list)
+
+    (volume,) = volumes
+    assert isinstance(volume, dict)
+    assert volume["host"] == "~/.cache/playwright-mcp-output"
+    assert f"--output-dir={volume['container']}" in playwright["cmd_args"]
+
+
+def test_docker_volume_host_directories_exist_before_registration() -> None:
+    names = _task_names()
+    create = _task(VOLUME_DIRS)
+
+    rendered = (
+        _environment()
+        .from_string(str(create["loop"]))
+        .render({"devbox_mcp_docker_servers": _default_docker_servers()})
+    )
+
+    assert [entry["host"] for entry in rendered] == ["~/.cache/playwright-mcp-output"]
+    assert names.index(VOLUME_DIRS) < names.index(REGISTER)
 
 
 def test_every_docker_server_image_is_pulled_once_the_daemon_answers() -> None:

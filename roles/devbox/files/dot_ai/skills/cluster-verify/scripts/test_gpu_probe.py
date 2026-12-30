@@ -145,3 +145,25 @@ def test_a_target_without_gpus_is_refused(capsys) -> None:
 @pytest.mark.parametrize(("value", "count"), [("8", 8), ("0", 0), ("2k", 2000)])
 def test_quantities(value: str, count: int) -> None:
     assert gp.quantity(value) == count
+
+
+def test_a_blocked_decision_names_gpu_resources_the_profile_does_not_list() -> None:
+    renamed = json.dumps(
+        {
+            "items": [
+                {
+                    "metadata": {"name": "gpu-t4"},
+                    "spec": {},
+                    "status": {
+                        "allocatable": {"cpu": "8", "nvidia.com/t4": "1"},
+                        "conditions": [{"type": "Ready", "status": "True"}],
+                    },
+                },
+            ],
+        }
+    )
+    capacity = _probe(_kube(renamed))
+    assert capacity.unlisted == ("nvidia.com/t4",)
+    decision = gp.decide(capacity, 1, None)
+    assert not decision.satisfied
+    assert "`nvidia.com/t4`" in decision.text

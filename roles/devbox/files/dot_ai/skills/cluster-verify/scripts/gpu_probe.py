@@ -56,6 +56,7 @@ BLOCKED_EXIT: Final[int] = 4
 PENDING_FIELD: Final[str] = "--field-selector=status.phase!=Succeeded,status.phase!=Failed"
 SUFFIXES: Final[dict[str, int]] = {"": 1, "k": 1000, "M": 1000**2, "G": 1000**3}
 QUANTITY: Final[re.Pattern[str]] = re.compile(r"^(\d+)([kMG]?)$")
+GPU_VENDOR_PREFIXES: Final[tuple[str, ...]] = ("nvidia.com/", "amd.com/")
 
 
 class _Model(BaseModel):
@@ -117,6 +118,9 @@ class ResourceCapacity(_Model):
 class Capacity(_Model):
     target: str
     resources: dict[str, ResourceCapacity]
+    # GPU-vendor resources the nodes offer but the probe was not told to count: a device
+    # plugin that renames GPUs by model (nvidia.com/t4) leaves nvidia.com/gpu at zero.
+    unlisted: tuple[str, ...] = ()
 
 
 class Decision(_Model):
@@ -195,7 +199,14 @@ def probe(kube: Kube, cluster: ClusterTarget, resources: tuple[str, ...]) -> Cap
             largest_free=max((row.free for row in usable), default=0),
             nodes=tuple(rows),
         )
-    return Capacity(target=cluster.name, resources=found)
+    offered = {
+        name
+        for node in nodes.items
+        for name, value in node.status.allocatable.items()
+        if name.startswith(GPU_VENDOR_PREFIXES) and quantity(value) > 0
+    }
+    unlisted = tuple(sorted(offered - set(resources)))
+    return Capacity(target=cluster.name, resources=found, unlisted=unlisted)
 
 
 def decide(capacity: Capacity, need: int, resource: str | None) -> Decision:
@@ -218,6 +229,9 @@ def decide(capacity: Capacity, need: int, resource: str | None) -> Decision:
         f"No node of {capacity.target} had `{need}` GPUs free: {'; '.join(parts)}; "
         "retry when capacity frees up."
     )
+    if capacity.unlisted and resource is None:
+        offered = ", ".join(f"`{name}`" for name in capacity.unlisted)
+        text += f" The nodes also offer {offered}, which gpu_probe.resources does not list."
     return Decision(satisfied=False, text=text)
 
 

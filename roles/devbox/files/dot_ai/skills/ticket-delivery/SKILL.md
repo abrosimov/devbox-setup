@@ -105,7 +105,7 @@ answer: the hook takes the user's own word as the release.
 | Stage | Work | Done when | With |
 | --- | --- | --- | --- |
 | S1 intake | Read the ticket and the note; write `plan.md` (criteria, repositories, merge order) and the test plan `scenarios.yaml` from `templates/scenarios.yaml`; show both | G1 approved | Atlassian MCP reads, `target_select.py` |
-| S2 implement | Per repository a worktree on one branch name, tests first, subagent review, local tests; a commit per agent run, pushed | every planned repository has worktree, branch and pushed head | `superpowers:test-driven-development`, `commit-and-pr-text` |
+| S2 implement | Per repository a worktree on one branch name, tests first, subagent review, local tests; a commit per agent run, pushed | every planned repository has worktree, branch and pushed head | `/techne-implement` and `/techne-review` where deployed, else `superpowers:test-driven-development`; `commit-and-pr-text` |
 | S3 deploy | Deploy the heads to each writable pre-merge target | the state records the heads as deployed there | the target's `deploy_skill` |
 | S4 verify | Rollout check, then each pre-merge scenario by its method; merge the results | every pre-merge scenario has a result, none FAIL | `cluster-verify`, `recipes_skill`, Playwright MCP |
 | S5 render | Render the MR section and the tracker comment | both reports newer than the evidence | `verification-report` |

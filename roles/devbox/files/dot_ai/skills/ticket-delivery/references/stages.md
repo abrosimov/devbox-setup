@@ -28,13 +28,18 @@
 1. Per repository, the same branch name everywhere, `<KEY>_<slug>` (flat, no `/`):
    `fish -c 'proj wt add <KEY>_<slug>'` in the repository's base checkout. It writes under
    `.git/worktrees`, which the sandbox keeps read-only: run it with the sandbox bypass.
-2. Implement with `superpowers:test-driven-development` through subagents: one engineer run per
-   repository, then a review run. Brief each with the ticket, the criteria it serves, the
-   worktree, branch and commit, and the scope from `plan.md`; nothing else goes in the brief.
-3. Run each repository's own local checks (its `CLAUDE.md` names them).
-4. The main session commits each agent run's files as its own commit with the `Agent-Run`
+2. Where `/techne-implement` and `/techne-review` are deployed, run them in each worktree with
+   `plan.md` as the implementation plan: they own the agent routing, the test writer, the
+   review-fix loop and the commit per agent run. Skip steps 3 to 5 for that repository; their
+   "open the PR/MR" step waits for S6.
+3. Otherwise implement with `superpowers:test-driven-development` through subagents: one
+   engineer run per repository, then a review run. Brief each with the ticket, the criteria it
+   serves, the worktree, branch and commit, and the scope from `plan.md`; nothing else goes in
+   the brief.
+4. Run each repository's own local checks (its `CLAUDE.md` names them).
+5. The main session commits each agent run's files as its own commit with the `Agent-Run`
    trailer (`commit-and-pr-text`) and pushes the branch.
-5. Record: `state.py repo KEY REPO --worktree DIR --branch BRANCH --head-sha SHA`.
+6. Record: `state.py repo KEY REPO --worktree DIR --branch BRANCH --head-sha SHA`.
 
 ## S3 deploy
 

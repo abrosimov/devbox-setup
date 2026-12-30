@@ -1,0 +1,98 @@
+[
+  {
+    "id": "d1aa000000000000000000000000000000000001",
+    "individual_note": false,
+    "notes": [
+      {
+        "id": 501,
+        "type": "DiffNote",
+        "body": "🟠 **major** · correctness (confidence: 88%): `refuse()` returns 200 when the token is empty.",
+        "author": {"username": "project_42_bot_0123abcd", "name": "****"},
+        "created_at": "2026-12-01T10:00:00.000Z",
+        "system": false,
+        "resolvable": true,
+        "resolved": false,
+        "position": {"new_path": "app/auth.py", "new_line": 17, "old_path": "app/auth.py", "old_line": null}
+      }
+    ]
+  },
+  {
+    "id": "d1aa000000000000000000000000000000000002",
+    "individual_note": false,
+    "notes": [
+      {
+        "id": 502,
+        "type": "DiffNote",
+        "body": "🟡 **warning** · general (confidence: 70%): The MR title has no ticket reference.",
+        "author": {"username": "project_42_bot_0123abcd", "name": "****"},
+        "created_at": "2026-12-01T10:00:01.000Z",
+        "system": false,
+        "resolvable": true,
+        "resolved": true,
+        "position": {"new_path": "app/auth.py", "new_line": 3, "old_path": "app/auth.py", "old_line": 3}
+      },
+      {
+        "id": 503,
+        "type": "DiffNote",
+        "body": "It is in the branch name.",
+        "author": {"username": "jdoe", "name": "Jane Doe"},
+        "created_at": "2026-12-01T10:05:00.000Z",
+        "system": false,
+        "resolvable": true,
+        "resolved": true,
+        "position": {"new_path": "app/auth.py", "new_line": 3, "old_path": "app/auth.py", "old_line": 3}
+      }
+    ]
+  },
+  {
+    "id": "d1aa000000000000000000000000000000000003",
+    "individual_note": false,
+    "notes": [
+      {
+        "id": 504,
+        "type": "DiffNote",
+        "body": "Why not reuse the existing helper?",
+        "author": {"username": "jdoe", "name": "Jane Doe"},
+        "created_at": "2026-12-01T11:00:00.000Z",
+        "system": false,
+        "resolvable": true,
+        "resolved": false,
+        "position": {"new_path": "app/orders.py", "new_line": 40, "old_path": "app/orders.py", "old_line": null}
+      }
+    ]
+  },
+  {
+    "id": "d1aa000000000000000000000000000000000004",
+    "individual_note": true,
+    "notes": [
+      {
+        "id": 505,
+        "type": null,
+        "body": "## 🤖 AI Code Review\n\n### ❌ Changes requested\n\nOne correctness issue in `refuse()`.",
+        "author": {"username": "project_42_bot_0123abcd", "name": "****"},
+        "created_at": "2026-12-01T10:00:02.000Z",
+        "system": false,
+        "resolvable": false,
+        "resolved": null,
+        "position": null
+      }
+    ]
+  },
+  {
+    "id": "d1aa000000000000000000000000000000000005",
+    "individual_note": true,
+    "notes": [
+      {
+        "id": 506,
+        "type": null,
+        "body": "added 1 commit",
+        "author": {"username": "asmith", "name": "Alex Smith"},
+        "created_at": "2026-12-01T09:00:00.000Z",
+        "system": true,
+        "resolvable": false,
+        "resolved": null,
+        "position": null
+      }
+    ]
+  }
+]

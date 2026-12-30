@@ -1,0 +1,71 @@
+# A complete delivery profile for a fictional workplace, used by the tests and as the
+# reference example in the skill. Every field the schema knows is set here once.
+version: 1
+name: acme
+language:
+  chat: ru
+  artefacts: en
+publish_word: публикуй
+paths:
+  projects_root: $AION_AUTOPOIESEON
+  vault: $AION_AUTOPOIESEON/acme-notes
+  ticket_search_roots:
+    - Projects/Releases
+  base_checkout: "{projects_root}/{repo}/base"
+  worktree: "{projects_root}/{repo}/{branch}"
+forge:
+  kind: gitlab
+  cli: glab
+  host: gitlab.example.com
+  assignee: "@me"
+  reviewer:
+    ask: true
+    default: jdoe
+    default_name: Jane Doe
+  auto_merge: true
+  merge_dependencies: true
+  review_bot:
+    logins:
+      - project_42_bot_0123abcd
+    login_pattern: "^project_\\d+_bot_[0-9a-f]+$"
+  max_fix_rounds: 3
+tracker:
+  kind: jira
+  site: acme.atlassian.net
+  cloud_id: 00000000-0000-0000-0000-000000000000
+  projects:
+    - SHOP
+    - OPS
+  fields:
+    test_steps: customfield_10100
+  transitions:
+    review:
+      status: Under Review
+      name: Submit for review
+    testing:
+      status: In Testing
+      name: Approve
+  publish_transition: testing
+repos:
+  orders-api:
+    forge_path: acme/platform/orders-api
+  web-ui:
+    forge_path: acme/platform/web-ui
+    merge_after:
+      - orders-api
+  charts:
+    forge_path: acme/infra/charts
+    merge_after:
+      - orders-api
+      - web-ui
+  installer:
+    forge_path: acme/infra/installer
+    default_branch: master
+    merge_after:
+      - charts
+clusters:
+  local:
+    description: Local kind cluster
+  dev:
+    description: Shared development cluster
+    url: https://dev.example.com

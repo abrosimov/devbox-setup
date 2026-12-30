@@ -49,6 +49,11 @@ dev = [
     # the pinned otelbox edge forwards to, and the CA it is issued from.
     "grpcio>=1.60",
     "cryptography>=42",
+    # The delivery skills' scripts (delivery-profile, verification-report,
+    # mr-delivery, tracker-delivery, ticket-delivery) parse their files through
+    # pydantic models. At run time they declare it as PEP 723 inline metadata
+    # and run under `uv run --script`; their tests run in this venv.
+    "pydantic>=2.10",
 ]
 
 [tool.uv]

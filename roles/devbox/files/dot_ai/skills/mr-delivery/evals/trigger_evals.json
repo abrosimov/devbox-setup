@@ -1,0 +1,10 @@
+[
+  {"query": "Open the MRs for this ticket in the backend and the installer, in merge order, with auto-merge", "should_trigger": true},
+  {"query": "The review bot left comments on my MR and the pipeline is red, do a fix round", "should_trigger": true},
+  {"query": "Upload these screenshots to the MR and put them in the verification section", "should_trigger": true},
+  {"query": "Update the MR description so it links the installer MR that merges after it", "should_trigger": true},
+  {"query": "Create the merge request for this branch, Jane as reviewer", "should_trigger": true},
+  {"query": "Review my diff for bugs before I push", "should_trigger": false},
+  {"query": "Why is the GitLab pipeline so slow? Make it faster", "should_trigger": false},
+  {"query": "Write the PR description for this GitHub repository", "should_trigger": false}
+]

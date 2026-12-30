@@ -499,6 +499,16 @@
       {
         "hooks": [
           {
+            "command": "~/.claude/bin/.venv/bin/python ~/.claude/bin/delivery_publish_gate.py pretool",
+            "timeout": 15,
+            "type": "command"
+          }
+        ],
+        "matcher": "mcp__atlassian__(addOrEditJiraIssueComment|editJiraIssue|transitionJiraIssue|executeWrite|createJiraIssue)"
+      },
+      {
+        "hooks": [
+          {
             "command": "~/.claude/bin/.venv/bin/python ~/.claude/bin/universal_logger.py PreToolUse",
             "type": "command"
           }
@@ -595,6 +605,15 @@
           {
             "command": "~/.claude/bin/.venv/bin/python ~/.claude/bin/universal_logger.py UserPromptSubmit",
             "timeout": 5,
+            "type": "command"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "command": "~/.claude/bin/.venv/bin/python ~/.claude/bin/delivery_publish_gate.py prompt",
+            "timeout": 15,
             "type": "command"
           }
         ]

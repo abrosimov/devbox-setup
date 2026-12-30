@@ -1,0 +1,10 @@
+[
+  {"query": "Add the node-updater repository to my delivery profile, it merges after the backend", "should_trigger": true},
+  {"query": "Which Jira field id holds Test Steps in my delivery profile?", "should_trigger": true},
+  {"query": "The delivery profile fails to load with merge_after cycle, fix it", "should_trigger": true},
+  {"query": "In which order do the MRs of the backend, charts and installer merge for my workplace?", "should_trigger": true},
+  {"query": "Change the publish word for tracker drafts to 'post'", "should_trigger": true},
+  {"query": "Write a pydantic model for the orders API response", "should_trigger": false},
+  {"query": "Set up a new Ansible profile for the personal laptop", "should_trigger": false},
+  {"query": "Configure the AWS CLI profile for the staging account", "should_trigger": false}
+]

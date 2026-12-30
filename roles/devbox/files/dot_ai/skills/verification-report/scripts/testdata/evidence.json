@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "ticket": {
+    "key": "SHOP-42",
+    "url": "https://acme.atlassian.net/browse/SHOP-42"
+  },
+  "environments": [
+    {
+      "id": "local",
+      "target": "local",
+      "host": "kind-acme",
+      "phase": "pre-merge",
+      "date": "2026-12-01",
+      "deployed": [
+        {"repo": "orders-api", "sha": "0123456789abcdef0123456789abcdef01234567"}
+      ]
+    },
+    {
+      "id": "dev",
+      "target": "dev",
+      "host": "dev.example.com",
+      "phase": "post-merge",
+      "date": "2026-12-02",
+      "deployed": [
+        {"repo": "orders-api", "sha": "89abcdef0123456789abcdef0123456789abcdef", "ref": "dev-512"},
+        {"repo": "web-ui", "sha": "fedcba9876543210fedcba9876543210fedcba98", "ref": "dev-77"}
+      ],
+      "note": "The deployment ran from the merged main branch."
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "anonymous",
+      "title": "Anonymous call is refused",
+      "criterion": "An anonymous `GET /api/orders` returns 401.",
+      "environment": "local",
+      "status": "PASS",
+      "action": "Call `GET /api/orders` without credentials.",
+      "expected": "HTTP `401` with an empty body.",
+      "observed": "The call returned HTTP `401` with an empty body in 12 ms.",
+      "artefacts": [
+        {
+          "kind": "screenshot",
+          "path": "01-anonymous.png",
+          "caption": "Anonymous call refused",
+          "mr_url": "/uploads/0a1b2c/01-anonymous.png",
+          "jira_attachment": "01-anonymous.png"
+        }
+      ],
+      "details": [
+        {"title": "Raw response", "body": "HTTP/1.1 401 Unauthorized\ncontent-length: 0", "lang": "http"}
+      ]
+    },
+    {
+      "id": "listing",
+      "title": "Listing with a token",
+      "criterion": "A caller with a valid token gets the order list.",
+      "environment": "local",
+      "status": "WARN",
+      "action": "Call `GET /api/orders` with a valid token.",
+      "expected": "HTTP `200` with the orders of the tenant.",
+      "observed": "The call returned HTTP `200` with 3 orders. The first call took 2.4 s while the cache warmed."
+    },
+    {
+      "id": "metrics",
+      "title": "Refusals are counted",
+      "criterion": "Each refusal increments `orders_auth_refused_total`.",
+      "environment": "local",
+      "status": "BLOCKED",
+      "reason": "The local cluster has no Prometheus, so the counter could not be read."
+    },
+    {
+      "id": "dev-anonymous",
+      "title": "Anonymous call on dev",
+      "criterion": "An anonymous `GET /api/orders` returns 401.",
+      "environment": "dev",
+      "status": "PASS",
+      "observed": "The call returned HTTP `401` on `dev.example.com`.",
+      "details": [
+        {"title": "helm status", "body": "STATUS: deployed\nREVISION: 14"}
+      ]
+    }
+  ],
+  "not_checked": [
+    {"criterion": "Behaviour on the staging environment", "reason": "Staging is outside this ticket."}
+  ]
+}

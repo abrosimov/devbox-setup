@@ -1,0 +1,10 @@
+[
+  {"query": "/techne-deliver SHOP-1234", "should_trigger": true},
+  {"query": "Take SHOP-8696 from the ticket to acceptance: plan, code, MRs, verification, Jira", "should_trigger": true},
+  {"query": "Resume the delivery run for SHOP-9754, where did we stop?", "should_trigger": true},
+  {"query": "Deliver this ticket across the backend and the installer", "should_trigger": true},
+  {"query": "Show the gates of the current delivery run", "should_trigger": true},
+  {"query": "Fix the typo in the README", "should_trigger": false},
+  {"query": "Create a Jira story for the new export feature", "should_trigger": false},
+  {"query": "Sync the release inventory for 1.18", "should_trigger": false}
+]

@@ -1,0 +1,9 @@
+[
+  {"query": "Fill the Test Steps of the ticket from the verification and move it to testing", "should_trigger": true},
+  {"query": "Post the verification comment to Jira for this delivery run", "should_trigger": true},
+  {"query": "Draft the Jira update for the ticket and wait for my word before posting", "should_trigger": true},
+  {"query": "The publish gate blocked the Jira comment, what now?", "should_trigger": true},
+  {"query": "Create a new bug ticket for the login failure", "should_trigger": false},
+  {"query": "What is in the 1.17 release? Refresh the ticket notes", "should_trigger": false},
+  {"query": "Check this Jira comment draft for unlinked keys", "should_trigger": false}
+]

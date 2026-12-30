@@ -6,6 +6,7 @@
     "CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH": "1",
     "CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS": "8",
     "ENABLE_LSP_TOOL": "1",
+    "MCP_TIMEOUT": "120000",
     "UV_CACHE_DIR": "/tmp/claude/uv-cache",
     "RUFF_CACHE_DIR": "/tmp/claude/ruff-cache",
     "PYTEST_CACHE_DIR": "/tmp/claude/pytest-cache",
@@ -1144,18 +1145,22 @@
         "stackoverflow.com",
         "*.stackexchange.com",
         "{{ devbox_langfuse_host | replace('https://', '') or '@omit@' }}",
-        "{{ 'langfuse.com' if devbox_langfuse_host else '@omit@' }}"
+        "{{ 'langfuse.com' if devbox_langfuse_host else '@omit@' }}",
+        "{{ devbox_extra_sandbox_domains | splice }}"
       ],
       "allowLocalBinding": true
     },
     "enableWeakerNetworkIsolation": true,
     "excludedCommands": [
-      "docker",
-      "docker-compose",
+      "docker *",
+      "docker-compose *",
+      "k3d *",
       "podman",
-      "git",
-      "glab",
-      "gh"
+      "git *",
+      "glab *",
+      "gh *",
+      "make restart",
+      "make migrate_local"
     ]
   },
   "autoMode": {

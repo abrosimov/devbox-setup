@@ -311,6 +311,40 @@ class TestClaudeFieldManifest:
         assert f"repositories owned by {expected_owners} (including subgroups)" in remotes
         assert rendered["skillOverrides"] == {"auto-mode-setup": "off"}
 
+    @pytest.mark.parametrize("profile", ["personal", "work"])
+    @pytest.mark.parametrize("local_domains", [None, ["api.cluster.example:6443", "127.0.0.1:1"]])
+    def test_local_sandbox_domains_are_appended_to_the_allowlist(
+        self, tmp_path: Path, profile: str, local_domains: list[str] | None
+    ) -> None:
+        copy_template_variables(tmp_path)
+        if local_domains is not None:
+            local = tmp_path / "roles" / "devbox" / "local" / "vars" / f"{profile}.yml"
+            local.parent.mkdir(parents=True)
+            local.write_text(
+                yaml.safe_dump({"devbox_extra_sandbox_domains": local_domains}), encoding="utf-8"
+            )
+
+        rendered = snapshot_mapping(repository_document(profile, repo_root=tmp_path).rendered)
+        sandbox = rendered["sandbox"]
+        assert isinstance(sandbox, dict)
+        domains = sandbox["network"]["allowedDomains"]
+
+        assert "github.com" in domains
+        assert not any(domain.startswith("@splice@") for domain in domains)
+        if local_domains is not None:
+            assert domains[-len(local_domains) :] == local_domains
+
+    def test_excluded_command_prefixes_match_with_arguments(self) -> None:
+        rendered = snapshot_mapping(repository_document("work").rendered)
+        sandbox = rendered["sandbox"]
+        assert isinstance(sandbox, dict)
+
+        # A pattern without a trailing ` *` matches only the bare command.
+        assert {"docker *", "docker-compose *", "k3d *", "git *", "glab *", "gh *"} <= set(
+            sandbox["excludedCommands"]
+        )
+        assert {"docker", "git", "glab", "gh"}.isdisjoint(sandbox["excludedCommands"])
+
     def test_otel_resource_classification_is_shared(
         self,
         manifest: FieldManifest,

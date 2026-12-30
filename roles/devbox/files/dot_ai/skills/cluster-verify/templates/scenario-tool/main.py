@@ -107,7 +107,7 @@ def http_get(url: str, headers: dict[str, str]) -> Reply:
         with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:  # noqa: S310  # WHY: as above
             return Reply(int(response.status), response.read().decode("utf-8", "replace"))
     except urllib.error.HTTPError as err:
-        return Reply(int(err.code), err.read().decode("utf-8", "replace"))
+        return Reply(err.code, err.read().decode("utf-8", "replace"))
     except (urllib.error.URLError, TimeoutError, ConnectionError) as err:
         msg = f"GET {url} could not be sent: {err}"
         raise BlockedError(msg) from err

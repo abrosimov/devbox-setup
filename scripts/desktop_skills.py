@@ -110,7 +110,8 @@ def build(skill: Path, out: Path) -> Path:
     files = sorted(path for path in skill.rglob("*") if path.is_file())
     with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         for path in files:
-            entry = zipfile.ZipInfo(f"{skill.name}/{path.relative_to(skill).as_posix()}", FIXED_TIME)
+            name = f"{skill.name}/{path.relative_to(skill).as_posix()}"
+            entry = zipfile.ZipInfo(name, FIXED_TIME)
             entry.compress_type = zipfile.ZIP_DEFLATED
             entry.external_attr = 0o644 << 16
             archive.writestr(entry, path.read_bytes())

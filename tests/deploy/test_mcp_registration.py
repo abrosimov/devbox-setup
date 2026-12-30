@@ -118,7 +118,9 @@ DOCKER_INFO = "Check that the Docker daemon answers"
 VOLUME_DIRS = "Create the host directories of Docker MCP server volumes"
 DEFAULTS = REPO_ROOT / "roles/devbox/defaults/main/claude.yml"
 
-type DockerServer = dict[str, str | bool | list[str] | list[dict[str, str]] | dict[str, str]]
+type DockerServer = dict[
+    str, str | bool | list[str] | list[dict[str, str]] | list[str | dict[str, str]] | dict[str, str]
+]
 
 
 def _docker_args(
@@ -262,7 +264,9 @@ def test_playwright_image_is_pinned_and_tolerates_local_certificates() -> None:
     assert repository == "mcr.microsoft.com/playwright/mcp"
     assert tag.startswith("v")
     assert tag != "latest"
-    assert playwright["cmd_args"][:2] == ["--ignore-https-errors", "--isolated"]
+    cmd_args = playwright["cmd_args"]
+    assert isinstance(cmd_args, list)
+    assert cmd_args[:2] == ["--ignore-https-errors", "--isolated"]
 
 
 def test_playwright_writes_its_output_files_to_a_host_directory() -> None:
@@ -273,7 +277,9 @@ def test_playwright_writes_its_output_files_to_a_host_directory() -> None:
     (volume,) = volumes
     assert isinstance(volume, dict)
     assert volume["host"] == "~/.cache/playwright-mcp-output"
-    assert f"--output-dir={volume['container']}" in playwright["cmd_args"]
+    cmd_args = playwright["cmd_args"]
+    assert isinstance(cmd_args, list)
+    assert f"--output-dir={volume['container']}" in cmd_args
 
 
 def test_docker_volume_host_directories_exist_before_registration() -> None:
@@ -286,6 +292,7 @@ def test_docker_volume_host_directories_exist_before_registration() -> None:
         .render({"devbox_mcp_docker_servers": _default_docker_servers()})
     )
 
+    assert isinstance(rendered, list)
     assert [entry["host"] for entry in rendered] == ["~/.cache/playwright-mcp-output"]
     assert names.index(VOLUME_DIRS) < names.index(REGISTER)
 

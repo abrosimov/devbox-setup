@@ -34,7 +34,7 @@ from profile_load import (  # noqa: E402  # WHY: the sibling skill's directory j
 from pydantic import BaseModel, ConfigDict, Field, ValidationError  # noqa: E402  # WHY: as above
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Generator
 
 __all__ = ["ProfileError"]
 
@@ -235,7 +235,9 @@ def parse_forward_line(line: str) -> int | None:
 
 
 @contextlib.contextmanager
-def port_forward(cluster: ClusterTarget, namespace: str, pod: str, port: int) -> Iterator[int]:
+def port_forward(
+    cluster: ClusterTarget, namespace: str, pod: str, port: int
+) -> Generator[int, None, None]:
     """Forward a free local port to ``pod:port`` for the duration of the block."""
     args = ["port-forward", "-n", namespace, f"pod/{pod}", f":{port}"]
     check_read_only("kubectl", args)
@@ -310,7 +312,7 @@ def http_status(url: str) -> int:
         with urllib.request.urlopen(request, timeout=HTTP_TIMEOUT_SECONDS) as response:  # noqa: S310  # WHY: as above
             return int(response.status)
     except urllib.error.HTTPError as err:
-        return int(err.code)
+        return err.code
     except (urllib.error.URLError, TimeoutError, ConnectionError) as err:
         msg = f"GET {url} failed: {err}"
         raise KubeError(msg) from err

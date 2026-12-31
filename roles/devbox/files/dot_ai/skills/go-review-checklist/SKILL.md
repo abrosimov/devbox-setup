@@ -211,7 +211,7 @@ VERDICT: [ ] PASS  [ ] FAIL
 git diff $DEFAULT_BRANCH...HEAD --name-only -- '*.go' | xargs grep -n "panic(\|Must[A-Z]"
 ```
 
-`panic()`/`Must*()` acceptable ONLY in package-level `var` or `init()`. Forbidden in runtime code.
+`panic()`/`Must*()` acceptable ONLY in `init()`, in `main()` before the program starts serving, or in test helpers (`project-preferences`, "No runtime panics"). A package-level `var` initialiser such as `var re = regexp.MustCompile(...)` is a FAIL: assign the variable in `init()`. Forbidden in runtime code.
 
 ```
 Runtime panics found: ___

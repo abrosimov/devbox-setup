@@ -26,6 +26,25 @@
   register: devbox_sketchybar_config
   tags: [configs, macos, sketchybar]
 
+# Settings Hammerspoon's bar module reads before each badge poll, so a change
+# takes effect without a reload. Outside ~/.hammerspoon on purpose: a change
+# there would reload Hammerspoon.
+- name: "SketchyBar — ensure the Hammerspoon bar settings directory"
+  ansible.builtin.file:
+    path: "{{ devbox_paths.dotfiles_root_dir }}/.config/hammerspoon"
+    state: directory
+    mode: "0755"
+  tags: [configs, macos, sketchybar]
+
+- name: "SketchyBar — write the Hammerspoon bar settings"
+  ansible.builtin.copy:
+    content: >-
+      {{ {'badge_poll_seconds': devbox_bar_badge_poll_seconds,
+          'badge_apps': devbox_bar_badge_apps} | to_nice_json }}
+    dest: "{{ devbox_paths.dotfiles_root_dir }}/.config/hammerspoon/bar.json"
+    mode: "0644"
+  tags: [configs, macos, sketchybar]
+
 - name: "SketchyBar — run as a launchd service"
   community.general.homebrew_services:
     name: sketchybar

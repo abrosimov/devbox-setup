@@ -115,6 +115,21 @@
     name: raycast
     state: absent
 
+# Migration cleanup: the TomoBar Pomodoro timer is no longer installed, and
+# `state: present` never removes a dropped cask or tap. Cask first: brew refuses
+# to untap while a cask from the tap is installed. No-op once removed.
+- name: "Remove the TomoBar cask (Pomodoro timer dropped)"
+  community.general.homebrew_cask:
+    # The bare token: a tap-qualified name would make brew tap it again to
+    # resolve the cask on a machine already cleaned up.
+    name: tomobar
+    state: absent
+
+- name: "Remove the TomoBar Homebrew tap"
+  community.general.homebrew_tap:
+    name: ArtemYurov/tomobar
+    state: absent
+
 # Migration cleanup: OpenAI discontinued the standalone Codex desktop app and
 # folded it into the unified ChatGPT desktop app (`chatgpt` cask). Homebrew
 # deprecated the cask on 2026-07-12 and disables it on 2027-07-12, at which

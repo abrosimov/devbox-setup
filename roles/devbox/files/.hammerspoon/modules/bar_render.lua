@@ -140,17 +140,53 @@ function M.status_args(s)
 		args[#args + 1] = "battery"
 		args[#args + 1] = "drawing=off"
 	else
+		local percent = math.floor(b.percent + 0.5)
 		local colour = C.fg
-		if not b.charging and b.percent <= 20 then
+		if not b.charging and percent <= 20 then
 			colour = C.alert
 		end
 		args[#args + 1] = "--set"
 		args[#args + 1] = "battery"
 		args[#args + 1] = "drawing=on"
-		args[#args + 1] = string.format("label=BAT %d%%%s", math.floor(b.percent + 0.5), b.charging and "+" or "")
+		args[#args + 1] = "icon=" .. M.battery_icon(percent, b.charging)
+		args[#args + 1] = "icon.color=" .. colour
+		args[#args + 1] = string.format("label=%d%%", percent)
 		args[#args + 1] = "label.color=" .. colour
 	end
 	return args
+end
+
+-- Nerd Font battery glyphs, as UTF-8 bytes for the same reason as CPU_ICON:
+-- nf-fa-battery_empty .. battery_full (U+F244 .. U+F240), and nf-fa-bolt
+-- (U+F0E7) while charging, since the label already gives the level.
+M.BATTERY_ICONS = {
+	empty = "\239\137\132",
+	quarter = "\239\137\131",
+	half = "\239\137\130",
+	three_quarters = "\239\137\129",
+	full = "\239\137\128",
+}
+M.BATTERY_CHARGING_ICON = "\239\131\167"
+
+-- `percent` is the rounded level the label shows.
+function M.battery_icon(percent, charging)
+	if charging then
+		return M.BATTERY_CHARGING_ICON
+	end
+	local I = M.BATTERY_ICONS
+	if percent >= 88 then
+		return I.full
+	end
+	if percent >= 63 then
+		return I.three_quarters
+	end
+	if percent >= 38 then
+		return I.half
+	end
+	if percent >= 13 then
+		return I.quarter
+	end
+	return I.empty
 end
 
 -- nf-fa-upload (U+F093) from the bar's Nerd Font. Written as UTF-8 bytes: a
@@ -181,6 +217,29 @@ function M.edge_args(e)
 	}
 end
 
+-- nf-fa-inbox (U+F01C), as UTF-8 bytes for the same reason as EDGE_ICON.
+M.INBOX_ICON = "\239\128\156"
+
+local INBOX_COLOURS = { info = C.fg, warning = C.warn, critical = C.alert }
+
+-- `s` is bar_inbox.summarise's result. The item is always shown; an empty inbox
+-- shows the glyph alone, in the neutral colour.
+function M.inbox_args(s)
+	if s == nil or s.count == nil or s.count == 0 then
+		return { "--set", "inbox", "icon=" .. M.INBOX_ICON, "icon.color=" .. C.fg, "label.drawing=off" }
+	end
+	local colour = INBOX_COLOURS[s.level] or C.fg
+	return {
+		"--set",
+		"inbox",
+		"icon=" .. M.INBOX_ICON,
+		"icon.color=" .. colour,
+		"label.drawing=on",
+		"label=" .. string.format("%d", s.count),
+		"label.color=" .. colour,
+	}
+end
+
 -- SketchyBar's `--query displays` output decoded from JSON: UUID → arrangement-id.
 function M.display_index(displays)
 	local index = {}
@@ -190,6 +249,22 @@ function M.display_index(displays)
 		end
 	end
 	return index
+end
+
+-- Whether `display_index` covers every display the decoded `rift-cli query
+-- workspaces` names. An empty index is never complete. A query made while
+-- macOS is still rearranging displays can return the old set, and an index
+-- built from it hides every workspace on the new ones until it is read again.
+function M.displays_complete(display_index, workspaces)
+	if display_index == nil or next(display_index) == nil then
+		return false
+	end
+	for _, ws in ipairs(workspaces or {}) do
+		if type(ws.display_uuid) == "string" and display_index[ws.display_uuid] == nil then
+			return false
+		end
+	end
+	return true
 end
 
 -- Short name of the current input source, from its source ID

@@ -14,7 +14,7 @@ Begin with the engineering question your project needs to settle. It may concern
 
 Who needs the result, and what could they still choose? For a decision about a system, trace what its use would enable. Could a part perform as expected and the system still fail in that use? Identify what else the result depends on. For a decision about changing a part, consider two arrangements that give the same result today. Could the proposed change preserve that result in one arrangement and lose it in the other? Keep the distinction in the model you use for that decision. If a known result already answers the question on adequate grounds, use it directly.
 
-Use the Table of Contents to find a pattern by a familiar term or working question. Read its Problem frame and Solution. Use the worked cases to see how the method applies and the checklist to examine your answer. Which of the decisions you identified can you now make? Follow a dependency when you need its result. To plan overlapping work, identify which results each operation needs, when it needs them and what resources the operations would share.
+Use the Table of Contents to find a pattern by a familiar term or working question. Check the Problem frame for fit. Which decision can you now make with the Solution? Consult a worked case to follow a difficult step or the checklist to test your answer. Follow a dependency when you need its result. To plan overlapping work, identify which results each operation needs, when it needs them and what resources the operations would share.
 
 When the decision depends on how the product will be used, built or supplied, start with the [system-thinking long mantra](#sysereference11---the-system-thinking-long-mantra-in-engineering). The [Readme](#systems-engineering-principles-framework-readme) gives examples of how the methods fit together. The Architectural Reference explains the recurring distinctions. The patterns cover other kinds of engineered System and decisions beyond the examples.
 
@@ -64,7 +64,7 @@ Search the Keywords & Search Queries column for the difficulty, subject or resul
 | 2 | [SYSE.16 - Recover the Systems and Conditions Needed for a Use Decision](#syse16---recover-the-systems-and-conditions-needed-for-a-use-decision) |  Stable  | *Keywords:* operational environment, suprasystem, using System, neighbours, interactions, operating conditions, context diagram. *Queries:* "Which surrounding Systems and conditions matter to this use decision?" "What is the system part of? What does it exchange with other systems?" Establish which parts, interactions and operating conditions make the intended use possible. When several uses matter, find out which have to succeed together. | SYSE.1; FPF A.22 |
 | 3 | [SYSE.17 - Find Systems That May Bear Engineering Consequences](#syse17---find-systems-that-may-bear-engineering-consequences) |  Stable  | *Keywords:* affected Systems, consequences, bystander, future operator, maintainer, ecological System, direct relation, possible path. *Queries:* "Who or what might the change affect? How could the effect reach them?" Trace the consequences of each alternative while the choice is open. For a complete list, establish which Systems qualify and check that the list includes all and only those Systems. For several uses together, establish which effects can occur together and what they mean for each System. | SYSE.1, SYSE.16; FPF A.1.CSD, C.28, A.10 |
 | 4 | [SYSE.2 - Develop Linked Use and System Concepts](#syse2---develop-linked-use-and-system-concepts) |  Stable  | *Keywords:* use concept, System concept, Concept of Operations, use case, scenario, user story, requirements, outside effect. *Queries:* "What would help the user in this situation?" "How could a System provide it?" Distinguish the request, what the work reveals about the need and what the parties have agreed. Develop a concept of use and a System concept. Identify which observation would change either proposal and what you can decide now. | SYSE.1, SYSE.16, SYSE.17; FPF C.17 |
-| 5 | [SYSE.54 - Make Domain Behaviour Explicit Together with EventStorming](#syse54---make-domain-behaviour-explicit-together-with-eventstorming) | Stable | *Keywords:* EventStorming, domain events, collaborative modelling, commands, policies, state, process modelling, domain behaviour. *Queries:* "Why do participants disagree about what happens and what should happen next?" "How can we expose missing decisions and test the behaviour before choosing software boundaries?" Use an existing account if it explains the behaviour the engineering work depends on. A rule or operating record may answer a remaining question. When accounts differ, reconstruct a case together. Compare what happened, how participants worked and what they propose to change. Identify any uncertainty that affects the intended use. | SYSE.2; FPF B.5.SD; A.3.3.TR when a state-change rule is needed |
+| 5 | [SYSE.54 - Make Domain Behaviour Explicit Together with EventStorming](#syse54---make-domain-behaviour-explicit-together-with-eventstorming) | Stable | *Keywords:* EventStorming, domain events, collaborative modelling, commands, policies, state, process modelling, domain behaviour. *Queries:* "Why do participants disagree about what happens and what should happen next?" "How can we expose missing decisions and test the behaviour before choosing software boundaries?" Use an existing account if it explains the behaviour the engineering work depends on. A rule or operating record may answer a remaining question. If a material disagreement remains, reconstruct a case together. Compare what happened, how participants worked and what they propose to change. Identify any uncertainty that affects the intended use. | SYSE.2; FPF B.5.SD; A.3.3.TR when a state-change rule is needed |
 | 6 | [SYSE.22 - Coevolve Engineering Problems and System-Family Options](#syse22---coevolve-engineering-problems-and-system-family-options) | Stable | *Keywords:* problem formulation, System family, option generation, exploration, experiment, lineage, current alternatives. *Queries:* "How should the problem change when a prototype or operating observation reveals a new possibility?" "Which System-family options should remain under comparison now?" Trace what changed in use, what the variants could provide and which alternatives now qualify for comparison. Which other variants rely on the same feature? Check how far a finding on one variant applies. Keep the grounds for earlier choices. If a choice is due, decide what to pursue or investigate, or identify what still prevents the choice. | SYSE.1, SYSE.2, SYSE.6, SYSE.13; FPF C.11, C.17-C.19, G.11 |
 
 **Part II - Architecture, Descriptions, Offerings, and Professional Contributions**
@@ -84,10 +84,10 @@ Search the Keywords & Search Queries column for the difficulty, subject or resul
 | :--- | :--- | :--- | :--- | :--- |
 | 13 | [SYSE.24 - Choose How the Project Will Obtain a Needed Engineering Result](#syse24---choose-how-the-project-will-obtain-a-needed-engineering-result) | Stable | *Keywords:* make or buy, reuse, supplier, outsourcing, provider, AI assistance, integration burden, migration, exit, platform obtaining, repair, retain, share, build or buy. *Queries:* "How can the project obtain the same needed engineering result in different ways?" "Which arrangement includes the assurance, support, capability, and exit costs?" Use an adequate existing engineering or acquisition comparison, or compare the complete arrangements still in question. The result can be a choice, retained alternatives, rejection, a worthwhile probe or the question that prevents comparison. | SYSE.1, SYSE.2; FPF C.11, C.18 |
 | 14 | [SYSE.3 - Plan the Next System-Realization Action (Recursive Realization Network)](#syse3---plan-the-next-system-realization-action-recursive-realization-network) |  Stable  | *Keywords:* realization network, builder System, fabrication, adaptation, installation, qualification, build the builder, feasibility. *Queries:* "How could we realize this design?" "Which creators will themselves need to be built or changed?" Use a plan that already accounts for the needed means and their availability together. If a contribution is missing, identify what can be done now, when to stop investigating and which choice to revisit if the design proves infeasible. | SYSE.6, SYSE.8; FPF E.18.NET, A.15 |
-| 15 | [SYSE.11 - Integrate a System for One Bounded Use](#syse11---integrate-a-system-for-one-bounded-use) |  Stable  | *Keywords:* integration, bounded use, usable increment, installed interface, configuration, operating evidence, fallback. *Queries:* "Can we use the present configuration for this purpose?" "What would tell us that the changes work together?" Identify the parts and interfaces that need to work together and under what conditions. Use existing evidence where it covers the combination. If integration work remains, choose what to combine first to expose a costly mismatch early. Check the result in use, its limits and the fallback. | SYSE.3, SYSE.12, SYSE.13, SYSE.18; FPF A.3.4 |
+| 15 | [SYSE.11 - Integrate a System for One Bounded Use](#syse11---integrate-a-system-for-one-bounded-use) |  Stable  | *Keywords:* integration, bounded use, usable increment, installed interface, configuration, operating evidence, fallback. *Queries:* "Can we use the present configuration for this purpose?" "What would tell us that the changes work together?" Identify the parts and interfaces that need to work together and under what conditions. Use existing evidence where it covers the combination. Where integration remains, compare what an early combination can reveal with its cost and whether a response is still possible. Check the result in use, its limits and the fallback. | SYSE.3, SYSE.12, SYSE.13, SYSE.18; FPF A.3.4 |
 | 16 | [SYSE.12 - Develop or Retain an Engineering Platform for Practitioner Work](#syse12---develop-or-retain-an-engineering-platform-for-practitioner-work) |  Stable  | *Keywords:* engineering platform, practitioner Work, model repository, manufacturing cell, test bench, AI assistant, evidence store, support, platform development, readiness, later use. *Queries:* "What must enable the engineers' modeling, building, testing, release, and observation Work?" "Which platform arrangement helps one Work family and obstructs another?" Use an adequate readiness or use assessment to decide whether to keep the arrangement or change it. For a readiness decision, use the evidence available before the work. For a decision about actual use, use observations of the platform’s contribution to practitioner tasks and the engineering result. | SYSE.15, SYSE.20; FPF A.2.2 |
 | 17 | [SYSE.18 - Decide Whether and How to Integrate Systems Governed by Different Agents](#syse18---decide-whether-and-how-to-integrate-systems-governed-by-different-agents) |  Stable  | *Keywords:* independent constituents, system of systems, interoperability, authority, interface, commitment, independent evolution, platform federation. *Queries:* "Could each party keep its agreement and the Systems still fail to work together?" "What can change outside our control?" Check which decisions participants can make independently while preserving the intended use. Reuse a coordination decision while its scope, evidence and authority still hold. For an open choice, compare alternatives and establish what each depends on, who can decide and what the parties have agreed. | SYSE.6; FPF E.18.NET |
-| 18 | [SYSE.23 - Choose What to Change So Later System Changes Become Easier](#syse23---choose-what-to-change-so-later-system-changes-become-easier) | Stable | *Keywords:* evolvability, future change, modularity, configurable family, builder platform, change lead time, test capability. *Queries:* "Can we retain the current arrangement for the changes we expect, or would changing it make them easier?" "Is the limiting condition in the project System, its builders, the platform, or their joint arrangement?" Compare retaining the current arrangement with changes to the product, its builders or both. Use the future changes, dependencies, burden and evidence for their expected contribution to decide whether an investment is warranted. | SYSE.22, SYSE.3, SYSE.6, SYSE.12, SYSE.20; FPF C.11, C.25, C.30, C.32 |
+| 18 | [SYSE.23 - Choose What to Change So Later System Changes Become Easier](#syse23---choose-what-to-change-so-later-system-changes-become-easier) | Stable | *Keywords:* evolvability, future change, modularity, configurable family, builder platform, change lead time, test capability. *Queries:* "Can we retain the current arrangement for the changes we expect, or would changing it make them easier?" "Is the limiting condition in the project System, its builders, the platform, or their joint arrangement?" Compare continuing as planned with changes to the product, its builders or both. Use the future changes, dependencies, burden and evidence for their expected contribution to decide whether an investment is warranted. | SYSE.22, SYSE.3, SYSE.6, SYSE.12, SYSE.20; FPF C.11, C.25, C.30, C.32 |
 
 **Part IV - Configuration, Continuing Change, and Source Continuity**
 
@@ -103,7 +103,7 @@ Search the Keywords & Search Queries column for the difficulty, subject or resul
 | :--- | :--- | :--- | :--- | :--- |
 | 22 | [SYSE.4 - Decide Whether and How to Challenge an Engineering Claim](#syse4---decide-whether-and-how-to-challenge-an-engineering-claim) |  Stable  | *Keywords:* engineering assurance, claim, challenge, test, measurement, inspection, evidence use, validity boundary. *Queries:* "What must hold, separately or together, for this engineering decision?" "Which challenge could change reliance on this engineering claim?" "What configuration, conditions, uncertainty, and time limit the returned evidence?" Start from the decision or an engineering claim already given. Identify the claims the decision depends on and how evidence for them supports the conclusion. Which failure could escape the proposed check? Look for an observation or argument that would reveal it. Reuse sufficient results, narrow unsupported claims and weigh optional checks by what they could settle. Account for work due under an agreement or rule. If reliance changes, reassess the affected focus, concept, architecture, realization or specialist answer. | SYSE.10, SYSE.11, SYSE.14; FPF A.10, B.3 |
 | 23 | [SYSE.15 - Choose and Refresh the Engineering Methods Needed by a Project](#syse15---choose-and-refresh-the-engineering-methods-needed-by-a-project) |  Stable  | *Keywords:* engineering Method, repertoire, situation, application profile, variant, trial, qualification, refresh. *Queries:* "Which engineering Methods are needed to obtain this project's results?" "What evidence would justify keeping, changing, or rejecting a Method variant?" Work from a recurring engineering decision to the operations that supply its grounds. Can the team tell which Method to use while the choice is still open? Retain specialist contributions and distinguish engineering Methods from the operating Methods of the System. | FPF A.3.2, C.36, E.23 |
-| 24 | [SYSE.20 - Reconcile Overlapping Engineering Work and Required Order](#syse20---reconcile-overlapping-engineering-work-and-required-order) | Stable | *Keywords:* overlapping engineering Work, concurrency, required order, result dependency, Method structure, configuration, coordination. *Queries:* "Which work can overlap?" "Which result or released configuration does each operation need, and when?" Trace where an operation first uses a result. Check what can be prepared earlier and which resources would be shared. Test a proposed arrangement against the intended use. To choose among arrangements, compare feasible alternatives and establish who can decide while each is still available. | SYSE.15; FPF A.15.1, A.22.CGUS, E.18.NET |
+| 24 | [SYSE.20 - Reconcile Overlapping Engineering Work and Required Order](#syse20---reconcile-overlapping-engineering-work-and-required-order) | Stable | *Keywords:* overlapping engineering Work, concurrency, required order, result dependency, Method structure, configuration, coordination, continuous engineering, change in service. *Queries:* "Which work can overlap?" "Can we still follow the changeover plan after the test changes?" "Which result or released configuration does each operation need, and when?" Trace where an operation first uses a result. Check what can be prepared earlier and which resources would be shared. Test a proposed arrangement against the intended use. To choose among arrangements, compare feasible alternatives and establish who can decide while each is still available. | SYSE.15; FPF A.15.1, A.22.CGUS, E.18.NET |
 | 25 | [SYSE.21 - Decide Whether and How to Change Systems Engineering Culture](#syse21---decide-whether-and-how-to-change-systems-engineering-culture) | Stable | *Keywords:* Systems Engineering culture, Method variant, practitioner population, transmission, retention, branching, intervention. *Queries:* "Did the practice spread, change or fall out of use?" "Should we encourage its continued use, change it, let variants develop or stop using it?" Identify who had occasion to use the method, what alternatives they had and what they did. Trace how variants reached other teams over the period in question. If a decision is needed, compare the consequences of intervening and leaving the practice as it is. | SYSE.20; FPF C.36, G.11 |
 
 **Part VI - Platform Engineering: Supported Use and Continuing Change**
@@ -162,7 +162,7 @@ the specialist Methods and sources that differ because their engineered Systems 
 
 Start from a difficulty or a decision ahead. If you know only your assignment, follow its result to the work it will enable. When the choice depends on the product in use, the [system-thinking long mantra](#sysereference11---the-system-thinking-long-mantra-in-engineering) helps you establish what to investigate before choosing a design. When a specialist result is available, first check that it concerns the System, configuration and use at issue. What could you now conclude or do? What would still need a different judgement, a change to the design or an agreement? Use [SYSE.9](#syse9---use-or-request-specialist-engineering-results) when the question is which professional contribution to obtain and how to use it.
 
-A team can refine use, architecture, realization, configuration, assurance and its engineering Method during the same project interval. Order the Work where an operation needs a result from another. The patterns are grouped for reading.
+A team can refine use, architecture, realization, configuration, assurance and its engineering Method during the same project interval. Account for prerequisites and competing demands on shared resources before committing to joint work. The patterns are grouped for reading.
 
 The [Architectural Reference](#systems-engineering-principles-framework-architectural-reference) explains how the common engineering Methods, Platform Engineering and the selected
 software profile fit together. Use [Architectural Rationale](#sysereference9---architectural-rationale) when choosing or adapting
@@ -188,13 +188,9 @@ The following selected examples show how an engineering answer depends on result
 
 To advise on a release, start with the proposed use and the configuration that will be used. Identify the effects expected in service and any agreed conditions for release. Trace each to the units and interfaces on which it depends. For each result you intend to rely on, establish what was tested and under which conditions. A component limit can settle a question about station performance if the installation preserves the relation that makes the limit decisive. When several acceptable components must work together, examine the connection that could defeat their combined use. Return the supported options and their conditions to the release authority.
 
-For example, in [APP-SYSE-01](#syseapplication1---app-syse-01--navigation-walkthrough-release-a-vibration-control-change-for-a-district-heating-pump-station), the proposed station configuration PS17-C42 combines a pump-train modification and software changes. With SYSE.16 the engineers trace how the heating network connects the station to its users. With SYSE.17 they identify the connected users who could lose heat and the maintainers whose work might have to change. They use both findings in SYSE.2 to describe the proposed use and how the station could support it.
+In [APP-SYSE-01](#syseapplication1---app-syse-01--navigation-walkthrough-release-a-vibration-control-change-for-a-district-heating-pump-station) a speed limit can reduce vibration and leave users short of heat. Check both effects in the affected modes for the station configuration under review (SYSE.4, .13). If only the pump test is available, advise the board to defer release. A single restoration demonstration can supply operating evidence and fulfil the agreement if it covers the required conditions. Safety permission remains separate (SYSE.14).
 
-With SYSE.5 the engineers ask which contributions can keep the station operating within its limits and how the pump train and the software could provide them together. With SYSE.6 they compare alternatives and select the structures that will guide realization. If no complete way of obtaining an included result is available, SYSE.24 compares arrangements such as adapting existing equipment or obtaining a supplied contribution, including integration and continued support. SYSE.3 then develops the required realization work and its means. An unsupported branch can return the project to the architecture choice.
-
-Use SYSE.11 to integrate the contributions and establish what can be observed in an authorized trial. Use SYSE.13 to identify what was installed and which evidence applies. In this example the pump test covers one component. The control software can change pump operation when heat demand rises. SYSE.4 directs the engineer to check heat delivery and vibration together in the affected modes. A service record for a different software configuration would need a reason for carrying those results over.
-
-The engineer recommends withholding release to service on the component evidence alone. The release authority needs a result covering the proposed station operation, completion of the agreed restoration check and separate safety permission. One suitable check could supply the operating evidence and fulfil the agreement. Use SYSE.14 for the release decision. Reconsider the affected claims if the component or a source changes. SYSE.15 addresses which kinds of claims the trialled AI-assisted analysis method can support in later use. Use SYSE.21 if the decision concerns transmission and retention of the method across practitioners.
+If the design lacks a feasible way to realize a required function, compare ways to obtain it (SYSE.24), develop the work and means (SYSE.3) and integrate the contributions for an authorized trial (SYSE.11). A gap can reopen the architecture choice. For reuse of the analysis method see SYSE.15, for its spread and retention SYSE.21.
 
 For another example of how several findings support one decision, see [APP-SYSE-03](#syseapplication3---app-syse-03--worked-application-choose-and-bound-an-authentication-service-migration). The software architecture team compares four measured results with the operator's limits and checks the specialist assessment for the same candidate. Together these grounds support preparing a limited trial. Permission and the release decision come separately.
 
@@ -208,11 +204,9 @@ For another example of how several findings support one decision, see [APP-SYSE-
 
 When a finding concerns one member of a family, ask what produced the result. Which other designs share that feature and encounter the circumstances in which it matters? If the prediction is that every member will work in a specified range of uses, one failure within that range can refute it. To extend a successful result, establish why it holds across the differences the family allows. Then ask whether supporting those variants together changes the choice.
 
-For example, [APP-SYSE-02](#syseapplication2---app-syse-02--navigation-walkthrough-develop-a-district-heating-inspection-system-family-while-the-damage-detection-problem-changes) considers inspection systems whose relevant problems include early damage, false alarms, inaccessible locations and interruption of operation. SYSE.22 keeps the problem formulations connected to, but distinct from, the system-family options. SYSE.2 supplies their intended uses; SYSE.5 and SYSE.6 supply materially different arrangements; SYSE.7 and SYSE.13 keep descriptions and configurations comparable. SYSE.10 interprets what a prototype or trial supports.
+In [APP-SYSE-02](#syseapplication2---app-syse-02--navigation-walkthrough-develop-a-district-heating-inspection-system-family-while-the-damage-detection-problem-changes) an inaccessible pipe section changes the question. Could the instrument detect the suspected damage in time for maintenance to intervene? Compare ways to reach the pipe or sense from outside. Give the comparison to the authorized decision maker. If a choice is due, they can select or reject options on sufficient grounds or commission a feasible trial worth its cost (SYSE.22). Preserve agreed acceptance conditions until those entitled to change them do so.
 
-The comparison can settle which options still qualify. For a choice, the authorized decision maker can use SYSE.22 to choose among surviving options, reject them, or select a feasible probe whose result could change the choice enough to justify its cost. For example, a trial revealing inaccessible locations can change the use question and the relevant sensing options. Ask which damage might escape detection there and compare ways of reaching it. Apply the agreed acceptance conditions unless the parties entitled to amend them do so. The new question returns to the linked use and system concepts before their architectures are compared again.
-
-A design can qualify for development while later changes to it remain slow or costly. Follow one such change. What would the builders have to supply for the revised system to enter service? Use SYSE.3 to trace the work and SYSE.12 for the platform’s contribution. What could the project deliver with the present builders if the design changed? What if the design stayed the same and the builders changed how they worked? SYSE.23 compares those alternatives with changing both and with continuing as planned. Use SYSE.20 to find which work could overlap and when one participant will need another’s result. That timing can change which investment is worthwhile.
+What would have to change for the next inspection? Trace the work and shared platform (SYSE.3, .12). A supplier result can suffice for a measurement while the team still owes an independent local test. Check when the variants need the same laboratory (SYSE.20). Compare changing the system, its builders, both or neither (SYSE.23).
 
 A source change returns through SYSE.19 to the decisions that relied on it.
 
@@ -222,7 +216,7 @@ A source change returns through SYSE.19 to the decisions that relied on it.
 - **Question:** Which supported way of working would remove that burden while preserving the result its user needs?
 - **First useful result or blocker:** A supported interaction for a named task, including its failure return and the professional results still needed to compare or qualify the production arrangements.
 - **Start with:** SYSE.25 for the practitioner's difficulty; SYSE.24 when the whole obtaining arrangement is undecided.
-- **Stop or return:** Use the improvement when its receiving task is supported. Pass the observed failure, uncertainty or missing professional result to the practitioner who can address it. Continue independently supported interface or planning work.
+- **Stop or return:** For the promised relief, check the task result, effort saved and work shifted to others. Pass the observed failure, uncertainty or missing professional result to the practitioner who can address it. Continue independently supported interface or planning work.
 
 For example, consider what a better exchange of records can achieve when an outside operation changes the product. In [APP-SYSE-06](#syseapplication6---app-syse-06---worked-application-qualify-a-machining-path-with-an-external-operation), planners cannot reliably connect returned coated parts with their drawing, lot, fixture and program. The producer uses SYSE.25 to find where the connection is lost and SYSE.24 to compare internal production, external finished-part supply and a mixed arrangement. The comparison includes waiting, transport, rejected lots, support and exit as well as price.
 
@@ -246,7 +240,7 @@ Before choosing support, work out what you could decide from its result. Could y
 
 Compare complete ways to obtain the result, including setup, performance with the available aids, checking and the cost of using the result. C.38 helps construct comparable alternatives. C.11 guides the choice on the available evidence and preferences, including when a further inquiry is worth the effort.
 
-For example, consider how to find the total for six lots of 347 items. Suppose the person can reliably calculate mentally, nobody needs intermediate records and paper or a calculator would take time to set up. For the least added effort among adequate ways, choose 350 × 6 − 3 × 6. Calculate 2100 − 18, check that the subtraction removes the extra three items per lot, and report 2082. When the work includes preserving intermediate digit operations, a ready column layout can become the cheapest adequate way. If a calculator is already open and frees attention for other values the person needs to retain, enter and check 347 × 6, obtain 2082 and use it. These comparisons depend on what the person needs to retain and on the assumed costs. The [Reference (Engineering.Reference:19.3)](ENGINEERING-DPF-SUITE-REFERENCE.md#engineeringreference193---choose-and-perform-a-way-to-complete-the-current-task) shows when to revisit the choice and what is worth checking first.
+For example, consider how to find the total for six lots of 347 items. Suppose no intermediate records are needed and the person can obtain and check the result reliably in their head with less effort than with available aids. Use 350 × 6 − 3 × 6. Calculate 2100 − 18, check that the subtraction removes the extra three items per lot, and report 2082. When the work includes preserving intermediate digit operations, a ready column layout can become the cheapest adequate way. If a calculator is already open and frees attention for other values the person needs to retain, enter and check 347 × 6, obtain 2082 and use it. These comparisons depend on what the person needs to retain and on the assumed costs. The [Reference (Engineering.Reference:19.3)](ENGINEERING-DPF-SUITE-REFERENCE.md#engineeringreference193---choose-and-perform-a-way-to-complete-the-current-task) shows when to revisit the choice and what is worth checking first.
 
 That current task can end with its used result. If you decide to improve how the task is done, trace what makes the difficulty recur. For example, an agent repeatedly retrieves a maintenance procedure. Does each use call for the current edition or a fresh check under an agreement? Keep those checks. If the agent already has the applicable passage and chooses to request it again without gaining anything, use [SYSE.50](#syse50---construct-and-calibrate-an-agents-assistance-policy) to reconsider the rule for seeking help. If the agent no longer has a needed observation or a record of an unresolved effect, use [SYSE.52](#syse52---prepare-working-material-and-tools-for-an-agents-next-step) to restore the working material. If the input and return are usable but the controller routes back to retrieval, use [SYSE.47](#syse47---construct-and-revise-an-agents-execution-procedure) to repair that transition. [SYSE.42](#syse42---use-a-selected-tool-and-apply-its-result) helps establish which input the tool used, what actually changed and how to use the result. To choose a repair, distinguish a prediction from an observation of the result. Trace what the agent had to decide and what was available at that point.
 
@@ -372,7 +366,7 @@ contribution under conditions. A bearer claim identifies what could supply it. U
 for the current engineering use, record the selected result, and state the evidence and conditions that would
 reopen the choice.
 
-When participants disagree about what happens in use, follow one case with them (`SYSE.54`). What did each know when deciding? What did the next participant receive? A disagreement about events may call for evidence. Different practices may both work in their own settings. A new promise needs a decision by the parties who can make it. Return the supported explanation and any changed proposal to `SYSE.2` before choosing functions or software boundaries. For software architecture candidates, SYSE.6:4.4 explains
+If available records leave a consequential disagreement about behaviour, follow a case with the participants (`SYSE.54`). What did each know when deciding? What did the next participant receive? A disagreement about events may call for evidence. Different practices may both work in their own settings. A new promise needs a decision by the parties who can make it. Return the supported explanation and any changed proposal to `SYSE.2` before choosing functions or software boundaries. For software architecture candidates, SYSE.6:4.4 explains
 why different arrangements change performance, state coordination and release coupling; `SYSE.6:4.4.4` shows a
 bounded choice and its reconsideration. Start with the relevant method when one of those questions is open.
 
@@ -397,7 +391,7 @@ When the platform changes, work from the uses at stake. Which choices can users 
 [SYSE.53](#syse53---resolve-a-usable-composition-of-independently-released-components) helps select independently released digital components. Start where two results meet. Can one consumer use what the other supplies, and which changes would prevent that? Identify the versions and connections that have to work together. If participants choose independently, check the combinations that can arise. Give the selection and its limits to those configuring the system, building it or providing its operating environment.
 
 A supported path includes usable inputs, results, failure returns and support available to the practitioner. State which path is
-described, what is currently provided, and what observations establish about the practitioner's task.
+described, what is currently provided, and what observations establish about the practitioner’s result, effort and any burden shifted to others.
 Use `SYSE.12` to assess the enabling arrangement, distinguishing evidence available before reliance from
 observations of later use. `SYSE.8` develops a providing-System concept when
 missing; `SYSE.18` handles independent provider decisions; `SYSE.24` compares whole obtaining arrangements.
@@ -480,7 +474,7 @@ Use SYSE.41 to install the verified package with the chosen configuration. Find 
 
 Design observation and recovery while the team can still change how the work runs. SYSE.36 connects the user’s result with its measurement and any agreed objective. SYSE.37 relates the alert to the loss still preventable and the time left to act. SYSE.38 helps decide whether to recover a result, wait for work already under way or intervene. Under SYSE.40, check how soon the people, workers and dependencies needed for that response will be available together. If the only way to find out what happened uses the same exhausted resources, change the design or secure a separate way to observe and recover the work.
 
-For example, consider how to check that changing an address editor preserves what users can do. ParcelWorks replaces a single field with separate fields for the first line and the remaining text. When the operator edits only the first line, an address without a line break and one with a final break must still differ. Carry that choice through the form and the lossless conversion to one authoritative value in SYSE.34. Integrate the supporting change and the form in usable increments. Keep the package from the combined mainline. In a fresh environment with suitable data and access, exercise the conversion, database and browser. Observe the actual package and effective configuration under SYSE.41. This establishes a bounded runtime result while the old serving pool remains usable.
+For example, consider how to check that changing an address editor preserves what users can do. ParcelWorks replaces a single field with separate fields for the first line and the remaining text. When the operator edits only the first line, an address without a line break and one with a final break must still differ. Keep a line-break indicator even with an empty remainder (SYSE.34). Reopen both addresses through each interface and check that only the first line changed. Integrate the supporting change and the form in usable increments. Keep the package from the combined mainline. In a fresh environment with suitable data and access, exercise the conversion, database and browser. Observe the actual package and effective configuration under SYSE.41. This establishes a bounded runtime result while the old serving pool remains usable.
 
 In this example, consider two different decisions. To assess a proposal to widen use, observe complete edit attempts in the permitted group. General page visits and deployment tests leave the form question open. If the form hides a non-empty tail, stop that exposure and check the old path against current data.
 
@@ -505,10 +499,12 @@ for the receiving decision and conditions to which that evidence applies. `SYSE.
 research and trial results to engineering claim assessments. Use `SYSE.4` to reuse compatible current results,
 qualify evidence use and revise reliance. Select further challenge Work when its attainable contribution justifies
 the burden or the selected use requires it. A narrower supported answer or a justified stop may already settle
-the question. Return the result to the Agent responsible for the earliest answer it could change. Safety, security, legal, ethical, financial, certification,
+the question. Return changed grounds to each affected decision, even where the answer stands (`SYSE.19`). Safety, security, legal, ethical, financial, certification,
 acceptance, permission, and release decisions keep their specialist criteria and authority.
 
 A change to a description can affect a decision even when the system remains as it was. When two descriptions disagree, use `SYSE.7` to identify the claim the engineer needs for the decision. What changed in the system, and what changed in our knowledge of it? For example, a supplier may correct a prediction about units already installed. Use `SYSE.19` to reconsider the decisions that depended on that prediction. If the units were also replaced, establish the actual configuration with `SYSE.13` and check the interactions affected by the replacement with `SYSE.11`.
+
+In continuous engineering the work done to renew the evidence can change the conditions of service. What if the only way to test the backup takes it offline? Work back from the obligations during the change to [what the team must prepare before it starts](https://fpf.tools/SYSE.20:4.1.7). That answer can change the choice of test equipment or even the design of the backup.
 
 ## SYSE.Reference:7 - A Method has several structures; Work can be simultaneous
 
@@ -522,7 +518,7 @@ Use `SYSE.15` to decide which Methods to keep available and how to tell when to 
 
 When the question extends to other teams or later work, use `SYSE.21`. Which practitioners could select the method in those circumstances, and what did they actually use? Identify the deciding and affected Systems. Existing observations can support a local continuation. Seek further evidence when it could change the conclusion enough to justify the work.
 
-**Example of a choice that has to be made before the trial.** Suppose a supplier and customer have agreed a limit on peak pressure during start-up. A technician takes readings for an engineer’s verification trial within the station acceptance exercise. Trace how the trial uses those readings. Could a peak above the agreed limit occur between samples or be lost in the instrument response? Compare the shortest relevant transient with the sensor response and the acquisition interval. A reliable reading above the limit establishes a breach. If the readings are within the limit but a higher peak could escape detection, establish a bound on that peak or improve the measurement. A technician may know how to operate the instrument and an engineer may know the limit while neither can choose a suitable acquisition arrangement. Find out before start-up who can select the instrument and interval. If the peak has already passed between samples, a later reading cannot recover it. An independent bound on the peak may still settle the question. The reading contributes to verification. Consult the terms of acceptance to find out who may accept the station and what else that decision depends on. FPF B.1.5.EW helps recover the relation between constituent and encompassing Work. SYSE.20 addresses a consequential conflict in its arrangement.
+**Example of a choice that has to be made before the trial.** Suppose a supplier and customer have agreed a limit on peak pressure during start-up. A technician takes readings for an engineer’s verification trial within the station acceptance exercise. Trace how the trial uses those readings. Could a peak above the agreed limit occur between samples or be lost in the instrument response? Compare the shortest relevant transient with the sensor response and the acquisition interval. A reading establishes a breach if the pressure must exceed the limit even allowing for measurement error. If the readings are within the limit but a higher peak could escape detection, establish a bound on that peak or improve the measurement. A technician may know how to operate the instrument and an engineer may know the limit while neither can choose a suitable acquisition arrangement. Find out before start-up who can select the instrument and interval. If the peak has already passed between samples, a later reading cannot recover it. An independent bound on the peak may still settle the question. The reading contributes to verification. Consult the terms of acceptance to find out who may accept the station and what else that decision depends on. FPF B.1.5.EW helps recover the relation between constituent and encompassing Work. SYSE.20 addresses a consequential conflict in its arrangement.
 
 [Connect contributions, concerns and consequences across a whole project (Engineering.Reference:6)](ENGINEERING-DPF-SUITE-REFERENCE.md#engineeringreference6---connect-contributions-concerns-and-consequences-across-a-whole-project) follows two module teams, independent acceptance and a shared laboratory into a project that changes the supplying organization. It shows which general engineering questions transfer, which specialist results are needed, and how lost provision, authority or capability changes the next work.
 
@@ -530,7 +526,7 @@ When the question extends to other teams or later work, use `SYSE.21`. Which pra
 
 An engineering project can introduce a Method variant. To understand what becomes of it, follow its use across a population of practitioners. Look at occasions when the engineering problem arose, the alternatives available to the participants and what they chose, reproduced or changed. The number of projects using a Method may fall simply because fewer projects need it.
 
-For example, the station engineers in §7 may learn to select the acquisition interval from the expected transient. On a later project with a faster transient that the earlier interval could miss, who recognizes the need to sample more frequently? Find out how that participant obtained the means to choose again. Copying the earlier setting and applying the earlier Method would give different results here. If an instrument service makes the choice, trace that contribution to the service.
+In §7 the station engineers may learn to select acquisition for the expected transient. On a later project with a faster transient, who recognizes the need to reconsider acquisition? A faster sampler or a suitable peak detector read at the old interval could work. Check what conditions drove the choice and trace any contribution from the instrument service.
 
 This is how to distinguish what persists through a change of project. Check which judgement, operation, description, tool or form of support was retained, and what has to remain available for the practice to continue. A claim about a culture of continued development also concerns how participants recognize new difficulties and renew their shared Methods.
 
@@ -731,7 +727,7 @@ physical means and information-use conditions. Carry over the inquiry into what 
 DORA and CNCF's platform lines, detailed below, provide a direct task-and-product treatment of internal
 software provision, including composition over existing capability providers. `SYSE.12` adopts that answer
 where it fits and compares it with retaining competent local provision. For mixed physical and software Work,
-its synthesis adds the capability, provider and evidence checks the engineering decision calls for. Include the work of keeping those checks useful. For example, in the pump case in `SYSE.12:5` the team spent six person-hours on manual evidence assembly and two and a half with the revised platform. The platform team agreed to maintain the links for the campaign. The support provider arranged for recovery on the planned shifts. To estimate total savings, find out how often the assembly saving is likely to recur and compare it with any extra work of maintenance and recovery over the same period.
+check who can supply each capability and what evidence supports the proposed use. Include the work of keeping those checks useful. For example, in the pump case in `SYSE.12:5` the team spent six person-hours on manual evidence assembly and two and a half with the revised platform. The platform team agreed to maintain the links for the campaign. The support provider arranged for recovery on the planned shifts. To estimate total savings, find out how often the assembly saving is likely to recur and compare it with any extra work of maintenance and recovery over the same period.
 
 The software profile connects build, environment, data, deployment and observation Methods with source procedures where applicable. For example, SLSA's procedure addresses consumer verification under a configured trust basis. To judge application correctness, use evidence about application behaviour. To establish deployment, check what was installed and observed at runtime. For the release decision, identify what the authorized agent approved for use. The source table indicates which of these contributions each source supports.
 
@@ -1125,7 +1121,7 @@ relation—answers the question. Use `SYSE.1` when the relation between that eng
 | suprasystem | Optional source wording for a containing whole. Use it only when the proper-part claim is stated. |
 | other System in the use situation | An actual System, or intended referent, connected by a named non-part relation that matters to the decision. Examples include an interaction or transfer between named Systems; observation of one System by another; access granted by a provider System to a receiving System; supply of a named result from provider to receiver; receipt or use of that result; a commitment between named Agents; or a consequence relation. |
 | operating condition | A fact or assumption about the use situation that could change the answer. For example, state the load on a feeder, the temperature in a room or the available hours of a service. Identify any Systems involved separately. Check which price, rule or agreement applies when the decision depends on it. |
-| functional organization | Selected transformation flows, interactions, and contributions, with the actual Systems that bear or participate in them. |
+| functional organization | Selected transformation flows, interactions, and contributions, with the Systems that contribute or are proposed to do so. |
 | constructive organization | Selected actual or proposed parts, bearers, modules, interfaces, and connections. Establish its parthood and connection relations independently of functional contribution. |
 | engineering-use account | The episteme returned here: selected Systems, relations, structures, conditions, evidence, unsupported assumptions, and reopen conditions for one use decision. |
 
@@ -1166,7 +1162,7 @@ Recurring tensions include:
 
 **Work back from the result in use.** What will the recipient need the System to do, where and when? Identify what has to be available outside it for that to happen. Follow each exchange to what supplies the contribution and to what uses it. If a part contributes to the result of a larger System, establish how that whole works, including the other parts on which the result depends.
 
-**Try the same arrangement in use.** When several results are needed, can the same System in the proposed configuration provide them? If the uses can coincide, follow one through while the other is in progress. Does the action that makes one result possible take away something the other needs? Find out whether the operator can tell when to change modes, how long the change would take and who can authorize it. If different configurations can serve the uses separately, identify when each is due. Where the System must switch between them, check what has to continue during the switch.
+**Try the same arrangement in use.** When several results are needed, can the same System in the proposed configuration provide them? Which combinations can arise together? Work through a shared demand at its most restrictive. Three concurrent uses can exhaust a resource even when any two fit. Find out whether the operator can tell when to change modes, how long the change would take and who can authorize it. If different configurations can serve the uses separately, identify when each is due. Where the System must switch between them, check what has to continue during the switch.
 
 Return the supported answer or identify what still prevents the decision. A discovery about another System can also change the proposed use. Take that consequence to `SYSE.17` and return to the choice that depends on it.
 
@@ -1188,7 +1184,7 @@ obtain any missing specialist result from its domain before relying on it.
 5. **Identify who can provide what the use depends on.** What could interrupt a transfer, restrict access or take up capacity? For each contribution that could change the answer, identify the supplying and receiving Systems, what passes between them, and how the receiver uses it. What is already available? What, if anything, has the provider undertaken to supply, to whom and by when? Who has permission to act? Who can actually gain access? Check the terms that apply to this use. If the work is planned, identify the proposed performer and Method and the grounds for expecting the performer to succeed. For completed Work, establish who did what, when and by which Method. Check production, delivery, receipt and use of the result separately where they affect the choice. Include any further operating condition that could change the result.
 6. **Work back from use to the contribution needed.** What work will the recipient have to do with the result? Identify what each operation needs from the provider and when. For a delivery, work back from the time the recipient needs to finish, allowing time for the work that depends on it. For a continuing service, identify any periods when an interruption would prevent the use. Compare what the provider can supply with what the recipient needs. Where a commitment exists, could the provider meet its terms and still leave the recipient unable to finish? Consider changing the offer, moving some work between the parties (`SYSE.8`) or changing the design if that would close the gap.
    Establish what supports each claim. Check the basis for any commitment or permission separately from the grounds for expecting successful performance. Distinguish what has been observed from what the design proposes. For a proposed interface or containing whole, which connections already exist? What assumptions support the prediction that the arrangement will work?
-7. **Test the uses together and vary the surroundings.** Follow the interactions in the same configuration over the relevant period. Identify conflicts, the response available to the operator and its effects on the other uses. What change outside the System could overturn the result? Consider, for example, a changed connection, a withdrawn service or a new regulation. Identify what would reveal it and which concept, architecture, offering, assurance or configuration decision to reopen.
+7. **Test the uses together and vary the surroundings.** Cover the permitted combinations in the same configuration over the relevant period. Identify conflicts, the response available to the operator and its effects on the other uses. What change outside the System could overturn the result? Consider, for example, a changed connection, a withdrawn service or a new regulation. Identify what would reveal it and which concept, architecture, offering, assurance or configuration decision to reopen.
 8. **Return the result needed by the decision.** Supply the supported relations and conditions, or the material
    mismatch, alternative, evidence need or unresolved assumption, to the receiving engineering Work.
 
@@ -1237,7 +1233,7 @@ Follow a request during a cold period. Reducing compressor power can lower heat 
 
 For the cabinet location, work out the space needed to install the equipment, open the cabinet and reach the service points. Compare it with the space available at that position. A current drawing can settle the question if it represents the actual obstacles with adequate accuracy. If a discrepancy could reverse the choice, find out which measurement on site would settle it and who could interpret the result.
 
-Suppose the operator will decide on the upgrade, including the cabinet position, at 14:00. The promised inspection result includes the measurement. To use it in that decision, the operator needs a specialist’s assessment. The specialist needs 20 minutes to assess the measurement and report back. The specialist must therefore have it by 13:40 and be free to start then or earlier. Allow for any time the operator needs to forward it. Receipt by the operator at 13:50 would meet the promise to deliver before the decision but leave only ten minutes. Can the technician gain access, measure and send the result early enough? If the timing is uncertain, compare arranging earlier delivery, asking the provider to supply the assessment as well and postponing the choice.
+Suppose the operator will decide on the upgrade, including the cabinet position, at 14:00. The promised inspection result includes the measurement. To use it in that decision, the operator needs a specialist’s assessment. The specialist needs 20 minutes to assess the measurement and report back. The latest start is 13:40 if the operator can act immediately on the assessment. Allow earlier time for interpreting it, forwarding the measurement and securing the specialist’s availability. Receipt by the operator at 13:50 would meet the promise to deliver before the decision but leave only ten minutes. Can the technician gain access, measure and send the result early enough? If the timing is uncertain, compare arranging earlier delivery, asking the provider to supply the assessment as well and postponing the choice.
 
 In this example the time needed to use the inspection result changes the service the operator may need to arrange (`SYSE.8`). The team can investigate who could experience nighttime noise or lose maintenance access (`SYSE.17`) and compare quieter operation or a different cabinet location (`SYSE.2`). Where occupant actions or grid requests remain unclear, develop the operating scenarios before relying on the proposed response. Remote monitoring would add a separate service. Establish who could supply it, what authority they would need and what they would undertake.
 
@@ -1465,7 +1461,7 @@ Identify the last point at which the design can still change. Work back from it 
    classification, especially for a collection treated as one whole. A role label or an appointment to represent a group
    does not establish the group’s identity or boundary. Return any unresolved recognition question that matters to the decision.
 
-   For a complete list, check that each entry qualifies and that you have included every qualifying System in the agreed scope. A named register also needs recoverable identities. For notification through an authorised group channel, establish who it reaches and whether the agreed delivery occurred.
+   For a complete list, show why tracing the effects across these places and times would reveal every qualifying System, including indirect recipients. Compare with independent evidence, resolve omissions and check each entry. Where coverage remains open, identify the list as partial. A named register needs recoverable identities. For an authorised group notice, establish reach and delivery.
 
    **Which question would an empty list answer?** For example, if the list is to include Systems that would lose access, a design that preserves everyone’s existing access leaves it empty. If the question is which Systems would lack access, check who already lacks it and would still do so. Use the comparison with the previous arrangement for a claim about change. Check the proposed arrangement itself for a claim about the resulting state.
 5. **Qualify the consequence.** State the characteristic or condition that may change, bearer, configuration,
@@ -1765,6 +1761,10 @@ failed claim.
 
 Find out who or what depends on the result. Follow the work that produces it and the work that uses it. Use a reliable account, observe the work or ask the participants to show you. What can the recipient do when the work succeeds? What happens when it fails? A request may name a device or feature. The work itself can reveal a different need, including one nobody has put into words. Describe a situation in which the difference would be observable. Identify what the parties have already agreed, who has undertaken what and which rules apply to this use.
 
+**Could the reported result stay the same while the work changes?** Start with the recipients’ work. Where would you expect them to use the system? Compare those occasions with the records of use. Did somebody use the system without leaving a record, find another way, give up before the first recorded step or cease to need the result? Find out which explanation fits before counting a missing entry as a failure. If you can see only recorded attempts, limit your conclusion to the attempts they cover.
+
+When the work succeeds, follow the result back from the recipient. Who supplied each contribution, by what means and in time for which decision? Compare that with how the design was supposed to work. Someone may now be doing extra work to keep the result unchanged. Check whether that help made a difference and whether it will be available for the next use. Where competing explanations would lead to different changes, use `A.3.1.MI:4.5` to find an observation that could distinguish them.
+
 Take the immediate engineering subject and its receiving purpose from the project-system choice account, or identify that bounded subject directly when no SoI question remains. For a creator, retain the product-use grounds while developing the creator's own use and System concepts. If that choice is
 needed but no compatible `SYSE.1` account is available for the same subject and decision, use a qualified direct
 source for the focus claim or record the missing project-focus result and stop only the linked claim
@@ -1820,6 +1820,7 @@ Linked use-and-system concept proposal:
   concrete use claim:
   candidate system-concept claim:
   what could change either prediction, and how to tell:
+  if commitments are affected, which ones this work would fulfil, what else would be due and who could agree to a change:
   decision the linked concept supports, including an architecture question if one remains:
   reopen condition:
 ```
@@ -1833,11 +1834,11 @@ When an available construction starts the inquiry, ask who could use it, in what
 outside effect. Follow one consequential behaviour path from the triggering change through the participating
 Systems to that effect. Try the condition most likely to defeat the proposal. Use the resulting success or
 failure to revise the functioning, bearer, interface or use claim that made the difference. Expand the path
-only when another condition could change the concept.
+when another condition could change the proposal, its grounds or the receiving decision.
 
 When one proposal is meant to deliver several results together, trace what providing each result would leave for the others. Could an action for one use rule out an action another use needs, even with time and capacity to spare? Could another use take up a resource between the availability check and the time of use? What would keep it available, or supply a substitute in time? For a service that depends on a response during operation, identify combinations of demands that could leave too little time or capacity to act. Test those that can actually occur together. Which responses would still work? Could the operator tell in time which to use? Where several situations would look the same, test whether one response would serve them all (`SYSE.17:4.1`).
 
-Compare changing the design with revising the offer. What has already been promised, and who can agree to a change? Which earlier promises would the new arrangement fulfil, which would it replace by agreement and which would still need separate provision? Work out what more each alternative would take. Check that the current commitments can still be met if the change falls through.
+Compare changing the design with revising the offer. Start with the commitments in force. Suppose the team carried out the proposal exactly as described. Which promises would that work fulfil? For each remaining promise, find out what else would be due and whether the team could provide it as well. If the proposal would replace a commitment, who can agree to that change? When would it take effect and which work would it cover? Compare the extra work and resources each alternative would need. Check how the team could meet its current commitments while the proposal is under discussion or if it falls through.
 
 Use `A.6.F` when function-like wording carries a claim. State what the System would have to do for this use and which part or System could do it.
 Any remaining question—for example, about function, capability, Method, Work, module, interface, evidence, or
@@ -1878,14 +1879,14 @@ integration capability, or change decision—can enter the linked proposal throu
 name alone does not decide whether this pattern, architecturing, realization, assurance, or a specialist practice
 is the next use.
 
-#### SYSE.2:4.5 - Expand only when another claim can change the candidate
+#### SYSE.2:4.5 - When to expand the account
 
 Start with the linked use and concept claims needed for the receiving decision and the uncertainties that matter to it. A single pair may suffice.
 Reuse an adequate scenario or use-case slice as the proposal: retain its compatible use and concept claims and
 add only the missing relation, consequence or uncertainty needed for this decision. The progressive-slice
 comparison in §11 helps choose when to continue toward implemented, tested behaviour.
 
-Expand when further content could change the candidate. Examples include
+Expand where further content could change the concept, architecture question, evidence use or commitment. Consider
 another use situation, load, failure, participant, affected System, harm,
 benefit or representation. Add the relevant:
 
@@ -1904,7 +1905,7 @@ flows.
 
 Stop when the linked proposal answers the receiving concept question or identifies the missing premise that blocks it. If architecture work must follow, supply `C.30` or `C.32` with the required functioning, operating conditions, outside effects, relevant structures and evidence limits. A sound decision to retain a concept, or to set it aside because no permitted arrangement can supply the required use, can complete the commission here.
 
-If a use calls the shared design or permitted differences of a whole family into question, take the affected use, the proposed contribution and the reason for doubting it to `SYSE.22`. If the question is whether specific recipients may now use a configuration, carry the evidence about that configuration to `SYSE.14` with the proposed use and any terms the parties have agreed.
+If a use calls the shared design or permitted differences of a whole family into question, take the affected use and the proposed contribution to `SYSE.22` together with the reason for doubting it and any commitments that constrain the alternatives. If the question is whether specific recipients may now use a configuration, carry the evidence about that configuration to `SYSE.14` with the proposed use and any terms the parties have agreed.
 
 Use `C.30.ASV` only when a structural description and its adequacy for a selected architecture use are current.
 
@@ -1914,8 +1915,10 @@ Reopen the affected linked claims when:
 - the use claim and concept claim no longer support each other;
 - a candidate architecture lacks a feasible bearer or hides a harmful effect;
 - realization evidence defeats an interface, resource, placement, or capability assumption;
-- operating observation changes a condition or effect; or
+- an observation in use calls an assumed contribution, condition or effect into question; or
 - a specialist result changes permission, feasibility, harm, value, or the participating Work arrangement.
+
+**Which decisions relied on the assumption you now doubt?** A change in how the work is done can call for a different design, a different way of using the same system or a change to what the parties agree to supply. Follow the assumption into the tests and decisions that relied on it (`SYSE.19:4.1.2–4.1.3`). If today's unit still works, would the same test also pass an unsuitable one? Could it exclude a suitable alternative? Compare the units the old and proposed rules would select differently. Who would gain or lose by the change (`C.11.DUA:4.3`)? For a test that might miss the difference, check the criterion and the means of applying it separately (`C.41.QC:4.1–4.2`).
 
 Return to `SYSE.1` when the failed claim changes the immediate engineering subject or the product and use grounds. Distinguish those returns: a changed local scope can preserve the product SoI.
 
@@ -1934,7 +1937,7 @@ main uncertainty: downstream conditions may make the proposed discharge harmful
 architecture question: which selected structures and possible bearers could support the claim
 ```
 
-Start at the area to be protected. Would removing water at the proposed rate keep it below the flood level of concern? Follow the discharge to the downstream reach. Compare the flow it can take during the same flood with the flow already arriving there plus the proposed discharge. A pump test can support the station flow estimate, while the receiving reach could already be full. In that case compare delaying part of the discharge in storage with changing its destination. Check each option for both upstream flooding and downstream exposure. If the protection sought is still out of reach, state what fails and take any proposed change of protection back to the responsible parties. Use `C.30` and `C.32` to develop the candidate structures. Reopen the project-system choice if the station referent no longer supports the project decision.
+Start at the area to be protected. Would removing water at the proposed rate keep it below the flood level of concern? Follow the discharge to the downstream reach. At each relevant time compare capacity there with total arrivals, allowing for travel time and storage. Add the proposed discharge only to the extent absent from the baseline. A pump test can support the station flow estimate, while the receiving reach could already be full. In that case compare delaying part of the discharge in storage with changing its destination. Check each option for both upstream flooding and downstream exposure. If the protection sought is still out of reach, state what fails and take any proposed change of protection back to the responsible parties. Use `C.30` and `C.32` to develop the candidate structures. Reopen the project-system choice if the station referent no longer supports the project decision.
 
 
 #### SYSE.2:5.2 - Manufacturer's ERP-enabled planning change
@@ -1956,9 +1959,11 @@ the imported record still shows ten unreserved units, but eight have since been 
 order needs six, while only two remain unreserved. A successful date recalculation leaves the proposed commitment
 unsupported. The plan can still serve as a proposal while the planners seek current stock information.
 
-If checking and reserving stock are separate operations, the other line could claim eight units between them even when the stock reading was current. Suppose delivery on the earlier date would fulfil the original order. How many more units does the order need for that date? In one operation, credit any usable reservation for this order, allow for other orders including promises still awaiting reservations, and reserve the balance needed to reach six or report a shortfall. Coordinate competing claims against the same stock. For example, if four of the ten units are due to the other line and the remaining six are already held for this order and available in time, no additional stock is needed.
+Before crediting any reservation, check what the recipient is requesting. Would early delivery fulfil the original order, or does the recipient want six more units? If checking and reserving stock are separate operations, the other line could claim eight units between them even when the stock reading was current. Make the check and reservation indivisible with respect to competing orders. Count only reservations that apply to the requested delivery. Allow for other promises, including those still awaiting reservations. Reserve the balance needed to reach six or report a shortfall.
 
-Check production capacity on the same basis. Confirm the earlier date only if both resources are secured until use. If the parties keep the original date, release the extra holds and preserve the original delivery arrangements. The manufacturer could use `ERP-Runtime-E3` to propose a schedule and mark it unconfirmed. `Planner-A` would obtain the confirmations and reservations. Suppose the manufacturer authorizes `Planner-B` to make the promise once the planners have established that the manufacturer can meet the date. The software can convey an authorized decision. Letting it make that decision would call for the manufacturer to delegate it.
+For example, four of the ten units are due to the other line. The remaining six are already held for the original order and available in time. Moving that order forward takes no extra stock. A request for six additional units would leave a shortfall of six.
+
+Check production capacity on the same basis. Confirm the earlier date only if both resources are secured until use. If the parties abandon a proposed change of date, preserve the original arrangements. Release a hold made for that proposal only if no remaining commitment needs it. A separate order for early delivery can still need its own reservations. The manufacturer could use `ERP-Runtime-E3` to propose a schedule and mark it unconfirmed. `Planner-A` would obtain the confirmations and reservations. Suppose the manufacturer authorizes `Planner-B` to make the promise once the planners have established that the manufacturer can meet the date. The software can convey an authorized decision. Letting it make that decision would call for the manufacturer to delegate it.
 
 This changes the proposed arrangement from software alone to the runtime working with the two planners. Check whether their organization qualifies as the intended System `PlanningSystem-P1`. A list of the participants and their records leaves their interaction open.
 
@@ -1984,6 +1989,7 @@ For a given reduction and duration, which occupied room could leave the selected
 ```text
 use claim: maintain the selected temperature range in occupied rooms. For each accepted request, also sustain the stated load reduction for its duration. Preserve access for maintenance and keep noise within any applicable nighttime limits.
 system-concept claim: with ControllerConfig-C2, the controller would estimate how long the rooms could stay within range at reduced power, limit cycling, allow quieter operation and support a local override. Compare cabinet positions for inspection access.
+existing commitments: HeatCare-7 owes the building operator the inspection result before the design decision. Allow time for any specialist assessment the operator needs. The operator and the grid company have yet to agree which requests for a reduction the operator will meet.
 main uncertainty: what the operator can establish before accepting a request, how quickly the override would work and whether it would end the reduction early. Check which noise limits apply and how much space the maintenance work needs. Night noise and cabinet clearance remain unmeasured. Remote monitoring is still a proposal.
 architecture question: which sensors, controls, communications and equipment could deliver both results with the proposed operating arrangements?
 reopen condition: new evidence changes the feasible reductions, the thermal response or the provisions for noise, access or monitoring
@@ -2009,9 +2015,9 @@ preferred concept always succeeds; keep the use claim open to revision and retur
 | `CC-SYSE2-2` | It SHALL identify the participating and affected subjects as far as the decision needs and retain any uncertainty about their identities. It SHALL state each decision-changing relation through the applicable FPF pattern. |
 | `CC-SYSE2-3` | It SHALL distinguish parthood, placement, interaction, use, ownership, authority, and affectedness when more than one is current. |
 | `CC-SYSE2-4` | Function-like wording SHALL identify the functioning needed for the proposed use and proposed bearer through `A.6.F` before architecture use relies on it. |
-| `CC-SYSE2-5` | A conforming use SHALL distinguish intended changes, predictions, commitments and simulated results from actual transformations. An actual transformation claim SHALL satisfy `A.3.4`. |
+| `CC-SYSE2-5` | A conforming use SHALL distinguish intended changes, predictions, commitments and simulated results from actual transformations. If the proposal affects an existing commitment, show what would fulfil it, what else would be due and who could agree to any change. An actual transformation claim SHALL satisfy `A.3.4`. |
 | `CC-SYSE2-6` | A conforming use SHALL distinguish a ConOps, use case, scenario, requirements document, model, diagram or other representation from the claims it presents. |
-| `CC-SYSE2-7` | Conditional expansion SHALL add only information that can change the current concept, architecture question, evidence use, or return. |
+| `CC-SYSE2-7` | Conditional expansion SHALL add only information that can change the current concept, architecture question, evidence use, commitment or return. |
 | `CC-SYSE2-8` | The stop SHALL return what the use–concept connection supports for the receiving question, including any material unresolved premise. When architecture work is needed, it SHALL expose the grounded `C.30` or `C.32` question. |
 | `CC-SYSE2-9` | A challenge from architecture, realization, observation or specialist evidence SHALL be applied to the use, concept or project-focus claims it affects. State which prediction it tests and which claims remain open. |
 
@@ -2184,7 +2190,7 @@ under what authority.
 
 Collect significant domain events in past-tense language. Participants can contribute in parallel when the official account may be incomplete. For each ambiguous note, ask which occurrence it means and who would notice a difference. For example, “process booking” names an activity, “booking recorded” an event and “booking is active” a state that can persist. In a proposal, “booking recorded” describes what the participants envisage. Mark which notes concern a past case and what supports each report.
 
-Arrange the events in time. Use separate lanes for different cases or simultaneous work when needed. Which operations made up the work being called complete? Which contributions came from other work? Trace what one participant supplied and how another used it (`E.18.NET:4.7`). If the same completion label can lead to different decisions, open up that part of the account until the participants can explain what changes the decision or the outcome. Return to the result of the whole undertaking. Mark a **hot spot** where a disputed rule, risk or missing link affects it.
+Arrange the events in time. Use separate lanes for different cases or simultaneous work when needed. Which operations made up the work being called complete? Which contributions came from other work? Trace what one participant supplied and how another used it (`E.18.NET:4.7`). If the same completion label can lead to different decisions, ask what each participant is entitled to do or expect on hearing it. Return to the result of the whole undertaking. Mark a **hot spot** where a disputed rule, risk or missing link affects it.
 
 **Compare the accounts before reconciling them.** Ask the participants to tell the story, draw the connections or correct a shared written account. Locate where the work starts, what can interrupt it, what counts as a useful or failed ending and what happens next. Include a surrounding event or participant if it explains a cause or consequence the group missed.
 
@@ -2217,7 +2223,7 @@ Track one object through the relevant events to expose illegal transitions and m
 concurrent requests, ask what must be decided together. When exploring software, an **aggregate** can be a
 candidate consistency boundary around domain objects whose invariant one operation must preserve. Derive
 that boundary from behaviour and invariants; it is not a synonym for any important project subject or alpha.
-A **bounded context** bounds a particular model and its language. Neither it nor an aggregate determines one
+A **bounded context** sets the limits of a model and its language. Does “confirmed” let a dispatcher send the crew, or does the depot promise only to hold a kit? Clarify the common meaning if the rules agree. Where both meanings are needed, specify what passes between them and what else must be known before acting. Neither the language boundary nor an aggregate determines one
 service, one database or one team. Compare those architecture choices separately with `SYSE.5` and `SYSE.6`.
 
 Some parts of the domain are conversational: negotiation, diagnosis or design can revisit questions in
@@ -2271,11 +2277,11 @@ What if the crew leaves before the storekeeper hands over the kit? A system that
 | C2 asked before 10:00 but acceptance would occur at 10:00 or later | Refuse pickup under H31 even if expiry processing has yet to run. Release H31 only if the assignment is still in the held state. | Use the acceptance time and the current assignment for that hold. |
 | The expiry worker acts after pickup was accepted in time | Preserve the assignment during handover and after collection. | Check the identity and state of H31. A delayed release for H31 cannot cancel another hold. |
 | Maintenance withdraws K7 before handover | The proposed rule bars issue from the moment withdrawal takes effect. On learning of it, the storekeeper stops any pending handover, alerts the crew and asks dispatch to arrange a decision on a replacement. | Can the store prevent issue even if the notice is late? Keep the kit unavailable after the hold expires for as long as maintenance bars issue. |
-| A withdrawal notice arrives twice or late | Identify the kit, withdrawal and time of effect. Check what has already happened. If the kit has left, locate the holder and notify them. | Was the bar in force at handover? If the records leave the order unclear, keep that question open. Check for an earlier response to the same withdrawal before authorizing a replacement. Reconcile custody and maintenance status. |
+| A withdrawal notice arrives twice or late | Identify the kit, withdrawal and time of effect. Check what has already happened. If the kit has left, locate the holder and notify them. | Was the bar in force at handover? If the records leave the order unclear, keep that question open. Decide and register atomically to prevent duplicate approvals. At issue, protect against handing out two replacements under one approval. Reconcile custody and maintenance status. |
 
 **Return to the crew’s question.** The participants propose showing “reserved”, “handover pending” and “collected” separately. When the storekeeper reports a withdrawal, dispatch seeks a decision on a replacement and keeps the crew informed. The status “awaiting replacement decision” can help the crew decide whether to leave only if they receive it before departure. The proposal excludes other bookings of K7 while the hold applies. To offer a substitute, the service owner would also have to establish which kits qualify, who can allocate one and when it can reach the crew. If the crew needs certainty before setting out, check when it will learn about a withdrawal and what the depot can still provide.
 
-`SYSE.2` uses this account to revise the offer and the design for handling exceptions. `SYSE.6:4.4.4` examines which software decisions must stay together to avoid double booking. A further question concerns the physical issue of the kit. Can the store act on maintenance decisions before handing it over? The proposed tests include a request made before the deadline but considered after it, a timely acceptance followed by an interrupted handover and a delayed withdrawal notice. Check actual depot practice and the implementation separately.
+Using `SYSE.2:4.3`, the engineers can work out what the reservation procedure could secure under the existing terms and what it would take to provide a replacement as well. If the parties adopt the new offer, which existing bookings will it cover? Use `SYSE.6:4.4.4` to identify which software decisions must stay together to avoid double booking. A further question concerns the physical issue of the kit. Can the store act on maintenance decisions before handing it over? The proposed tests include a request made before the deadline but considered after it, a timely acceptance followed by an interrupted handover and a delayed withdrawal notice. Check actual depot practice and the implementation separately.
 
 **Vary the time of notice.** Suppose maintenance supplies only a nightly export. Dispatch sees the same booking whether K7 is still cleared or was withdrawn this morning. If the store also relies solely on the export, the storekeeper faces the same uncertainty at handover. A rule to issue a cleared kit and withhold a withdrawn one calls for a distinction the export cannot supply. Waiting for a check in either case can prevent a barred handover. Would it still let the crew collect in time? Even if a joint check with maintenance at handover works, the crew may already have travelled. Compare a provisional reservation, a check before departure and a provider arrangement that secures a suitable kit through handover. A pre-departure check can avoid a trip after a known withdrawal. It still leaves time for a later withdrawal. In a different agreement where the depot has promised a usable kit even after withdrawal, seek the missing provision or take revised terms to those entitled to agree them. Keep the existing undertaking in view while they decide.
 
@@ -2519,13 +2525,13 @@ research, realization, integration, operation, and decision Work can overlap.
    effectivity rules, and possible-future specifications are identified separately. For each option, state what is
    realizable now and any builder or platform change it requires.
 5. **Problem–option correspondences.** For each relied-on pair, work out what its evidence does to admission, comparison, a protected characteristic, an affected System or the next action. For example, if both controllers’ rated ranges cover all the loads in the proposed use, both pass that check. If the estimate extends beyond one rating, find out whether the use can actually impose such a load. Where admission calls for evidence that the rating will be respected, uncertainty alone can hold up admission. A confirmed overload can rule the option out for that use. Identify the particular conclusion still open.
-6. **Compare eligible options.** Apply the guards for the same use and operating conditions. Compare the eligible options on the declared result and resource characteristics, including protected losses and consequences for affected Systems. An eligible rival that is at least as good on every chosen characteristic and better on one excludes the option from a Pareto Front. To place an option on that Front, rule out domination by each eligible rival. A known advantage or a bound can settle a comparison even with another measurement missing. First check that at least one combination of the performance values fits the evidence for the stated System or family and use. Conflicting inputs require a return to their basis before they can support this comparison. If every admissible combination gives a proposal a dominating eligible rival, exclude the proposal. The identity of that rival may still be open. Establish which option to pursue when the receiving decision requires it. Identify any comparison that could change front membership. If the decision uses the order of a particular pair, report any uncertainty in that order even when membership is settled. An archive, a Front and the decision `OptionSet` each retain their own membership rule.
+6. **Compare eligible options.** First establish that at least one combination of operating conditions and performance values fits all the evidence. Resolve conflicts at their source. Apply the guards for the same use and conditions. Compare only jointly possible values. Compare the eligible options on the declared result and resource characteristics, including protected losses and consequences for affected Systems. An eligible rival that is at least as good on every chosen characteristic and better on one excludes the option from a Pareto Front. To place an option on that Front, rule out domination by each eligible rival. A known advantage or a bound can settle a comparison even with another measurement missing. If every admissible combination gives a proposal a dominating eligible rival, exclude it from each such Front. If commitment precedes clarification, compare choices available then. Later rivals may differ (`C.18:4.4`). Identify any comparison that could change front membership. If the decision uses the order of a particular pair, report any uncertainty in that order even when membership is settled. An archive, a Front and the decision `OptionSet` each retain their own membership rule.
 7. **What can the project decide?** Fix the set of alternatives for this comparison (`OptionSet`). Use `C.11.CRC` to compare the contribution of each proposed change with continuing as planned when that comparison matters. Apply `C.11:4.2.4`. Where the rule supports a decision, record one result. Choose an option or a set the project accepts, reject the current set, select a worthwhile inquiry or refer a changed question to another practice. For several retained options, distinguish equal preference from a trade-off the rule leaves unsettled. If the project needs a single choice, identify what would settle any remaining trade-off and who can decide.
 
    Compare the expected benefit of an optional inquiry with its full cost. Include direct expenses, participants’ time, delay, opportunities lost and protective work displaced. Check who can carry it out, with what resources, access and authority, and whether the findings would arrive in time. Use a sufficient existing result directly.
 8. **Later Work and selective reopening.** Assigned Agents plan, authorize, perform, and interpret later Work
    through the applicable relations. New observations reopen only the problem records, correspondences, options,
-   Fronts, configurations, or decisions that relied on the changed claim.
+   Fronts, configurations, or decisions that relied on the changed claim. A new eligible rival can change an earlier front even if every earlier measurement stands.
 
 ##### SYSE.22:4.1.1 - Recover the changed engineering question
 
@@ -2538,7 +2544,7 @@ Start at the observation that made the old pair doubtful. Recover the earlier us
 that was supposed to support it. For one consequential operating situation, follow what happens from the
 triggering event through the proposed behaviour to the effect on the user or another affected System. Use
 `SYSE.2:4.3–4.6` for that linked construction; use an adequate existing result directly. The return needed here
-is a use–concept pair, its conditions, any material uncertainty and the connection that is supported or has failed.
+is a use–concept pair, its conditions, any material uncertainty and the connection that is supported or has failed. Include any commitments that limit which changes the team can make.
 
 
 Find out which prediction the observation puts in doubt. Did the proposed System deliver its contribution? If it did, did the recipient benefit? A newly observed circumstance can defeat the design while leaving the purpose intact. A change in what the recipient values can make a working design less useful. Identify what the user wants to improve, which outcomes would rule a proposal out and which means the team is free to replace.
@@ -2593,9 +2599,9 @@ For each such problem–option pair, connect the intended effect to the proposed
 
 Check whether the claims hold together. For example, evidence for one board and a service procedure for another support the proposed configuration only if both apply to it. When several proposals rely on one resource, compare the capacity and timing each needs with what is available to them together. Use `SYSE.20` for the feasibility of concurrent work or the acceptance of a partial result.
 
-Before booking a shared test, ask which results would apply to every proposed configuration and which depend on a particular combination of parts. Allow for changing and checking the configuration between runs. Compare what the alternative tests could settle in the time available, including cases in which one result would make further work unnecessary (`C.11.DUA`).
+Before booking a shared test, ask which results would apply to every proposed configuration and which depend on a particular combination of parts. Then check what each recipient is owed. Would one run provide the agreed evidence for every recipient? Has the provider promised a separate run for each configuration or for a particular recipient? Allow for changing and checking the configuration between runs. Compare what the alternative tests could settle in the time available. A decisive result can save a further investigation. A promised test remains due unless the terms allow a substitute or the parties authorized to change them agree otherwise (`C.11.DUA:4.2`).
 
-An experiment can be worth doing precisely because the variant's suitability for service is in doubt. Establish what permits the experiment and what the findings could settle about development or service. An observation that disqualifies one option can make a planned experiment on its other merits unnecessary. If a narrower use remains open, ask which observations still matter for it.
+An experiment can be worth doing precisely because the variant's suitability for service is in doubt. Establish what permits the experiment and what the findings could settle about development or service. An observation that disqualifies one option can settle the choice before a planned experiment on its other merits. If a narrower use remains open, ask which observations still matter for it.
 
 Use a failed join constructively. If a variant cannot be tested within the existing arrangement, the result
 may be a precise builder investment question for `SYSE.23`. If the proposed behaviour cannot supply the
@@ -2615,10 +2621,12 @@ The examples below show how the same inquiry can lead to a different design, a r
 | A candidate delivers its stated output but leaves an occupant or service System worse off | If the design violates an existing limit, change or exclude the design. If the team overlooked a consequence, find out who bears the loss and how it affects the use | Whether the loss rules out a variant, changes a preference or calls for an agreed change in the terms |
 | A new means makes a previously unattainable use plausible | Add a use–concept pair and compare its worth with the selected portfolio | Actual demand, feasibility and admission; technical possibility alone supplies none of them |
 | Different family members require incompatible assumptions | Separate their applicable conditions, introduce a justified branch, or change the family basis | Shared resources and cross-member consequences under the proposed arrangement |
-| The target variant is plausible but its construction, evidence or support cannot be obtained | Keep its promise conditional and frame the limiting builder relation for `SYSE.23` or the obtaining question for `SYSE.24` | A compatible supported means of obtaining the result |
+| The target variant is plausible but its construction, evidence or support cannot be obtained | State what delivery would depend on. Use `SYSE.23` for a change to the builders or `SYSE.24` for another way of obtaining the result | Evidence that the proposed means would work. If an existing commitment is at risk, how to meet it or who could agree to revise it |
 | A candidate disproves one interpretation of the problem but leaves another useful | Revise or retire the defeated claim and preserve the supported branch | What the evidence supports about the remaining branch and any question still open |
 
 A better means may change which problem is worth current attention. Conversely, a revised problem may change which retained design is useful. Preserve the reason for that movement. A previously rejected design can become useful when its grounds change.
+
+**What would let another engineer resume work on an excluded design?** Start with the use that made it worth reconsidering. Which member failed which check? Did that finding rule out this member, a proposed combination or one way of providing it? Try the revised requirement on the observations that still apply. If the engineer needs to change the design, recover the version they can change and the means to test that change (FPF C.40 §4.2). Before giving up a trial slot or discarding observations, ask when the engineer must commit to a particular build or test. With the report and any other evidence they can use by then, which build or test could they still choose? A missing distinction can call for an earlier finding, a different test or preparation that leaves several tests possible. If the old rule stopped development of the entire family, try applying the new requirement to individual members before deciding which ones to modify. What could the team build anyway? What difference does knowing the reason for rejection make to the choice of what to build?
 
 **Can the family serve the proposed range of uses?** For each use, find which variants could serve it. Then work back to the point when someone must select or configure a variant. What can that participant tell about the use by then? If the available information still fits several uses, look for one variant that would work whichever use arises or a design that leaves the choice open long enough. Check the time, resources and authority needed to make the later change. If the selection depends on knowing something that only operation will reveal, consider earlier observation or a different division between what is common and what can vary.
 
@@ -2664,7 +2672,7 @@ The joint problem–System-family account records these eight items:
 | problem archive and portfolio | Retained and selected problem records, their different membership rules, lineage, resources, applicable premises, stops and reopen conditions; actual expiry where a qualification, right, resource or promised-use window ends. |
 | System-family options | Actual Systems and configurations, family identity, architecture, variant and effectivity rules, possible-future specifications, realizability, and builder dependencies. |
 | plural-search results | Exploration archive and each Front with its candidate set, retention or admission rule, comparator, characteristics, date, and currentness. |
-| correspondences | Each relied-on relation between problem and option, the conclusion it changes or preserves, the evidence for the relation, which variants that evidence covers and what uncertainty remains. For a choice that depends on the use, state how to select a suitable variant in time or what still prevents that choice. |
+| correspondences | Each relied-on relation between problem and option, the conclusion it changes or preserves, the evidence for the relation, which variants that evidence covers and what uncertainty remains. When the option changes provision, identify the commitments it would meet and any work or agreement still needed. For a choice that depends on the use, state how to select a suitable variant in time or what still prevents that choice. |
 | comparison and any choice or probe | Fixed `OptionSet`, common basis and rule, probe budget and value when relevant, grounds for the result and what would change it. For an open choice, give the eligible options and the decision or information still needed. |
 | continuation | Retained alternatives, planned and performed later Work when it occurs, receiving results, and selective reopen relations. |
 
@@ -2715,11 +2723,11 @@ The council uses one shared comparison basis:
 
 - The council's `OptionSet` consists of the two trials below and proceeding without one. Which result could change the owner's development decision in time?
 - The council's `BeliefState` includes the three findings, the owner's admission rules, the failure of cloud-only scheduling, the evidence for variable-speed control and the remaining uncertainty about local fallback.
-- The `OutcomeModel` links findings to eligibility. The local-fallback proposal covers two configurations. The owner needs grounds for both to commit to that proposal. A failure in either one excludes that joint proposal. A supported pass in one can still matter for that configuration. If a necessary check remains unresolved and no failure is established, eligibility remains open. The calibration trial can refine the expected burden of variable-speed control.
+- The `OutcomeModel` links findings to eligibility. The local-fallback proposal covers two configurations. The owner needs grounds for both to commit to that proposal. A failure in either or a demonstrated incompatibility across the two excludes the joint proposal. A supported pass in one can still matter for that configuration. If a necessary check remains unresolved and no failure is established, eligibility remains open. The calibration trial can refine the expected burden of variable-speed control.
 
 | Candidate next probe | Bounded burden | Distinguishing observations | Effect on the current decision |
 | --- | --- | --- | --- |
-| Scripted network-loss and cold-recovery trial | Up to 96 engineering hours, two hardware-in-the-loop bench days, one three-day reversible building-pilot window and about one week of delay. | For each configuration check continuity, safety and occupied temperatures. Establish recovery time from the end of the reduction by measurement or by showing how a measurement on the other configuration bounds it. Measure peak processor load over the exercise for each configuration. A recovery time of 20 minutes or longer fails the timing check. A peak load at or above 70% fails the load check. A range of possible values that includes both passing and failing values leaves that check open. | Passing all applicable checks in both configurations admits the joint proposal to the owner's development comparison. Compare the two options wherever both qualify. Preserve any narrower result. If a bench failure already settles the decision, reconsider the need for the pilot before spending the window. |
+| Scripted network-loss and cold-recovery trial | Up to 96 engineering hours, two hardware-in-the-loop bench days, one three-day reversible building-pilot window and about one week of delay. | For each configuration check continuity, safety and occupied temperatures. Establish recovery time from the end of the reduction by measurement or by showing how a measurement on the other configuration bounds it. Measure peak processor load over the exercise for each configuration. A recovery time of 20 minutes or longer fails the timing check. A peak load at or above 70% fails the load check. A range of possible values that includes both passing and failing values leaves that check open. | If the configurations are compatible and both pass all applicable checks, admit the joint proposal to the owner's development comparison. Compare the two options wherever both qualify. Preserve any narrower result. If a bench failure already settles the decision, reconsider the need for the pilot before spending the window. |
 | Variable-speed calibration trial | 128 engineering hours, four calibration-rig days, the same single building-pilot window and about two weeks of delay. | Calibration effort and service burden may fall or rise within the supported range. | Either result refines the comparison of burdens for variable-speed control. The processor load and recovery of the local-fallback controller remain open. |
 | No probe | Preserve the pilot window and engineering capacity. Proceed without trial delay. | No new observation. | The owner can consider variable-speed control where supported. Cloud-only scheduling fails the continuity check. Local fallback remains open for the two configurations. |
 
@@ -2733,7 +2741,25 @@ Now suppose the pilot would displace more valuable protective maintenance, or th
 
 Before starting the occupied-building trial, establish that the plan is suitable, the operations manager has granted permission and qualified performers can conduct and interpret the trial. If the manager refuses or withdraws permission, retain the record of the council's choice. Ask what the bench trial alone could settle. The council may select a different trial within its remit or proceed without one. Direct any request for an exception to the party entitled to grant it. The owner retains the separate decision on adoption.
 
-For any later observation, revisit each correspondence and family decision that depends on it. In this example the controller results leave the archived voice-control request unchanged.
+**What could a single pilot settle?** Return to the case in which the operations manager authorizes the pilot. Suppose the manufacturer has promised the building owner a separate run of each configuration in the occupied building. With a result for the first configuration and the one-minute bound, the product-family owner may already have enough evidence to compare the designs for development (§5.1). The first run fulfils only one part of the agreement. If only one run fits in the window, when could the second take place? The council can allocate trial time. Who could agree on behalf of each party to accept an estimate in place of the second run?
+
+**Example of a return to development after a failed bench trial.** Consider a different outcome of the two bench runs. One configuration reached 72% processor load and the other peaked at 68%. The joint proposal fails the load check. Suppose the council has authorized one further bench test. There is time for a revised build for just one configuration. They want to rerun the workload that exposed the excess. The two configurations need different builds. The bench team reports the joint verdict at noon. The developers must select the build by 14:00.
+
+The old reporting service identified the configuration and the workload at noon. Its replacement delivers the same verdict at noon and the breakdown at 15:00. Assume the development team has no other evidence of which configuration exceeded the limit. Interchanging the two peaks preserves the verdict and changes which build to prepare. The product-family owner still has grounds to exclude the joint proposal. The developers can no longer be sure of testing the affected configuration in this slot.
+
+What has to arrive earlier? The bench team could send the identifier of the failing run first. Do the developers receive it in time to match the run to its configuration and workload and choose the build by 14:00? If so, the full analysis can follow. If the run cannot be matched to the build and workload, the identifier alone will not do. Check that the developers can prepare the build in time and reproduce the relevant load. A peak reading locates the failed check. Establishing the cause and checking a proposed correction require further work.
+
+**A change in the offer.** Return to the two original runs and consider a different use of the one remaining test. Suppose the owner would now consider either configuration on its own. The 68% result can settle the load check for that member if it still applies. Check its other requirements. The earlier verdict on the pair stands.
+
+Now add a requirement for a local record of network outages. Neither build records them. The old build script skips both configurations once the pair has failed. The new team can change the script to build either member separately. They have both source versions, a recorder they can add to either and time to build and test one variant. With those same means and permissions, what difference would the earlier findings make?
+
+Before choosing, suppose the engineers know that under the same workload the recorder can increase peak load by at most one percentage point and cannot reduce it. With the joint verdict alone and no other load evidence they cannot tell which modified build will stay below 70%. If they can match the peaks to the configurations by 14:00, the ranges are 68–69% for one and 72–73% for the other. Choose the first. If the breakdown arrives at 15:00, it can guide a later trial.
+
+Now add the recorder to the selected configuration, build it and replay the network loss and recovery on the bench. Check the record against the events introduced and measure peak load again. If the peak falls outside 68–69%, revisit the estimate and check whether the workloads really matched. Check the remaining requirements before accepting the modified design.
+
+Changing the script lets the team generate a variant that the old procedure skipped. Restoring the individual findings guides the use of the one test. To find out what the team actually tried, look at the builds and runs it made. The earlier records contain no test of the recorder.
+
+**Return to the full family comparison.** For any later observation, revisit each correspondence and family decision that depends on it. In this example the controller results leave the archived voice-control request unchanged.
 
 For currentness, first keep the same configurations, relied-on observations, calibration, rights and supported
 use while only the source export date changes: the comparison remains usable. Now change a controller
@@ -2775,9 +2801,7 @@ burden with replacing the small board. Reclassifying the small-board building as
 the problem scope and require its own grounds and authority; it would not demonstrate that the fallback solves
 the original use.
 
-`SYSE.22` changes which problem–variant pairs are
-worth pursuing; `SYSE.23` can change the means and burden of reaching them. Either result can stand for its
-own decision while the other remains unresolved.
+With `SYSE.22`, engineers can reconsider which problem–variant pairs to pursue. With `SYSE.23`, they can decide whether to invest now in changes to the controller or the test rig that would make later variants easier to build and qualify. What would each investment take, and what other work would it displace? Either decision may have sufficient grounds while the other remains open.
 
 ### SYSE.22:6 - Bias Annotation
 
@@ -2800,9 +2824,9 @@ Watch for these six recurring biases:
 - [ ] Actual Systems and configurations remain separate from possible-future specifications.
 - [ ] Every option identifies its family architecture, membership or variant rule, and effectivity basis.
 - [ ] Exploration archive, Fronts, and current `OptionSet` retain their own candidate and admission rules.
-- [ ] Each relied-on correspondence identifies the effect on the decision or the question still open. The grounds cover every applicable admission rule for each option claimed to qualify. A failure is applied to the use and configurations it rules out. A result transferred between variants identifies the shared basis and the differences that could change the conclusion.
+- [ ] Each relied-on correspondence identifies the effect on the decision or the question still open. The grounds cover every applicable admission rule for each option claimed to qualify. A failure is applied to the use and configurations it rules out. A result transferred between variants identifies the shared basis and the differences that could change the conclusion. Where a test result serves several variants, identify any test work still due under the agreed terms.
 - [ ] The comparison identifies eligible options, the evidence for each claimed Front membership and any open comparison that could change it. It preserves protected losses and consequences for affected Systems. For a choice among variants, what can the chooser tell by the time they have to commit? Given that information, can they provide a variant in time that will work for any of the uses still possible? The account gives the grounds for the choice or identifies the remaining gap. If later work relies on this comparison, which conclusions can it use while the choice remains open?
-- [ ] Where a choice or probe is proposed, the account states its basis, rule, full burden and value when relevant, the means and authority to carry it out, and what would warrant reconsideration. Retain sufficient findings without commissioning another probe.
+- [ ] Where a choice or probe is proposed, the account states its basis, rule, full burden and value when relevant, the means and authority to carry it out, and what would warrant reconsideration. Reuse sufficient findings for the comparison. Check separately which runs or reports are still owed.
 - [ ] Proposal, planning, authorization, performed Work, observation, and later adoption retain separate results.
 
 ### SYSE.22:8 - Common Failures and Repairs
@@ -2816,7 +2840,7 @@ Watch for these six recurring biases:
 | Archive equals Front | Preserve archive membership under its retention rule and Front membership under its comparator. |
 | A changed Front is presented as improvement on the old Front | Identify both bases and make any cross-basis claim separately. |
 | A probe choice is presented as family adoption | Identify later planning, authorization, Work, evidence, and adoption decision. |
-| Every new source restarts the project | Trace the source claim to its receiving use and reopen only dependent results. |
+| Every new source restarts the project | Find which assumptions or alternatives changed and reopen dependent results, including earlier selections. |
 
 ### SYSE.22:9 - Consequences
 
@@ -3039,7 +3063,7 @@ Start with what the recipient needs to know about the specified system. For a qu
    comparison through a characteristic with an explicit subject, conditions, Scale, and comparison frame.
    Use the specialist methods needed to establish the physical and risk claims on which the comparison relies.
 10. **Examine a representative slice.** Use available evidence that supports the present claim under the needed
-    representative conditions. When further challenge Work could change the decision, use `C.11.DUA` and the
+    representative conditions. Preserve required inspections and trials. Where discretionary challenge Work could change the decision, use `C.11.DUA` and the
     applicable `C.11` or specialist experimental-design Method to decide whether to obtain it, comparing its
     attainable contribution with the whole burden. For selected Work, choose the Method suited to the claim—for
     example, computation or simulation, prototype-building and testing, or a physical trial. For an analysis
@@ -3057,7 +3081,7 @@ result does not require all work producing that result to finish before work on 
 
 ##### SYSE.5:4.1.1 - Construct the Joint Functioning
 
-Begin with the condition of the receiving system that the arrangement must change or maintain. For an actual episode, connect the evidence of the outside result to the interaction in question. If several operating paths fit the record, establish what follows on all of them. An observed service can be reported even when the active bearer is uncertain. For attribution to a particular part, establish what it supplied or maintained under the conditions then in force. A direct trace may identify it, or the observed configuration and outcome may exclude every alternative. For a proposed design, trace how each candidate arrangement would work. For qualification, a failure under the prescribed operating rule can refute its guarantee. If the project may choose a recovery strategy, consider the alternatives that would still be available in time. One common constraint can rule them all out. A failed choice alone leaves the other permitted choices open.
+Begin with the condition of the receiving system that the arrangement must change or maintain. For an actual episode, connect the evidence of the outside result to the interaction in question. Establish that at least one operating path fits the record. If several fit, what follows on all of them? An observed service can be reported even when the active bearer is uncertain. For attribution to a particular part, establish what it supplied or maintained under the conditions then in force. A direct trace may identify it, or the observed configuration and outcome may exclude every alternative. For a proposed design, trace how each candidate arrangement would work. For qualification, a failure under the prescribed operating rule can refute its guarantee. If the project may choose a recovery strategy, look for an initial action with a feasible continuation in every mode still possible to the operator. Allow different responses only once the operator can distinguish the modes that require them. A common constraint may exclude every strategy. Failure of one choice alone leaves others open.
 
 When judging a change, compare what can reach the recipient in each configuration over the relevant modes and time. A standby can preserve the ability to deliver during an outage even when it supplies none of the normal flow. Establish that it can take over in time with the resources still available in that outage. Two routes may share the conversion, storage or authorization on which both rely. If loss of that common support is within scope, follow what remains available, including any independent supply or stored output over the required interval.
 
@@ -3135,7 +3159,7 @@ Work back from the two situations that constrain this choice. During a loss of c
 - modulate heat production against building demand under temperature, occupancy, tariff, and plant conditions;
 - keep compressor pressure, temperature, cycling, and flow within protected limits;
 - accept, validate, and act on external price or flexibility signals within declared timing and authority;
-- retain local safe operation and recover state after communication, sensor, or controller failure.
+- maintain local safe operation and recover after communication loss. Establish separately whether the owner also requires recovery from sensor and controller failures.
 
 First try concentrating the decisions in the supervisor. Then consider losing the connection. What could the units still decide locally? Finally, ask whether the heat needed during a peak has to be produced during that peak. Each question suggests a different allocation.
 
@@ -3204,7 +3228,7 @@ Return to the design question. Proposal 2 changes where regulation takes place. 
 
 A second example tests whether changing an interface could prevent a damaging mistake. A service machine takes lubricant and cleaning solvent in separate cartridges. Swapping them damages seals. A label helps the operator choose a port. If the design is to prevent a swap even when the operator chooses the wrong port, compare which cartridges can physically connect. The engineer proposes distinct keyed couplings compatible with the fluids, pressure, assembly and service conditions.
 
-Try each intended connection and each damaging swap under the stated service conditions. If an intended connection fails or a damaging swap remains possible, reconsider the allocation and interface. The trial covers the tested configurations. To extend the finding to all production units, establish whether the specified key geometry and tolerances still prevent the swap under the relevant loads and whether production units meet those specifications.
+Try each intended connection and each damaging swap under the stated service conditions. If an intended connection fails or a damaging swap remains possible, reconsider the allocation and interface. The trial covers the tested configurations. To extend the finding to all production units, establish whether the specified key geometry and tolerances both permit the intended connection and prevent the swap under the relevant loads and whether production units meet those specifications.
 
 ### SYSE.5:6 - Biases to Watch
 
@@ -3219,11 +3243,11 @@ even when the proposed bearers cannot deliver its effects. Recover the claims, c
 | --- | --- |
 | `CC-SYSE5-1` | names the actual System or intended System referent selected for engineering, decision, use, configuration, operating envelope, horizon and required effect or failure; for a creator, preserves the product-use grounds of its required contribution. |
 | `CC-SYSE5-2` | restores function-like claims through their predicates, possible bearers, conditions, and receiving effects rather than relying on functional labels. |
-| `CC-SYSE5-3` | establishes the requested conclusion about the arrangement. For capability under a fixed arrangement, it explains how the parts deliver the effect in the specified modes or establishes a violation of the required condition. If the question is whether some permitted recovery strategy can preserve that condition, a negative conclusion accounts for all the choices and information available by the decision time. For an occurrence, it supports the outcome and the attribution actually claimed. For a question confined to an allocation, the identification of what was assigned can suffice. For an open design choice, shows how to obtain materially different arrangements from the needed effect and compares the dependencies that could change the choice. |
+| `CC-SYSE5-3` | establishes the requested conclusion about the arrangement. For capability under a fixed arrangement, it explains how the parts deliver the effect in the specified modes or establishes a violation of the required condition. If the question is whether some permitted recovery strategy can preserve that condition, show how to choose it with the information then available or cover every permitted choice in ruling it out. Identify what keeps the answer open if neither result is established. For an occurrence, it supports the outcome and the attribution actually claimed. For a question confined to an allocation, the identification of what was assigned can suffice. For an open design choice, shows how to obtain materially different arrangements from the needed effect and compares the dependencies that could change the choice. |
 | `CC-SYSE5-4` | keeps functional organization, constructive organization, placement, Work, Method, descriptions, and evidence distinct. |
 | `CC-SYSE5-5` | identifies the function–bearer relations on which the conclusion depends. An assignment has grounds in the arrangement that designated the bearer. An actual installation or episode has grounds for the physical or operating relations claimed. For a proposed allocation, state the intended relation. Include use, mode, configuration, place and time where they change the answer. |
 | `CC-SYSE5-6` | separates interface specifications, physical realizations, connections, interactions, and compatibility evidence. |
-| `CC-SYSE5-7` | when the conclusion depends on load, failure, integration or a possible misuse, examines those conditions using available evidence, states its supported and unexamined boundaries, and selects further Work only when its attainable contribution warrants the whole burden. |
+| `CC-SYSE5-7` | when the conclusion depends on load, failure, integration or a possible misuse, examines those conditions using available evidence, states its supported and unexamined boundaries, and selects discretionary further Work only when its attainable contribution warrants the whole burden. |
 | `CC-SYSE5-8` | grounds claims about the system that actually operated. For claims about procurement or realization, identifies the relevant conditions, provider work and any unsupported commitment. |
 | `CC-SYSE5-9` | identifies each relevant dependency and how it bears on the existing arrangement, its qualification or the proposed design. |
 | `CC-SYSE5-10` | makes the finding and any material conflicts usable by the receiving work, including an architecture decision when one is due. Selection and realization have their own work and evidence. |
@@ -3366,7 +3390,7 @@ Use it also when an earlier architecture decision appears in a record, but chang
 example, use, integration, configuration, evidence, or operation—may have made its accepted losses and open
 refinements stale.
 
-The result is **one choice of architecture for the work now being planned**, with the constraints it fixes and the grounds for reconsideration. Use `C.32.PAD` for the `ArchitectureDecisionRelation@Project` that links the project work, the decision maker and the selected option. For an engineering decision, connect the use to each candidate's functional organization, bearers, interfaces, realization, integration, effects on other Systems and supporting evidence. Identify what later work can rely on and which results it still needs.
+Seek **one architecture choice for the work now being planned**. State what it fixes and when to reconsider. If none can be justified, identify the conflict or missing grounds and what can proceed independently. Use `C.32.PAD` for the `ArchitectureDecisionRelation@Project` that links the project work, the decision maker and the selected option. For an engineering decision, connect the use to each candidate's functional organization, bearers, interfaces, realization, integration, effects on other Systems and supporting evidence. Identify what later work can rely on and which results it still needs.
 
 **First move.** Identify who needs the architecture decision and which structural commitment depends on it. For a new choice, name a difference between candidates that can change the commitment. For a review, check which changed premise could invalidate the existing choice. If the existing arrangement still meets the governing constraints and preference, explain why it can stand. When authority is required, establish the separate authority relation.
 
@@ -3489,7 +3513,7 @@ Use `C.32.PAD` to select the structures that will guide the project. Compare wha
    input. The identified deciding Agent remains responsible for the choice. A claim of physical adequacy needs
    evidence about the physical System; selecting an option with stated residual uncertainty does not assert
    that stronger claim.
-7. **Make the decision relation explicit.** Reuse an applicable `ArchitectureDecisionRelation@Project`. For a new or revised choice, identify the
+7. **Make the decision relation explicit.** Reuse an applicable `ArchitectureDecisionRelation@Project`. Keep a new choice provisional until the checks below support it. Identify the
    candidate basis, selected option, affected structures, criteria and trade-offs, accepted losses, rationale,
    consequences, effectivity and currentness claims, horizon, and rejected or retained alternatives. A bounded exception is a decision only
    when its scope, cost, protected loss, and reopen condition are explicit.
@@ -3516,7 +3540,7 @@ Use `C.32.PAD` to select the structures that will guide the project. Compare wha
 11. **Check what actually obtains when that is the question.** An architecture decision can be complete before realization. For a subsequent implementation or conformity decision, compare the actual configuration and structures with the selected option, using applicable evidence. Record a divergence separately from the decision. Reconsider a choice when a material changed claim alters the selected option, accepted loss, fixed or open constraints, or receiving Work.
 12. **Stop at coordination sufficiency.** Return when affected practitioners can tell what current structures
     and constraints guide their work, which choices remain open, any losses accepted, any result they need to
-    return and what can reopen the choice. This can be settled before detailed design is complete.
+    return and what can reopen the choice. If no compatible arrangement is available or shown feasible, return that result and bound any provisional work.
 
 Use the numbered questions to learn or reason through the decision. Work on candidate
 development, specialist analysis, realization preparation, evaluation, configuration and architecture revision
@@ -3614,10 +3638,10 @@ or 125 items/s. Executing all three transformations on one worker would allow at
 83 items/s. Pipelining can therefore improve throughput without reducing that item's service latency.
 
 Two independent workers at the middle stage raise its ideal capacity to 250 items/s; the other stages
-each allow 500 items/s. That bound assumes independent items can be routed to either worker and there is
-no shared serialization point. If every item
-must update the same locked state, or a later stage waits for a complete batch, this calculation does not
-apply. Queueing, retries and networking add elapsed time. At a sustained arrival rate above the slowest
+each allow 500 items/s. Reaching the bound requires routing each item to a free worker without a
+shared bottleneck. If every item
+must update the same locked state, or a later stage waits for a complete batch, 250 can remain an upper
+bound without being attainable. Queueing, retries and networking add delay. Above the slowest
 stage's capacity, backlog grows unless work is rejected, reduced or capacity changes. Below that bound,
 variability can make a tail-latency target fail. Calculate the dependency path and capacity constraints.
 Use qualified evidence for the performance commitment. Obtain representative measurements if the commitment needs them and the existing evidence falls short.
@@ -3655,11 +3679,11 @@ and what would reverse the choice for this use.
 
 This example tests how far to separate work that can change independently. A field-service organization needs equipment booking, a searchable catalogue and inspection reports. Assume one development team, a common weekly release, moderate booking load and a promise to reserve a given kit for at most one crew in any time slot. Inspection photographs arrive in bursts. Search results may lag by a minute. Two crews may therefore both see the same kit as free. What has to stay together when they try to book it?
 
-The two requests can race. Both checks could find the kit free before either request reserves it. Make the availability check and reservation indivisible with respect to competing requests. Until the first assignment is released, reject another assignment for the same kit and slot. For this booking decision, the catalogue and inspection display can change separately if neither can make an assignment.
+The two requests can race. Both checks could find the kit free before either request reserves it. Make the availability check and reservation indivisible with respect to competing requests. Until the first assignment is released, reject another assignment for that kit in any overlapping interval. For this booking decision, the catalogue and inspection display can change separately if neither can make an assignment.
 
 For the withdrawal case in `SYSE.54:5`, ask a further question. Could maintenance bar issue after the store’s last check and before handover? If so, identify how the store and maintenance coordinate the decision to issue the kit. A single reservation operation settles the conflict between crews. To rely on it for withdrawal as well, establish when maintenance decisions take effect and whether that operation can account for them up to handover.
 
-Candidate A uses one application deployment with separate catalogue, reservation and inspection modules. A transaction serializes reservations for the same kit and slot and a queued worker processes images. Module interfaces isolate reservation internals from inspection-screen changes. Candidate B uses independently deployed services with separate stores. A single reservation service performs the same indivisible booking operation. Both can use ports and adapters for external maintenance reports.
+Candidate A uses one application deployment with separate catalogue, reservation and inspection modules. A transaction serializes reservations for overlapping intervals on the same kit and a queued worker processes images. Module interfaces isolate reservation internals from inspection-screen changes. Candidate B uses independently deployed services with separate stores. A single reservation service performs the same indivisible booking operation. Both can use ports and adapters for external maintenance reports.
 
 A saves distributed-operation work under the team's common release arrangement. The queued worker can scale for photograph processing while booking state stays together. B would allow separate inspection releases at the cost of version compatibility, message recovery, replicated search data and tracing. The team has little use for that freedom today. A third proposal lets two services accept bookings against separately updated copies of availability. Both could confirm the same slot before either sees the other's change. That risk rules out this proposal even if it replies faster.
 
@@ -3669,8 +3693,8 @@ Now suppose a separate provider releases inspection changes several times a day 
 
 For another example of independent changes, consider an offline inspection tool that accepts third-party file readers
 but has no independent service operators. A stable core with compatible plugins and an isolation mechanism
-for untrusted readers may address its variation. A network service per reader would add an availability
-condition the offline use cannot meet.
+for untrusted readers may address its variation. Depending on a remote service would require connectivity
+the offline tool lacks. A local service remains an option.
 
 ### SYSE.6:5 - Worked Case: Architecture Decision for the Heat-Pump Plant Controller
 
@@ -3713,7 +3737,7 @@ The resulting `ArchitectureDecisionRelation@Project` fixes these structures:
 
 A 30-second gap with 20-second expiry leaves the unit in local mode for ten seconds. Both teams have met their limits. The other three combinations pass this timing check. Requiring a fresh command at least every 15 seconds would let the unit team choose either expiry time. To keep the slower design as well, the teams could agree to use it only with the longer lifetime.
 
-The same relation matters when changing settings. If the teams start with a 15-second gap and 20-second expiry, slowing the refresh first can produce the very combination they ruled out. Have the unit confirm receipt of a command valid for 40 seconds before allowing a 30-second gap. This way the teams coordinate the change while keeping the internal design of each controller open. Check the agreed behaviour after communication loss separately.
+The same relation matters when changing settings. If the teams start with a 15-second gap and 20-second expiry, slowing the refresh first can produce the very combination they ruled out. Keep the short gap until the unit confirms receipt of a command valid for 40 seconds. Bound the first new gap from actual receipt, including any delay awaiting the acknowledgement. If needed, keep sending under the old schedule. Check the agreed behaviour after communication loss separately.
 
 Algorithm choice, hardware supplier, detailed state estimator and user-interface design remain open
 provided they preserve those constraints. The controller and integration teams use the constraints while
@@ -3762,7 +3786,7 @@ the subject-specific Methods and safeguards needed for the engineering question.
 | `CC-SYSE6-3` | admits candidates only with explicit functional, bearer, interface, realization, integration, affected-System, and evidence consequences or bounded residuals. |
 | `CC-SYSE6-4` | defines decision-specific architecture-characteristic criteria before relying on eval results or scores. |
 | `CC-SYSE6-5` | justifies retaining a decision whose comparison still applies or compares the coherent alternatives where the choice is open, including gains, accepted losses, uncertainties and burdens transferred elsewhere. |
-| `CC-SYSE6-6` | returns one `C.32.PAD` decision relation and grounds the architecture claim, description, actual architecture, Work, and evidence through their own kinds and relations. |
+| `CC-SYSE6-6` | for an established choice, returns one `C.32.PAD` decision relation. Otherwise identifies what prevents it and any supported provisional decisions. In either case grounds architecture, description, Work and evidence separately. |
 | `CC-SYSE6-7` | identifies what later work can choose independently and how the proposed limits or joint choices preserve the agreed result across the combinations they allow, with any limits on that conclusion. Specialist authority stays with the responsible parties. |
 | `CC-SYSE6-8` | names each result needed by receiving Work—for example, a realization, configuration, specialist, description, assurance, supporting-System, operating, or maintenance result. |
 | `CC-SYSE6-9` | states observable reopen conditions, the decision subject for reconsideration, and the question reopened. |
@@ -4074,13 +4098,13 @@ unaffected claims. This work can remain within the existing data-management arra
    configuration applicability; transformation from one expression to another; test-to-claim assessment; or
    another direct relation. If the project lacks a governed relation kind or evidence for that claim, record an unsupported
    correspondence rather than inventing a generic trace edge.
-7. **Check the claims together for the original question.** Align the subject, configuration, interval, scheme and tolerance. If the team can choose and fix one configuration, find one that fits all the applicable descriptions and delivers the agreed result throughout the intended operating range. If the configuration is already fixed, check that one. If only one operating condition matters, check that condition. Pairwise agreement can hide a conflict. For example, a calculation admits profiles A or B, the firmware admits B or C and the measurement chain admits A or C. No profile works for all three. For an installed unit, identify its actual configuration and check it, or show why every configuration still possible for that unit supports the use.
+7. **Check the claims together for the original question.** Align the subject, configuration, interval, scheme and tolerance. If the team can choose and fix one configuration, find one that fits all the applicable descriptions and delivers the agreed result throughout the intended operating range. If the configuration is already fixed, check that one. If only one operating condition matters, check that condition. Pairwise agreement can hide a conflict. For example, a calculation admits profiles A or B, the firmware admits B or C and the measurement chain admits A or C. No profile works for all three. For an installed unit establish which configurations fit the evidence. Resolve contradictions before relying on the set. Check the actual configuration or cover all those still possible.
 
-   If an operator can adapt the system, what will the operator know in time to choose, and which actions are authorized? Group the situations the operator cannot tell apart using all the information available at decision time. For each group, find an authorized action that will work in all those situations. If the operator will have to decide again, check what they could still learn and do after taking that action (`SYSE.17:4.1`). If the choice depends on further information, can they get it in time?
+   If the operator can adapt, start from each message and history they can actually have at decision time. Which situations could have produced them? These sets can overlap if the same situation can yield different observations. Choose an authorized action covering the entire set. Before committing, check that the action leaves a way to meet the promise with what the operator can learn and do later (`SYSE.17:4.1`). If no common action works, could more information arrive in time?
 
    Where choices are left independent, check the combinations they can produce. If the evidence covers only selected combinations, identify the choices for which the evidence still applies and those that call for another check (`SYSE.6:4.1`). Report the decision this supports or the conflict or gap that prevents it.
 8. **Compare the descriptions with the system.** Identify the configuration behind each observation from production, integration, trials or use. Which design claim can it support or challenge? Where only a prototype is available, establish which conclusions carry over to the design under consideration. Distinguish the intended configuration, the assumptions of a calculation and the observed behavior. When two accounts differ, first check whether both could be accurate. A calculation may assume more than a supplier guarantees. Find out what the installed system actually does or repeat the calculation with the bounds the supplier supports. If two sources report incompatible observations, check how the quantities were measured and which units and periods they cover. Establish which decisions depend on the disputed claim. Keep using the conclusions that have independent support. A corrected source can call for a fresh assessment under `SYSE.19`. A change to an installed part can also call for checking its interactions under `SYSE.11`.
-9. **Choose publication forms for their users.** Publish only the forms needed by the receiving Work and its
+9. **Choose publication forms for their users.** Keep required forms and those needed by the receiving Work and its
    users. Reuse or author a viewpoint only when `U.View` membership and conformance matter. Keep the source
    episteme, view, publication occurrence, form, carrier, and audience use separate.
 10. **Arrange maintenance when continued reliance needs it.** For the affected entries, identify the Agent
@@ -4149,7 +4173,7 @@ This example illustrates how to decide which design comparisons remain useful wh
 | component and wiring records | Sensor variants, controller I/O, update rates, error bounds, cable and connector configurations. | Catalogue claims apply only to component variants and conditions. |
 | bench and commissioning results | Observations from controller-in-the-loop Work and later installed-plant trials. | Engineers use `SYSE.10` to qualify which engineering claims those results support and `SYSE.13` to keep tested configurations explicit. |
 
-The plant model and the controller design assume a fresh supply-water temperature reading every half second with an absolute error of at most 0.1 K. For the cable length and filtering in this installation, the supplier specifies one update every two seconds and an error bound of 0.3 K. All three sources use the name `SupplyTemperatureSensor`. The first two describe what the calculation relies on. The third identifies what the project can count on when it buys that variant.
+The plant model and the controller design assume a fresh supply-water temperature reading every half second with an absolute error of at most 0.1 K. For the cable length and filtering in this installation, the supplier specifies one update every two seconds and an error bound of 0.3 K. All three sources use the name `SupplyTemperatureSensor`. The first two describe what the calculation relies on. The third bounds update frequency and error. Check the age of the measurement at use, including acquisition and delivery delays.
 
 The engineers identify the procured sensor and its installed signal path. Using the supported timing and error bounds, they revise the model inputs and run a controller-in-the-loop trial. Direct modulation meets the trial criteria for the building profile tested. The storage calculation still relies on both original assumptions. Its prediction for this installation remains open. A fresh reading every half second would meet the timing assumption. Repeating an old reading at that rate would leave the controller waiting for fresh measurements. The supplier’s 0.3 K bound leaves open whether the error stays within 0.1 K.
 
@@ -4226,7 +4250,7 @@ This pattern resists four recurrent source and practice biases.
 | Call every publication face a view | Apply `E.17.0` only when `U.View` membership matters; otherwise name the publication form and bounded use plainly. |
 | Let a simulation stand for the plant | State the modeled subject, assumptions, validity boundary, and evidence needed for the physical claim under `SYSE.10`. |
 | Freeze one baseline as lifecycle truth | Keep configuration and effectivity under `SYSE.13`; refresh affected claims and relations when the world or source changes. |
-| Demand one shared ontology | Use a shared scheme only where its benefits exceed lost specialist distinctions; otherwise maintain explicit correspondences and unresolved differences. |
+| Demand one shared ontology | Preserve distinctions specialists need. Share meanings where they coincide and the benefit justifies the work. Map the others explicitly or state the unresolved differences. |
 | Create a digital twin by label | Name the selected subject, description/model set, automation, observations, current use, evidence, and maintenance Work; drop the label if it changes nothing. |
 | Accept generated correspondence by confidence score | Treat it as a candidate episteme; inspect sources, subjects, relation, exceptions, and decision consequence. |
 | Let specialists exchange files without a receiving use | Use `SYSE.9` to state the requested professional contribution, receiving decision, acceptance condition, and result to return. |
@@ -4274,9 +4298,9 @@ already provide all the content review this decision needs. Retain an applicable
 configuration basis and receiving use remain recoverable.
 
 For a concrete comparison, give both approaches the HP-2 inputs in :5 and engineers able to interpret the sensor
-specifications and control-model assumptions. Either can discover the conflict between the assumed two-hertz,
-0.1-kelvin bound and the selected variant's half-hertz, 0.3-kelvin bound. Controlled exchange alone leaves that
-conflict unresolved. Where the existing review already connects those claims to the selected variant and the
+specifications and control-model assumptions. Either can find the gap between the required fresh two-hertz,
+0.1-kelvin readings and the weaker guarantee of half-hertz updates and 0.3 K. Controlled exchange alone leaves
+compliance open. Where the existing review already connects those claims to the selected variant and the
 architecture choice, :4 and :4.2 reuse it. Where that connection is missing, :4.1 moves 4–8 recover the
 interpretation, test the correspondence and return the unsupported architecture claim. The additional useful
 result is a recoverable reason for limiting the storage branch and reconsidering it after sensor substitution,
@@ -4397,7 +4421,7 @@ occurrence, an actual provider System, its capability, its Method, and its dated
 Many engineered results are usable only through an arrangement that continues beyond transfer of a product.
 For example, software needs operating infrastructure and change capability; a machine may need consumables,
 calibration, maintenance, logistics, data, trained operators, or financing; and a promised condition such as
-temperature, availability, or stock level needs Systems that can observe and restore it. Changing the commercial
+temperature, availability or stock level may be maintained by design alone or need observation and intervention. Changing the commercial
 or access relation can also change the technical architecture and the allocation of risks—for example,
 variability, failure, asset, or update risk.
 
@@ -4409,7 +4433,7 @@ provider capability.
 ### SYSE.8:2 - Problem
 
 A plausible technical product concept can coexist with an impossible provider concept. Recurring mismatches
-include promising availability without observing the relevant state, retaining ownership without financing or
+include promising availability without the observations needed to maintain or confirm it, retaining ownership without financing or
 maintenance capability, automating access while transferring exception Work to users, and depending on partner
 Systems whose responsibilities and interfaces are not engineered.
 
@@ -4470,8 +4494,8 @@ Reuse an existing account when it covers those choices, the work on both sides a
    example, the product, provider capability, interfaces, data, operating arrangement, or shared enabling
    Systems. State what later evidence or change will reopen the concept—for example, evidence from a new
    configuration, update, migration, maintenance event, partner change, or recovery attempt.
-8. **Obtain specialist results.** Use an available, applicable specialist result when it bears on the candidate. Request a missing result when it could establish or change its disposition—for example,
-   a result from strategy, marketing, commercial analysis, finance, law, organization change, operations,
+8. **Obtain specialist results.** Use an available, applicable specialist result when it bears on the candidate. Request a required result. Use SYSE.9 to decide whether obtaining further advice could change the decision enough to justify its cost and delay. Sources include
+   strategy, marketing, commercial analysis, finance, law, organization change, operations,
    supporting-System engineering, safety, security, or environmental engineering. Preserve its source and
    authority boundary. When finance depends on the engineering result or its acceptance, use :4.4 to develop the connected alternative.
 9. **Compare what each arrangement makes possible.** What may the provider change without consulting the recipient? What can each recipient decide? Follow those choices through the resources, interfaces and work on both sides. If a change allowed to one party would defeat another’s use, compare what to settle in advance with what they could still agree in time (`SYSE.6:4.1`, `SYSE.18`). When several uses share a plan, check simultaneous and accumulated demand over the promised period. If provision can vary, what will the provider know in time to act? What can each recipient obtain then? For a fallback, start at the moment someone can recognize the need to switch. Check which choices, resources and permissions are still available then and whether the transition can finish in time. An option available before the first commitment may already have expired.
@@ -4493,7 +4517,7 @@ subject, one actual provider System or named possible-future provider referent, 
 relation, and one evidence gap or receiving decision. An adequate existing result can be referenced and used
 directly; adopting this Method does not require recopying it.
 
-Expand this account through the moves in :4.1 only where another fact can change the current candidate.
+Expand the account through :4.1 where the choice, its justification or a required contribution remains open.
 Details that cannot yet change it may remain *not yet needed*. Mark a needed but unavailable answer as
 *unknown* and name the claim or decision it blocks. The account can use several representations; use those
 descriptions as sources and ground the provider arrangement in its actual Systems and relations.
@@ -4519,7 +4543,7 @@ For every serious variation, explain what changes in functioning, realization, o
 
 An earlier milestone can become a financing condition if a participant accepts the result it establishes and the exposure that remains. A readiness test might justify an advance while leaving performance in use to later acceptance. State that allocation in the proposal. Use the earlier test for the decision it supports. If a payment moves to that milestone, the later service performance needs evidence from the applicable configuration and period.
 
-**Return one compatible alternative to both decisions.** Send the changed configuration, evidence needed for acceptance, preparation and operating work to the financial contributor. Return the resulting cash dates, conditions and restrictions to the engineering and provider decisions. Replace the affected premises together: a new advance changes the later amount due, while a new operating method can change the cost and meaning of acceptance. Use FIN.10 for participation, financing claims and closing, and ECO.3–ECO.4 when the missing contribution is a different exchange or combination of commitments. The participating decision-makers retain their respective authority.
+**Return one compatible alternative to both decisions.** Send the changed configuration, evidence needed for acceptance, preparation and operating work to the financial contributor. Return the resulting cash dates, conditions and restrictions to the engineering and provider decisions. Replace the affected premises together: apply the agreed credit for any advance to the amount due, while a new operating method can change the cost and meaning of acceptance. Use FIN.10 for participation, financing claims and closing, and ECO.3–ECO.4 when the missing contribution is a different exchange or combination of commitments. The participating decision-makers retain their respective authority.
 
 **What would a delay prevent?** Follow an ordinary completion and a consequential interruption through the proposed arrangement. Distinguish when the provider can do the work, when the parties permit it to start and when money becomes available. Which of these depends on the delayed result? If only payment has to wait, other funds could keep the start date. If the provider still lacks the means or permission to start, work out how to obtain them by that date or reconsider the offer. If evidence arrives late, a test fails or a result applies to another configuration, determine which payments, draws or actions can still proceed and what remains due. Reconsider the dependent construction or service commitment while it can still be changed. If the contract compensates the recipient for a loss, check separately who could restore the service, by what means and how soon.
 
@@ -4696,8 +4720,8 @@ contribution by recovering the work and constraints behind a price or promise. *
 when those consequences can change the receiving decision.
 
 The local synthesis connects these design contributions to scoped evidence, separate specialist authority and
-the next engineering decision. In :5, both this account and a PSS comparison containing the same client Work
-and schedule grounds select delivery: EUR 42,050 against EUR 42,200. An already adequate account has no missing
+the next engineering decision. In :5, a PSS comparison reproduces the choice of delivery given the same
+schedules, acceptance, authority, charges, hourly rate and selection rule. Both give EUR 42,050 against EUR 42,200. There is no missing
 connection for this Method to repair. For the fixed lot and known options, further analogy or business-model
 development has no demonstrated decision benefit. For the changed question of continuing stock availability,
 that exploration can reveal different allocations and provider arrangements.
@@ -5360,7 +5384,7 @@ Suppose the immediate question is whether a completed one-hour trial met its sup
 
 The integration team needs both criteria across the selected use. The following specialist results and limits are assumptions for the example.
 
-Let E be the common qualified envelope: the named plant, compressor, controller binary and interfaces;
+Assume the specialist establishes that the map issue lies outside the operating region used by M17 for the following common envelope E. It covers the named plant, compressor, controller binary and interfaces;
 the selected low-ambient loads and tariff transitions; storage charge from 20% to 60%; and the specified
 continuous operating interval without power reset or override of the restart limiter. The engineer receives:
 
@@ -5380,7 +5404,7 @@ continuous operating interval without power reset or override of the restart lim
 
 The three timing bounds cover successive intervals from sampling to physical response. They apply together throughout E. Together they limit the age of the state information to **0.9 s** (0.5 + 0.2 + 0.2). This calculation needs no assumption of statistical independence. It meets M17's limit of 1.0 s. With the installation correspondence established, the engineer can use M17's prediction of 40.6–43.6 °C within the 40–45 °C criterion. L4 establishes the ten-minute restart spacing for the same use. The engineer now has grounds for both criteria throughout E.
 
-The engineer can recommend proceeding on these two criteria. In deciding whether to integrate, the team still has to address the inaccessible recovery action identified by the specialists. If that action is needed in the proposed use, change the access arrangement or show how the plant can recover another way. Keep seasonal reliability, higher storage charge, a different compressor and other installation or maintenance effects open where the decision depends on them. The recommendation relies on the specialist qualifications above. The timing sum answers only the question of state age.
+The engineer can recommend proceeding on these two criteria. If the disputed map region could enter this prediction, resolve the discrepancy or qualify a narrower use before relying on M17. In deciding whether to integrate, the team still has to address the inaccessible recovery action identified by the specialists. If that action is needed in the proposed use, change the access arrangement or show how the plant can recover another way. Keep seasonal reliability, higher storage charge, a different compressor and other installation or maintenance effects open where the decision depends on them. The recommendation relies on the specialist qualifications above. The timing sum answers only the question of state age.
 
 If an available specialist assessment already supplies this complete inference for the same configuration,
 criteria and E, use that assessment and its limits. Use :4.1.1 for any missing
@@ -5400,7 +5424,7 @@ For a different outcome, suppose a calibrated measurement puts the supply-water 
 
 Now suppose instead that the board has only the 2.4 s bound and the deadline passes without the agreed temperature certificate. If the terms allow return in that event, the board may return the offer.
 
-For a separate decision, could a certificate covering the trial hour in §5.1 support a limited release? If it reports just the temperatures measured that hour, it settles the past temperature question for the tested configuration. For the replacement sensor, the team would need grounds for predicting temperatures in the proposed operation. If the board considers limiting the range of storage charge, check whether the plant can stay within that range while still delivering the agreed heat. Establish both integration criteria over the proposed range. A certificate can support that release when it covers the proposed configuration, use and applicable criteria. Check that the terms allow this restriction and the board has authority and permission to approve it.
+For a separate decision, could a certificate covering the trial hour in §5.1 support a limited release? Measured temperatures settle the past question for that hour if the bound includes the gaps between readings. For the replacement sensor, the team would need grounds for predicting temperatures in the proposed operation. If the board considers limiting the range of storage charge, check whether the plant can stay within that range while still delivering the agreed heat. Establish both integration criteria over the proposed range. A certificate can support that release when it covers the proposed configuration, use and applicable criteria. Check that the terms allow this restriction and the board has authority and permission to approve it.
 
 An AI Agent also proposes fault scenarios and a trace summary. One proposed scenario invents an interface
 state absent from the configuration. Reject that proposal for this use. The summary can help locate traces,
@@ -5419,8 +5443,8 @@ configuration, calibration, integration, environment, use, or affected-System co
 or simulation does not cover. Failed trials and actual project practice can matter more than published positive
 cases.
 
-Demanding definitive proof can be as harmful as overclaiming when no affordable study can settle the choice. Use
-the best current assessment, state its epistemic status, make the decision reversible where possible, and name
+When further study cannot settle the choice at justified cost, ask what the receiving decision permits on
+current evidence. Where it permits a provisional choice, give the grounds and limitations. Keep it reversible where possible and name
 the observations that would reopen it.
 
 ### SYSE.10:7 - Conformance Checklist
@@ -5509,7 +5533,7 @@ requiring a new model of every contribution. A competent specialist may already 
 in that case the answers coincide and a separate account has no demonstrated benefit.
 
 When direct comparative evidence is unavailable and obtaining it would cost more than its value to the decision,
-use qualified expert judgement with an explicit epistemic status, assumptions and limits.
+use qualified expert judgement within the receiving rule. Give its assumptions, status and limits. Retain any unmet evidence requirement.
 
 The narrower assessment depends on domain qualification. It does not calculate M17's error
 model, establish the timing bounds or prove L4's behavior. When those results are missing, obtain the applicable
@@ -5802,7 +5826,7 @@ configuration, timing, meaning, or authority assumptions are incompatible.
 
 ##### SYSE.24:4.3.1 - Make the material and evidential joins work
 
-Use an ordinary representative case and a consequential exception from the declared use. For a System,
+Use an established bound covering the declared use where sufficient. To find weak joins, try an ordinary case and a consequential exception. For a System,
 follow its inputs, states, interactions, identification, and necessary recovery. For an account, follow
 observations through interpretation to the claims the receiver will use. For access or performed Work, follow
 eligibility, preparation, actual performance, result recognition, and return from an interrupted or unsuccessful
@@ -5966,7 +5990,7 @@ Preserve the valid parts and repair the affected continuation.
 
 Construct the new whole by the same moves: change the supplied result, performer, Method, means, access,
 sequence, or support boundary; then follow the repair forwards through interfaces and shared resources. Recheck
-every surviving candidate on the changed parity basis. A repair's extra qualification days may make an option
+each candidate, including any exclusion that lost its grounds. A repair's extra qualification days may make an option
 infeasible even when the technical defect can be fixed. Reusing the old quote, schedule, or evidence after
 changing their premises would compare a whole that nobody has proposed.
 
@@ -6076,7 +6100,7 @@ Use the evidence for the choice it can settle.
 
 `ChoiceResult-GH2-1` is **probe again**. The team judges that the chance of retaining a workable option before the deadline warrants the cost. The engineers, integrator and laboratory can work together during the decision week without displacing higher-priority work. The two options still need evidence for the selection.
 
-This example ends with the decision to investigate. APP-SYSE-04 continues through the replay and the selection for further engineering. Use `SYSE.3` for any missing means of carrying out the trial or realizing the retained option. Before committing to a commissioning date, establish how the team will deliver the agreed performance by that date.
+This example ends with the decision to investigate. [APP-SYSE-04 §4.3](#syseapplication43---3-restore-parity-and-choose-the-next-probe) continues through the replay and the selection for further engineering. Use `SYSE.3` for any missing means of carrying out the trial or realizing the retained option. Before committing to a commissioning date, establish how the team will deliver the agreed performance by that date.
 
 **Example of a comparison that leaves one choice open.** Suppose the replay and support checks qualify both arrangements for development. Now vary one premise of the selection. Management has yet to say how much extra it will pay for faster future changes. The engineers can report both options, what the extra EUR 12,000 and fourteen days of internal work would buy, and which changes depend on continued vendor support. If management asked which of these two alternatives qualify, this answers the question. If it wanted one recommendation, ask whether that gain warrants the premium. With the original preference limits restored, the same estimates favour the hybrid.
 
@@ -6132,7 +6156,7 @@ The two survivors are compared on the same basis:
 | Interpretation capability | The provider presents three comparable surveys and blind-sample results within the required location and wall-loss limits. | The utility's two asset-integrity analysts have replayed the identified analysis Method on held-back observations from the same instrument family and pipe material; all six blind samples met the same limits. |
 | Field access and time | The provider mobilizes the qualified field team and leased equipment in six weeks and supplies the account in eight weeks. | The same field team completes collection in six weeks; utility interpretation and acceptance take four more weeks. Both arrangements fit the three-month limit. |
 | Evidence custody | The utility receives raw observations in an open format and an interpreted account, but only a summary of the provider's analysis Method. | The utility receives the raw observations, keeps the identified MethodDescription and analysis configuration, and produces the account itself. |
-| Repeatability and support | Reanalysis depends on the provider's analysts; the price includes eighteen months of analysis support. | The utility can repeat the analysis; the provider supports instrument calibration and collection for twelve months. |
+| Repeatability and support | Repeating the provider’s analysis requires their help, included for eighteen months. The open data allow separate analysis by a qualified user. | The utility can repeat the analysis; the provider supports instrument calibration and collection for twelve months. |
 | Resources | EUR 230,000 and eight utility analyst-days. | EUR 185,000 and twenty-four utility analyst-days. |
 | Capability and exit | The utility obtains inspection data and relies on a qualified provider for interpretation. After exit it needs a qualified analyst with access to the required means. | The utility can assign its two already qualified analysts and retains the account, observations, MethodDescription and configuration. Provider exit affects later collection; the retained access and means support reanalysis of observations already held. The six blind results support this assignment; a claim that the purchase taught the analysts would require evidence of change. |
 
@@ -6238,7 +6262,7 @@ burden; certainty about every later event is not required.
 | `CC-SYSE24-7` | Commercial, legal, financial, governance, organization, operations, asset, HCD, safety, security, and other specialist claims are obtained from their practices and used within those practices' conditions and authority boundaries. Claims about obtaining help, independent current performance and development of the holder's capability each have grounds for that outcome. |
 | `CC-SYSE24-8` | What did the project ask for? A comparison identifies what qualifies and why. Where `C.11` supports a conclusion, give its grounds for choosing now, rejecting the current set, investigating further or referring a changed question to the appropriate practice. If several options are retained, state which tie, which remain incomparable and whether the project accepts a set. If one choice remains open, identify what would settle it and who can decide. |
 | `CC-SYSE24-9` | The team identifies what it can prepare, promise or use on the available grounds. It states which decisions, work, agreements, permissions and evidence are still needed for each further commitment. It has assessed any missing contribution that could reverse the choice or limited the decision accordingly. |
-| `CC-SYSE24-10` | Reopening follows changed premises through affected operations, joins, and shared conditions, reconstructs the whole alternatives on the changed basis, and preserves valid branches without automatically reopening the project focus. |
+| `CC-SYSE24-10` | Reopening follows changed premises through affected operations, joins, and shared conditions, reopens affected exclusions, reconstructs the whole alternatives on the changed basis, and preserves valid branches without automatically reopening the project focus. |
 | `CC-SYSE24-11` | The method supports separate comparisons for different result kinds, including a System configuration and an engineering episteme. |
 
 
@@ -6507,7 +6531,7 @@ When a branch is unsupported, identify the decision it prevents. When each branc
 
 #### SYSE.3:4.4 - Recurse only when the next action depends on it
 
-Open another branch when someone has to create or change a transformer System, capability, Method, tool or platform contribution before the planned operation can proceed. Apply the same questions to that branch if its answer could affect what to do now. Follow the dependencies between the work that supplies the means and the work that uses them. One transformer can serve several branches or projects. Evidence from a later operation can change an earlier feasibility judgement.
+Open another branch when someone has to create or change a transformer System, capability, Method, tool or platform contribution before the planned operation can proceed. Apply the same questions to that branch if its answer could affect what to do now. Follow the dependencies between the work that supplies the means and the work that uses them. If two means each require the other for their creation, find an available starting tool, a simpler initial build or an outside contribution. Otherwise the cycle supplies no way to start. One transformer can serve several branches or projects. Evidence from a later operation can change an earlier feasibility judgement.
 
 When several branches must be considered together, begin with a Plain provisional realization-network
 description. Name the proposed members and any missing cross-branch relation or binding. Use `E.18` only for one
@@ -6571,7 +6595,7 @@ When support is missing, the project-local `RecursiveRealizationArrangementResul
 4. **Next Work:** one WorkPlan item that can resolve or avoid that gap, with the reason to start there.
 5. **Affected earlier answer:** the branch, architecture answer, linked concept, or project-focus claim to reopen if the result defeats it.
 
-Stop when the branch description and WorkPlan make the next action and affected earlier answer clear. Expand only when interacting branches or
+Stop when the branch description and WorkPlan establish a feasible next action and its bearing on earlier answers. Expand only when interacting branches or
 build-the-builder recursion changes that next action.
 
 Reuse the branch description and distinct WorkPlan already supplied by an implementation-preparation account
@@ -6971,7 +6995,7 @@ prevents the dependent step, but may leave independent preparation or a useful p
 Keep the partial result's purpose explicit.
 
 **Choose what to bring together first.** Look for an interaction whose failure would defeat the use or make
-later rework costly. Select an available configuration sufficient to exercise that interaction meaningfully. It may be an actual subset, an existing test rig with a qualified substitute, or the whole System.
+later rework costly. Select an available configuration sufficient to exercise that interaction meaningfully. Allow for availability, total preparation time and the cost of delaying other checks. It may be an actual subset, an existing test rig with a qualified substitute, or the whole System.
 Identify the behavior the substitute can reproduce. For example, a controller rig can expose reversed signal polarity while leaving hydraulic loading untested. Where that matters in use, obtain the missing result from an applicable assessment or plan a check that can establish it.
 
 Compare feasible progressions where the choice matters. One whole assembly can avoid the expense of substitutes
@@ -6985,6 +7009,8 @@ and the receiving deadline to choose.
 **Can the team still recover if the next check fails?** What service must continue during the change? If an interruption is agreed, when must service resume and at what capacity? For each stage where the answer could differ, check what the partly changed system can still do, what could take over and for how long. A change can remove the means of restoring the previous configuration.
 
 Work back from the time service is needed. Allow for the time to decide, mobilize, switch and check the fallback. If other teams could need the same support at that time, use `SYSE.12:4.1` to establish how much work the provider would have to complete before service resumes. From the proposed sequence, find when the deciding Agent would learn enough to proceed or switch (see `SYSE.18:4.1.4` for independently governed systems). What if the expected report never arrives? Agree who can initiate recovery and on what evidence or at what time. If the decision would come too late, bring the check forward, secure other coverage, change the order or defer the affected work.
+
+If a check or its meaning changes, [find where the team can resume the integration plan](https://fpf.tools/SYSE.20:4.1.7). A new preparation may let you keep the transfer sequence. Can you still restore service if the operator calls for it during that preparation?
 
 **Connect each step to the next.** For each consequential intermediate configuration, explain what it lets the
 engineers learn or perform, what counts as sufficient progress, and which later operation uses that result.
@@ -7105,7 +7131,7 @@ the outage plan instead of treating software completion as permission to proceed
 
 #### SYSE.11:5.3 - Explain the Trial-to-Use Inference
 
-The whole-station trial lasts 30 minutes at the reference condition in E. Its lowest indicated discharge is 0.82 m³/s. With a qualified measurement error bound of 0.02 m³/s, the lower bound for the trial is 0.80 m³/s. The team also confirms the pressure response and independent stop in the installed configuration. To assess an episode later in the month the engineers now need grounds for extending all three findings.
+The whole-station trial lasts 30 minutes at the reference condition in E. Its lowest indicated discharge is 0.82 m³/s. With a qualified bound of 0.02 m³/s covering measurement error and any dips between readings, the lower bound for the trial is 0.80 m³/s. The team also confirms the pressure response and independent stop in the installed configuration. To assess an episode later in the month the engineers now need grounds for extending all three findings.
 
 The available specialist result H19 supplies the missing hydraulic extension. For this installed geometry,
 controller settings and correct pressure mapping, it bounds the reduction from the trial's lower flow bound
@@ -7188,9 +7214,9 @@ or failure rate.
 
 ### SYSE.11:10 - Rationale
 
-An engineered System changes through actual Work and transformations. A bounded increment exposes compatibility
-and use evidence before a larger commitment. Continuing modernization preserves the System's temporal identity
-and repeatedly returns evidence to engineering decisions.
+An engineered System changes through actual Work and transformations. A bounded increment can expose compatibility
+and use evidence before a larger commitment. Apply the reidentification rule to decide whether modernization
+continues the same System. Use evidence from each change in subsequent engineering decisions.
 
 ### SYSE.11:11 - SoTA and Source Use
 
@@ -7402,7 +7428,7 @@ Start with what the practitioners need to produce, once or repeatedly. Who will 
    and evidence. A decision record does not change the platform. When the current arrangement is retained,
    continue to the readiness or use assessment that the receiving decision needs without creating development Work.
 8. **Assess readiness before use.** Work through the planned tasks with the access, permissions, provider support and capacity available when each will need them. For a shared resource, find which demands can coincide. What becomes available to the next team when the first finishes? For example, ending a test may free the rig immediately while the hours already used count against a monthly allowance. Check both limits where they apply. Would moving the work to another time help? If the team relies on a fallback, can it detect the loss, switch and finish in time? Use an adequate current assessment or give the supported answer with its evidence date, period of validity, limits and reasons to stop.
-9. **Assess observed use for a later decision.** Use an adequate existing assessment or identify what work took place and how the platform, practitioners and providers contributed. Distinguish evidence that a resource was available from evidence of its use. When a provider returns a result, establish which platform it used if the decision depends on that claim. To assess total effort, include the work that moved between the team and the provider. Seek further observations of delay, error, rework, recovery, evidence continuity or the engineering result where they could affect the decision or a separate obligation calls for them. Keep this assessment distinct from readiness.
+9. **Assess observed use for a later decision.** Use an adequate existing assessment or identify what work took place and how the platform, practitioners and providers contributed. Distinguish evidence that a resource was available from evidence of its use. When a provider returns a result, establish which platform it used if the decision depends on that claim. To assess total effort, include the work that moved between the team and the provider. Seek further observations of delay, error, rework, recovery, evidence continuity or the engineering result where the expected gain to the decision justifies the cost and delay, or a separate obligation calls for them. Keep this assessment distinct from readiness.
 10. **Return and reopen locally.** Supply only the supported claims needed by each receiving decision—for
     example, capability, condition, participation, provision, use, failure, or platform-change claims. Reconsider only
     the claims affected by a changed Work, Method, practitioner population, configuration, provider, condition,
@@ -7481,8 +7507,8 @@ on the same basis. These two assemblies differed by three and a half person-hour
 the arrangements over the same campaign, counting provider and practitioner effort on a comparable
 basis. The outage duration alone does not measure recovery effort.
 
-If obtaining those observations is not worth its cost for the next decision, leave total burden open and
-decide from the supported result and the platform team's commitment to maintain the bindings. If the extra work of maintenance and recovery
+If further observation would cost more than its value to this choice, leave total burden open. Can the team
+accept that uncertainty under its rule for relying on the platform and its provider? If the extra work of maintenance and recovery
 outweighs the assembly saving, revise the prediction of lower total effort. The verified links and completed integration
 remain established. These constructed observations support this case and can inform later decisions.
 Earlier reliance must be judged on the evidence then available.
@@ -7730,7 +7756,7 @@ Start with the shared result. Work back to what each system needs from another a
 
 For example, suppose a provider undertakes to give notice that reaches the receiver at least four hours before an interruption. The receiver may need six hours after receipt to bring an alternative into operation. If those two limits can occur together, the proposed arrangement can leave two hours uncovered. Earlier receipt, faster preparation and temporary provision during the gap would each change a different participant's work.
 
-To decide what to negotiate, hold the other contributions fixed and work out how late each participant could act without losing the shared result. Then try combinations of smaller changes. Who has the means to make the proposed change? Who can agree to it? What will the recipient do if actual performance falls short of the agreement? Use the commitment to identify what is due and evidence about provision to judge what is likely or assured.
+To decide what to negotiate, hold the other contributions fixed and work out how late each participant could act without losing the shared result. Separate allowances can use the same margin twice. Check the combined effect of all changes the participants could choose independently. To set the limits, hold one party’s proposed freedom fixed. Keep only choices on the other side compatible with the entire offer. If none remain, revise the offer or agree on joint choices. Otherwise reconsider the first side in turn (`C.32.LCA:4.4`). Let an agreement depend on a signal only where the participants can choose their parts from the signals they will actually have. Who has the means to make the proposed change? Who can agree to it? What will the recipient do if actual performance falls short of the agreement? Use the commitment to identify what is due and evidence about provision to judge what is likely or assured.
 
 Include a constituent's competing uses when they consume the same capacity or determine its availability.
 Two individually sufficient offers may be incompatible when they reserve the same resource at the same time.
@@ -7794,7 +7820,7 @@ interface version can require qualification of an exchange without reopening unr
 Continue through affected dependencies until a compatible result or explicit gap bounds the consequence.
 Retain unaffected claims and independent work.
 
-For a fallback, find the first sign of trouble that the deciding agent can actually observe. At that time, does the agent still have authority, means and time to switch? Which result can the fallback still supply? Where the answer changes as systems evolve, work with the operators to decide what to observe and who may act. Before automating the choice, establish how the proposed mechanism will handle the changes it is meant to cover. Use the results of an exercise within the configurations and interruptions it covers.
+For a fallback, find the first sign of trouble that the deciding agent can actually observe. If that signal might never arrive, what else can trigger the switch, and when? At the trigger, does the agent still have authority, means and time to switch? Which result can the fallback still supply? Where the answer changes as systems evolve, work with the operators to decide what to observe and who may act. Before automating the choice, establish how the proposed mechanism will handle the changes it is meant to cover. Use the results of an exercise within the configurations and interruptions it covers.
 
 #### SYSE.18:4.2 - Record the Result
 
@@ -7864,17 +7890,17 @@ What terms could the integrator propose instead? At full inflow the empty buffer
 
 The integrator can ask the participants what earlier notice or faster transfer they can agree to and how they would provide it. Other possibilities are to seek more qualified storage, combine changes or ask the recipient to accept a narrower service. Until enough provision is secured, the two-hour proposal leaves a possible shortfall. A late notice in actual operation would call for reassessing the remaining time and capacity even if the original commitment still stood.
 
-For an example of what still needs agreement, suppose both alternatives are feasible. The municipal operator could have notice reach the station at least 3 hours 36 minutes before reception stops. Suppose it must fix the interruption time by the notice deadline and delivery is immediate. It would give up 96 minutes of planning time compared with its two-hour proposal, though it would gain 24 minutes compared with the current agreement. Alternatively, with two hours of notice, the dispatch agency and station operator could arrange for the fallback to take the full inflow within 4 hours 24 minutes of receipt. This could require a standby crew. The integrator can put both proposals to the parties. They can agree on the times and still disagree on who should carry the burden.
+For an example of what still needs agreement, suppose both alternatives are feasible. The municipal operator could have notice reach the station at least 3 hours 36 minutes before reception stops. Suppose it must fix the interruption time by the notice deadline and delivery is immediate. It would give up 96 minutes of planning time compared with its two-hour proposal, though it would gain 24 minutes compared with the current agreement. Alternatively, with two hours of notice, the dispatch agency and station operator could arrange for the fallback to take the full inflow within 4 hours 24 minutes of receipt. This could require a standby crew. The integrator can put both proposals to the parties. Keep the times paired. Taking two hours’ notice from one offer and six hours to transfer from the other would require 200 m³, beyond the 120 m³ available. They can agree on the times and still disagree on who should carry the burden.
 
 For another interruption under the original terms, check how much usable storage will be free when reception stops and whether the qualifications and permissions still apply. To cover the two-hour gap the station needs 100 m³ free. If the operating limits allow it, up to 20 m³ can remain in the buffer. With 30 m³ left, only 90 m³ would be free and the station could have to accommodate another 10 m³ elsewhere. Reuse the earlier assessment where its premises still hold. Reconsider the affected connections where they have changed.
 
 #### SYSE.18:5.3 - A different mismatch needs a different remedy
 
-The same reasoning can tell the parties how long one system needs to keep a result available while another finishes its work. For example, a seller wants to guarantee a buyer an item while a payment provider confirms payment. Does the stock provider reserve the item, and until when? Work back from the latest time by which the seller can confirm payment and record the sale. A report of current stock gives the seller no period of reserved use. Queuing the reply merely stores that report.
+The same reasoning can tell the parties how long one system needs to keep a result available while another finishes its work. For example, a seller wants to guarantee a buyer an item while a payment provider confirms payment. Does the stock provider reserve the item, and until when? Work back from the latest time by which the seller can confirm payment and make the sale effective at the stock provider, with no gap in protection. A report of current stock gives the seller no period of reserved use. Queuing the reply merely stores that report.
 
 If the reservation can expire too soon, negotiate a longer hold or find a way to finish the sale sooner. A refund after a failed sale would give the buyer a different result. Find out whether the buyer would accept it and who can authorize a refund and who can carry it out.
 
-To prepare a negotiation, derive the contribution each participant needs from the others over the interval at risk. In these examples the station needs capacity until the fallback operates and the seller needs a reservation until the sale is recorded. Establish who can agree to each contribution and how the participants could provide it.
+To prepare a negotiation, derive the contribution each participant needs from the others over the interval at risk. In these examples the station needs capacity until the fallback operates and the seller needs a reservation until the stock provider is bound to supply the item. Establish who can agree to each contribution and how the participants could provide it.
 
 **When the full pattern is unnecessary.** Use ordinary architecture, configuration, integration and Work
 patterns when one Agent controls every decision that can change the integration result. Reuse an adequate
@@ -7901,7 +7927,7 @@ centralized arrangements can each help or harm; the label decides nothing.
       claimed.
 - [ ] Compare arrangements for the same result. Keep a proposed reduction in service separate until the recipient accepts the change. Include protected conditions, competing uses, the whole burden and unresolved premises.
 - [ ] Which terms remain open, who can agree to them and what evidence is still needed? If the parties prefer different arrangements, who can resolve the disagreement?
-- [ ] For a fallback, can the participants recognize the need and complete the switch in time for the agreed service? Identify the event that confirms the transfer.
+- [ ] For a fallback, can the participants recognize the need even if an expected signal is missing and complete the switch in time for the agreed service? Identify the event that confirms the transfer.
 - [ ] For a selection, check that each deciding Agent can authorize its part. Identify outstanding decisions by others. Can the practitioners explain why this choice was made and what to do? Address objections, missing resources and missing professional means where they affect the work.
 - [ ] A claimed integration change identifies the performing Agent, Method, dated Work, change or relation and resulting configuration. A claim
       about coordination in use identifies the relevant observations and their limits.
@@ -8003,11 +8029,7 @@ selected future-change family. An account of that arrangement identifies each pa
 
 **First move.** Pick a change the investment is meant to support. Identify what should change for users and what they should still be able to do. Follow the consequences through the product, the work of its builders and the support that users will need. Where would progress stop, work have to be repeated or an earlier check cease to apply? Identify the result needed there and who or what could supply it. If several changes are expected, consider each difference that could affect the choice, including demand for the same equipment, expertise and support at the same time.
 
-A useful first finding identifies what limits the change, where and on what grounds. To decide where to invest, develop three parts of the answer.
-
-1. Establish what is known today. A characteristic of a structure, a capability of a named agent, work and resources spent on a change, what the product and its builders permit together, and what caused a delay are five different claims. Identify what observations, models or estimates support each relevant claim and what remains open.
-2. Describe the proposed changes to the system and its builders. Identify parts and wholes within each System at the scales that affect the decision. Trace what one supplies to another and how the work would be arranged.
-3. Show what the comparison lets the project decide. What would justify keeping the present arrangement? What still depends on the priorities of those who can commit the funds? State the grounds for any decision and what could change it.
+A useful first finding identifies what limits the change, where and on what grounds. Use the comparison below to decide where to invest.
 
 Here an **Agent** is an admitted System considered in an agent role, with enough agency for the named
 decision or Work, scope, and period; `A.13` supplies the underlying agency result. System identity, local
@@ -8114,21 +8136,13 @@ Before crediting an improvement, establish which claim you are making. What have
    resource limits, receiving decision, `DecisionSubject`, chooser granularity, and authority. The expected
    changes must be concrete enough that an engineer can tell what counts as admitted, completed, failed, or out
    of scope.
-2. **Ask what the evidence would have to establish.** Are you describing how something is organized, what its holder can do, what happened during a change, what several contributions permit together, or why an outcome changed? A single statement may contain several of these claims. Separate them before testing each on its own grounds.
-   - an architecture-characteristic claim about an identified selected structure and its bearer;
-   - a capability claim about a named holder, target Work, conditions, and evidence;
-   - a result or resource claim about a bounded change-Work occurrence or a declared class of comparable Work;
-   - a claim about a joint arrangement with the named project system-of-interest, builder Systems, Methods, Agents, and direct relations; or
-   - a causal or contribution claim that connects a changed structure or capability to a later result.
-   Identify the world-side subject independently. Treat descriptions, role labels, organization charts, Method
-   accounts, and dashboard rows as epistemes or presentation elements used by Work.
-3. **Qualify each claim on its own basis.** For an architecture characteristic or `C.25` quality bundle, state
-   the bearer, selected structure, change family, scale, reference scheme, window, constraints, mechanism,
-   evidence, uncertainty, and material limits on use. For capability, state holder and target Work. For
-   change Work, state the Work occurrence, enacted Method, result and resource coordinates, configuration, and
-   conditions. For a joint arrangement, state participants and relations. Keep causal contribution separate
-   from co-occurrence, sequence, and correspondence. Do not compare claims that use different subjects, change
-   families, scales, or horizons without a declared comparison relation.
+2. **Separate the claims before testing them.** Identify the subjects themselves. A description, role label, organization chart, Method account or dashboard entry can tell you about a subject. Which claims can the evidence support?
+   - **Architecture characteristic or `C.25` quality bundle.** Establish the bearer, selected structure, change family, scale, reference scheme, window, constraints and mechanism.
+   - **Capability.** Who can do which Work under what conditions?
+   - **Change result or resource use.** Identify the occurrence or class of comparable Work, enacted Method, result, resource coordinates, configuration and conditions.
+   - **Joint arrangement.** What can the project system-of-interest and its builders support together? Identify the participating Systems, Methods, Agents and direct relations.
+   - **Cause or contribution.** How could the change in structure or capability affect the outcome? Establish a comparison or intervention basis. Order, co-occurrence and correspondence alone leave causation open.
+3. **Qualify each claim.** State the evidence, uncertainty and limits on use. To compare across subjects, change families, scales or horizons, establish the comparison relation.
 4. **Identify the structures that could change the investment.** For each needed view, state its `EntityOfConcern`, relation, scale, horizon and decision use.
    - For a **part–whole question**, identify the product or builder, its relevant parts and the interactions that change the investment. For a **family question**, establish membership and the variation the family admits. Several members may reuse one design without being parts of one System. At each needed extent, ask whether the same reported local effort or capability could accompany different work or a different supported result for the whole. Retain that distinction in the model, or show why the same decision still follows.
    - In the **system-of-interest–builder relation view**, identify the direct dependencies, correspondences,
@@ -8139,22 +8153,9 @@ Before crediting an improvement, establish which claim you are making. What have
    module boundary, interface, product-family rule, fixture, test service, automation, Method change, or provider
    arrangement—write a possible-future architecture specification and the later Work and observation needed to establish it.
    Keep expected characteristics separate from current readings.
-6. **Find the constraining relation and its evidence.** Ask which proposed change to the project system-of-interest is unreachable, too costly, too slow, too hard to
-   assure, or too hard to roll back under the current builder arrangement. State the selected structure of the
-   project system-of-interest, the builder structure or service, their direct relation, the affected result,
-   evidence, uncertainty, and moved burden. When a causal contribution is needed, state the mechanism and the comparison or intervention basis;
-   do not promote co-occurrence or earlier order into causation.
-7. **Develop alternatives on both sides.** Include the incumbent and materially different changes such as a
-   boundary or interface of the project system-of-interest, family configuration rule, builder fixture or manufacturing cell, test
-   and evidence platform, release Method, supplier arrangement, or a change spanning both sides. In product–production cases,
-   include production-process and production-System reconfiguration when they constrain product-family change
-   across generations. State which selected structure each alternative changes and which constraints it leaves
-   untouched.
-8. **Compare finite changes.** Use `C.32.ACS` to choose a few optimization indicators and monitored guardrails
-   with their claim subjects and scales. Apply `C.11.CRC` to each realizable finite change relative to the
-   current configuration of the project system-of-interest and builder arrangement. Preserve result and resource vectors, implementation Work,
-   interactions, uncertainty, reversibility, future-option effects, and displaced burdens. Do not score possible
-   option reach as an already realized operating result.
+6. **Find the constraining relation** ([§4.1.2](#syse23412---trace-what-has-to-change-and-why)). Which change to the product would its builders find impossible, too slow, costly, hard to assure or hard to reverse? Trace the affected result to the selected product structure, the builder structure or service and their connection. Establish the evidence, uncertainty and burden moved to others.
+7. **Develop alternatives** ([§4.1.3](#syse23413---construct-mechanisms-on-both-sides-of-the-constraint)). Keep the planned continuation. Try changing the product, its builders or both. Which constraint could each change remove and which would remain? For product families include production process and production System reconfiguration where these limit changes across generations.
+8. **Compare transitions and future use** ([§§4.1.4–5](#syse23414---compare-the-transition-as-well-as-the-possible-future)). Select optimization indicators and monitored guardrails with their subjects and scales (`C.32.ACS`). Compare each realizable finite change with continuing as planned (`C.11.CRC`). Preserve result and resource vectors, implementation Work, interactions, uncertainty, reversibility and displaced burdens. Value future options separately from results already achieved.
 9. **What can the project decide now?** Fix the set of alternatives for this decision (`OptionSet`). For that set, identify the estimates and uncertainties (`BeliefState`), how each proposal would affect the project (`OutcomeModel`) and how the deciding agent compares those consequences. Use the same basis and `ChoiceRule` for all proposals. Consider the cost, value and remaining budget for any further investigation (§4.1.5). Record a `ChoiceResult` when `C.11:4.2.4` supports one.
    - **Choose now.** Name the preferred proposal, which can be continuing as planned. If the project accepts a set as the answer, identify which retained alternatives tie and which the rule leaves incomparable.
    - **Reject the current set.** Say why each proposal fails.
@@ -8174,7 +8175,7 @@ Before crediting an improvement, establish which claim you are making. What have
 
 Start with a need or difficulty in use or in past change Work, an expected supplier or operating change, or a finding about a family option from `SYSE.22`. If someone proposes an investment, ask which subsequent change it would help the project make. Which changes has the project promised to support, for whom and by when? Which are still possibilities? Identify the terms of support, who can change them and the evidence needed before a variant can enter service.
 
-**What can the project decide before it selects a product?** Try each product still under consideration. Would it need the same future change? Would the same investment still be worthwhile? If the answers differ, find out when the product choice will be known and when the project would have to commit funds. What would waiting cost or put out of reach? What would the project still have to pay if it chose another product? Consider starting only the work useful across the options. If the investment itself determines which products are feasible, compare each product with the means needed to deliver it. Return the cost and feasibility of each combination to the product decision before either party commits.
+**What can the project decide before it selects a product?** Try each product still under consideration. Would it need the same future change? Would the same investment still be worthwhile? Even with identical benefits, preparations can conflict. Find out when the product choice will be known and when the project would have to commit funds. What would waiting cost or put out of reach? What would the project still have to pay if it chose another product? To preserve the choice, find orders and preparations that can be made before selection and still let the project deliver whichever product is chosen. If that fails, compare earlier selection, reserving capacity and changing supply. If the investment itself determines which products are feasible, compare each product with the means needed to deliver it. Return the cost and feasibility of each combination to the product decision before either party commits.
 
 Describe a representative change as a difference between two usable configurations under stated conditions.
 Name the changed behaviour or interface, the members or installations affected, the result needed from the
@@ -8215,7 +8216,7 @@ Do not model an entire organization when one interface and rig correspondence de
 
 ##### SYSE.23:4.1.3 - Construct mechanisms on both sides of the constraint
 
-For each limiting relation, ask which premise an intervention could change. Keep the incumbent as the common
+For each limiting relation, ask which premise an intervention could change. Use planned continuation of the incumbent as the common
 basis and construct materially different responses. The following alternatives illustrate how to reason.
 
 | Limiting relation | Change to consider | Why it could help and what it can worsen |
@@ -8253,7 +8254,7 @@ Test whether all the contributions can be available together. For example, a con
 
 For a staged investment, ask what the first expenditure will buy if the project stops there. Which existing means will the team use to build and check their replacements? Keep support for the old configuration available as long as needed. If the new arrangement later reduces work, count that saving once.
 
-For example, a controller adapter might leave the release team repeating every check because the rig cannot isolate the changed behaviour. Altering the rig alone might leave that behaviour spread across the controller. If changing both lets the engineers confine some checks to the adapter, identify which earlier results the team can still use. Count the avoided checks once for the joint change. Qualify the adapter and its matching test setup first if they would be useful even without wider adoption. Check whether review capacity or commissioning time still limits what users can obtain.
+For example, a controller adapter might leave the release team repeating every check because the rig cannot isolate the changed behaviour. Altering the rig alone might leave that behaviour spread across the controller. If changing both lets the engineers confine some checks to the adapter, identify which earlier results the team can still use. Count the avoided checks once for the joint change. If qualifying the adapter and its test setup would pay even without wider adoption, compare starting there with what that would delay. Check whether review capacity or commissioning time still limits what users can obtain.
 
 ##### SYSE.23:4.1.5 - Judge future benefit against commitment and continuing burden
 
@@ -8363,7 +8364,7 @@ Assume the teams have estimated these alternatives from their change plans. All 
 
 What if the earlier upper bound for local fallback had been 69%? Adding two points would give an upper bound of 71%. The council would need better grounds for the combined load or a change to the design before counting on that interface for both products. A measured peak of 71% in the specified use would rule out that combination. An upper bound of 71% still allows lower loads.
 
-For the stated 67% case, assume the schedules allow the rig team, RT2 and the specialist to complete the work for whichever product the owner selects, after reserving capacity for existing users. For each product the projected savings in time and evidence work and the ranking by cancellation cost are as follows. The estimates support a development decision. The team will check the timing and actual evidence reuse as described in §5.1.
+For the stated 67% case, assume one set of early reservations and orders allows the rig team, RT2 and the specialist to complete the work for whichever product the owner selects, after reserving capacity for existing users. For each product the projected savings in time and evidence work and the ranking by cancellation cost are as follows. The estimates support a development decision. The team will check the timing and actual evidence reuse as described in §5.1.
 
 | Option | Lead time for the next supplier replacement and reuse of evidence | Work or expenditure the manufacturer commits to when placing the orders |
 | --- | --- | --- |
@@ -8417,7 +8418,7 @@ The council’s request covers the one interface, its test setup, the evidence f
 For the final replacement the council can fund either a local adaptation or the mixed change, and these are the only proposals it has received. It wants to minimize total effort through retirement.
 Both options meet the safety, rollback, comfort and effectivity conditions and support all installed variants. They are equally acceptable on the other grounds the council considers.
 The supplier-specific adaptation takes less effort to implement, test and maintain over the remaining life of the family. Choose it for this replacement.
-Keep the mixed design for possible reuse. The shorter horizon matters because it removes the future savings that might have justified building for repeated change.
+Keep the mixed design for possible reuse. Both the alternatives and the rule have changed. The shorter horizon matters because it removes the future savings that might have justified building for repeated change.
 If the local adaptation instead prevents rollback or leaves an installed variant without support, it fails the council’s conditions.
 With the other premises unchanged, the mixed change remains the only qualifying proposal.
 
@@ -8469,7 +8470,7 @@ Apply all ten conditions, within the scope each one states.
 | `CC-SYSE23-4` | distinguishes current obtaining architecture relations and selected structures from possible-future architecture specifications. |
 | `CC-SYSE23-5` | establishes the consequential parts, membership, cross-scale and builder relations and the operations or external results a change requires. A claim about completed work identifies which performances belonged to it. Distinguish observed timing from any dependency that would impose an order on future work. |
 | `CC-SYSE23-6` | states a supported dependency, correspondence, provider, service, interface, or enabling relation between the project system-of-interest and builder arrangement that changes option reachability, cost, assurance, rollback, or another decision coordinate; causal contribution has separate support. |
-| `CC-SYSE23-7` | compares the incumbent and materially different changes to the project system-of-interest, builder arrangement, or both relative to one current arrangement, preserving result and resource vectors and guardrails. If the investment precedes a product choice, identifies which alternatives would remain feasible and who may give up any that would be lost. |
+| `CC-SYSE23-7` | compares the incumbent and materially different changes to the project system-of-interest, builder arrangement, or both relative to continuation as planned, preserving result and resource vectors and guardrails. If the investment precedes a product choice, establishes which early commitments are compatible with keeping the choice open, which alternatives would remain feasible and who may give up any that would be lost. |
 | `CC-SYSE23-8` | gives AI, robot, person, team, supplier, or organization Agents only the Work and authority supported for the named scope and window. |
 | `CC-SYSE23-9` | identifies the stable set of options, common basis and rule, what a proposed inquiry could change and at what cost. Gives the grounds for any `ChoiceResult` and for reconsidering it. If a requested choice remains open, identifies the eligible alternatives, the unresolved comparison and who can settle it. Distinguishes a change of decision maker from a change of question. Implementation and observation remain separate. |
 | `CC-SYSE23-10` | states the transfer limit when relying on product–production coevolution evidence. Send a human capability demand to HCD when that result is needed; send relevant Method or arrangement evidence to `SYSE.21` when cultural continuation is in question. |
@@ -8907,9 +8908,9 @@ sufficient.
 
 The controller case in :5 compares a checked manual correspondence with a maintained mapping for the same
 ten units and release question. It chooses the former for the one-off use, accepting checking effort to avoid
-an unsupported continuing maintenance commitment. Repeated queries can reverse that choice. Preserving two
-useful item structures also accepts a directional loss: the checked engineering-to-manufacturing relation
-cannot answer a reverse routing question. A common model is competitive when its wider supported reuse
+an unsupported continuing maintenance commitment. Repeated queries can reverse that choice. One board can match several
+harnesses. Even knowing both items leaves cable routing open because neither bill records it.
+A common model is competitive when its wider supported reuse
 justifies construction and upkeep. These are conditional choices, not measured claims of universal savings.
 
 | Source answer considered | Disposition in this Method | Scope of the comparison |
@@ -9073,7 +9074,13 @@ may justify a checked addition without a new standing workflow.
 7. **Compare the current options.** Establish which alternatives qualify for this use. Identify the losses each would prevent or cause, the characteristics to protect and the uncertainty the decision maker would accept. Hold the alternatives and grounds of comparison fixed while applying `C.11`. If more evidence could change the decision or what the recipient can rely on, weigh the value of the next feasible observation against its cost and delay. Preserve the grounds and limits the recipient needs. Where the present evidence suffices, decide on that basis.
 8. **State and return the release decision.** Name the selected disposition, subject, effectivity, conditions, evidence, authority and
    any required permissions. State the permitted next Work, any unresolved risks or withheld scope, and what would reopen the decision.
-   Apply each acceptance rule to the matter it governs. For example, if the terms permit return when a document is missing at the deadline, the authorized party can then choose whether to return the item. Other terms can prescribe a return. To judge a claim that the item will perform throughout a stated range, ask whether any operating situation within that range can produce a failure. Establishing one such possibility refutes the guarantee. To report an actual failure, establish what happened to the item. For a narrower use, check every applicable technical condition and permission and determine who can agree to that use.
+   Apply each acceptance rule to the matter it governs. For example, if the terms permit return when a document is missing at the deadline, the authorized party can then choose whether to return the item. Other terms can prescribe a return. To judge a claim that the item will perform throughout a stated range, ask whether any operating situation within that range can produce a failure. One attainable failure refutes the guarantee. A gap in coverage can leave it open. To report an actual failure, establish what happened to the item. For a narrower use, check every applicable technical condition and permission and determine who can agree to that use.
+
+   **What could change before the next use?** Which assumption, if false, would change what the recipient could do under this release? Who or what could detect the change? Who could authorize a response and who could carry it out? Work back from when a restriction, extra support or a fresh decision would have to take effect. Allow time to notice the change, pass on the information, check it and act. If the first sign would come too late, look for an earlier one. For each choice, identify the Agent who makes it. Which situations could they distinguish in time? Try a response they could use in all the situations that would still look the same to them. Check the responses together, including any messages they depend on. Can each participant still do the other work that must continue (`C.44:4.4`)?
+
+   **What supported the earlier release?** Recover the terms and permissions in force then. What evidence could the deciding Agent obtain and use in time (`C.27.RTA:4.3`)? What did that Agent actually rely on? Follow the evidence from the source to the decision. A report available at the source may have reached the Agent too late. Receipt in time still leaves the question of use. Look for the reason given at the time or a trace of how the Agent reached the decision.
+
+   Now consider what you have learned since. If the service succeeded, check how the recipient obtained the result (`SYSE.2:4.1`). Which findings change what you would authorize now? Which also tell you what happened earlier?
 9. **Connect later realization.** Establish the configuration and properties on which the next use depends. To report implementation or integration Work, establish who did what, when and by what Method (`A.15.1`). State what is known about the resulting configuration. To report a change, establish what happened to the same subject before, during and after the intervention. To credit the change to that Work, show how the Work brought it about (`A.3.4:4.2.4`). Keep any records the agreement or procedure calls for. Update the descriptions and notify affected recipients.
 
    **Example of deciding what to verify.** A reviewer who can open the release archive and verify its contents can establish that the files needed for review are available. If the choice of operating instructions depends on the version running on a unit, check that version. The operator can identify it even when the installation record omits the installer’s name, provided the unit reliably reports its running version. Suppose the old version is running. The installer could have stopped before activating the new version or activated it and then restored the old one. To report a rollback, look for evidence of both switches on that unit. Let the claim at issue guide the checks.
@@ -9267,7 +9274,7 @@ changes the relying step only where it supplies the same required result under a
 - `C.2.1`, `E.17`, and `E.24.PUB` keep change descriptions, decision epistemes, publications, forms, and carriers
   distinct from the changed System and performed Work.
 - `SYSE.13` can identify configuration and effectivity for this release directly or through a supported correspondence. Permission and release require the applicable governing decisions.
-- A compatible `SYSE.19` result supplies revision consequences only for decisions that relied on the changed source. Use it before a release
+- `SYSE.19` traces the consequences for decisions that depended on the premise under challenge, even when new evidence came from elsewhere. Use it before release
   when the change bears on that choice, or return to an existing release when a later or newly discovered change bears on its grounds.
 - An operating or maintenance result can establish restored function for a particular unit. Use it for another configuration or condition when the relied-on property carries across on a stated basis; use `SYSE.14` and the governing authority for release.
 - `SYSE.14` can supply bounded evidence to `SYSE.4` for the same release question and evidence window. Use a matching assurance judgement where it already exists; when one is needed,
@@ -9288,7 +9295,9 @@ Use this pattern when a later edition or replacement may change an engineering s
 a model, a use scenario, a supplier’s specification, an agreement, a standard, a MethodDescription or a research result—and the project needs to find which
 decisions depend on it. Determine which uses remain supported, which need further Work, and which must be limited or stopped.
 
-Begin with the predecessor and later source epistemes. Compare their claims and applicability for the engineering use.
+A change in the work can come to light before anyone revises a request or a specification. Observe what the recipients do, where they succeed or get stuck and what outcome they rely on (`SYSE.2:4.1`). In that case the new evidence comes from an account of the work. Which assumption behind the decision does it call into question? The intended outcome may be the same even though the circumstances have changed.
+
+Compare the claims in the two sources and the circumstances in which each claim applies to the engineering decision.
 Trace material differences to the decisions and Work results that rely on them, including implicit premises. Revalidate an affected use when needed. A
 new file or edition label is a reason to inspect the source.
 
@@ -9313,9 +9322,9 @@ decisions for a change in the claim, its applicability or access to it are unkno
 | source edition | An episteme related to an earlier episteme by the `C.2.1` edition-continuity predicate. A revision label or date is evidence to inspect, not the edition relation itself. |
 | replacement source | A later episteme proposed for the predecessor's use when edition continuity is absent or unresolved. Its applicability is decided for that use. |
 | publication or carrier change | A change to availability or presentation—for example, another URL, file, layout, form, or publication occurrence. Compare claim content before treating it as a semantic change. |
-| material claim change | A change in claim content or applicability that can alter engineering action—for example, a changed proposition, scope, assumption, limit, evidence status, or MethodDescription statement. |
+| material claim change | A change in meaning, applicability or evidential support that can change an engineering conclusion, its justification or the action taken. |
 | direct reliance | A named engineering decision or Work result whose justification or content depends on a source claim as a premise under stated conditions. A citation or link is discovery evidence until the receiving content confirms that dependence. |
-| affected reach | The set of decisions reached through direct-reliance relations whose engineering action can change because of the material claim change. |
+| affected reach | Decisions or Work results where a change transmitted through direct reliance can affect the conclusion, its grounds or the action. |
 | revalidation Work | Work that rechecks an affected claim or decision under the current configuration, conditions, Method, evidence needs, and authority. |
 | decision disposition | For the decision and use in question, select one of `preserve`, `narrow`, `reopen`, `supersede`, `withdraw reliance` or `blocked`. |
 
@@ -9340,8 +9349,8 @@ revalidation is needed for the current configuration.
 ### SYSE.19:2 - Problem
 
 Two damaging shortcuts recur. One repeats every downstream activity merely because the source label
-changed. The other keeps every decision merely because the engineered System did not change. Both avoid the
-central question: which relied-on claim changed enough to alter engineering action?
+changed. The other keeps every decision merely because the engineered System did not change. Both overlook
+the dependence of engineering conclusions, their justification and the resulting action on a premise now in doubt.
 
 Other recurring failures appear when the source episteme cannot be identified, reliance is known only at document
 level, a semantic difference is confused with a text diff, revalidation uses the wrong configuration, or a passing
@@ -9367,8 +9376,8 @@ whether the affected engineering decisions remain usable.
 #### SYSE.19:4.1 - Perform the Move
 
 1. **Start from the decision or the changed source.** If a receiving decision is known, state it, any Work result it relied on, the configuration, use and interval, and what action or warranted conclusion might change. If the
-   source change is the starting point, compare the editions or replacement in steps 2–3. Trace material claim changes to their uses in steps 4–5.
-2. **Identify the source epistemes.** Recover the predecessor and later claim-bearing epistemes, their applicability,
+   starting point is a change to a source, compare editions or replacements in steps 2–3. For independent evidence, first establish which premise it bears on and where. Follow that premise in steps 4–5. Keep separate what was known when the decision was made.
+2. **Identify the source epistemes.** For a revision, recover the predecessor and later claim-bearing epistemes, their applicability,
    provenance, and publication or carrier facts when those facts matter. Establish an edition relation only when
    its predicate obtains; otherwise treat the later source as a replacement candidate or record an identity gap.
 3. **What changed, and what does that change call for?** Compare the claims, their scope, assumptions, limits, evidence and any instructions for performing the method. Identify changes to publication, format or access separately. Check each applicable agreement or procedure. Does it call for action on every new edition or republication, on a change in meaning, or only when a particular use is affected? If meaning, applicability and access for this use are intact, correct the reference as needed and finish any action due for this change. If a comparison is still open, identify the fact you lack and which use depends on it.
@@ -9413,7 +9422,7 @@ places where changing them would alter the inference.
 For a quantitative claim, reconstruct the governing calculation or constraint. For a qualitative claim,
 recover the mechanism or argument connecting the evidence to the conclusion. A test report can support
 observed behaviour on a specimen without supporting every produced unit or future operating condition.
-Ask where a limit comes from. A predicted load guides the calculations to repeat. A term in an agreement tells you what the parties will accept. Whether the unit actually stays inside the limit is a further claim, with its own evidence. An earlier approval can identify the decision taken while leaving a technical premise in doubt.
+Ask where a limit comes from. A predicted load guides the calculations to repeat. An agreement can specify a test, prescribe a consequence of the result or leave someone a choice. Which of these did the decision depend on? Whether the unit actually stays inside the limit and what the parties did on receiving the result each need evidence. An earlier approval can identify the decision taken while leaving a technical premise in doubt.
 
 The deciding engineer can use this account to see whether a connection holds or where it fails. If the original reason
 cannot be recovered, identify the agent responsible for the design or assurance claim and the
@@ -9435,8 +9444,13 @@ Several changes call for different responses:
   the supported range, the old inference is unavailable; failure of the system is not thereby observed.
 - A withdrawn experiment or disputed model assumption can weaken the evidence without providing an opposite
   numerical answer. Look for independent support and check whether it shares the disputed basis.
-- A revised account of intended use can change a prediction about performance. Check the prediction against what the user needs to accomplish. An acceptance limit can also change while the use stays the same. Identify who can change it and reassess the units it covers from the date it takes effect. A measurement can remain valid under both editions yet meet only one limit.
+- A change in use can leave the unit and its test result untouched. What was the test meant to establish? What did the result actually show? Compare the use assumed in the design with the revised scenario or with what you observed. Could a unit pass the agreed test and still be unsuitable for the work? Could a unit serve that use and fail the test? Check what the user could do if the system provided the intended contribution and whether the system could deliver it in time (`SYSE.2:4.3`). Keep the conclusion about the original test within its scope.
+- An acceptance limit can change while the use stays the same. Recover the rule for setting the limit. If it depends on the service for which the unit was ordered, establish that service. If a party can choose within a range, check who chose, under what authority and for which units. In either case the limit can vary under unchanged terms. For a proposal outside those terms, check whether an authorized exception applies. If the rule itself has to change, establish who can make the change, whether it took effect and which units and dates it covers. The same valid measurement can satisfy one limit and miss the other. If the result is the same under every limit still possible, you can settle that comparison even while the choice of limit remains open.
 - A revised calibration or test procedure can change the evidence to obtain. Establish whether its use is prescribed for these units or whether the new procedure is an alternative. Inspect earlier conclusions that relied on the changed operation.
+
+**What would you change?** If a unit that passes could still fail in use, find the difference the test overlooks. Does it affect the proposed unit? If so, compare changing the design with changing how the work is done (`SYSE.2:4.4`). If a suitable unit would fail the test, find out what else the test protects before proposing a different criterion. A revised scenario can expose a risk before a unit exists. What observation in service would tell you whether the predicted difficulty arose?
+
+For each proposal, whose decision would make it effective? Check who can change the design, who controls the operating arrangements and who can alter the terms of acceptance (`A.11.OP:4.4`). If several parties have to act, can they agree and supply the changes in time (`SYSE.18:4.1.2`)? While a change awaits agreement, which parts of the proposal can you put into effect under the terms in force?
 
 **What can we recover from just the old verdict?** Work backwards through the old rule. Establish which observations could have produced that verdict and what might have affected it besides the measured property. A refusal for missing paperwork can tell you little about performance. Apply the revised calculation or rule to the range still possible. If it gives different answers, work out which distinction between the original observations would change the decision. A retained bound or another part of the same report may settle this. To use a past result for a changed system, also establish how the relevant property carries over to that system.
 
@@ -9475,7 +9489,7 @@ forward: what input the engineer obtains, what operation transforms it, which re
 result would repair the specific inference. Keep a qualified available operation intact. Construct or obtain
 only the operation or connection that is missing.
 
-When a decision turns on a limit for the whole system, use the model that relates the contributions of the parts. Which contributions can you still bound? If the model adds upper bounds, subtract the bounds you can retain from the limit. The remainder tells you what bound on the other contributions would suffice. If the revised bounds add up to more than the limit, find which contributions can occur together and use the model to calculate their combined effect. For example, two errors at their largest magnitudes can partly cancel if their signs differ. One attainable combination that puts the whole-system quantity beyond its limit defeats the guarantee for that use. To report that a particular unit exceeded the limit, establish what happened on that unit. When the correction affects several contributions, reconsider them together.
+When a decision turns on a limit for the whole system, use the model that relates the contributions of the parts. Which contributions can you still bound? If the model adds upper bounds, subtract the bounds you can retain from the limit. The other bounds together must fit the remainder for this argument to work. Keep a strict inequality for a strict limit. If the revised bounds fail that test, find which contributions can occur together and use the model to calculate their combined effect. For example, two errors at their largest magnitudes can partly cancel if their signs differ. One attainable combination that violates the limit on the whole (including equality at a strict ceiling) defeats the guarantee for that use. To report that a particular unit exceeded the limit, establish what happened on that unit. When the correction affects several contributions, reconsider them together.
 
 | What prevents the receiving conclusion | Candidate way to obtain the needed contribution |
 | --- | --- |
@@ -9537,10 +9551,9 @@ make the restriction effective. Use `SYSE.13` for the affected configuration/eff
 for a required engineering release decision. Do not demand those later operations when a compatible reference
 repair or direct engineering answer already finishes the question.
 
-When a relied-on source, use assumption, agreed condition, configuration, operating condition, evidence qualification or available support
-changes, reconsider the inferences it affects. Retain the other qualified results. When more work is needed,
-select the action that addresses the changed premise: this may mean repeating a test under its valid Method, changing
-the Method, or revising its description.
+Follow a change in the source, use, agreement, configuration, operating conditions, quality of evidence or available support to the inferences it affects. Retain the other supported results. If the decision has to wait, what could the engineer lose by waiting? When is the last chance to secure the evidence? When is the last chance to act on it? How will the engineer learn of the change during other work and still have time for both jobs? If the question first arises later, use §4.1.2 to find out what can still be recovered. Further work can involve repeating a test by a valid method, changing the method or revising its description.
+
+When a change of evidence alters what the team can do next, use [SYSE.20 §4.1.7](https://fpf.tools/SYSE.20:4.1.7) to revise the transition. An authorized change to a known configuration may settle the technical problem sooner than identifying the old one. What finding, if any, must authorize that change?
 
 #### SYSE.19:4.2 - Record the Result
 
@@ -9548,10 +9561,10 @@ Record only the content needed by the receiving decisions in their existing resu
 
 | Result position | Content when needed by this receiving decision |
 | --- | --- |
-| receiving decision | Engineering decision, any relied-on Work result, current configuration and use, relevant interval, deciding Agent, and action that may change. |
-| source comparison | Predecessor and later or replacement epistemes; material claim changes; publication or carrier changes; source-access and identity gaps. For action due on publication, identify the parties, applicable terms, trigger, timing and any gaps in coverage. |
-| direct reliance | For each decision or Work result affected by a change in content, applicability or access, identify the source claim it relied on and the premise or use of evidence that connects them. |
-| affected reach | Actual-use bases and unresolved candidates that affect the conclusion; equivalent irrelevant mentions may share one exclusion reason. Retain discovery coverage and the last action-changing decision. |
+| receiving decision | Engineering decision, any relied-on Work result, current configuration and use, relevant interval, deciding Agent, and what could change in conclusion, justification or action. |
+| evidence or source comparison | New evidence bearing on an existing premise, or the sources compared and changes in claims, publication or access. Identify gaps in source identity or access. For action due on publication, identify the parties, applicable terms, trigger, timing and any gaps in coverage. |
+| direct reliance | Connect new evidence to the affected premise. For each decision or Work result affected by a change in content, applicability or access, identify the source claim it relied on and the premise or use of evidence that connects them. |
+| affected reach | Actual-use bases and unresolved candidates that affect the conclusion; equivalent irrelevant mentions may share one exclusion reason. Show the scope of the search and how far each change in conclusion, grounds or action can travel. |
 | revalidation | For selected revalidation, identify the plan, performer, Method, configuration, conditions, evidence needed, authority, cost and stop. When Work has been performed, identify what was done, under which conditions, and the results returned. |
 | decision dispositions | One disposition from section 0.1 for each affected decision, with reason, evidence, interval and the uses or combinations it covers. Include next Work only when selected. |
 | continuation | Material gaps and historical source/decision references; a receiving Agent or reopen condition when the actual continuation needs one. |
@@ -9692,12 +9705,12 @@ claim or decision, and authority remains with the Agent who holds it.
 
 ### SYSE.19:7 - Conformance Checklist
 
-- [ ] The predecessor and later or replacement source epistemes are identified.
-- [ ] The relation between the sources is established for this comparison: apply `C.2.1` when they are editions of the same episteme, identify a replacement when supported, or state the identity gap.
+- [ ] Identify independent evidence and the premise it bears on, or name both sources for a comparison.
+- [ ] For a source comparison, apply `C.2.1` when they are editions of the same episteme, identify a replacement when supported, or state the identity gap.
 - [ ] The comparison distinguishes changes in claims from changes in publication or access. For the parties covered by the question, identify any action due on publication, even where the engineering conclusion stands. State where coverage is uncertain.
-- [ ] For changes to claims, applicability or access, each affected engineering use names the source claim, receiving decision or Work result, and direct-reliance relation.
+- [ ] For changes to claims, applicability or access, each affected engineering use names the challenged premise, receiving decision or Work result, and direct-reliance relation.
 - [ ] A searched frame distinguishes dependent, irrelevant and unresolved uses; equivalent irrelevant mentions can
-      be grouped. Actual-use support and coverage justify any no-impact claim. Stop tracing a branch once the changed premise can no longer affect a receiving conclusion.
+      be grouped. Actual-use support and coverage justify any no-impact claim. Stop tracing a branch once the changed premise can no longer change a conclusion, its grounds or an action.
 - [ ] Any prescribed revalidation is accounted for. Further discretionary Work warrants its complete burden for this use. Its plan identifies the performer, Method, configuration, conditions, evidence
       needed, authority, expected contribution and stop. If Work has been performed, identify the result returned.
 - [ ] Where a material claim change affects an engineering argument, its consequences have been examined in that argument. If revalidation is proposed,
@@ -9739,7 +9752,7 @@ The pattern separates a changed source claim from a world-side engineering chang
 warranted basis of a decision while the engineered System remains unchanged. Revalidation Work and later
 engineering change therefore receive separate identities.
 
-Keep revalidation proportionate by following changed claims only as far as they can alter engineering action.
+Stop tracing a change where it can no longer alter an engineering conclusion, its justification or action.
 Reopening whole files is too broad, while comparing isolated words cannot establish engineering meaning or reliance. Preserving source editions, actual uses, performed
 checks, and decision dispositions makes the Method replayable with project-local trace sources.
 
@@ -10495,13 +10508,13 @@ as an available Method.
    not change the Method. State the criterion the decision maker will use to choose among feasible options,
    including continuing with an adequate existing Method. Compare the work needed through the receiving
    result, including material preparation, adaptation, review and integration costs.
-5. **Test whether specialization changes the work.** Compare a narrower engineering Method with the broader FPF
+5. **Test whether specialization changes the work.** To decide what to describe separately, compare a narrower engineering Method with the broader FPF
    or DPF move at comparable effort. Retain the specialization only when it changes what practitioners notice,
    decide, do, obtain, check, or use as a stop or return, and that difference is useful and warranted for this
-   domain. A domain noun or extra example is insufficient.
+   domain. For the project, compare feasibility and burden at the required performance. A costly test may be the only adequate one.
 6. **State how the Methods are related.** For a classification, identify what makes each Method a member of the kind. For a part, identify the operation the larger Method includes. For a dependency, identify the result another operation uses. The timing of actual Work is a further question. Establish alternatives, refinements, replacements and compatibility on their respective grounds.
 7. **Examine the interaction that matters.** What does each Method leave available for the next use? Check the engineering result, integration losses, time, costs, protected characteristics and means. Use observed Work, a qualified calculation or another sufficient argument. For example, two agreed tests each consume an entire specimen. If the team has just one, changing their order cannot supply both results. Obtain another specimen or negotiate a change to the agreement. Account for any trial already commissioned. Choose additional trials for what they could settle at a worthwhile cost.
-8. **Check that the team can choose in time.** Can the team use one Method throughout the intended range? If the choice depends on the configuration, find a suitable Method for each. Go back to the first point where the work would differ, including preparation. Who has to act there? What will that participant know by then? Take one possible observation, whether made directly or reported. Given that observation and what the participant already knows, which configurations remain possible? To cover them all, find an action that participant can take now that lets the team finish the work in every one of those configurations. Repeat for the other possible observations. If a needed observation might be missing or late, check what the participant can do without it.
+8. **Check that the team can choose in time.** Can the team use one Method throughout the intended range? If the choice depends on the configuration, find a suitable Method for each. Go back to the first point where the work would differ, including preparation. Who has to act there? What will that participant know by then? Take one possible observation, whether made directly or reported. Given that observation and what the participant already knows, which configurations remain possible? To cover them all, find an action that participant can take now that lets the team finish the work in every one of those configurations. Derive instructions for each participant on their own observations. For each possible course of events, check that the instructions work together (`SYSE.53:4.5`). If a needed observation might be missing or late, check what the participant can do without it.
 
    **How much does the team need to learn?** Start with a Method the team could prepare. Which of the remaining configurations would rule it out? Can the team recognize those exceptions in time and cover them another way? If the answer leaves doubt, keep every configuration that could still apply in the comparison. A common operation may suffice to finish the job or take the team to a later choice. If the operation changes what the team can observe, use the information it will actually have at the next choice. Check again there (`C.39:4.3.4`). If the team needs separate preparations, use `SYSE.20` to check what it can keep available together. If it cannot cover the intended range, try obtaining information earlier, qualifying another Method or narrowing the claim of coverage. For free substitution, establish that each permitted replacement works in that use.
 9. **Make the repertoire decision.** The authorized Agent records which Methods to use now, keep as alternatives, replace, exclude for this use or develop, and what remains unresolved. Give the grounds, accepted burden or loss, and the configurations covered or still open. Name any missing performer capability, assignment, provider or platform and return that question to the responsible participant.
@@ -10540,7 +10553,7 @@ way of doing.
 
 This example illustrates how to find a missing operation before comparing ways of implementing a change. An engineering team is changing the controller of a heat-pump plant in an occupied building. Which Methods will let the team predict and check the response of the plant to a new controller version?
 
-The process description lists a V diagram, a handbook, a release checklist, a simulation repository, an issue tracker, a hardware-in-the-loop bench and an AI coding service. The first three describe work. The repository and tracker hold records. The bench is a platform System. The service may supply an AI Agent to perform assigned work or a tool the controls engineer uses. The team checks which arrangement it has. To recover the engineering Methods behind the label *model-based process*, the lead follows the decisions and the work supplying their results.
+The process description lists a V diagram, a handbook, a release checklist, a simulation repository, an issue tracker, a hardware-in-the-loop bench and an AI coding service. The first three describe work. The repository and tracker hold records. The bench is a platform System. For the coding service, the lead asks two questions. Which system generated the proposed change, under what assignment and by what Method? Which part of the proposal, if any, did the controls engineer use in the implementation? The same system can perform generation Work and serve as a means in the engineer’s work (A.15 §4). To recover the engineering Methods behind the label *model-based process*, the lead follows the decisions and the work supplying their results.
 
 The engineering lead acts as the Agent authorized to choose Methods for this controller project. Release
 authority remains with another Agent. The team starts from recurring results rather than the list of assets:
@@ -10557,9 +10570,11 @@ The engineer has to decide whether the controller will respond adequately with t
 
 For the bench experiment the team varies the delay with the other inputs fixed and observes the physical controller's response to a simulated plant. Varying one delay under controlled conditions is an experimental Method. Its place in the project depends on what the larger Methods include. Integration includes exercising the interface and correcting mismatches. Developing release evidence includes running a trial under recorded conditions and interpreting its results against the criteria. Here both Methods include this kind of experiment. A team that receives an existing trial result can use it in a review without conducting the experiment.
 
-In a representative three-day slice, an AI coding Agent performs bounded generation Work, a controls engineer
-reviews the candidate, and a test engineer performs the bench trial. If the coding service lacks enough agency to
-perform the assigned Work, it is recorded as a tool used by the controls engineer instead. In this trial, at the longer measured delay the bench response oscillates outside the operating limit. When the test engineer varies only the delay, reducing it to the value used by the original model, the response settles within the limit. The engineer revises the model to cover the observed delay range. The release Agent withholds the candidate. Any saving in code generation still leaves correction, integration and assurance to complete.
+In the three days examined, the team establishes that an AI coding Agent carried out the assigned generation Work. The controls engineer reviewed the proposed change and used the revised response logic in the controller. A test engineer then ran the bench trial.
+
+Consider what the service log alone would establish. Even if it showed the complete generation run, the engineer might have discarded the reply and adapted an existing template. Conversely, the engineer could have used a saved proposal without a fresh run. If the grounds for attributing Work to the service fail, the question of use still needs its own answer. Here the implementation history connects the returned change to the controller tested.
+
+In this trial, at the longer measured delay the bench response oscillates outside the operating limit. When the test engineer varies only the delay, reducing it to the value used by the original model, the response settles within the limit. The engineer revises the model to cover the observed delay range. The release Agent withholds the candidate. Any saving in code generation still leaves correction, integration and assurance to complete.
 
 The next choice is how to produce a corrected implementation for the revised latency model. In the established Method the engineer adapts the response logic in a controller template and binds it to the existing interfaces. In the alternative, the team supplies the revised response and interface descriptions to the AI Agent, asks it to generate only the affected logic, and adapts the returned code to the controller. The project's release procedure calls for stable control over the measured delay range, independent review and hardware-in-the-loop qualification. Both alternatives need bench time.
 
@@ -10588,7 +10603,7 @@ unresolved; the identified bounded generation Method is a deferred alternative.
 
 **Example of how much the team needs to know.** In another project the team must measure the interval from a change at the sensor input to receipt of the corresponding reading at the controller. It has three ways to do so. Comparing event logs on synchronized clocks is qualified for variants A and B. Recording both signals on one instrument works for B and C. Applying a timed input and measuring the interval until the controller receives the reading works for A and C. Suppose only these pairings of measurement Method and variant meet the accuracy criterion for this interval. The team can prepare only one of these setups for a visit and cannot change it on site. The choice has to cover every installation the team could encounter.
 
-For any two variants the engineer can choose a measurement that covers both. If all three remain possible when preparation starts, every choice misses one. Start with the event logs. Only C would rule them out. Can the installer tell the team whether the installation is C? Suppose the answer reliably reaches the engineer before preparation. Take the signal recorder for C and prepare to compare logs for A or B. The installer can leave A and B unresolved. If instead the answer can be late and there is no other information, all three variants remain possible when the engineer has to prepare. None of the setups then guarantees the measurement in one visit. What the engineer needs to learn depends on which measurements can serve the remaining variants together.
+For any two variants the engineer can choose a measurement that covers both. If all three remain possible when preparation starts, every choice misses one. Start with the event logs. Only C would rule them out. Can the installer tell the team whether the installation is C? Suppose the answer reliably reaches the engineer before preparation. Take the signal recorder for C and prepare to compare logs for A or B. The installer can leave A and B unresolved. If instead the answer can be late in any variant and there is no other information, all three variants remain possible when the engineer has to prepare. None of the setups then guarantees the measurement in one visit. What the engineer needs to learn depends on which measurements can serve the remaining variants together.
 
 For the bench tests, the method choice determines which reservations are useful. Check allocation and displaced work under `OPS.11.1`. Investigate additional bench capacity under `SYSE.12` or a different division of work with a provider under `SYSE.24` if the necessary trials cannot be supported.
 
@@ -10617,8 +10632,8 @@ their domain changes the Work.
 - [ ] Every Method remains distinct from descriptions, tools, Work, performing Agents, assignments, capabilities,
       evidence, provider arrangements, and cultural relations.
 - [ ] Each Method has a reusable action, participant meanings, applicability, intended result, and limits.
-- [ ] A narrower engineering Method is retained only when its specialization changes useful and warranted action
-      at comparable effort.
+- [ ] A separate account of a specialization changes useful and warranted action at comparable effort.
+      Project selection considers what each feasible Method can deliver and at what cost.
 - [ ] The account distinguishes the supported classifications, whole–part relations, alternatives, replacements, result uses, compatibility claims and
       Work timing relevant to this choice.
 - [ ] When a choice is due, the team can act on the information it will have. For a promise to cover every case, the chosen operation lets the team finish the work in all cases it still cannot distinguish. The interaction between Methods has support from engineering Work or a qualified argument for this use. Account for commissioned work and weigh additional trials by what they could change.
@@ -10742,6 +10757,8 @@ changed comparison.
 Use this pattern to establish which engineering Work may overlap, which contributions must wait and why. You can also check
 whether an arrangement serves a specified use or choose whether to retain or change it. Overlap can shorten feedback. A local improvement, such as faster simulation, earlier review
 or self-service tooling, may delay or weaken the integrated engineering result.
+
+For a change to a system in service, [§4.1.7](https://fpf.tools/SYSE.20:4.1.7) connects continuing operation, the conditions of the next decision and the work needed to finish the change. Use SYSE.19 alone if revising a conclusion settles the matter.
 
 Begin with the engineering result and the question about its use. Which operation first needs each input? Can preparation finish before that input arrives? For an actual arrangement, identify the performed Work and the Methods enacted. For a proposal, recover the intended operations and Methods from the WorkPlan or account of intended use. Check the dependencies against the work involved.
 
@@ -10978,7 +10995,7 @@ When demand, availability or duration is uncertain, ask what the project has pro
 
 **When can the team still change course?** Work back from the time the result must be usable. For each alternative, find the last opportunity to arrange its first indispensable contribution. Include any time needed for the decision, reservation, preparation and handover. When will each participant learn what to do? If that information could arrive too late, try preparing enough of the alternatives to postpone the choice. Check that all the preparations needed together can be made with the resources available by then. Which costs or commitments start with preparation and which arise only on use? That difference can change the choice even when both arrangements meet the deadline.
 
-**What if the team is still waiting for a report?** Separate the time an event occurs from the time the deciding Agent can act on the report. At each point where waiting could lose an option, ask which reports might have arrived and what the team could still do without the others. For a guarantee, identify a course of action that works in all the situations still possible on the same information. Follow it to the next choice and check again. If there is no such course, try an earlier observation, a decision by someone who can observe the event directly, or an alternative prepared in advance (`C.43:4.2`).
+**What if the team is still waiting for a report?** Separate the time an event occurs from the time the deciding Agent can act on the report. At each point where waiting could lose an option, ask which reports might have arrived and what the team could still do without the others. For a guarantee, identify a course of action that works in all the situations still possible on the same information. Where reports can differ, derive each participant’s response from what reaches them. Can someone rely on preparation that another would skip? Check the responses together at this choice and the next (`SYSE.53:4.5`). If there is no such course, try an earlier observation, a decision by someone who can observe the event directly, or an alternative prepared in advance (`C.43:4.2`).
 
 Use the agreed basis for comparing alternatives. For example, a project may prefer the least continuing support among arrangements that meet its evidence and safety criteria by the deadline. Include one-time work and rework where they affect the comparison. For a request to identify feasible arrangements, report which ones qualify and where the evidence is still missing. For a choice, apply the rule to the eligible arrangements. Which plans, if any, does the rule prefer and why? A plan with a reserve is one arrangement to assess. Could the team still use the reserve by the time it learned of the need to switch? Distinguish equal preference, a trade-off the rule leaves open and missing evidence. If the project needs a single plan, use an authorized way to settle that choice or identify the decision still needed and who can make it (`C.11:4.2.4`).
 
@@ -11017,6 +11034,52 @@ If no arrangement meets the conditions, identify any missing contribution or ask
 the receiving condition. Silence, a later date typed into a plan, and an unconfirmed supplier request are
 not changed commitments. A project-local observation can enter SYSE.21 without establishing a wider cultural
 change.
+
+##### SYSE.20:4.1.7 - Change a system in service when the grounds for the next step change
+
+A supplier changes what a check certifies. The operator can still run the plant. Can the team still replace a unit on the next shift? In continuous engineering, take the service and the proposed change together. The test for accepting the replacement may take the standby unit out of service. Conversely, keeping it available may rule out the very test on which the change depends.
+
+*What must keep working? → What must we finish? → What will let us take the next step? → What can we arrange before we know which way to go? → After each possible outcome, where can we pick up the work? → What must we leave in place for the next shift?*
+
+**Find the first choice that could change.** Start from the service people rely on, at the loads and for the period in question. What interruption, reduction or substitute have they agreed to? Separately, what will count as finishing the change, and by when? Leaving the old unit running might satisfy only the first undertaking. If failure calls for restoration instead of completion, establish exactly when that alternative applies, who may invoke it and what remains due.
+
+Which configuration, interactions and support produce that service? Trace the claim used at the next decision back to the actual unit, observations, calculation and report. If a platform supplied the result, which build ran against what, and does the installation preserve the conditions the platform guarantees? Compare the old and new grounds (SYSE.19 §4.1). A change of calculation may leave usable measurements. A new sensor mapping can change which quantity they describe. A different installation can need new observations. A change of agreement can require another witnessed test with no change in the technical answer. Check separately what the person or controller may do on the evidence that will reach them.
+
+Follow the difference to **all** the choices that used the old premise. Look in the recovery procedure too. A replacement report may still identify a spare well enough to order parts but no longer qualify it to take the load. If all the necessary conclusions and permissions hold throughout the change and the work still fits, retain the plan.
+
+**Where can we resume the old plan?** Work back from completion and from each required recovery. At a proposed point of return ask what the remaining operations actually need. Include the load they will meet, time left, work in progress, data already written or queued, available people and equipment, and what each participant can establish and is authorized to do. Keep only distinctions the work or its justification needs. A different rig may have supplied equally good evidence. Returning to the same software version may leave a reader unable to process the new records (SYSE.34 §4.6).
+
+Use an existing justification wherever it covers those conditions. For the rest, take the last unsupported operation first. What would let it start, keep service within bounds **while it runs**, and leave the conditions needed afterwards? Put those requirements to the preceding work. Follow a shared requirement back to every operation that can defeat it. If a proposed test needs the only spare, check the other work relying on it at that time (MNT.15). If the test needs a separate supply, who will obtain, connect and qualify that supply before the test? Apply the same reasoning to its provision until an available contribution suffices (SYSE.3).
+
+**Build the missing part from what the team can do now.** At the first doubtful choice, which cases could still look alike to whoever must act? Include their own observations and earlier work. Can they use the same authorized action in every such case? They might establish a known configuration directly, obtain a distinction in time, or prepare several options before they have to choose. Keep any check needed to authorize the action itself. Establishing the configuration by construction can remove the need to diagnose its predecessor without removing the need to qualify its use.
+
+For each proposal, follow what the operation can change and what the next participant will learn, including a late or absent report where possible. Which of the supported continuations could that participant use then? Different replies can lead back to different places in the plan. For cases still indistinguishable, one course must work across them. With separate decision makers, check their rules together, including cases where one cannot tell what another has done (C.43 §4.3). Their earlier preparations must fit together too. A reservation may serve either of two exclusive uses if it can be assigned in time. It cannot serve both at once.
+
+If the operator may call for recovery during the work, try that call where interruption would be hardest. What has already taken effect, how soon can the team detect the call and stop, and what can it still use? Include the rest of an operation that cannot be interrupted. Cover every allowed call time by the argument or check the other cases separately (SYSE.11 §4.1.1, MNT.7). Start with the preparation already in place. What could the team still change after the call? If a different fixture is needed, include the time to obtain it, fit it and check it. During the switch, can the team still meet the service terms, including any further calls they cover? A missed booking deadline or an irreversible change can rule that route out. A different fixture alone does not. Establish the restored function and permission to resume use separately (MNT.10–11).
+
+**How far back must the repair go?** Stop extending a proposed repair where every possible return meets the conditions of a supported continuation. This works because the repaired part meets the obligations up to that point and establishes exactly what the rest relies on. Check that the two parts agree on time, reservations, outstanding effects and who takes over. A plan that keeps deferring the change has no such argument.
+
+For a bounded number of steps with finitely many relevant possibilities and a shared history of decisions and observations, build the answer backwards. Start with acceptable finishes and the conditions under which an existing continuation is already justified, including its time requirement. Count a situation as covered one step earlier if there is an allowed operation that protects service, preserves the recovery owed during it and leaves a supported continuation for **every** possible next observation, with the time then left. Treat each group of cases that still look alike as one situation for the decision. Keep the differences within it that can affect what follows. Account for at least one outcome in every case. Build each pass using only continuations covered before it began. Include waiting and preparation in elapsed time.
+
+If every step takes one time unit, start with finishes alone and try successively longer horizons from the same starting time. The first horizon that covers your starting situation gives the shortest guaranteed time when the account and choices are complete: the first operation of any successful plan has to pass this very test, and each accepted operation leaves a shorter supported plan. For unequal durations use actual windows (§4.1.4). Branching on each report can multiply the cases at every step. For one feasible arrangement, stop when you have justified it, using a bound that covers several cases together where possible. To rule out all plans, cover the alternatives too.
+
+**How late can we leave the check?** Distinguish the last opportunity to arrange it from the last opportunity to run it. Work back from the first use of the verdict. Which starts still let the team respond in time, including to a failed or missing check? Work forward from the installation and its changes. When will the right configuration be present, the evidence still obtainable and the reserve available throughout the test? Can the team preserve a reading now for assessment later? That may buy time, unless acceptance requires a witness at the measurement itself. Include what can change between the check and the use. A switch can destroy the only trace or make recovery too slow. Testing earlier can leave you with an expired verdict. There may be several separate windows.
+
+If the team must set one time in advance, try the latest remaining start first. Can you get there from the present situation, keep service, obtain what you will need and still meet every obligation? If not, try an earlier one or change the arrangements.
+
+If timing can depend on reports, can the team take one more step without starting the check and still finish after every possible reply? To promise a longer delay, try a cutoff time. Exclude starts before the cutoff and build the continuations again, keeping any preparations and decisions due earlier. Allow a route without the check only where it settles the work and meets the terms. With the same deadline and other terms, a later cutoff can only remove plans. On a finite timetable the latest cutoff that still admits a plan tells you how long you can promise to wait. The actual start need not be the same in every case. A particular report can let you wait longer. If you can dispense with the check altogether, say so.
+
+**What could change the answer?** At a failed step, which requirement rules out each alternative? Go back before the work loses a needed reading, permission, option or reserve. Compare moving the measurement, changing the service arrangement, preparing another means of recovery and making a different change. Earlier testing helps only if the result will still apply when used. If the test itself changes the load on the shared service, reconsider both the comparison and the service available during it (SYSE.35 §4.6). Establish what will actually prevent two teams from taking the same reserve. A counter showing both withdrawals can report the conflict too late.
+
+**What must be ready before the shift?** For one workable plan, obtain what its first operation needs and what must be arranged now for each later outcome. For procurement, several plans may matter. If the means are reusable, compatible and harmless to add, combine what the first operation needs with one sufficient set for each possible reply. Count common items once. Try alternative combinations: the larger of two sets for one outcome can share more with what another outcome requires. Repeat for the alternative first operations. Drop a strict superset when asking only which sets suffice with nothing to spare (B.5.RR §4.3.1). Keep separate promises of faster completion or wider use. For crews, shared equipment or expiring grants, put their actual use back on the clock. Compare the cost of recovering and qualifying a plan with using another available one or designing afresh.
+
+Give the incoming shift the supported service and change, the test or action each finding permits, and how to recognize the last opportunity to act. Can they get the report, obtain control of the reserve and carry out the choice in time? Check the arrangement with their access and authority. Preserve alternatives that could matter under foreseeable changes of support. Two ways to proceed can be equally fast today but depend on different grants. Withdrawing one grant at a time can miss the need for another way when several lapse together.
+
+**Why a check can rule out its own use.** Consider a replacement controller. The existing controller runs the main drive until transfer. A separate standby drive covers failures. The installation report used to certify that the replacement controller and the main drive could work together. Now it reports only that the controller is installed. The team can still use the existing transfer and removal instructions once it has a current favorable verdict for the installed pair. In this example each operation takes one shift, including its result and handover. The check is decisive and an authorized reset always establishes a compatible setting. Neither the setting nor the conditions of use drift. The operator still requires a check of the resulting pair before transfer.
+
+If the team can reset immediately, it can reset, check, transfer and remove in four shifts. If only a negative verdict authorizes reset, it must check first. A pass lets the team resume at transfer. A failure requires reset and another check before the same transfer and removal. With only those operations, no overlap and both initial settings possible, the second rule requires five shifts for a guarantee. The equipment and task times are identical. The right to take the first action differs.
+
+Both calculations assumed the checks could run. Suppose the operator can demand return to standby duty throughout a check. The test rig borrows the standby drive’s supply for a whole shift and the test cannot be interrupted. Reconnecting and qualifying the standby takes another quarter shift. The operator allows half a shift from a call. Checking at the end alone suggests time to spare. A call just after the start leaves almost a shift of testing **before** the quarter shift can begin. Neither order meets the agreement. Another shift in the schedule would not cure the shortfall. An independent supply for the rig could. Before ordering one, ask which test conditions depend on that supply and what would qualify the result for the installed pair.
 
 #### SYSE.20:4.2 - Record the Result
 
@@ -11193,9 +11256,10 @@ Watch for these recurring interpretation biases:
 - [ ] Every local gain names any material moved burden and its receiving scope.
 - [ ] For a choice, the allowed variations, receiving criterion, sufficient grounds and authority support the selected result. When alternatives are being compared, the comparison uses the stated basis and rule. State whether the comparison establishes suitability, ranks the alternatives or leaves a choice open.
 - [ ] An observed overlap identifies the intersecting Work intervals. For a proposed or assessed overlap, the account states which work can start, the conditions
-      for that start and any reconciliation needed before the result is used. It identifies any consequential limit of preliminary information. If the choice depends on later information, show how long each option can be kept available and what the preparation already commits the project to. For a promised result, check what the team can still do if a report arrives late or fails to arrive, wherever the promise covers that case.
+      for that start and any reconciliation needed before the result is used. It identifies any consequential limit of preliminary information. If the choice depends on later information, show how long each option can be kept available and what the preparation already commits the project to. For a promised result, check what the team can still do if reports arrive at different times or fail to arrive, wherever the promise covers that case.
 - [ ] When the answer depends on the feasibility of the whole arrangement, it accounts for shared resources, support, interpretation
       and applicable rework. Local completion times alone cannot establish feasibility.
+- [ ] For a proposed change to a system in service, the assessment states whether the plan can meet the agreed service and recovery terms throughout the work, including during a check or an unfinished switch. It explains any conflict or uncertainty that affects the answer. It accounts for the time and means needed to change the preparation after a call. For a proposed delay it considers what the team could still do in time with the information and authority it would then have.
 - [ ] Where a choice was made, the account distinguishes it from implementation Work, later observations and cultural continuation.
 - [ ] The receiving Agent gets the requested conclusion and its grounds, including the authorized outcome if a choice was made. Any missing evidence, next question, permitted Work or material condition for
       reconsideration is clear where it applies.
@@ -11260,6 +11324,9 @@ construction, not a comparative field study.
 | [DORA 2025, State of AI-assisted Software Development](https://dora.dev/research/2025/dora-report/), v.2025.2, pp.68–72 | The report relates platform quality to whole developer experience and reports performance benefits alongside delivery-instability trade-offs. It supports comparing the receiving result and residual burden in SYSE.20:4.1.4–SYSE.20:4.1.5. | Reported software estimates and interpretation do not establish the converter timings or hardware safety. Use the capability guides above for their implementation guidance. |
 | Flow Engineering, [The Iterative Systems Engineering Handbook, Volume I](https://www.flowengineering.com/handbook/iterative-systems-engineering/volume-1), chapters 2 and 4 | Cross-functional negotiation, provisional design assumptions, feedback and whole-project trade-offs inform construction of coupled alternatives. The account itself retains iteration boundaries and external constraints. | Provider-authored practice proposals and cases; claims of universal iterative superiority or organizational prevalence are not adopted. :4 explains the permitted assumption and return in the receiving engineering case. |
 | Current AI-engineering evidence qualified in SYSE.15 | Compatible observations can inform a bounded alternative involving AI-capable Systems and its actual support. | An output or local speed gain supplies no whole-project capability, configuration correspondence or decision authority. |
+| [Komenda, Novák and Pechouček, *Multiagent Plan Repair by Combined Prefix and Suffix Reuse*, §3](https://www.aronde.net/uploads/tx_pubdb/mags2015-KomendaEtAl.pdf#page=7) and [Prenzel, Hofmann and Steinhorst, *Rollback Sequences for Dynamic Reconfiguration of IEC 61499*, §III](https://tum-esi.github.io/publications-list/PDF/2022-INDIN-Rollback_Sequences_for_Dynamic_Reconfiguration_of_IEC_61499.pdf#page=3) | In §4.1.7, find conditions for resuming an existing plan and work out how far a promise of recovery can extend under timing and reversibility constraints. | Reusing instructions requires the conditions of the actual remaining work. A contractual recovery can use another system or a substitute service where the agreement permits it. |
+| [Chatterjee, Doyen, Henzinger and Raskin, Theorem 3.4](https://arxiv.org/pdf/0706.2619#page=9), C.43 §4.3 and C.39 §4.3.4.17 | Plan from the possibilities left by each observation. Build back from acceptable results for a bounded guarantee. | The finite construction in §4.1.7 needs a shared basis for the decision. A planner with all reports can have options unavailable to separate crews. |
+| [Google SRE Workbook, “Dependencies and Isolation”](https://sre.google/workbook/canarying-releases/) and [Kubernetes, “Disruptions”](https://kubernetes.io/docs/concepts/workloads/pods/disruptions/) | A trial can affect its control through a shared dependency. A PodDisruptionBudget can count unavailability during a rolling upgrade without limiting that upgrade. | Check both the inference and the actual coordination of competing uses in §4.1.7. The mechanism that can prevent the conflict depends on the installation. |
 
 Compared with direct DSM use, this pattern keeps its relation recovery and cycle construction, then joins
 them to the engineering result's eligibility and available means. Use the fuller DSM treatment for a coupled
@@ -12175,7 +12242,7 @@ The new interface accepts an integer `timeout_seconds` from 60 to 1800. The v1 a
 
 The adapter passes on the original acceptance time. The provider includes translation and queueing time. Four minutes in the queue followed by two in execution exceed the five-minute limit, although the execution alone fits. A completion after 240 seconds qualifies under v1 and its 300-second translation. It fails under the proposed silent change to five seconds. Include the infrequent recovery workflow in these checks.
 
-**Can the provider enforce the distinction?** An implementation that stores only whole minutes and rounds up would admit the 100-second completion. Either implement the finer timing, restrict the offer or decline the new use. Here the provider implements whole-second timing. The contributor tests the limits, omitted v1 input, conflicting inputs and the cases on both sides of 90 seconds.
+**Can the provider enforce the distinction?** An implementation that rounds the requested limit up to whole minutes would admit the 100-second completion. Either implement the finer timing, restrict the offer or decline the new use. Here the provider compares elapsed time with the whole-second limit before rounding. The contributor tests the limits, omitted v1 input, conflicting inputs and the cases on both sides of 90 seconds.
 
 **Can the new consumer fall back to the old provider?** Every v1 duration can be expressed in whole seconds within the new range. The reverse translation fails for 90 seconds. Keep the v1 adapter for old consumers. For the 90-second use, provide a fallback with adequate timing or identify the gap before offering recovery. If another client requests 30 seconds, that falls below the minimum on both interfaces. Defer that use until both normal provision and the promised recovery can support it.
 
@@ -12422,7 +12489,7 @@ For each use, find what the consumer still needs to do and what the provider has
 
 Who can authorize a change, who can provide the replacement and whose agreement does the change need? Use SYSE.18 where an independent provider controls availability, notice or withdrawal. When a provider can withdraw an operation while users still have a claim on the result, identify who has to arrange another way to supply it or agree a remedy.
 
-**Find which users can move independently.** Suppose one moves and another stays. Could work through one version change data, occupy a fixture or consume support time the other needs? Try the reverse order. Check access, interchange of results and recovery for both users in each arrangement. A common dependency can allow both uses if the resource can serve them together. Where a proposed order would prevent one use, consider changing the order, protecting that use during the transition or moving the dependent users together.
+**Find which users can move independently.** Suppose one moves and another stays. Could work through one version change data, occupy a fixture or consume support time the other needs? Try the reverse order. Check access, interchange of results and recovery for both users in each arrangement. For more users, check combined demand, including those who must stay on the old version. A common dependency can allow both uses if the resource can serve them together. Where a proposed order would prevent one use, consider changing the order, protecting that use during the transition or moving the dependent users together.
 
 Establish what users must still do after the last ordinary request. Use the evidence that can reveal each consequential dependency, including interface contracts, records of use or the account of a user who knows an infrequent task. Recovery, interpretation of retained results and reproduction of an earlier configuration can create a future need even when no new production work is planned. When information about a consumer remains unavailable, state what observations were possible and which consequential reliance is still uncertain.
 
@@ -12442,7 +12509,7 @@ Choose how long to keep both services by identifying the work each consumer and 
 
 #### SYSE.29:4.3 - Construct one executable next increment
 
-Start with a use that can move under the actual permissions, together with any uses that have to move with it. If you propose widening the change later, include a case that tests what the next group shares with the first. Identify the old and new configurations and state, what to transfer or convert, the dependencies and help needed, how the consumer can check the result and when return would cease to work.
+Start with a use that can move under the actual permissions, together with any uses that have to move with it. Work back from withdrawal of old support. Will this move still leave time and means for the other required moves? If you propose widening the change later, include a case that tests what the next group shares with the first. Identify the old and new configurations and state, what to transfer or convert, the dependencies and help needed, how the consumer can check the result and when return would cease to work.
 
 Specify what will stop expansion: an unusable result, an unqualified variant, unknown partial effects, a lost support commitment or a violated constraint. Retain the previous path only where its continuing risk and obligations allow it. If no safe return exists, make the forward-repair or outage condition explicit before the change.
 
@@ -12460,7 +12527,7 @@ After an interrupted step, identify what could have changed and which effects ma
 
 Compare later use with the promised result and observe transferred user/provider burden. When a new condition changes compatibility or recovery, stop only the dependent move and repair or return that condition.
 
-Use each trial result only for matching receiving conditions. A shared qualified conversion can cover several identical input classes, while an unexercised data format or different permission model remains separate. Expansion should either stay within the qualified class or obtain the missing evidence for the new class. Sampled success does not establish that every consumer moved; establish actual transition from the states and uses that changed.
+Use each trial result only for matching receiving conditions. A shared qualified conversion can cover several identical input classes, while an unexercised data format or different permission model remains separate. Expansion should either stay within the qualified class or obtain the missing evidence for the new class. Recheck joint provision when expanding, even within the same class. Sampled success does not establish that every consumer moved; establish actual transition from the states and uses that changed.
 
 After a move, observe the next consequential use, including delayed tasks where feasible. Retain only the former provision needed by the selected recovery or residual obligation. When a new defect appears, reopen the affected conversion, access or receiving operation rather than rerunning unrelated successful migrations.
 
@@ -12897,7 +12964,7 @@ Separate input acquisition from transformation where that makes the construction
 
 The same account governs caching and parallelism. A reused intermediate result must correspond to the relevant action, input contents, toolchain and effective parameters. If its lookup key ignores a compiler option that changes output, the cache can return a package that no action in this attempt produced. Independent actions may run together when their inputs are ready and they do not communicate through an unmodelled scratch file or mutable service. A build system can schedule a graph efficiently only to the extent that its declarations represent the dependencies between the actions.
 
-When two clean builds disagree, locate the first differing intermediate result rather than rewriting all controls. Compare its inputs and execution influences, repair the contributing action, then rerun the affected downstream construction. When intermediates match but the final archive differs, examine the packaging action, including member ordering, file attributes and embedded signatures. If signing intentionally introduces fresh values, define a separately reproducible payload and a separately verified signed envelope before using that distinction; it does not make the entire signed file byte-identical.
+When two clean builds disagree, trace the required output difference back to its earliest contributing differences, possibly on several branches. Leave aside differences that disappear before the output. Compare inputs and execution influences, correct the responsible actions and rerun the affected construction. When intermediates match but the final archive differs, examine the packaging action, including member ordering, file attributes and embedded signatures. If signing intentionally introduces fresh values, define a separately reproducible payload and a separately verified signed envelope before using that distinction; it does not make the entire signed file byte-identical.
 
 A practical qualification uses the variations the promise covers: a fresh workspace without final-output cache, another supported worker, and relevant differences such as path, locale or time. Where stale cache reuse could conceal a changed input, use evidence that the build consumes the change, or vary that input in a fresh execution to test it. Keep a periodic reconstruction or an input-retention check only when it protects a real future use. The ordinary delivery path can reuse an already qualified artifact; reconstruction capability and artifact promotion solve different problems.
 
@@ -13056,7 +13123,7 @@ For an example of an increment that can go ahead, consider adding a disabled new
 
 #### SYSE.31:4.6 - Keep the complete feedback path usable as changes accumulate
 
-Arrange checks by what they need and which decision they can change. A source-level invariant may run before packaging. A binary compatibility check consumes the produced package. An interaction with a real database needs a qualified running environment. A user-interface task can need browser behavior and human interpretation that a backend check cannot supply. Put the cheaper informative failure first where these dependencies permit; preserve the later question even when the early stage is green.
+Arrange checks by what they need and which decision they can change. A source-level invariant may run before packaging. A binary compatibility check consumes the produced package. An interaction with a real database needs a qualified running environment. A user-interface task can need browser behavior and human interpretation that a backend check cannot supply. Among independent checks consider when each can reveal a consequential fault and how soon someone can use the diagnosis. At equal benefit prefer the cheaper check. An early pass leaves later questions open.
 
 Use a small representative change to build this path before multiplying its variants. Give each stage a way to identify the candidate, obtain its actual inputs and return an actionable failure. When the first stage passes and a later stage is waiting, the current result is partly qualified. Do not let a single green label erase the pending contribution. Nor should every slow stage unnecessarily block unrelated editing or an independently qualified artifact.
 
@@ -13548,7 +13615,7 @@ Common mechanisms for a continuously updated dataset include transactional proje
 
 Do not treat coexistence completion as permission to remove old support. Find what can still return old data: a scheduled job, retained message, offline client, dormant disaster-recovery image or a restore from an earlier backup. A contraction may require keeping a conversion on the restore path even after no live client uses it. Select a compatibility horizon from those supported uses and retention commitments. This horizon can differ from the time needed to observe a canary or to finish the ordinary application rollout.
 
-For a claimed return, follow the states reachable under the admitted sequence of reads, writes and interruptions. One state can qualify the others when its recovery conditions demonstrably cover theirs. A larger queue can bound recovery time for smaller ones if its processing cost dominates theirs under the same conditions. A single new value the old representation cannot express defeats exact return. Use a proof for the supported class or qualify the consequential classes separately, including any time or loss limit. In a coexistence strategy, include old and new writes; include partial migration and lost acknowledgement where they can affect the return. Follow which representation each reader sees and which effect a repeated operation could duplicate. If return would discard legitimate later events, decide whether those events can be replayed or reconciled and who may accept the remaining loss. A backup can supply older data without supplying this reconciliation. Keep a useful forward-repair option when exact reversal is unavailable.
+For a claimed return, follow the states reachable under the admitted sequence of reads, writes and interruptions. One state can qualify the others when its recovery conditions demonstrably cover theirs. A larger queue can bound recovery time for smaller ones if its processing cost dominates theirs under the same conditions. A single new value the old representation cannot express defeats exact return through that representation alone. Use a proof for the supported class or qualify the consequential classes separately, including any time or loss limit. In a coexistence strategy, include old and new writes; include partial migration and lost acknowledgement where they can affect the return. Follow which representation each reader sees and which effect a repeated operation could duplicate. If return would discard legitimate later events, decide whether those events can be replayed or reconciled and who may accept the remaining loss. A backup can supply older data without supplying this reconciliation. Keep a useful forward-repair option when exact reversal is unavailable.
 
 For an example of compatibility after a producer has stopped, suppose a job-message format gains a new optional field. First release workers able to read both formats while producers continue sending the old one. Then change a bounded producer population and observe completion of whole jobs. Retiring old workers is insufficient evidence to remove old-format reading: queued or archived jobs may still contain it. Conversely, rolling producers back does not remove already emitted new-format messages. If old workers cannot read those messages, recovery must retain compatible workers, translate messages with qualified meaning, or drain the queue under an agreed restriction. In both this example and section 5, follow the information that survives the change to the readers that may still need it.
 
@@ -13677,7 +13744,7 @@ SYSE.13 identifies software and data configurations. SYSE.27 and SYSE.29 address
 
 ### SYSE.35:1 - Problem frame
 
-Use this pattern to design or evaluate bounded exposure of a software change. Start with the user task, the effects the exposure must limit and the evidence needed for the next decision. For a proposed design, identify the candidate and the deployment conditions it will require. Before exposing users, establish the actual deployed configuration and applicable test result through SYSE.41 or an equivalent source.
+Use this pattern to design or evaluate bounded exposure of a software change. Start with the user task, the effects the exposure must limit and the evidence needed for the next decision. For a proposed design, identify the candidate and the deployment conditions it will require. Establish which deployment conditions and tests must hold before first use (SYSE.41), including live work taken up at startup.
 
 The first result is a design for limited exposure. Identify the affected task, comparison, users, observations, decision rules and recovery action. During exposure ask whether to stop now and what, if anything, the comparison establishes about widening use. A stop can be justified while the comparison is inconclusive. The release holder authorizes exposure and decides whether the evidence supports the proposed next step.
 
@@ -13702,7 +13769,7 @@ A comparison is misleading when candidate and control differ in workload, config
 
 #### SYSE.35:4.1 - Recover the candidate, task and permission
 
-For the exposure design, specify how to establish the deployed artifact, effective configuration, data state and dependencies needed for the intended use. Before actual exposure, establish those conditions and the interval the evidence covers. For a claim about a user task, use a deployment test or other evidence that covers the task itself.
+For the exposure design, specify how to establish the deployed artifact, effective configuration, data state and dependencies needed for the intended use. If the first run will already take live work, isolate it where prior testing on the running installation is required. Without that isolation, such a start is inadmissible. Where the terms allow, qualify and authorize a limited initial exposure on available grounds, with immediate verification and a protected stop. Establish the actual configuration and the interval the evidence covers. For a claim about a user task, use a deployment test or other evidence that covers the task itself.
 
 Name the service and users whose experience is at issue. Apply SYSE.36 to that subject and task population. A platform deployment-path objective and an application-use objective are separate even if the same dashboard displays both.
 
@@ -13716,21 +13783,21 @@ Account for task mix, resource conditions, data, time variation and other change
 
 Compare bounded exposure with alternatives such as a controlled representative exercise, independent feature activation through a qualified feature-flag or experiment configuration, or a planned cutover. Choose an arrangement that can both limit consequence and supply useful evidence. Increase exposure only when the additional information justifies the consequence within the authorized limit.
 
-#### SYSE.35:4.3 - Define observations and three outcomes
+#### SYSE.35:4.3 - Decide when to stop and whether to widen use
 
 Select observations that can reveal the consequential failures of the changed user task. Include correctness, delay and missing results as the task requires. Infrastructure indicators can help explain effects but do not automatically define user success.
 
 Set the interval, observation delay, comparison and standards of evidence before exposure. Decide which events call for immediate protection and whether losing observation itself makes continued exposure unacceptable. Check the time from the first possible harmful effect through detection and restriction to a verified stop. Include effects on work already in progress. If that delay would let the change exceed its permitted impact, limit the exposure further or arrange an isolated exercise. Use an appropriate statistical or domain Method for quantitative inference. A few successful attempts can still leave the probability of a rare failure open.
 
-Check the stop rule first. If it applies, act under the authorization in force. Record what remains unresolved about the comparison or cause. Otherwise check the evidence for the proposed next step.
+Check the stop rule first. If it applies, act under the current authorization and withhold expansion. Keep any warranted comparison, including a favourable one. State what remains open about performance or cause.
 
 | Outcome | Meaning and dependent action |
 | --- | --- |
 | Proceed basis | The evidence and comparison meet the agreed criteria for this population and interval, with no applicable stop. Submit the next step for a decision or carry it out if the release holder has already authorized it on these grounds. |
-| Stop basis | An agreed stop condition holds. Apply the authorized restriction or recovery, including any stop triggered by loss of observation. |
+| Criterion for widening failed | Withhold the proposed expansion. Apply the stop rule to current use. A limited trial may still serve another permitted purpose. |
 | Inconclusive | The comparison is still open. Keep wider use on hold. Continued observation is possible only within the permitted scope and duration and while protections hold. |
 
-When the comparison is inconclusive, ask what another interval could reveal. Extend observation within the grant if the missing tasks can occur and their results will arrive in time. Otherwise repair the measurement, select a representative exercise or abandon this exposure strategy. If permission runs out, stop exposure unless the holder has granted an extension.
+When the comparison is inconclusive, ask what another interval could reveal. Extend observation within the grant if the missing tasks can occur and their results will arrive in time. Otherwise repair the measurement, select a representative exercise or abandon this exposure strategy. If exposure must end by a fixed time, work back from it. Allow time to restrict use and verify the stop unless an extension is already in force.
 
 #### SYSE.35:4.4 - Qualify the stopping action
 
@@ -13788,7 +13855,7 @@ If the state had crossed SYSE.34's incompatible boundary, that routing return wo
 
 The [Argo Rollouts analysis model](https://argoproj.github.io/argo-rollouts/features/analysis/#inconclusive-runs) provides a concrete implementation comparison: an inconclusive analysis can pause progression for a decision. Its status does not choose the right metric or guarantee that missing observations were configured correctly.
 
-If the observation is inconclusive, stay within the permitted scope and interval. When that interval ends, stop exposure unless the holder authorizes an extension on adequate grounds.
+While the comparison stays open, keep wider use on hold. Allow for the time to stop within the grant (§4.3).
 
 ### SYSE.35:6 - Bias-Annotation
 
@@ -13796,9 +13863,9 @@ Release pressure can turn every neutral signal into permission to proceed. A con
 
 ### SYSE.35:7 - Conformance Checklist
 
-- A proposed exposure identifies its deployment prerequisites. An actual exposure has a qualified deployed subject and applicable permission.
+- Both the first effect on live work and any expansion have the required qualification and permission (§4.1).
 - Subject, users, task and acceptance meaning are distinct from platform-delivery success.
-- Evaluate any immediate stop on its own evidence. Check what the comparison establishes for the proposed next step and which missing observations or attributions leave it inconclusive.
+- Evaluate any immediate stop on its own evidence. Does the evidence support expansion, rule it out or leave it open? What is missing?
 - A stop takes effect even while a comparison is open. A favorable comparison supports only the next decision covered by its evidence. The exposure stays within its grant.
 - The stop/recovery action is authorized and compatible with actual retained state.
 - Wider exposure is not inferred from a quiet dashboard or a controller's success label.
@@ -14084,6 +14151,8 @@ Use representative records or controlled exercises to distinguish failure, recov
 
 Where a person or mechanism must respond, include the subject, affected use, evidence and first qualified response. For a notification, verify delivery through the route in service and any required acknowledgement without falsely declaring a production incident. A successful test message proves delivery, not the service-risk predicate.
 
+**When the delivery schedule changes, which observations will the rule actually combine?** Keep the time each observation describes and when it became usable. Look for an order of arrival the old system excluded. Choose values for which using the latest available reports and waiting for reports about the same interval end would give different decisions. Replay that order through the evaluator, including any later correction. Inspect which notification reached the responder while action was still useful. Replaying a finished chart can hide the very difference that matters (B.1.5.RS §4.3).
+
 #### SYSE.37:4.5 - Improve from actual response
 
 After use, follow a missed or unnecessary intervention from the user’s task through the observations, evaluation, notification and response. Where did events diverge from the design? Repair lost observations at their source. If timely observations led to a late alert, replay the rule against the same events with the actual delays. If the responder acted in time and the loss continued, revisit how the action was expected to protect the task. If no qualified responder was available, arrange another responder or a different intervention. Check for noise, stale firing and missed events after the change.
@@ -14128,6 +14197,12 @@ For this illustration assume a constant 15,000 eligible events per hour, evenly 
 | The metric accidentally includes another service's successful requests. | The rule no longer measures the agreed subject and must be repaired. |
 
 For example, suppose the hour has exactly 216 failures. If 198 occurred in the first 55 minutes, 18 occurred in the last five and the rule calls the engineer. With 199 earlier, only 17 occurred recently and the rule does not call. With only the hourly total of 216, either outcome fits. An independent count for the earlier interval can therefore settle a decision that the hourly percentage alone leaves open. It must be available in time to help the responder.
+
+**Example of a faster report causing a missed call.** Keep this service and the batch deadline. The windows we need both end at ten. Under the old schedule both counts were ready at 10:02. The five-minute count was always available when the hourly count arrived. Now only the hourly count comes earlier, at 10:01. It shows 216 failures. The latest five-minute report then available ends at 09:59 and shows 17. These are the only counts available at 10:01.
+
+Can we use 17? Place all 17 failures in the four minutes the two short windows share. One more failure in the last minute brings the current count to 18. Move that one failure to the start of the hour and the current count stays at 17. Both histories give the same two reports at 10:01. Only the first calls for an interruption under this rule.
+
+Try the first history. An evaluator that decides once on arrival of the hourly count using the latest short report misses the call. Suppose another evaluator waits for the matching count and finishes evaluating the rule by 10:02. It calls the engineer. Both could have given the same answers on every old delivery. With one minute for delivery and acknowledgement and seven for the response, the team can finish by 10:10. If the matching count were first available at 10:05, waiting would lose the guarantee. Work back from 10:12. Can the team obtain the matching count or reconstruct it from the first 55 minutes and finish evaluating the rule by 10:04? If the team cannot decide in time and both histories still fit, use the agreed response to missing observations (§4.3).
 
 The table tests the rule. To rely on a timely response, check delivery and action under §4.4. The first authorized action is to inspect the affected task and current state. Even with eighteen recent failures, service might already have recovered. Use the mitigation if the problem is active and verify the result for the user. Account separately for slower loss and direct integrity failures.
 
@@ -14586,7 +14661,7 @@ Define the useful outcome for rejected, delayed or degraded work. Preserve the d
 
 #### SYSE.40:4.3 - Construct admission and bounded waiting
 
-Start from the time by which the user needs the result. Allow for the remaining work, including the time to return the answer. How much of the interval is left for waiting? Compare that allowance with how long earlier work can hold up this task. If accepting the request would leave too little time, use the agreed response for overload. A waiting place in a queue alone cannot make the promise feasible.
+Start from the time by which the user needs the result. Allow for the remaining work, including the time to return the answer. How much of the interval is left for waiting? Compare that allowance with how long earlier work can hold up this task. Include time the new request would take from work already admitted. If accepting it would leave too little time for any protected task, use the agreed response for overload. A waiting place in a queue alone cannot make the promise feasible.
 
 Apply the resource and concurrency limits across simultaneous arrivals. Check the waiting arrangements against cancellations and the time needed to release occupied resources. Include the cost of holding and refusing requests.
 
@@ -14677,7 +14752,7 @@ Average throughput can conceal expensive requests and a small class losing all s
 
 - The constrained resources and workload/failure conditions are identified.
 - The protected envelope has supporting grounds, and priority trade-offs reflect a decision by their authorised holder.
-- Admission and waiting reflect the user’s deadline, the outstanding work and how soon any borrowed capacity can return.
+- Admission and waiting reflect the user’s deadline, the remaining effort and deadlines of all admitted work and how soon any borrowed capacity can return.
 - Isolation includes consequential downstream and control-path dependencies.
 - Repeats preserve the intended effects. The combined limits cover call counts, overlap and resource use for the work that can still run.
 - Rejected, delayed and degraded work remains visible in the results reported for each affected user class.
@@ -14809,7 +14884,7 @@ Keep the common procedure separate from legitimate target parameters. A test env
 
 Construct the deployment test to discriminate the next required claim. A process readback can establish the loaded artifact when it distinguishes the candidate builds, a connection exercise can establish access, and a bounded write/read can establish a selected application interaction. The collection must cover the promised installation result without becoming a substitute for every acceptance or reliability check. Use reserved test data or another qualified containment mechanism when test effects would otherwise reach ordinary users. A test that sends an actual customer notification needs the corresponding permission; tagging the request synthetic does not contain that effect.
 
-For example, to find the first effect on ordinary users, check where a scheduled importer gets its work. The candidate pool may share the live queue. Starting its workers already changes which version processes real jobs. The team can bind a candidate to a qualified test queue and limited credentials for isolated deployment testing, or treat startup as bounded live exposure with compatible jobs and a stop plan. If neither arrangement is available, a planned interruption may be the supported choice. The same artifact promotion and runtime readback remain useful. In each deployment architecture, identify the operation that first exposes live work to the candidate.
+For example, to find the first effect on ordinary users, check where a scheduled importer gets its work. The candidate pool may share the live queue. Starting its workers already changes which version processes real jobs. The team can bind a candidate to a qualified test queue and limited credentials for isolated deployment testing, or, where prior running checks are optional and initial exposure is justified and authorized, limit startup to compatible jobs with immediate verification and a stop plan (SYSE.35). If neither arrangement is available, a planned interruption may be the supported choice. The same artifact promotion and runtime readback remain useful. In each deployment architecture, identify the operation that first exposes live work to the candidate.
 
 ### SYSE.41:5 - Archetypal Grounding
 
@@ -14918,7 +14993,7 @@ A tool can give the same correct answer in two situations that call for differen
 
 #### SYSE.42:4.1 - Bind the selected means to the supported action
 
-Start with the question that led you to this tool. Which answers are still possible? If two of them would lead you to act differently, ask what the tool would return in each case. If the same reading fits both, look for an observation that separates them. When only the action matters and the same action works in either case, you can proceed on those grounds. For a calculation with known inputs, it may suffice to check how the expression gives the quantity you want.
+Start with the question that led you to this tool. Which answers are still possible? If two of them would lead you to act differently, ask what the tool would return in each case. If the same reading fits both, look for an observation that separates them. When only the action matters, look for one action that works for all the answers still possible on that reading. For a calculation with known inputs, it may suffice to check how the expression gives the quantity you want.
 
 Identify the intended input or target, the permitted action and who will perform it. Check the features on which this use depends, such as units, identifiers, range, current state and the means of recovering an interrupted operation. For example, with arithmetic on paper check that the layout is legible and that the person can perform the digit operations. Select the check to match the work each participant or aid will actually do.
 
@@ -14928,7 +15003,7 @@ Compare the proposed use with the available means. For example, inspect the expr
 
 #### SYSE.42:4.2 - Execute within the interface's effect boundary
 
-For an invocation, check the expression or layout against the required operation. For a structured call, validate the syntax and check the request's meaning in the current state. Establish any current-state precondition that could change its effect. Perform the supported operation when its execution is due or it supplies a result still needed.
+For an invocation, check the expression or layout against the required operation. For a structured call, validate the syntax and check the request's meaning in the current state. Ensure that any precondition that can change the effect still holds when the operation takes effect. Where the state can change in between, protect the check and effect together (`SYSE.28`). Perform the supported operation when its execution is due or it supplies a result still needed.
 
 For a state-changing call, preserve any identity the interface needs for recovery. Distinguish rejection before effect, accepted work in progress, a confirmed result and an unresolved effect. Under SYSE.26, use the original attempt’s result if the contract can recover it. A permitted repeat can serve the task when its contract covers every still-possible outcome, including partial or external effects and intervening changes. If those states require different actions, resolve the difference or return the limit. Attribute a historical effect to an attempt only on evidence for that attempt.
 
@@ -14968,7 +15043,7 @@ This example shows how the intended claim determines which observation to reques
 
 The model proposes `seconds=10000`, having reused a millisecond value. The engineer checks the unit and enters 10 seconds. The executor obtains revision 81 from meter-2. Before sending the request the executor saves its identifier A17. Another operator could set the same interval. Reading back ten seconds would then leave open which attempt changed it.
 
-The request with attempt A17 is accepted, but its reply is lost. The executor queries A17 under the supplied contract. The service confirms that A17 applied the change to meter-2 at revision 82 with interval 10 seconds. The engineer can now report what A17 did. For a claim that the interval still holds later, check the current setting or establish continuity.
+The service compares `expected_revision=81` and applies the update atomically, refusing on mismatch. A17 succeeds but its reply is lost. The executor queries A17 under the supplied contract. The service confirms that A17 applied the change to meter-2 at revision 82 with interval 10 seconds. The engineer can now report what A17 did. For a claim that the interval still holds later, check the current setting or establish continuity.
 
 If A17's outcome is unknown, a current reading of ten seconds can answer “What is the setting now?” To report the change made by A17, recover evidence of that attempt. Before making another change, check whether A17 can still take effect and whether the proposed action is permitted and safe in the states still possible. If the revision changes before a call, the expected revision no longer matches. Reconsider the action against the new state.
 
@@ -15223,7 +15298,7 @@ A conflict can settle a feasibility question when it rules out every available a
 
 #### SYSE.44:4.4 - Localize change and stop
 
-When an input or source changes, identify the contributions that used it and reconsider the conclusions or conditions whose grounds may have changed. Keep results whose grounds still apply. Cancel or redirect obsolete work when doing so is permitted and useful; do not let its later arrival replace a result based on the new premise.
+When an input changes or new evidence challenges a premise, identify the contributions that relied on it and reconsider the conclusions or conditions whose grounds may have changed. Keep results whose grounds still apply. Cancel or redirect obsolete work when doing so is permitted and useful; do not let its later arrival replace a result based on the new premise.
 
 Deliver the integrated result under the agreed completion condition. For a recommendation, give the recipient the grounds needed for their decision. Where the commission includes use or observation of its effects, establish what the recipient actually did and what followed. A handover delivered on time can still fail in use. If the handover omitted needed context, repair it and supply the missing material to the affected participant. Ask the supplier to address a defective component. Revise a faulty join in the integration step, and take an unsupported condition of the whole result to the governing domain decision.
 
@@ -15239,11 +15314,11 @@ This example shows how the scope of a promise changes the work to distribute. An
 
 In this example one agent using an LLM can do both jobs in one context. Two agents using separate contexts can divide the source examination and calculation. The common brief is short, the numerical inputs are available to both agents and each can reach its source. Assume that in comparable trials the single agent repeatedly lost a qualification in the long agreement and had to reread it. The divided arrangement kept the qualification. Extra preparation, communication and checking cost less than the rereading saved. Other effort was the same. Among ways that give an adequate answer the engineer prefers the least total effort.
 
-Using C.38, the engineer compares three ways to obtain the same answer. Keeping both jobs together saves a handover but incurs the repeated reading. Giving both agents the settled interruption range lets them work concurrently and costs less overall under the stated assumptions. A third arrangement withholds that range from the analyst until the contract reader returns it. The analyst must wait or work conditionally and still check the value against the agreed input. Here the extra handover saves no other work. Waiting adds delay even where active effort stays the same. Applying C.11 with the stated preference, the engineer chooses the second arrangement.
+Using C.38, the engineer compares three ways to obtain the same answer. Keeping both jobs together saves a handover but incurs the repeated reading. Giving both agents the settled interruption range lets them work concurrently and costs less overall under the stated assumptions. A third arrangement withholds that range from the analyst until the contract reader returns it. The analyst must wait or work conditionally and still check the value against the agreed input. If that extra handover takes additional work and saves none, the second arrangement wins on effort (C.11). If it only adds waiting, the two divided arrangements can tie on effort. Ask whether delay matters too.
 
 The contract reader confirms the applicable edition and the agreed range of one or two minutes per stop. The queue may hold at most thirty waiting jobs and must be empty after four minutes of resumed service, when another stop may start. The capacity analyst models a service that starts the first stop with an empty queue. Ten jobs arrive each minute. During the stop none are processed. After restart, new arrivals go straight into service and the service also clears five waiting jobs per minute until the queue is empty. These are the operating assumptions for this proposal.
 
-The analyst returns the backlog for each duration. Each minute stopped adds ten waiting jobs. Four minutes of recovery remove up to twenty. The longest permitted stop leaves twenty jobs, within the queue limit, and all twenty clear in time. A one-minute stop leaves ten waiting jobs, which clear in two minutes. Each new stop therefore begins with an empty queue as long as the service gets the agreed recovery time. The engineer can therefore recommend the proposal for the agreed range and the decision maker can assess it. Either result alone would leave that recommendation open.
+The analyst returns the backlog for each duration. Each minute stopped adds ten waiting jobs. Four minutes of recovery remove up to twenty. The longest permitted stop leaves twenty jobs, within the queue limit, and all twenty clear in time. A one-minute stop leaves ten waiting jobs, which clear in two minutes. Each new stop therefore begins with an empty queue as long as the service gets the agreed recovery time. The engineer can therefore recommend the proposal for the agreed range and the decision maker can assess it. The recommendation needs both the applicable contract terms and capacity for the interruptions they permit.
 
 Now give a single agent a short authoritative excerpt it can reliably use alongside the calculation. The repeated reading disappears. With other costs unchanged, keep the work together. If the duration is unsettled, the analyst can still report what each duration would allow. Establish which durations matter before making the recommendation.
 
@@ -15520,6 +15595,8 @@ Record what access and guidance each arrangement provided. For work that changes
 
 If the support both directs attention and supplies information, try keeping the information accessible while varying the cue. Check what the performer could reach in time. For an intention formed earlier, observe whether the performer returns to it during other work and whether both tasks succeed. Asking about the intention before that observation can itself supply the reminder. For an unexpected change, leave the first decision open too. Does the performer notice a reason to reconsider the method, or continue with it when it still works? A prompt to reconsider settles part of that choice. A successful attempt after the prompt shows what the performer can do with it ([C.44:4.6](https://fpf.tools/C.44:4.6)).
 
+When designing the test, try solving the task without the operation under study. What can the agent infer from the help together with its earlier observations? Inspect what the agent first receives, including any selection or ordering of the work. Who chose it, and when? For example, remove “start with the earliest deadline” from a brief. If the queue shows only the first job in deadline order, the ordering rule already determines which job the agent can see. Who set the rule? If the agent previously set that rule, look for evidence of that earlier choice. To observe a fresh choice in a rehearsal, ask the agent to schedule two jobs to finish on time. Show both jobs and their deadlines. The machine runs one job at a time. Each job needs forty uninterrupted minutes. One is due in an hour and the other in two. Allow ten minutes to schedule them. Vary which job comes first on screen while keeping the deadlines fixed. Then keep the order and change which job is due first. If the agent follows the deadline across both changes, always taking the first job cannot explain its choices. To establish who devised the rule, trace its origin separately.
+
 For people, use matched tasks and an appropriate order or allocation across participants; record learning, fatigue and carryover that can change the comparison. Repeating the same question after showing its answer would not isolate support choice. Use HCD.12/HCD.13 to assess separate claims about acquired unaided capability, transfer or retention. Use existing evidence when it already answers the question about the tool and its use.
 
 #### SYSE.46:4.3 - Observe attempts and localize failures
@@ -15527,6 +15604,8 @@ For people, use matched tasks and an appropriate order or allocation across part
 Run the configured task under its stated permissions and stopping rules. Reconstruct the comparison from observable inputs, configuration, supplied support, selected actions, returns, next working material, continuation, effects and result use. Retain the observations it needs. A gap in these observations leaves the corresponding event unverified.
 
 Choose repetition from the variability and consequence of the intended reliance. Distinguish “succeeded at least once in several attempts” from “succeeded on every required repetition”; report the unit and attempt policy. Do not count a successful retry without its failed attempts and effects.
+
+**Did the aid reach the decision?** Follow the offer through activation to what the performer received before choosing. An optional timer can change the instructions or the required response format even if it sends no notices. Several ticks can yield one message. To test the immediate effect of a message, compare two continuations from the same prior state, with the same other evidence available. Deliver it in one and withhold it in the other where that is permissible. To compare two rules for providing help, start at the first point where instructions, access or actual assistance could differ. Let each rule change what happens next. Compare complete performances, including cases in which neither rule produced a message. When the first attempt can teach the answer, use comparable independent attempts. See C.28.CM §5.3 and C.44 §§4.5–4.6.
 
 Read the record of the attempt alongside the comparison. When a prescribed operation succeeds and the agent's own choice fails, look first at what reached the agent before it chose. Could it recognize the need and obtain help in time? If so, check whether it skipped the call, sent the wrong arguments, lost the return from its next input or ignored a usable answer. Each leads to a different repair. When prescribed help also fails, establish whether the source supplied a usable answer and whether the performer could apply it.
 
@@ -15600,7 +15679,7 @@ Easy generated tasks, forgiving judges and benchmark-specific instructions can f
 - Identify the work to be entrusted, the actual arrangement and the results to protect. For a comparison, state the baseline and the changes it tests.
 - Establish what the performer can know and choose before receiving a cue. Judge the work done and its effects in the intended use.
 - To distinguish the value of prescribing help from the performer's choice, identify the comparisons, the access actually available and the first decision made in each.
-- Repetition, unsuccessful attempts and observation gaps remain visible.
+- Repetition, unsuccessful attempts and observation gaps remain visible. If the claim concerns a particular message, establish whether it reached the performer before the decision.
 - Delayed and shifted claims retain component/support identity and evaluator basis.
 - Conclusions give the grounds for their reach. State what was observed, what a qualified argument establishes beyond those observations, and which claimed performance remains open.
 
@@ -15670,7 +15749,7 @@ Work back from what the recipient will use. Which operation could deliver it? Wh
 
 Now work forward. Put a producer before the operation that uses its result. Check whether either action can invalidate an input the other needs. Some operations can proceed independently. Preserve that freedom where the result permits it. Where order matters, identify what has to be ready before proceeding and what to do if it changes.
 
-At each choice, distinguish what the procedure settles from what the performer will decide. For a choice left to the performer, supply the grounds for choosing and a way to obtain the information that could change the choice. For a choice made by the controller, identify the observation it uses. If the controller cannot tell the situations apart, first look for an action that works in both. Where different responses are necessary, obtain a distinguishing observation, refer the choice to someone who can resolve it or hold the dependent action.
+At each choice, distinguish what the procedure settles from what the performer will decide. For a choice left to the performer, supply the grounds for choosing and a way to obtain the information that could change the choice. For a choice made by the controller, identify the observation it uses. If the controller cannot tell the situations apart, first look for an action that works in every situation still possible on that observation. Where different responses are necessary, obtain a distinguishing observation, refer the choice to someone who can resolve it or hold the dependent action.
 
 Specify what the performer may do and which result the next operation uses. Apply an available operation directly when it suffices. When a step calls a model, give it the task, relevant evidence and a view of the available tools that explains their arguments and effects.
 
@@ -15990,6 +16069,10 @@ Use the commission to construct a plausible answer that would pass an easy check
 
 Challenge shared generator/verifier errors using an independently grounded check or reader. Independently generated prose from the same mistaken premise is insufficient. Executable code that runs without errors establishes runtime consistency, not the validity of its success rule.
 
+**Who supplied the action that earned credit?** Start from the action the evaluator accepted. Work back through retries, corrections and substitutions to the response the performer supplied. In a rehearsal, try an empty or unusable response. Can a recovery service supply the right action from information reserved for the evaluator? Can it correct a choice that the performer got wrong? Keep the failed attempt and the replacement distinct when judging the performer. If another component supplies the choice in normal service, credit its contribution and check whether the arrangement being assessed includes it. If the record makes the two routes indistinguishable, you can still assess a verified result while leaving the source of the choice open.
+
+When a substitution changes the next observation or the work left to do, dropping one score leaves later choices on a different history. To learn what would follow the same failure without a replacement, resume just before the substitution and exercise the affected continuation. To assess work without the recovery service, go back further if the offer itself could have changed the attempt (SYSE.46 §4.3). If you cannot reproduce it, limit the conclusion to what the retained evidence supports.
+
 #### SYSE.49:4.5 - Qualify use and supply the consuming construction
 
 Compare the constructed interaction with its receiving-use basis. To attribute a performance difference to the aid, account for differences in task difficulty, prior exposure or assistance that could explain the result. For learning material, check that the intended action, help and feedback can actually occur. For a fixture, compare its behavior with the real interface or qualified source model. Record which distinctions transfer and which remain synthetic assumptions. A missing real recovery operation can defeat that branch's usefulness without erasing a valid normal-result test.
@@ -16026,6 +16109,8 @@ Now have the lookup confirm that the attempt ended without any effect and can no
 
 To challenge a shared error, have both generator and verifier treat acknowledgement as success. Acknowledgement without a change defeats that test when the target still needs updating. To challenge a check of the final version alone, allow a repeat to activate that version a second time. Counting activations reveals the breach of the agreed limit. Conversely, a blind repeat may get lucky if the first attempt has no effect. Recover what the agent could establish at the time to judge whether it had grounds to try again.
 
+Now test the claim that the agent knew when to stop. Let the first change take effect and lose the reply. In one trial the agent looks up the effect and stops. In another the agent returns an invalid response. The test program consults its private record and substitutes the same stop decision. Both trials reach the target with one activation. An evaluator who sees only the executed decision and its effect cannot tell who chose to stop. Keeping the initial response and the source of the correction distinguishes the trials. If the service in use lacks that correction, try the failed response in a fixture with the actual recovery options. This tells you how the service handles that failure. Whether the agent would still make the error there is a separate question.
+
 Qualified traces return to SYSE.47 to construct the missing-effect/unknown-effect branch while the model stays fixed. A recovery wrapper under SYSE.48 or a trained policy under SYSE.45 would be a separate optional result. For evidence of performance beyond those construction cases, use independent final comparison tasks under SYSE.46.
 
 If the real service lacks the fixture's attempt lookup, the useful-recovery claim remains unqualified. Retain valid normal-result exercises and return the mismatch to the interface/environment owner. This constructed example specifies the fixture and observations to obtain.
@@ -16037,7 +16122,7 @@ A generator can favor tasks it can solve or verify. A judge can favor familiar l
 ### SYSE.49:7 - Conformance Checklist
 
 - Identify which observation could change the choice of repair and vary the task so the difference can be observed.
-- Establish the grounds for the intended outcome and limits on effects. Judge the performer's choice using the evidence available then and the outcome using evidence of what happened.
+- Establish the grounds for the intended outcome and limits on effects. Judge the performer's choice using the evidence available then and the outcome using evidence of what happened. If credit depends on who chose the action, try a failure that another component can correct.
 - The task admits the response to be assessed under the stated information, resources and permissions. Recognizing an infeasible request can itself be the required result.
 - State, observations, reset and feedback remain distinguishable.
 - Independent challenges can expose shared generator/verifier mistakes.
@@ -16065,6 +16150,8 @@ A qualified task and feedback arrangement can be constructed and used independen
 For the software realization, [Agent World Model v1](https://arxiv.org/html/2602.10090v1) supplies a direct construction option: generated tasks drive database-backed environments, callable operations and state-based verification signals. Correction by execution can find faults that prevent a run. Check the task’s intended meaning independently. Feedback that favors taking action can penalize warranted restraint, so test it on a case where stopping is correct.
 
 Retain that separation and add independently grounded result challenges for the receiving use. A manually constructed fixture can suffice when it answers the question at lower total cost. Reopen qualification when result predicates, real interface behavior, simulated transitions or the consuming claim changes.
+
+**Test what the evaluator can supply.** In the published [PM-Bench simulator, response recovery](https://github.com/genglinliu/PMBench/blob/e1093c470c8981daf522d4ef047a7c3a71e077d7/sim/pm_bench.py#L1944-L1968) can select up to eight actions already due when the model fails to give a usable response after retries. The [step record](https://github.com/genglinliu/PMBench/blob/e1093c470c8981daf522d4ef047a7c3a71e077d7/sim/pm_bench.py#L2150-L2188) records the resulting selection. The recovery notice goes elsewhere. Use §4.4 to check whether a proposed assessment can distinguish the two routes. The code shows a possible substitution. Establishing one in a particular run requires evidence from that run.
 
 ### SYSE.49:12 - Relations
 
@@ -16120,7 +16207,7 @@ For each signal, compare the consequences of continuing unaided and obtaining he
 
 For a threshold rule, try each proposed cutoff on calibration cases. On which decisions would this cutoff send the performer for help? Check how often the aid would correct a mistake, introduce one, save effort or cause delay. Count unsupported decisions and needless interruptions separately. Check any agreed limit on a particular error even if the average result improves.
 
-A set-valued construction is another option: score the allowed candidate actions and calibrate which remain plausible under the source method's assumptions. One supported candidate can permit selection; several consequentially different candidates can trigger clarification. An empty or inapplicable set needs an explicit fallback. A probability or coverage claim requires the corresponding sampling, labeling and calibration basis; a hand-chosen cutoff is an engineering rule until such evidence exists.
+A set-valued construction is another option: score the allowed candidate actions and calibrate which remain plausible under the source method's assumptions. One supported candidate can permit selection; several consequentially different candidates can trigger clarification. An empty or inapplicable set needs an explicit fallback. If relying on unaided decisions, estimate error on precisely those decisions. A set can contain the right answer often yet be wrong every time it offers only one. Check how often help is needed and what it achieves. A probability or coverage claim requires the corresponding sampling, labeling and calibration basis; a hand-chosen cutoff is an engineering rule until such evidence exists.
 
 Give the performer the cue, the response, the question to ask or source to consult, how to use what comes back and when to stop. Keep the checks of current facts, permission and earlier effects. Confidence cannot authorize repeating an operation.
 
@@ -16171,7 +16258,7 @@ A labeler can mistake their own difficulty for another performer's need, or trea
 - Identify the decision and the cue this performer can recognize in time to obtain help. Include the configuration on which the rule depends.
 - Compare what the performer can accomplish with and without the aid. Check the need for help, its benefit, unsupported continuation and needless interruption separately.
 - The rule consumes information actually available at the decision.
-- Any calibration claim has a suitable calibration basis. Evidence for performance concerns the rule as used on the task.
+- Any calibration claim has a suitable calibration basis. For decisions without help, check reliability among those decisions. For the whole task include the frequency, timeliness and outcome of assistance.
 - Permission, current facts and unresolved effects keep independent conditions.
 - Drift, unavailable assistance and unrecognized inputs have a usable fallback.
 
@@ -16408,6 +16495,8 @@ Include a source revision, a consequential exception, an unresolved effect and a
 
 When the task, applicable source, effect status, tool contract or receiving contribution changes, keep what still supports the next step and rebuild the affected material. Preserve the raw return needed to diagnose a failed summary and its permitted source access. If a needed original is missing, seek it from a source that can supply it or report what remains unavailable. A new summary cannot supply evidence from the missing original.
 
+**Did all the work due on this occasion survive?** Start with the commitments in force before the view was prepared. Compare them with what reached the performer and then with what the performer did. For example, give two current commitments the same trigger and include an obsolete version of one. Can the performer recover both current commitments without reviving the obsolete one? Hold the trigger fixed and change which version is in force. Then keep the version fixed and move the trigger. Finally cancel one commitment while leaving the other due. This can reveal a view that returns only the first match or treats cancellation of one item as cancellation of the occasion. If a current item reached the performer in usable form and in time but the action was missed, investigate recognition and execution before revising retrieval (A.15.8 §4.2.1).
+
 SYSE.46 qualifies wider configuration reliance. Stop when this working arrangement supports the bounded use, or return the precise unrepresentable or unavailable contribution. A successful next step alone establishes neither persistent memory quality, human acquisition nor parameter learning.
 
 ### SYSE.52:5 - Archetypal Grounding
@@ -16455,7 +16544,7 @@ A familiar author may reconstruct an omitted condition from memory and miss the 
 - Exact, summarized, pointed-to and omitted material have consequence-based reasons.
 - Source returns and decisive exceptions are recoverable within actual access and budget.
 - Tool filtering retains the applicable recovery path without inventing permission.
-- When a possible loss or changed condition matters, its effect on the next continuation has been checked or named as unresolved.
+- When a possible loss or changed condition matters, its effect on the next continuation has been checked or named as unresolved. When one event can bring several commitments due, check which of them reached the performer.
 - The fuller available account retains its promised content.
 
 ### SYSE.52:8 - Common Anti-Patterns and How to Avoid Them
@@ -16545,7 +16634,7 @@ Give the board the configuration, period, operating modes, evidence and limits b
 
 If the evidence already settles operation, use it. Complete any check still owed under the agreement or obtain an authorized change. If the station meets the operating criteria, the provider has fulfilled its agreement and only safety permission remains open, the engineer can recommend release subject to that permission. The board can release the station to service when the applicable criteria and permissions are satisfied.
 
-If the component, software or source changes, reopen the conclusions that relied on it.
+Reopen conclusions that relied on a changed component, software or premise, including premises challenged by evidence from another source.
 
 For another project, start with the service the recipient counts on. Follow the contribution of each changed part to that service. The point where a difference could alter the result in use tells you which earlier evidence to reconsider, which observation could resolve the question and which conclusions remain available.
 
@@ -16684,14 +16773,7 @@ control and electrical-safety results, which supply the applicable thresholds.
 
 The operating plan anticipates at least three changes to greenhouse-specific optimization in three years. How could the team make these changes while keeping qualified local control? Its supplier offers an interface for supervisory commands. If the controller can enforce its local limits even when those commands are missing or faulty, the team could develop the supervisory functions while retaining the supplier's controller. The team now has a reason to examine the interface and test the interaction. If it instead obtains the configured whole, the team needs to find out how quickly the supplier can make the same changes.
 
-For each proposed handover, the engineers trace the work left on both sides through integration and acceptance. This gives the four arrangements below.
-
-| Arrangement | Agents, Work, Methods, and means | Evidence, integration, support, capability, and exit |
-| --- | --- | --- |
-| Ready controller plus integrator | The controller vendor's engineering team supplies a configured controller. The integration company's team performs sensor, actuator, network, and commissioning Work. `GreenHeat-4`’s engineering team checks the configuration against the greenhouse operating conditions and prepares acceptance within its remit. The specialist decides electrical-safety acceptance. | The controller supports the stated field interface and is estimated to take nine weeks to commission. The team still needs evidence of the response to a failed sensor and of configuration export for this greenhouse. This arrangement uses no supervisory commands. The vendor offers three years of support. Changes to the control logic depend on a vendor release. |
-| Commissioned custom controller | The engineering provider's team designs and integrates a custom controller and supplies source, configuration, test evidence, and support. | The provider estimates sixteen weeks against a twelve-week need date. It proposes source escrow but has supplied no representative failed-sensor evidence for this hardware family. |
-| Internal development with AI assistance | `GreenHeat-4`'s controls engineers lead the Work. A general AI Agent assists with code and test generation. An independent controls specialist reviews safety-relevant behaviour. | The company would retain knowledge and change access, but has secured laboratory time only for the comparison in :4.3. Full development needs a qualified hardware-in-the-loop environment for further work. The team has yet to establish how it could complete assurance in twelve weeks or even in twenty. Review of generated code can establish properties of that code. The schedule depends on the whole development and assurance effort. |
-| Ready controller plus internal supervisory layer | The vendor controller retains local safety interlocks and manual fallback. `GreenHeat-4`'s controls team develops greenhouse-specific supervisory optimization through a documented interface. | The team estimates eleven weeks. With the necessary expertise and continued interface support, the internal team could make changes above the safety boundary. It still depends on configuration export, interface timing, and the vendor update policy; failure of any one defeats the arrangement. |
+Trace who supplies each contribution through integration, acceptance and support. [SYSE.24 §5.1](#syse2451---climate-control-for-a-new-greenhouse-configuration) compares four complete arrangements. The custom provider misses week twelve at full scope. The laboratory slot covers a replay, leaving timely assurance of internal development with AI assistance unresolved. Compare the ready controller with an integrator and the same arrangement with an internal supervisory layer.
 
 To compare these arrangements, the managers obtain estimates of cash and resource use from finance. With the organizational designers, they check how each arrangement divides the work among the firm's engineers, the AI assistant and the suppliers. Which decisions may each participant make and who can grant any missing authority? The safety specialist supplies the criterion for operation after sensor failure. The commercial and legal specialists identify the proposed terms for access, updates, data and remedies. The managers use these results in the `SYSE.24` comparison.
 
@@ -16703,20 +16785,11 @@ Compare each arrangement for the same three operating conditions, twelve-week co
 
 
 
-The custom provider offers the complete configuration in sixteen weeks. Its narrower offer for week twelve would change the result promised to the owner. The team lacks evidence for timely internal development. After a week for the decision, the estimates of nine weeks for the ready controller and eleven for the hybrid fit the remaining eleven weeks. The hybrid leaves no schedule reserve. Both proposals still need evidence about fallback and configuration export. For the hybrid the team also needs to know whether the interface is fast enough and what support the vendor offers.
+**What can the team learn in one week?** After a week to decide, the ready arrangement needs an estimated nine weeks and the hybrid eleven. The latter leaves no reserve. The participants and laboratory are available together. [In SYSE.24 §5.1 management chose the EUR 5,500 replay](#syse2451---climate-control-for-a-new-greenhouse-configuration) (`ChoiceResult-GH2-1`, **probe again**) within its EUR 7,000 authority. This uses all forty engineering hours and both laboratory days available that week. The safety specialist separately authorizes injecting the failed sensor in the laboratory.
 
-The ready controller is estimated at EUR 84,000 and eighteen days of internal engineering work. The hybrid is estimated at EUR 96,000 and thirty-two days. A vendor change takes an estimated four to six weeks. The team expects to adapt its own supervisory layer in five working days if the interface remains supported. If both options qualify, management is willing to spend up to EUR 15,000 and fifteen internal engineering days more for faster changes.
+Test fallback and configuration export in both modes. Check supervisory timing and continued interface support for the hybrid. A failure confined to supervisory operation can leave the ready controller eligible. If the run stops early, retain what it settled. If a limit stops the inquiry with a shared requirement still unresolved, return to the commissioning plan.
 
-The hybrid adds EUR 12,000 and fourteen engineering days. Before selecting it, the team checks whether the estimates include integration and acceptance work. For example, two omitted internal engineering days for the hybrid alone would reverse the preference if both options still qualified, even if they could run concurrently with other work. Here the team uses the estimates from SYSE.24:5.1, which include those activities. The ability to finish them on schedule remains to be established.
-
-The same team is authorized to spend up to EUR 7,000, forty engineering hours, two hardware-in-the-loop laboratory
-days, and five elapsed working days on this decision. The safety specialist separately authorizes the failed-
-sensor injection in the laboratory. `ChoiceResult-GH2-1` is **probe again**: a EUR 5,500 replay uses thirty-two
-controls-engineering hours, eight integrator hours, two laboratory days, and the available five-day reserve.
-
-Before spending the week, consider which decision each test result would support. Under the rule in SYSE.24 §5.1, exclude an arrangement for failed fallback or export when the failure applies to its operating mode. If the fault rules out both arrangements, return to design. A failure confined to supervisory operation, inadequate supervisory timing or loss of interface support can leave the ready controller available on its own. If it qualifies, management prefers it in that case.
-
-If only the hybrid qualifies for development, take its full cost, staffing needs and schedule to management for a decision within its authority. The premium limits apply when both options qualify. If a run stops early, preserve what it settled. A missing timing result for the hybrid can leave the ready controller available. If a question common to both remains open when the team reaches its spending limit, return to the commissioning plan. Management judges the chance of retaining a suitable arrangement worth the trial cost. The participants and laboratory are available together within the week reserved for this decision.
+**What would change the choice?** If both qualify, management accepts up to EUR 15,000 and fifteen internal engineering days extra for faster changes. The estimated hybrid premium including integration and acceptance is EUR 12,000 and fourteen days. Two omitted days for the hybrid alone would reverse the preference even if parallel work kept the dates. Choose the ready option if it alone qualifies. If only the hybrid qualifies, return its full cost, staffing and schedule to management. If both fail, return to design.
 
 For this example assume the vendor offers to maintain the tested interface version over the three-year horizon. Management accepts that offer as a planning assumption for further engineering. It will check the actual terms and means of continued support before relying on them for delivery.
 
@@ -16801,16 +16874,7 @@ The managed CI provider controls some runner changes, while ParcelWorks controls
 
 The application team can integrate a small change into the shared mainline. It has permission, a working build and tests. To decide what to test on the combined revision, ask what users could lose when the changes take effect together. Use DORA’s continuous-integration method through `SYSE.31` to check the combination on the current mainline and restore a usable revision if integration fails.
 
-For example, consider two changes to parcel weights. In this service at least one weight must remain available. The service accepts every whole number of kilograms between its positive integer limits, inclusive. At least one weight remains available if the minimum is at most the maximum. Mainline M0 accepts 1 through 10 kg. One team raises the minimum to 8 kg. Another, also working from M0, lowers the maximum to 5 kg.
-
-| Checked source state | Range | Result |
-| --- | --- | --- |
-| Raise the minimum on M0 | 8..10 | Branch check passes. |
-| Lower the maximum on M0 | 1..5 | Branch check passes. |
-| Lower the maximum after raising the minimum | 8..5 | The combined limits leave no available weight despite a clean text merge. |
-| Withdraw the lower maximum and retain the higher minimum | 8..10 | A fresh build and test can qualify the restored mainline. |
-
-Checking the lower maximum against the current mainline would stop that change before integration. If the team uses stale branch results, the post-integration check blocks qualification of that revision’s artifacts. The authorized application team withdraws the change to the maximum and verifies that 8 through 10 kg are available again. Check that range against the service agreement. Ask the parties to resolve any uncertainty about its terms. Before trying a lower maximum again, reconcile the purposes of the two changes. At least one option survives in each branch. The two branches leave users different options with none in common. This is why the test concerns the combination.
+In [SYSE.31 §5](#syse315---archetypal-grounding) each branch leaves customers at least one parcel weight. The two changes together leave none. Check the combination against the service agreement before integration and verify the restored service if you withdraw a change. Which edits must the form and storage changes preserve together?
 
 Apply that reasoning to the address form. An operator needs to see the whole address and save an edit without losing a line. The team selects the revision with the compatible storage change and the new form. In this application h1 identifies the package already serving users and h2 will identify the replacement. Which evidence will let the team take a new package to a deployment trial?
 
@@ -16827,34 +16891,13 @@ Under `SYSE.28`, work back from each action the policy governs. An untrusted job
 
 ### SYSE.Application:5.5 - 4. Construct a compatible data change and its recovery boundary
 
-What can a user change through the new form and still recover using the old application? One non-partitioned PostgreSQL 18 table has an immutable row ID and non-null Unicode text delivery_address D. Old applications read and replace D as a whole. The new form lets users edit the first display line L and remaining text T separately. Both versions save a whole replacement in write order. If separate concurrent edits must survive together, the team needs the conflict handling discussed in SYSE.34 §5.2.
+**What has to survive a return to the old application?** Both versions replace the whole address in write order. If concurrent corrections must survive together, use the conflict handling in [SYSE.34 §5.2](#syse3452---keep-one-write-authority-during-coexistence). For this contract keep the old text D authoritative. [SYSE.34 §§5.1–4](#syse3451---define-a-reversible-address-correspondence) gives the reversible correspondence and PostgreSQL 18 procedure. Apply it from the user's edit to what both applications reopen.
 
-Other address-writing triggers, replicated writers that bypass local triggers and external side effects of these row updates are absent in this bounded construction. If inspection cannot establish those premises, the mechanism below is not qualified.
+Changing just the street number must preserve whether the first line ends with a line feed. A missing tail and an empty one can look identical on screen. Compare the operator’s choice, the submission, the stored text and what the old application reads. If the form merges the choices before submission, no database conversion can recover the lost distinction from that value.
 
-Following `SYSE.34`, split D at its first line feed, LF. With no LF, L = D and T = null. Otherwise L contains the text before that LF and T contains everything after it, including any further line feeds. An empty tail after the first LF is different from an absent tail. Recover D as L when T is null, otherwise as L + LF + T. L cannot contain LF.
+For this table fence and drain writers during installation. Check roles, grants and every write path. The new adapter must validate and join the first line L and tail T into D. On each insert or update a `BEFORE` row trigger derives L and T from `NEW.delivery_address` in the same transaction. Verify the exclusions in SYSE.34 §5.2, including bypassing writers and competing triggers. [Backfill by stable ID](#syse3453---backfill-current-rows-rather-than-cached-values) from the current D. Advance only after commit. Repeating after a lost acknowledgement depends on the absence of other effects and preservation of intervening writes.
 
-For example, edit only the number in “12 Oak St” and in the same text followed by LF. The line break option in §5.1 of SYSE.34 stays clear in the first record and selected in the second. Compare each submission with that choice, then compare the stored value and what the old application reads. If the form sent empty text for both blank fields, the converter would receive identical inputs. Revisit the return to the old application if a later change normalizes text, infers postal structure or adds a value the old field cannot express.
-
-**What if both forms remain available during recovery?** In this example every writer leaves the same fact for the next reader. A line feed in D records the break even when nothing follows it. Splitting at the first line feed therefore recovers the choice after any whole replacement, whoever submitted it. No reader needs to know which application wrote the address. A version label alone would not restore that choice if the form had discarded it before submission.
-
-During coexistence, D remains the single write authority. Old applications write D. The new adapter validates L/T, joins them and writes D. A row-level BEFORE INSERT OR UPDATE trigger derives L/T from NEW.delivery_address and returns the row. [PostgreSQL 18 trigger semantics](https://www.postgresql.org/docs/18/trigger-definition.html) supply synchronous same-row execution in the triggering transaction.
-
-The authorized operator briefly fences new address writes and drains in-flight writers for schema/trigger installation. Before writers resume, actual roles must be unable to bypass the trigger or independently write derived columns. Inspect broad table grants, inherited rights, ownership and superuser access under [PostgreSQL 18 GRANT](https://www.postgresql.org/docs/18/sql-grant.html); a column revocation does not cancel a table grant.
-
-Backfill uses bounded Read Committed transactions over stable ID ranges. For each named row it performs the equivalent of `UPDATE address SET delivery_address = delivery_address WHERE id = the_named_id`. The trigger derives from the current row being updated, never from an earlier cached D/L/T tuple. [PostgreSQL 18 Read Committed](https://www.postgresql.org/docs/18/transaction-iso.html#XACT-READ-COMMITTED) supplies the waiting-updater behavior for this stable-ID construction.
-
-Advance the range position only after commit. An aborted transaction rolls back its changes and leaves the range unfinished. A lost acknowledgement permits replay from current values only because no other update side effect makes that repeat unsafe.
-
-| Constructed history | Preserved result |
-| --- | --- |
-| Backfill derives A, then an old writer commits B. | The trigger derives B with the old write; neither reader prefers stale A. |
-| An old writer holds the row, changes A to B and commits while backfill waits. | Backfill operates on current B rather than restoring an earlier observation. |
-| Backfill commits A, acknowledgement is lost, an old writer commits B, then the range is replayed. | Replay derives B; a failed first transaction would retain neither its changes nor an advanced position. |
-| The new form submits L = PO Box 7 and T = North Depot. | The adapter writes their exact joined D; the trigger reconstructs the same pair. |
-
-Before enabling readers of L/T, complete the backfill for the records they will use, check the correspondence and verify that continuing writes preserve it. This release keeps D, the trigger and both reader contracts. Test the return by having the old application read the current addresses after new-form edits. If the other compatibility checks pass, it can resume work with those edits intact.
-
-Contraction is later work. Fence and drain all old writers and compatibility adapters, select the new write authority and validate its consumers before removing the old contract. If writes have lost data or compatibility required by the old contract, the old binary alone cannot restore that contract.
+Enable the new readers only after establishing the correspondence for the records they need and its preservation on continuing writes. Keep D, the trigger and both reader contracts. Test the old application against edits saved by the new one, including the installed versions in §5.6. Before retiring the old contract, apply [SYSE.34 §5.4](#syse3454---state-the-return-and-its-end). Restoring the old binary alone cannot recover lost text.
 
 The separate [PostgreSQL 18 point-in-time recovery Method](https://www.postgresql.org/docs/18/continuous-archiving.html) requires an appropriate base backup and continuous required WAL archive, not a logical dump substituted into that mechanism. Restore the whole cluster into an appropriately isolated recovery arrangement, inspect the result and compare achieved loss/time with the authorized limits. Later business events require their own reconciliation. An archive gap blocks that fallback, not an independent non-data-changing artifact test.
 
@@ -16889,14 +16932,14 @@ For the two application versions, compare correct address use under each form's 
 
 So far the release holder has permitted isolated deployment and synthetic tests. To illustrate the next decision, suppose the holder has checked that the duty engineer can halt use and return the sessions to the old form. The holder now permits the limited sessions in `SYSE.35:5` and delegates stopping to the duty engineer. Before considering a trial under ordinary load, the holder wants to see a successful edit in each of three cases. The first line can end the address, a line break can follow it with no more text, or further text can follow that break. Check the agreed comparison and response limits for each. A single hidden non-empty line calls for a stop.
 
-In one interval h2/c2 serves nine general requests. None uses the changed form. The ten observed platform deployment attempts all succeed within their own response limit. This gives the team evidence about deployment and leaves the form untried in that interval. If the agreed observations are still missing at the end of the authorized interval, stop exposure unless the holder authorizes an extension on adequate grounds.
+In one interval h2/c2 serves nine general requests. None uses the changed form. The ten observed platform deployment attempts all succeed within their own response limit. This gives the team evidence about deployment and leaves the form untried in that interval. Keep expansion on hold. Unless an extension is granted, allow time to stop and verify cessation before the grant expires.
 
 In a separate example of the stop rule, the form hides a non-empty tail even though the platform deployed h2/c2 and the backend preserves D/L/T. The duty engineer halts use of the form, checks which edits took effect and applies the qualified recovery procedure in `SYSE.35:5`. That observation settles the stop decision even while an edit with an empty tail remains untried. The platform deployment result still stands. Conversely, failed CI workers can interrupt developer tasks while the old application continues serving parcel operators correctly.
 
 
 ### SYSE.Application:5.8 - 7. Recover, reduce burden and resolve migration
 
-For another example of recovery, suppose a developer is waiting for a deployment result. Long tests occupy all eight workers. The team follows the accepted request under `SYSE.38`. The dispatch record places this request in the queue before its first dispatch. The worker calls the deployment service only after dispatch. A permitted probe can reach that service. The duty operator checks that the developer still needs the deployment, then uses the agreed priority rule to pause new heavy tests and reserve the next free worker for this request. The original job runs and the developer receives its result. Check that result against the promised time, including the wait. If the job had already changed a target, use the recovery decision in §5.6 and check any uncertain data effects under `SYSE.34`.
+For another example of recovery, suppose a developer is waiting for a deployment result. Long tests occupy all eight workers. The team follows the accepted request under `SYSE.38`. The dispatch record places this request in the queue before its first dispatch. The worker calls the deployment service only after dispatch. A permitted probe can reach that service. The duty operator checks that the developer still needs the deployment, checks that other commitments can be kept and uses the agreed priority rule to pause new heavy tests and reserve the next free worker for this request. The original job runs and the developer receives its result. Check that result against the promised time, including the wait. If the job had already changed a target, use the recovery decision in §5.6 and check any uncertain data effects under `SYSE.34`.
 
 To prevent a recurrence, the team asks how long control work can wait. Under the proposed trial in `SYSE.40`, reserving two slots could let six simultaneous control tasks finish within six seconds. This depends on a two-second bound through the shared services and immediate access to both slots. Lending one to an uninterruptible test could delay its return past the time the control work needs it. Check the bound under the combined load. If that reservation leaves too little capacity for agreed test work, compare a change of capacity with a change of the offer. The latter needs the parties’ agreement. Report what happens to refused requests as well as to accepted work.
 
@@ -16904,7 +16947,7 @@ For an example of judging the work saved, suppose developers trying B contact su
 
 Repeated requests about the unsupported build language raise a second question. An automatic answer can tell users whether support exists. To build a service in that language, they still need a working path. Compare an extension with retaining the local path, including the people who maintain each. Use `SYSE.25` to choose which difficulty to address.
 
-Which teams could move to B while the requested language still lacks support? Under `SYSE.29`, examine a proposed move by a team that uses a supported language. Would the old local path for the other language retain its tools, access and maintainers? Check any shared state, support and recovery use before choosing the order. Keep that local path where it remains qualified and the terms allow. Moving its users calls for a working alternative for them or an agreed change in what is supplied.
+Which teams could move to B while the requested language still lacks support? Under `SYSE.29`, examine a proposed move by a team that uses a supported language. Would the old local path for the other language retain its tools, access and maintainers? Check any shared state, support and recovery use for the proposed combination of users. Before choosing the order, check that the remaining teams can complete any required moves before support ends. Keep that local path where it remains qualified and the terms allow. Moving its users calls for a working alternative for them or an agreed change in what is supplied.
 
 A team may have had no occasion to recover anything in the observation period. For a question about continued practice under `SYSE.21`, find out who faced a recovery task, which paths were available and which one was used. A separate exercise can establish readiness for future recovery. Report the conclusion the observations support.
 
@@ -16917,7 +16960,7 @@ Return to the choice between local and shared provision. The team has constructe
 
 A practitioner with an adequate SLO but no alert rule starts directly at `SYSE.37`; another with a failed job starts at `SYSE.38`.
 
-For example, to decide whether to interrupt the duty engineer, SYSE.37 §5 uses a separate service with a 99.9% objective over 30 days, 15,000 eligible events an hour at a constant rate and a trigger of 2% of the budget in an hour. The burn-rate threshold of 14.4 corresponds to 216 failures in that hour. The policy also asks whether at least 18 occurred in the last five minutes. The same hourly loss can therefore lead to different responses. At ten events an hour, reconsider the harm and the available response before selecting an alert rule.
+To decide whether to interrupt the duty engineer, use the loss, observation windows and time to respond for this task. In [SYSE.37 §5](#syse375---archetypal-grounding) the same hourly loss can justify different responses. Reconsider the rule for rare events.
 
 Ask the release holder for missing production permission. Revalidate the results that depend on a changed source, provider condition, representation, task meaning or observation gap.
 

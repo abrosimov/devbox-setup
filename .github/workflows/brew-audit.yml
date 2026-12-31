@@ -35,6 +35,12 @@ jobs:
   brew-vulns:
     name: Brew CVE scan (OSV via brew-vulns)
     runs-on: macos-latest
+    # `brew vulns` checks through the GitHub API whether each finding's fix
+    # commits are in the installed release. Unauthenticated, it shares the
+    # runner IP's 60-requests-an-hour limit, stops checking once that is spent
+    # and leaves every unverified finding open, which fails the gate below.
+    env:
+      HOMEBREW_GITHUB_API_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 

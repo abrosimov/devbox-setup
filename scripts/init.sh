@@ -42,7 +42,7 @@ pipx install ansible-builder
 pipx install pipreqs
 
 # Install required Ansible collections
-ansible-galaxy collection install -r requirements.yml
+ansible-galaxy collection install --no-deps -r requirements.yml
 
 # Claude Code is NOT installed here. It is declared as the `claude-code@latest`
 # cask in devbox_brew_secondary_casks and installed by the playbook, alongside

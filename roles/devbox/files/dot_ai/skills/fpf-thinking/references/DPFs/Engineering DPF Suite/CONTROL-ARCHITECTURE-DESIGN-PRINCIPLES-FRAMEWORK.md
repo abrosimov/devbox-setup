@@ -148,7 +148,7 @@ $$
 |\eta|\le r=.005+2(.005)=.015.
 $$
 
-Known $x_0$ gives a startup radius at most $.01$ before the first two-tick-old sample is usable. Thus the uniform radius $.015$ covers startup as well. A current complete observation would need less memory and give a smaller radius; the example uses the delayed sensor because it is available.
+Known $x_0$ gives a startup radius at most $.01$ before the first two-tick-old sample is usable. Thus the uniform radius $.015$ covers startup as well. A current complete observation would need less memory and give a smaller radius. Only the delayed sensor is available here.
 
 CAD.2 models the timed segment by $d_k=z_{k+1}-z_k$, so
 
@@ -164,11 +164,11 @@ $$
 
 The initial error is inside it. The input bound is $.5(E+r)=.06$; the state bound is $.5+E=.605\le .65$; the required tracking bound is met. At the end of a nominal motion, holding $z$ sets $d=0$, which stays inside the same admitted increment set and preserves the continuation. The conclusion is conditional on the stated sample, plant and timing bounds.
 
-This also explains the decomposition and interface choice. Asking the two-tick planner for a fresh result every tick misses its assumed deadline. Sending a held target that jumps by $4(.04)=.16$ can fail immediately: from exact initial alignment and zero estimation error, that jump requests input $.08>.06$. Sending a joined segment at the same four-tick planning rate preserves the requested nominal rate and the bound above. CAD.4 compares this whole realization with a faster planner, another controller or a current sensor, including their actual costs; the input margin alone does not rank them.
+This also explains the decomposition and interface choice. A plan based on this tick’s observation cannot be ready next tick with two ticks of latency. Sending a held target that jumps by $4(.04)=.16$ can fail immediately: from exact initial alignment and zero estimation error, that jump requests input $.08>.06$. Sending a joined segment at the same four-tick planning rate preserves the requested nominal rate and the bound above. CAD.4 compares this whole realization with a faster planner, another controller or a current sensor, including their actual costs; the input margin alone does not rank them.
 
 Now suppose shared computation increases the maximum observation age to four ticks. CAD.5 gives $r=.025$; the same construction gives $E=.115$ and input allowance $.07$. It no longer establishes the required tracking or input limits. Reducing the allowed increment to $.03$ gives $E=.095$ and input allowance $.06$, but does not satisfy the unchanged request for the full $.04$ rate. Recovering the old age bound, using a more timely observation, changing the interface or controller, or obtaining a less conservative joint bound are different repairs to compare. This failed sufficient calculation is not a proof that every controller with four-tick-old observations is impossible.
 
-The example connects information, command exchange, feasibility and implementation for a specified feedback law. It is an application of CAD.5:4.5–4.7, CAD.2's substitution and timing construction, CAD.3's invariance test and CAD.4's whole-candidate comparison. The larger task determines whether a smaller command domain remains useful.
+When sharing a processor makes observations older, propagate the added uncertainty (CAD.5:4.5–4.7) through the feedback calculation (CAD.2). Recalculate the tracking bound and actuator reserve (CAD.3). Does the remaining command range still admit the requested motion (CAD.4)?
 
 ## CAD.Reference:4 - The layered planning-and-feedback branch
 
@@ -232,7 +232,7 @@ An engineer with a simple controller that already serves the intended use can st
 
 When an existing loop tracks and rejects disturbances adequately, but abrupt or excessive commands violate constraints, command admission can be the remaining problem. [Garone, Di Cairano and Kolmanovsky's survey, §2.1 and §6.1](https://merl.com/publications/docs/TR2016-102.pdf) develops reference and command governors as additions before a stabilized loop. They modify commands using the current closed-loop state and predicted constraint admissibility, rather than merely applying a fixed low-pass filter.
 
-For the basic held-command construction, use a model whose state includes the plant and controller. Obtain a set of state-command pairs from which holding the selected command satisfies the constraints at all claimed future instants. A scalar reference governor selects the largest admitted step along the line from the previous command toward the desired one; a command governor can optimize the command vector. The previous command supplies continuation only under the construction's admissibility and initialization conditions. Scalar search is smaller, while the restricted search direction can sacrifice response.
+For the basic held-command construction, use a model whose state includes the plant and controller. Obtain a set of state-command pairs from which holding the selected command satisfies the constraints at all claimed future instants. A scalar reference governor selects an admitted step (the largest if attained and desired) along the line from the previous command toward the desired one; a command governor can optimize the command vector. The previous command supplies continuation only under the construction's admissibility and initialization conditions. Scalar search is smaller, while the restricted search direction can sacrifice response.
 
 As a control architecture option, a governor can preserve a qualified lower controller and avoid introducing a reduced planning model. Compare its reference distortion, progress and computation with the required task. If filtering makes the requested arrival time unattainable, constraint satisfaction alone has not solved that task. After a change to the lower controller, sensor or timing, check whether the governor model and its admissible sets still cover the realized behavior. Revise the model or sets wherever their premises no longer hold.
 
@@ -240,7 +240,7 @@ Later constructions change different premises: observer-dependent domains in CAD
 
 ### CAD.Reference:4.6 - Worked joint revision
 
-The running example begins with two different concerns: a planner needs two fast ticks of computation, while an inexpensive feedback law runs every tick. CAD.1 makes the reason for separation explicit. The separation does not yet decide the command: a held target and a timed segment remain alternatives.
+Return to the exact-state, disturbance-free axis of CAD.2:5 and CAD.3:5. A planner needs two fast ticks to compute a plan. Feedback runs every tick. Even if we separate them (CAD.1), should we hold a target or send a timed segment? Raise the requested progression from 0.025 to 0.05 per tick while retaining the four-tick planning interval.
 
 CAD.2 derives how their meanings change the error. A held target creates a boundary jump; a joined segment supplies bounded increments at every fast tick. CAD.3 turns that difference into actuator reserve. At the doubled demand, the first input for the four-tick held target violates the limit; the joined-segment command has a sufficient input bound of 0.05 under the toy model. Its limited reference interval also has a continuation by holding the reference.
 
@@ -252,7 +252,7 @@ As the engineer calculates an error margin, that work contributes to constructin
 
 An engineer can recognize a candidate organization from a layered diagram and a candidate behavior from a plausible trace. Mathematical invariance establishes a conditional property. Before physical reliance, establish that the plant model, disturbance envelope and execution arrangement support its premises. Use the grounds the intended claim requires.
 
-The primary trade-off is between cheaper or more specialized local decisions and the burden of maintaining their coupling. The arrangement earns its cost when separate decisions remain useful and their conditions can be made compatible. A direct controller or direct existing Method remains preferable when it already serves the task.
+Compare what cheaper or more specialised local decisions gain with the cost of keeping them compatible. Retain an adequate direct controller when the extra benefit would not justify that cost.
 
 A whole-use inspection therefore asks whether the selected split has a useful reason, whether the derived exchange is the one realized, whether its command/error dependence closes, whether continuation and performance are distinguished, and whether implementation conditions fit. These questions use the full constructions of CAD.1–CAD.4.
 
@@ -430,7 +430,7 @@ Once no future packet can refer to a state older than $D$, project it out if the
 
 If the compatible set becomes empty, the current model, bounds, packet, timestamp or executed-input record is inconsistent. A reset to an arbitrary point would discard the inconsistency. Use a separately qualified fallback, obtain a new trusted initialization, or declare the demanded continuation unsupported. Packet loss or delay outside the allowed family likewise invalidates the relevant bound until a qualified recovery applies.
 
-Reduce the internal representation when its update and control use remain sufficient. One exact reduction is available when $s=T_rx$ has closed dynamics $T_rA=A_rT_r$, the needed observations factor as $C_j=C_{rj}T_r$, and the control law and constrained quantities depend only on $s$. Then use $s^+=A_rs+T_rB u^a+T_rw$ and the corresponding observation sets. If an omitted component influences a required future quantity, its influence must instead be retained or bounded.
+Reduce the internal representation when its update and control use remain sufficient. One exact reduction is available when $s=T_rx$ has closed dynamics $T_rA=A_rT_r$, the needed observations factor as $C_j=C_{rj}T_r$, the admissible future disturbances, errors and packet arrivals can be determined from the retained state and history, and the control law and constrained quantities depend only on $s$. Then use $s^+=A_rs+T_rB u^a+T_rw$ and the corresponding observation sets. If an omitted component influences a required future quantity, its influence must instead be retained or bounded.
 
 Thus two histories may be merged only when the merged representation still supports every required future update and action under the allowed future observations and disturbances. Equal current estimates are not enough. A.3.3.PI develops this general sufficiency test; here the joint-state construction provides a control-specific realization.
 
@@ -444,7 +444,7 @@ $$
 
 The enclosure can be obtained directly from $X_k-\hat x_k$. To qualify a continuing controller, obtain a bound valid over the whole allowed run, including startup, admissible delays, sample gaps and loss modes. A bound from one favorable packet sequence is insufficient.
 
-For scalar propagation from a measurement of age $d$, with coefficient $a$, measurement-error radius $\epsilon$, disturbance radius $q$ and known intervening inputs, a sufficient radius is
+For scalar propagation over $d$ steps with coefficient $a$ and known executed inputs, start with a radius $\epsilon$ **in state units** at sampling. For $y=cx+v$, $c\ne0$, $|v|\le b$, use centre $y/c$ and radius $b/|c|$. With saturation or incomplete observation, bound the compatible state set first. Given disturbance radius $q$, a sufficient propagated radius is
 
 $$
 r(d)=|a|^d\epsilon+q\sum_{i=0}^{d-1}|a|^i.
@@ -478,7 +478,7 @@ V_\eta=\left(\bigoplus_{s=k-L}^{k-1}A^{k-1-s}W\right)
        \oplus(-A^LJ)N.
 $$
 
-The Minkowski sum $\oplus$ adds all allowed elements of its operands. This enclosure may be conservative because the same disturbances occur in both terms; it does not assume their independence. Enumerate the admissible window and schedule modes, include the initial transient from $X_0$, and enclose their errors. Poor conditioning of $O$ can make a full-rank window useless for the required control margin.
+The Minkowski sum $\oplus$ adds all allowed elements of its operands. This enclosure may be conservative because the same disturbances occur in both terms; it does not assume their independence. Cover the admissible window and schedule modes by a common bound or by mode, including startup from $X_0$. Poor conditioning of $O$ can make a full-rank window useless for the required control margin.
 
 Full-state observability is sufficient for this construction, not necessary for the task. A stable hidden component may have a small enough reachable set; a reduced state from :4.4 may suffice. If the window has no left inverse, return to the compatible-set construction and the required actions rather than declaring every such design impossible.
 
@@ -525,7 +525,7 @@ These are sufficient conditions, not a universal synthesis algorithm. A stable h
 
 For a feasible observation history, intersect the admissible action sets for all histories still indistinguishable at the time of choice. An empty intersection rules out a guaranteed next action at that point. Pairwise checks can miss this failure. Suppose an unobserved planar integrator $x^+=x+u$ can start at any vertex of an equilateral triangle of side 2, and its next state must lie in the unit disk. A translation can place any two vertices at opposite ends of a diameter. The smallest circle containing all three has radius $2/\sqrt{3}>1$, so no translation meets the requirement for the full set.
 
-To exclude an information arrangement from initialization, show that every permitted causal policy can be forced to fail. Earlier actions can change which observations will be available. In the scalar integrator $x^+=x+u$, let $x_0$ be 1 or 3, observe its sign at each tick, allow $|u|\le3$, and require $x_2=0$. If the first command is 0, both states remain positive and need different final commands. Choosing $-2$ first gives states $-1$ and 1 with distinguishable signs. The next command can bring either to zero. In :5.2–:5.3 the adverse disturbance histories remain indistinguishable for any earlier common commands. That is what allows the negative result there to cover the channel arrangement.
+To exclude an information arrangement from initialization, show that every permitted causal policy can be forced to fail. Earlier actions can change which observations will be available. In the scalar integrator $x^+=x+u$, let $x_0$ be 1 or 3, observe its sign at each tick, allow $|u|\le3$, and require $x_2=0$. If the first command is 0, both states remain positive and need different final commands. To separate their signs, subtract a value strictly between 1 and 3. Choosing their midpoint gives command $-2$ and states $-1$ and 1 with distinguishable signs. The next command can bring either to zero. In :5.2–:5.3 the adverse disturbance histories remain indistinguishable for any earlier common commands. That is what allows the negative result there to cover the channel arrangement.
 
 #### CAD.5:4.7 - Connect the information result to a layered control construction
 
@@ -543,7 +543,7 @@ $$
 
 where $F=A+BK$, $H=AP+BQ-PA_p$, and $G=BR-PB_p$. The additional forcing $-BK\eta$ is the effect of acting on the estimate.
 
-Use the effective disturbance set $W\oplus(-BK)V_\eta$ in CAD.3's invariant-error construction. For every allowed nominal state and command, state admissibility requires $\lbrace Pz\rbrace\oplus E\subseteq X$, while the implemented input requires
+Use the effective disturbance set $W\oplus(-BK)V_\eta$ in CAD.3's invariant-error construction. To certify the constraints using separate bounds, check every allowed nominal state and command for $\lbrace Pz\rbrace\oplus E\subseteq X$, and
 
 $$
 \lbrace Qz+Rv\rbrace\oplus K E\oplus(-K)V_\eta\subseteq U.
@@ -569,7 +569,7 @@ Return according to what failed:
 | A feasible set is too large only after coarse approximation | Retain a useful correlation or use a tighter representation; include its execution cost. |
 | Estimation uncertainty fits, but the given feedback violates an input limit | Evaluate another feedback and its continuation, a feasible physical redesign, or a revision of the demand by the party authorized to change it. Do not label this a sensor impossibility. |
 | A longer observation gap or shared-resource delay breaks the bound | Restore a qualified timing arrangement or recalculate the information and control sets for the changed timing. |
-| A stable unobserved component fits the task without intervention | Remove an unnecessary channel and its associated internal history. |
+| A stable unobserved component fits the task without intervention | Retire a channel and its history only if the remaining observations still support every required decision. |
 | A mode switch changes the permitted error or invariant set | Prove that the actual state and information representation enter the new qualified set, or retain a common valid bound. |
 
 #### CAD.5:4.9 - Make the result executable and reusable
@@ -604,7 +604,7 @@ The offered sensor packages are:
 
 The sensor budget is 2. Estimator execution and transport capacity are assumed separately qualified for F+S; the sensor cost is not a claim about total implementation cost. Compare F, S and F+S under this budget, and retain H as the simpler alternative if the budget changes.
 
-With F+S, use F for the first coordinate. Propagate S's second coordinate using the executed inputs:
+With F+S, check where the delay in S would exhaust the error allowance. Only F can report the first coordinate without delay. Use F there and propagate S’s second coordinate using the executed inputs.
 
 $$
 \hat x_{2,k}=0.8^2y_{2,k-2}+0.8u_{2,k-2}+u_{2,k-1}.
@@ -768,7 +768,7 @@ The cost is explicit modeling and calculation. Exact joint sets can grow too exp
 
 Information matters through distinctions the next action must respect. A measurement can refine an old state while leaving recent disturbances unresolved. Applied-input history makes predictable change available to the controller; it does not create missing information about unpredictable change.
 
-The method therefore joins three constructions: compatible state histories, a sufficient internal update, and a common action with a qualified continuation. The two-channel example works because the rapid channel restricts a direction whose uncertainty grows too quickly, while the delayed complete channel is sufficient for the slower direction. The simpler changed-task case works because an unobserved direction remains bounded without intervention.
+The method therefore joins three constructions: compatible state histories, a sufficient internal update, and a common action with a qualified continuation. The two channels suffice together because the rapid channel restricts a direction whose uncertainty grows too quickly, while the delayed complete channel is sufficient for the slower direction. For the changed task an unobserved direction remains bounded without intervention.
 
 This separates two ideas often discussed together. **Diversity-enabled sweet spots (DeSS)** concern a favorable whole arrangement of components with different limitations under a specified task and resource model. **Internal feedback pathways (IFP)** concern reuse of internal action, prediction or state information in a controller's realization. One does not prove the other; the information and control calculations must establish how the two are connected in the controller under study.
 
@@ -809,7 +809,7 @@ A.3.3.PI supplies the general test for retaining information needed by future pr
 
 Start from the behavior the recipient needs the whole loop to deliver, the operating conditions and the duration of the duty. For a design with several requirements, identify which must hold together and across which changes of mode. Determine which decisions could be separated and which interactions each proposed separation would have to preserve.
 
-If one qualified controller meets the task and implementation constraints, retain it. Layering needs an identified benefit; it is not a requirement for accuracy or sophistication.
+Retain a qualified controller that meets the task and implementation constraints unless a different arrangement earns its added cost and risk.
 
 ### CAD.1:2 - Problem
 
@@ -842,9 +842,9 @@ When a qualified existing loop has adequate tracking and disturbance rejection b
 
 For each consequential decision, ask what it changes, which information it needs, how long its effect persists, how quickly a wrong choice becomes harmful, and what resources its computation consumes. Group decisions when their information, effects and timing support one useful calculation or law. For each proposed group, distinguish the control function, the operations that implement it and the equipment that executes them. Several functions may share a processor, and one function can depend on operations performed by several devices. Check the control or execution relation that matters to the original problem before drawing a part–whole conclusion from the layer diagram.
 
-A slow planning decision might choose a route, reference segment or allocation. A faster decision might reject local disturbance or track that reference. This does not imply that the faster model is less detailed: a tracking model may retain actuator dynamics omitted by a planning model.
+**Would faster decisions help?** A planner might choose a route or reference, a tracker correct disturbances. [Work back from the last effective correction](https://fpf.tools/C.43:4.7). A tracking model can need actuator dynamics the planning model omits.
 
-If the engineer is to choose how to organize control, consider keeping a single loop and derive any proposed separations from the problem. A communication boundary can matter more than a time-scale boundary, and a faster processor can remove the reason for a split. If the assignment is to assess an inherited hierarchy, trace which decisions it separates and which interactions its guarantees must cover. A demonstrated incompatibility can complete that assessment. Proposing a replacement is a further design decision.
+When choosing an architecture, consider a single loop. Allow for communication as well as computation. Do the delays justify [separating the decisions](https://fpf.tools/C.32.LCA:4.4)? Could faster computation bring a joint decision back within time? On an inherited hierarchy, trace the interactions its guarantees must cover. An incompatibility can finish an assessment. For a redesign derive [which commands the tracker can accept](https://fpf.tools/CAD.2:4.3).
 
 #### CAD.1:4.3 - Expose what the split removes
 
@@ -860,7 +860,7 @@ The first candidate is complete enough to continue when every removed interactio
 
 Do not optimize the slow part as if the faster part were free. Eliminate or approximate the fast response inside the slow objective when the model permits it.
 
-For example, suppose a linear design starts at x = 0 and keeps x at zero by choosing a fast action f after observing w, while a slow action s remains fixed for a block. If the fast input matrix is invertible, the required correction is
+For example, suppose a linear design starts at x = 0 and keeps x at zero by choosing a fast action f after observing w, while a slow action s remains fixed for a block. Holding zero requires $0=B_s s+B_f f+w$ at each step. If the fast input matrix is invertible, the required correction is
 
 $$
 f=-B_f^{-1}(B_s s+w).
@@ -872,7 +872,7 @@ $$
 k\lVert s\rVert_s+\sum_{i=1}^{k}\lVert B_f^{-1}(B_s s+\widehat w_i)\rVert_f.
 $$
 
-The derivation uses the linear model above. Saturation or delay can prevent the assumed fast correction. When fast actions are limited, retain their feasibility condition as well as their cost. When an exact elimination is unavailable, use a qualified response model, a bound or joint optimization; label the remaining approximation and compare the actual combined result.
+The derivation uses the linear model above. Saturation or delay can prevent the assumed fast correction. When fast actions are limited, check feasibility over the admitted deviations from the forecast as well as cost. When an exact elimination is unavailable, use a qualified response model, a bound or joint optimization; label the remaining approximation and compare the actual combined result.
 
 #### CAD.1:4.5 - Preserve the whole question through the next design move
 
@@ -882,7 +882,7 @@ Keep candidates comparable under the same task, disturbance class and resource l
 
 ### CAD.1:5 - Archetypal Grounding
 
-A constructed actuator model is $x_{k+1}=x_k+u_k$, with $|x|\leq1$ and $|u|\leq0.06$. An existing fast law follows a reference. A planning calculation takes two fast sampling periods on a dedicated resource, so it cannot produce a new result every fast tick. Planning remains useful because it chooses future reference segments; the fast law supplies inexpensive execution.
+A constructed actuator model is $x_{k+1}=x_k+u_k$, with $|x|\leq1$ and $|u|\leq0.06$. An existing fast law follows a reference. A planning calculation takes two fast sampling periods on a dedicated resource that finishes one plan before starting the next, so it cannot produce a new result every fast tick. Planning remains useful because it chooses future reference segments; the fast law supplies inexpensive execution.
 
 One candidate sends a new held value every four ticks. Another sends a timed segment whose intermediate values the fast task can generate. They differ in the interaction removed by planning: the first assumes a jump can be tracked within the input limit; the second assumes a known continuous segment and a reliable clock. CAD.2 derives those consequences. Neither candidate has yet earned a safety claim.
 
@@ -1014,9 +1014,11 @@ $$
 e_{\mathrm{new}}=e_N+P(z-z_{\mathrm{new}}).
 $$
 
-A reset is thus an error input, even when the tracker is stable. If the planner instead propagates z every fast step, use that evolution in :4.2; do not also treat z as held.
+A reset is an error input even for a stable tracker. For a planning state propagated every fast step, use :4.2 instead of the held model.
 
-Model a known delay through the state and commands available to the controller. Replacing $x_k$ by $x_{k-d}$ changes the law; augmenting the state with the necessary history is one way to derive its dynamics. If an estimator supplies x, include estimation error and its qualification. A full-state result cannot simply be relabeled output feedback.
+**How far may the planner move the target?** At reset the target moves and the plant stays put. In one coordinate let `e` be the signed tracking error just before the jump (state minus target), `d` the target shift and `E` the allowed error magnitude just after. To keep `|e − d| ≤ E`, choose a shift between `e − E` and `e + E`. If the planner only knows that `e` lies in `[l,u]` with both ends possible, the largest error sets the lower limit and the smallest sets the upper. This leaves `[u − E, l + E]`. [Reverse the design](https://fpf.tools/C.32.LCA:4.4) for a planner free to choose any shift in `[a,b]`. The tracker must first bring the error into `[b − E, a + E]`. Reversed bounds leave no common choice. To use an earlier reading, carry its uncertainty through the motion up to the jump. Would measuring closer to the jump narrow the range in time to use it?
+
+Model a known delay through the state and commands available to the controller. Replacing $x_k$ by $x_{k-\tau}$ changes the law for a delay of $\tau$ steps. Augmenting the state with the necessary history lets us derive the resulting dynamics. If an estimator supplies x, include estimation error and its qualification. A full-state result cannot simply be relabeled output feedback.
 
 A variable delay or missed update needs an explicit admissible timing set and an error model covering it. A bound for one fixed period does not establish a bound for arbitrary switching among periods.
 
@@ -1040,13 +1042,13 @@ $$
 u_k=(1-a)(r_k-x_k),\qquad a=\tfrac12.
 $$
 
-With a held reference r, $e_{k+1}=ae_k$. Let the reference change by $\Delta r_j$ at the start of each N-step block. The error immediately after that change obeys
+With a held reference r, $e_{k+1}=ae_k$. Let the reference change by $\Delta r_j$ between the end of block $j$ and the start of block $j+1$, after $N$ steps. The error immediately after that change obeys
 
 $$
 e_{j+1,0}=a^Ne_{j,0}-\Delta r_j.
 $$
 
-To check a proposed tracking tolerance $E$ for every reference jump $|\Delta r_j|\leq\delta$, start with an error of at most $E$ at the current block start. At the next block start the old error contributes at most $a^N E$ and the new jump contributes at most $\delta$. The interval is therefore invariant if
+At reset the possible errors before the jump and the allowed shifts have centres zero and radii $a^N E$ and $\delta$ respectively. The [compatible range in :4.3](https://fpf.tools/CAD.2:4.3) gives invariance for every initial block error in $[-E,E]$ and every $|\Delta r_j|\leq\delta$ exactly when
 
 $$
 a^N E+\delta\leq E,\qquad\text{equivalently}\qquad E\geq E_{\min}=\frac{\delta}{1-a^N}.
@@ -1167,7 +1169,7 @@ E=\lbrace e:\lVert e\rVert_M\leq\varepsilon\rbrace,\qquad
 \varepsilon\geq\max\lbrace\lVert e_0\rVert_M,d/(1-q)\rbrace
 $$
 
-is invariant. For a stable fixed F, a positive-definite solution of a discrete Lyapunov equation is a candidate M; verify the displayed norm inequality for the values used. Failure of this sufficient construction does not prove that no controller or invariant set exists.
+is invariant. For a range of initial errors use the supremum of their norms. For a stable fixed F, a positive-definite solution of a discrete Lyapunov equation is a candidate M; verify the displayed norm inequality for the values used. Failure of this sufficient construction does not prove that no controller or invariant set exists.
 
 For multiple timing modes, one sufficient condition for arbitrary admissible switching is a common set E containing the initial error and preserved by every admitted mode and reset map. This includes resets caused by a changed reference or error coordinate. Each step then starts in the same E, so induction covers any admitted sequence.
 
@@ -1221,7 +1223,7 @@ Z_{n+1}=
 \lbrace z\in Z_n:\exists v,\ (z,v)\in S,\ A_pz+B_pv\in Z_n\rbrace.
 $$
 
-An exact fixed point is controlled invariant under the stated model. A finite iteration gives an outer candidate, not automatically an invariant set; test the successor condition before relying on it. Gridding a continuous set needs an approximation-error argument.
+At an exact fixed point $Z$, check initialization in $Z$. At each step restrict the planner to commands $v$ satisfying both $(z,v)\in S$ and $A_pz+B_pv\in Z$. Choosing among them preserves a next choice by induction. When $z$ is only partly known, find a common command on the available information and verify continuation after each possible observation. A finite iteration gives an outer candidate. Check the successor condition before relying on it. Gridding requires an error bound.
 
 An alternative is to exhibit a smaller terminal set T and an explicit admissible terminal law. A finite plan ending in T then has a feasible continuation by appending that law. For receding-horizon use, the standard shift argument also needs the actual next nominal state, retained feasible tail, modeled uncertainty and implementation to match the argument. A measurement-based reset must preserve the initialization and feasibility conditions or use an independently qualified recovery.
 
@@ -1349,7 +1351,7 @@ For an assessment, follow each required behavior to the decisions and physical e
 
 When a conclusion about control depends on what changed, distinguish a change to the controller from a change to its model. Giving a control layer its own observations, timing or authority can change how the system operates. Adding a state to an analyst’s model can distinguish two responses of the same controller to the same disturbance. Ask whether the proposed change alters a permitted action or operating arrangement, the alternatives distinguished for the engineering question, or both. A new sampling period, processor allocation, gain or tolerance matters to the comparison through its effect on a required result.
 
-CAD.1–CAD.3 construct the decomposition, connected dynamics and admissible commands. Existing qualified results can replace repeated design work. When the law changes, check which laws, command histories, disturbances and initial states its error certificate already covers. For $e^+=ae-d$, a proof of $|e|\le0.1$ for $|a|\le0.5$, $|d|\le0.05$ and $|e_0|\le0.1$ covers a gain change from $a=0.5$ to $0.25$: the next error is at most $0.5(0.1)+0.05=0.1$. Re-establish any premise outside the certificate and carry the supported bound into the rest of the comparison.
+CAD.1–CAD.3 construct the decomposition, connected dynamics and admissible commands. Existing qualified results can replace repeated design work. When the law changes, check which laws, command histories, disturbances and initial states its error certificate already covers. For $e^+=ae-d$, a proof of $|e|\le0.1$ for $|a|\le0.5$, $|d|\le0.05$ and $|e_0|\le0.1$ covers a gain change from $a=0.5$ to $0.25$: the next error is at most $0.5(0.1)+0.05=0.1$. For the law in CAD.2:5.1, at $|e|=0.1$ the change raises $|u|$ from $0.05$ to $0.075$. The calculation assumes the actuator delivers the command. With a limit of $0.06$, the first command at the permitted initial error $0.1$ already exceeds it. For a narrower start, check whether $|e|$ can exceed $0.06/0.75=0.08$ before relying on the proof.
 
 #### CAD.4:4.2 - Evaluate feasibility before ranking attractive scores
 
@@ -1365,20 +1367,20 @@ When the performance claim requires optimality, robust stability or task complet
 
 Use MMP.22 to turn the mathematical operation into a workable computation. Identify the data needed when the operation starts, the work that can be prepared ahead, the result required at its deadline, and what must happen if it is unavailable.
 
-For isolated periodic tasks that each must finish before their next release, compare certified upper bounds on their response times with their periods:
+For isolated periodic tasks due by their next release, with simultaneous delivery usable at that boundary, compare certified response bounds with periods:
 
 $$
 C_{\mathrm{fast}}\leq T_{\mathrm{fast}},\qquad
 C_{\mathrm{plan}}\leq T_{\mathrm{plan}},
 $$
 
-where each C includes the elapsed time from release of a task to the required delivery. Passing these tests certifies timing for that arrangement. A 6 ms upper estimate for a 5 ms deadline leaves timing open if the estimate is loose. An admissible late job defeats the deadline guarantee. On a shared processor, derive response bounds with blocking, interference and communication included. If delivery may extend past the next release, compare each result with its own deadline and the sustained workload with available capacity. For example, two independent 4 ms pipeline stages can deliver one result every 5 ms with a latency of 8 ms. This arrangement needs a consumer that permits that latency and supports the intervening commands.
+where each C includes the elapsed time from release of a task to the required delivery. If the consumer reads before simultaneous delivery, require strict inequalities. A 6 ms upper estimate for a 5 ms deadline leaves timing open if the estimate is loose. An admissible late job defeats the deadline guarantee. On a shared processor, derive response bounds with blocking, interference and communication included. If delivery may extend past the next release, compare each result with its own deadline and the sustained workload with available capacity. For example, two independent 4 ms pipeline stages can deliver one result every 5 ms with a latency of 8 ms. This arrangement needs a consumer that permits that latency and supports the intervening commands.
 
 If planning finishes one period after its observation, model that delay and the command that controls the intervening period. Preparing a future segment can make the delay harmless for a predetermined reference but not automatically for a newly observed obstacle. A faster processor can make another arrangement feasible when computation limited timely delivery and the new arrangement satisfies the other control and execution conditions.
 
 For a design, account for unit conversions, numerical tolerances, update order, saturation and reset behavior that can affect the required duty. For a realized controller, establish how it handles those effects and which lower law it executes. Use applicable evidence already available. Test an unresolved effect or perform a new test when the assignment requires it. Include the optimizer’s constraint tolerance in the margin analysis if it can consume physical clearance.
 
-If an online solver returns only a partial iterate, separate the time spent solving from the test that permits applying its output. A qualified acceptance rule may allow a feasible inexact result and otherwise keep an admissible prior command or plan. Include the cost of that test and the conditions for progress; a timeout says nothing about admissibility, and feasibility alone does not establish progress. The command-governor alternative in :11 is one developed construction, not a fallback rule for every optimizer.
+If an online solver returns only a partial iterate, separate the time spent solving from the test that permits applying its output. A qualified acceptance rule may allow a feasible inexact result and otherwise keep an admissible prior command or plan. Stop solving early enough to test and apply the result or switch to the fallback in time. Check progress separately. The command-governor alternative in :11 is one developed construction, not a fallback rule for every optimizer.
 
 #### CAD.4:4.4 - Search jointly, with bounded conclusions
 
@@ -1402,7 +1404,7 @@ The resulting control architecture returns to SYSE.6 with its feasible domain, p
 
 #### CAD.4:5.1 - Compare rates at the same requested progression
 
-**Example of comparing update periods for the same average rate of reference motion.** Use the sampled axis of CAD.2:5 with $x_{k+1}=x_k+u_k$, $u_k=(r_k-x_k)/2$, $|u_k|\leq0.06$ and $|x_k|\leq1$. Assume exact current position, no disturbance or actuation delay, and initial alignment before the first command. Keep $|r_k|\leq0.9$ in all cases. Since $x_{k+1}=(x_k+r_k)/2$, each new position lies between the previous position and the target. This preserves the position limit without the conservative restriction of CAD.3:5. The planner takes two ticks to produce each command, one at a time, on a separate processor. Initialization supplies the first command. To use a new command every $N$ ticks the planner must finish the next one within those $N$ ticks.
+**Example of comparing update periods for the same average rate of reference motion.** Use the sampled axis of CAD.2:5 with $x_{k+1}=x_k+u_k$, $u_k=(r_k-x_k)/2$, $|u_k|\leq0.06$ and $|x_k|\leq1$. Assume exact current position, no disturbance or actuation delay, and initial alignment before the first command. Keep $|r_k|\leq0.9$ in all cases. Since $x_{k+1}=(x_k+r_k)/2$, each new position lies between the previous position and the target. This preserves the position limit without the conservative restriction of CAD.3:5. The planner takes two ticks to produce each command, one at a time, on a separate processor. Initialization supplies the first command. On a tick with a delivery, the controller reads after delivery. To use a new command every $N$ ticks the planner must finish the next one within those $N$ ticks.
 
 Keep the fast tick fixed. Every $N$ ticks the planner sends a new target to hold or a segment to follow. Compare the allowed advance of the reference over each block, within the available travel. With the same advance per tick $v$, the jump for a held target can be as large as $Nv$. CAD.2:5.1 gives an error bound $E=Nv/(1-2^{-N})$ and an input bound $E/2$. A joined segment with increments at most $v$ gives $E=2v$ (CAD.2:5.2). These errors are relative to the references each arrangement actually applies. If the task specifies the position at each tick, compare both motions with that same timed trajectory.
 

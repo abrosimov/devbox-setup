@@ -34,7 +34,7 @@ Search the Keywords & Search Queries column for a working difficulty or result. 
 | [STR.Reference:13](#strreference13---relations---obtain-the-professional-results-the-decision-needs) | Relations - Obtain the professional results the decision needs |
 | [STR.Reference:14](#strreference14---strategic-method-synthesis) | Strategic-method synthesis |
 | [STR.Reference:15](#strreference15---framework-guidance-and-professional-results) | Framework guidance and professional results |
-| [STR.Reference:16](#strreference16---refresh-the-smallest-affected-use) | Refresh the smallest affected use |
+| [STR.Reference:16](#strreference16---refresh-the-smallest-affected-use) | Refresh the affected uses |
 | [STR.Sources:1](#strsources1---source-use-and-currentness) | Source use and currentness |
 | [STR.Sources:2](#strsources2---citation-and-reuse) | Citation and reuse |
 | [STR.Application - Cross-pattern applications](#cross-pattern-applications) | Follow SensorCo and two unlike cases through consequential choices, limits and sufficient stops. |
@@ -75,7 +75,7 @@ Search the Keywords & Search Queries column for a working difficulty or result. 
 | 14 | [STR.13 - Choose and Maintain Strategy Methods](#str13---choose-and-maintain-strategy-methods) | Stable | *Keywords:* methods for strategy work, practical worth, variants, provenance, reuse. *Queries:* "Which search or comparison Method is worth using here?" "Did the Method change or only its description?" Maintain the strategic repertoire; use STR.6 for the subject’s missing obtaining way. | C.11.MV, A.3.1.MV; FPF G.5, G.11 for applicable selection/refresh |
 | 15 | [STR.14 - Reconcile Simultaneous Strategic Work Across Horizons and Scales](#str14---reconcile-simultaneous-strategic-work-across-horizons-and-scales) | Stable | *Keywords:* simultaneous work, horizons, shared capacity, moved burden. *Queries:* "Can these commitments coexist?" "What does this local improvement displace?" Reconcile whole configurations while keeping different developing subjects and authorities distinct. | STR.8–STR.11; FPF C.32.MWA, C.11.CRC; realization results |
 | 16 | [STR.15 - Deliberately Continue and Change Strategy Culture](#str15---deliberately-continue-and-change-strategy-culture) | Stable | *Keywords:* culture, transmission, enactment, recognition, selection, memory. *Queries:* "What strategic practice is actually being continued or lost?" "Would a template change the real relation?" Establish what practice continued or was lost. Where a response is wanted, consider continuation, intervention or stopping. | FPF C.36; STR.13; contributions from OCE and HCD when needed |
-| 17 | [STR.16 - Construct a Feasible Portfolio with Shared or Branch-Specific Support](#str16---construct-a-feasible-portfolio-with-shared-or-branch-specific-support) | Stable | portfolio, independent ends, common support, branch provision, joint capacity. How can distinct worthwhile results coexist, and which support can really be shared? | STR.8, STR.11 and STR.14; MA; actual subject and authority contributions; C.40.OD and C.40.NP when development is intended. |
+| 17 | [STR.16 - Construct a Feasible Portfolio with Shared or Branch-Specific Support](#str16---construct-a-feasible-portfolio-with-shared-or-branch-specific-support) | Stable | portfolio, independent ends, common support, branch provision, joint capacity, independent decisions. How can distinct worthwhile results coexist, and which support can really be shared? | STR.8, STR.11 and STR.14; MA; actual subject and authority contributions; C.40.OD and C.40.NP when development is intended. |
 | 18 | [STR.17 - Investigate Technological Change for Strategic Possibilities](#str17---investigate-technological-change-for-strategic-possibilities) | Stable | *Keywords:* technology intelligence, horizon scanning, technical frontier, layers, complements, observation windows, attention, unknown evidence. *Queries:* "What has technology made attainable for this use?" "Which apparent change warrants a direction or a further question?" Establish what changed during the period examined and what, if anything, that difference makes attainable. | STR.5, STR.7, STR.12; relevant technical and research contributions |
 
 # Strategy Principles Framework Readme
@@ -104,11 +104,11 @@ STR.4 compares futures that could change that choice. A full-horizon purchasing 
 
 STR.7 compares using existing records and cost estimates, including travel and support, with additional inquiry. If the cost evidence rules out every relevant service configuration at the customers' acceptable price, the inquiry can finish. The device-only course remains available without a trial. If the missing information could still change the choice, four internal preparation days can improve the cost and trial-design answer, at the accepted sacrifice of a four-day device improvement. A later trial needs its own worthwhile question, participant conditions and authorization; local use by two customers would not establish general demand.
 
-The proposed service also needs people, platform work and learning support. STR.8 identifies those contributions; STR.14 compares their shared demand with current service. The first-month proposal needs 52 service days + 8 reserve + 16 preparation/use + 8 platform + 6 learning/support = 90 engineer-days against 80 available. A narrower proposal totals 78: 52 + 8 + 8 preparation/use + 6 platform + 4 learning/support. Two of the six platform days preserve the device fallback, postponing a service-diagnostic enhancement. The two fallback days are included in the six platform days, leaving two days unallocated. Skills, critical-day collisions and delivery conditions still need to be established.
+The proposed service also needs people, platform work and learning support. STR.8 identifies those contributions; STR.14 compares their shared demand with current service. The first-month proposal needs 52 service days + 8 reserve + 16 preparation/use + 8 platform + 6 learning/support = 90 engineer-days against 80 available. A narrower proposal totals 78: 52 + 8 + 8 preparation/use + 6 platform + 4 learning/support. Only six days can cover platform work in that window. Two preserve the device fallback, postponing a service-diagnostic enhancement. The two unallocated days cannot cover that work. Skills, critical-day collisions and delivery conditions still need to be established.
 
 STR.9 compares the options and the cost of preserving later choice; STR.10 carries the commitments, affected interests and displaced work into that comparison. STR.11 uses their result to bound the present decision. In the case, the team recommends and the Board separately authorizes four internal preparation days from the eight-day envelope. The eighteen-day development proposal, trial execution and twelve-month service direction remain undecided.
 
-STR.12 connects later observations to the affected decision in time. An overload identified during preparation returns an infeasible allocation; there is no trial yet to suspend. After a trial is separately authorized, an applicable suspension rule can support stopping it within that authority. Sufficient adverse costing can end the inquiry. An unknown cost matters if values still possible for it would change the recommendation. Independent device commitments continue where their basis remains adequate.
+STR.12 connects later observations to the affected decision in time. During preparation a forecast overrun prompts review of the proposal. No trial has yet been authorized. After a trial is separately authorized, an applicable suspension rule can support stopping it within that authority. Sufficient adverse costing can end the inquiry. An unknown cost matters if values still possible for it would change the recommendation. Keep independent commitments. Where their basis fails, seek recovery or an authorized change.
 
 Different purposes change the comparison. In the [personal-practice case](#strapplication2---app-str-02---a-professional-considering-a-new-practice), six study hours plus six client-development hours exceed the person's eight available hours. A smaller exploration, substitution or deferral must be compared under that person's livelihood and other purposes. In the [public-service case](#strapplication3---app-str-03---a-public-service-under-deep-uncertainty), a protected access condition excludes an otherwise attractive pilot. Among two eligible options, minimizing worst waiting time favours A while minimizing maximum regret favours B. STR.9 can return both conditional rankings. Choosing between them requires the responsible body's criterion. The protected-access obligation applies under either rule.
 
@@ -138,7 +138,7 @@ A changed target can require another return. When comparable diagnostic cases mu
 
 STR.17's constructed document case separates louder publicity with no detected gain on the relevant task from a quiet extraction improvement, unavailable connector evidence and a previously hidden evidence-storage dependence. These observations support different continuations. The extraction result can support developing a preparation-service direction, while the other gaps still prevent assuming the service is feasible. Revising the map reveals an older dependence; it does not establish a newly emerging technology.
 
-The machining case changes the map and observation pace. A better insert improves tool use under one material condition, yet unresolved material provision and an unchanged inspection bottleneck leave the current outsourced arrangement preferable for the imminent choice. A technical gain can remain a useful conditional possibility without compelling commitment or another experiment.
+The machining case changes the map and observation pace. A better insert improves tool use under one material condition, yet unresolved material provision and an unchanged inspection bottleneck leave outsourcing as the baseline. Check renewal terms and feasible rivals before recommending it. A technical gain can remain a useful conditional possibility without compelling commitment or another experiment.
 
 ## How to use the language
 
@@ -195,6 +195,8 @@ An adequate Decision Design uncertainty or robustness result can likewise be reu
 
 STR.16 adds the independently useful construction of a feasible portfolio with shared or branch-specific support. It preserves the different grounds of scientific inquiry, products, performer capability and cultural contribution. STR.8 supplies real result dependencies; STR.16 compares common production plus each application's effort against adequate separate provision; STR.14 reconciles competing demand across horizons; the authorized decision holder can use STR.11 to make a bounded commitment. A changed capacity or participation condition returns to the affected construction without erasing independent purposes. A sufficient current arrangement can finish the question without a new office or platform.
 
+If choices must remain open, [what can each branch change on its own?](#str16441---what-can-each-branch-change-on-its-own) Derive what must be secured before those choices and return to each participant with the decisions the arrangement can support.
+
 
 STR.17 compares dated observations when a technological change, possible contribution or relied-on signal still needs investigation. It distinguishes technical effects from attention, provision and gaps in evidence. A supported account of the period can complete the task. An explained possibility can enter STR.5, an implication for an existing choice can enter STR.12, and a worthwhile inquiry can enter STR.7. Use an adequate existing assessment directly. If a proposal depends on technical qualification or commitment authority, establish those separately.
 
@@ -244,7 +246,7 @@ These questions connect the pattern-specific answers. Reuse a qualified local re
 ## STR.Reference:9 - Common Anti-Patterns and How to Avoid Them
 
 
-**Strategy as a forecast deck.** A single expected future replaces comparison. Use discriminating futures only where their differences change the choice.
+**Strategy as a forecast deck.** A single expected future replaces comparison. Use discriminating futures only where they change a choice, its grounds or the protection it needs.
 
 **Experiment by default.** More activity is treated as learning. Compare the attainable answer, whole burden and a sufficient decision on current evidence.
 
@@ -314,6 +316,8 @@ Strategy can denote a Method, an explanatory model, a choice or a filter; these 
 
 The synthesis keeps five connected questions distinct: retaining and selecting useful search material; identifying what must develop and which means it needs; comparing the contribution of a whole finite arrangement; revising a problem account or comparison grounds; and preserving the grounds for a method as participants transmit and use the practice with the means available to them. Problem discovery and way generation can fail at different points; neither comparison nor execution substitutes for them. Complementary contributions may be needed at different times. Choosing a practice to transmit remains distinct from teaching it and observing adoption.
 
+Independent purposes need not imply independent choices. STR.16 §4.4.1 takes a change one branch values and asks what others must be able to do if it occurs. An earlier booking, a timely message or moving a decision to the party that can act may preserve the opportunity. The resulting arrangement can change which purposes are worth pursuing together.
+
 This is a conceptual synthesis for strategic practice. The worked cases illustrate the proposed moves under their stated conditions; they are not reports of field validation. Claims about actual performance, historical events or changing technologies need evidence at the strength and scope on which a decision will rely.
 
 The [source-use notes](#strsources1---source-use-and-currentness) retain the source qualifications. The [framework-guidance and professional-results account](#strreference15---framework-guidance-and-professional-results) explains when guidance or a qualified result supplies the needed contribution.
@@ -340,7 +344,9 @@ The [strategic Method synthesis](#strreference14---strategic-method-synthesis) e
 
 ## STR.Reference:16 - Refresh the smallest affected use
 
-Reconsider a source-dependent rule when a material later result changes the relevant comparison, transfer, burden or evidence reach. Reconsider a case use when its subject, horizon, assumptions, resources or authority no longer match. Preserve adequate independent results.
+Follow the changed premise to **every** dependent use. In each, reopen only what could change.
+
+Reconsider a source-dependent rule when a material later result changes the relevant comparison, transfer, burden or evidence reach. Reconsider a case use when its subject, horizon, assumptions, resources or authority no longer match. Preserve independent results.
 
 G.11 governs currentness and scoped refresh when those are the live questions. A.10.1 governs discovering and revalidating several changed-source uses when that is necessary. STR.13 returns the changed method-worth question; STR.12 returns the changed strategic decision. A corrected reference with unchanged meaning can finish without reopening either.
 
@@ -397,7 +403,7 @@ Feasible contributions and means connect the explanation to what can actually be
 
 A justified choice compares the whole alternatives and their consequences, including displaced work and the cost of keeping later options open. STR.9 and STR.10 support that comparison; STR.7 helps determine whether an attainable result could change the choice or improve its grounds enough to justify the work. The result may be sufficient evidence, a narrower direction, bounded preparation or a justified stop. STR.11 keeps the recommendation distinct from the authorized commitment. Agreement that an option looks preferable does not allocate another participant's time, grant data rights or make incompatible commitments coexist. Contributions and permissions must have an actual basis.
 
-Realization and use close a different question from choosing well. Obtain the professional work needed to produce the contribution, establish the conditions for its use and observe the consequence on which the strategic claim depends. A finished preparation can support a later decision without being a functioning service. In [SensorCo's connected application](#strapplication1---app-str-01---choose-sensorcos-response-to-commoditized-ai-inspection), four authorized preparation days can improve the cost and trial-design answer; the trial and the twelve-month service direction require separate decisions. Adverse costing can make that preparation useful by supporting device-only continuation. Seek further costing when the configurations still possible under the known costs would lead to different recommendations. STR.12 connects the resulting observation to the particular direction, assumption or commitment it changes.
+Realization and use close a different question from choosing well. Obtain the professional work needed to produce the contribution, establish the conditions for its use and observe the consequence on which the strategic claim depends. A finished preparation can support a later decision without being a functioning service. In [SensorCo's connected application](#strapplication1---app-str-01---choose-sensorcos-response-to-commoditized-ai-inspection), four authorized preparation days can improve the cost and trial-design answer; the trial and the twelve-month service direction require separate decisions. Adverse costing can make that preparation useful by supporting device-only continuation. Seek further costing when it could improve the choice enough to justify the effort and delay. STR.12 connects the resulting observation to the particular direction, assumption or commitment it changes.
 
 The operational and engineering methods contribute where the strategic judgement depends on their results. The [operational mantra (OPS.23)](OPERATIONS-MANAGEMENT-PRINCIPLES-FRAMEWORK.md#ops23---connect-operational-reasoning--the-operational-mantra) can expose a release, capacity or service condition that changes strategic feasibility. The [elegance account (Engineering.Reference:0.6)](../Engineering%20DPF%20Suite/ENGINEERING-DPF-SUITE-REFERENCE.md#engineeringreference06---the-elegance-mantra-and-reducing-repeated-firefighting) can change the avoidable work and means included in an option. Neither determines whose purposes should prevail. When the chosen contribution requires a system change, the system reasoning in FPF A.1.STM connects that project to the conditions of its realization and use. Preserve an adequate answer and return only where a changed condition affects it.
 
@@ -464,7 +470,7 @@ The whole Method operates on strategic answers and their grounds to obtain a def
 
 The framework's [source-use account (STR.Sources:1)](#strsources1---source-use-and-currentness) qualifies the contributions used here. Teece's 2025 dynamic-capability synthesis informs the relation between agility, capability and efficiency in STR.8 and STR.14; Camuffo and colleagues' 2024 randomized studies inform worthwhile discrimination and legitimate termination in STR.7 and STR.12; the deep-uncertainty contributions inform robustness and timely reconsideration. Their separate bodies retain the applicable assumptions and limits. Claims about the connected Method’s effectiveness require evidence from its use.
 
-The serious smaller alternative is a competent direct strategic comparison that already exposes its purposes, obtaining ways, constraints and authority. Reuse it. The additional move is warranted when apparently adequate partial answers fail to establish their joint use: SensorCo's successful preparation, feasible resource allocation and authority for a later trial answer different questions. Connecting them prevents an unsupported commitment without forcing another experiment or a complete annual-planning exercise.
+The serious smaller alternative is a competent direct strategic comparison that already exposes its purposes, obtaining ways, constraints and authority. Reuse it. Check whether the contributions work together. SensorCo’s Board authorized four days of preparation. What that work establishes, whether staff can sustain the service and who can authorize a trial remain separate questions. Connecting them prevents an unsupported commitment without forcing another experiment or a complete annual-planning exercise.
 
 The cases illustrate how to apply the Method under the conditions given. Reopen when an adequate existing Method supplies the whole judgement more simply, a new source changes a consequential supplier, or actual use exposes a missing join or unnecessary burden.
 
@@ -549,7 +555,7 @@ State the horizon over which consequences will be compared and the point by whic
 
 Keep the relevant times in view together: current use, the change being prepared and development of the people or means needed for later changes. They need not occur in sequence. An organization can continue service while improving one enabling condition; the frame should expose the conflict when both require the same performers at the same time.
 
-Include the current contribution that must continue during transition, relevant resource or exposure limits and serious exclusions. Explain exclusions that affect how the answer can be used. “This question concerns one segment because the remaining product lines have different contracts” is more useful than “out of scope” without explanation.
+Include the current contribution that must continue during transition, relevant resource or exposure limits and serious exclusions. Explain exclusions that affect how the answer can be used. Other product lines can have separate contracts yet use the same scarce specialists. Establish what remains available after their commitments.
 
 Do not settle a value conflict by hiding it in the boundary. If two participants disagree about whose service may be reduced, retain that disagreement for the comparison. If two plausible framings imply different beneficiaries or strategic responses, use STR.3. The current frame can state that unresolved distinction without claiming consensus.
 
@@ -680,7 +686,7 @@ Compare the changed fact, claim or rule with the premise the strategic conclusio
 
 #### STR.2:4.1 - State what changed and what remains unknown
 
-State the observation for the relevant subject, interval and conditions. Three lower renewal quotes establish a change for those offers. A permanent market-wide decline would require broader evidence. Withdrawal of a supplier’s June delivery promise changes the commitment; delivery may still be possible.
+State the observation for the relevant subject, interval and conditions. Three lower renewal quotes establish a change for those offers. A permanent market-wide decline would require broader evidence. Check whether a warning changes the June delivery forecast and what still binds the supplier.
 
 Recover the earlier premise at comparable scope. It may be an explicit model input or an assumption implicit in the chosen direction. Distinguish changes in the situation, in its description and in the governing comparison rule.
 
@@ -742,15 +748,15 @@ The comparison produces three findings: generic expansion needs a new comparison
 
 #### STR.2:5.2 - A changed forecast source
 
-Suppose a planning team has used a demand report both in a channel-expansion proposal and in a staffing discussion. A revised report narrows its population to existing customers. The headline estimate is unchanged.
+A planning team uses the estimated demand among prospective buyers to justify expanding a sales channel and to discuss staffing. A revised report gives the same number for existing customers only.
 
-A citation search finds the channel proposal; inspection of the staffing assumptions finds an uncited use of the old population claim. Both uses need comparison at their actual scope. A training note that merely lists the report does not. The source revision affects what the estimate can support, not necessarily the underlying demand.
+The channel proposal cites the report. The staffing assumptions use its earlier population without citing it. Check whether the earlier estimate still applies. Does independent evidence support the demand expected from prospective buyers? A training note that merely lists the report needs no such inquiry. The revision changes what readers can infer from this number. Demand itself may be unchanged.
 
-The accessible proposal is enough to establish the effect on the channel comparison. If the staffing discussion cannot be recovered, the effect on staffing remains unknown.
+The proposal reveals the gap in the channel comparison. If the team cannot recover what it decided about staffing, the effect of the gap on staffing remains unknown.
 
 #### STR.2:5.3 - The observations stay the same, but the filter changes
 
-Suppose a direction owner sets four conditions for a change. Start it this quarter. Reduce total customer rework on the orders handled by the affected process in the first two weeks after the change starts, compared with continuing that process. Make the reduction checkable by the end of those two weeks. Avoid irreversible migration for now. A reversible correction to error-handling information may qualify under that rule. A proposal that requires irreversible migration fails its last condition. Neither finding awards resources.
+Suppose a direction owner sets four conditions for a change. Start it this quarter. Reduce total customer rework on the orders handled by the affected process in the first two weeks after the change starts, compared with continuing that process. Track diverted orders. Rework on all orders could rise even as rework in this process falls. Make the reduction checkable by the end of those two weeks. Avoid irreversible migration for now. A reversible correction to error-handling information may qualify under that rule. A proposal that requires irreversible migration fails its last condition. Neither finding awards resources.
 
 The responsible body later adopts a revised policy permitting irreversible migration subject to specified transition protections. The analyst can reconsider the migration proposal on those terms. The starting quarter, the measured rework and its two-week check still govern. The new protection condition replaces the previous bar on irreversible migration. Whether the transition can be carried out with the available means is a separate feasibility question.
 
@@ -853,7 +859,7 @@ Identify whose contribution, interest or obligation is at stake and what conditi
 
 #### STR.3:4.2 - Contrast formulations only where the contrast changes work
 
-Ask which different account could change the beneficiary, objective, included consequences or action family. Where a serious competing account would change the scope, evidence or options that matter, test the strongest plausible one. A useful contrast might shift attention from protecting a product margin to obtaining a reliable customer outcome with a different business arrangement.
+Ask which different account could change the beneficiary, objective, included consequences or action family. Where a serious competing account would change the scope, evidence or options that matter, test the strongest plausible one first and return to any unresolved differences that matter. A useful contrast might shift attention from protecting a product margin to obtaining a reliable customer outcome with a different business arrangement.
 
 For each retained formulation, explain the difference it makes to the required evidence, scope or possible action. What does it foreground? Which evidence would support or weaken it? What action does it make worth considering that the initial wording excluded? A renamed problem with the same consequences adds no useful plurality.
 
@@ -931,7 +937,7 @@ Plurality can also favour articulate participants. Recover a material affected c
 
 ### STR.3:8 - Common Anti-Patterns and How to Avoid Them
 
-**The solution in the question.** “How should we implement service strategy?” turns one proposal into the premise. Recover the contribution sought and retain device continuation when it is a serious rival.
+**The solution in the question.** “How should we implement service strategy?” turns one proposal into the premise. Recover the contribution sought and include device continuation among the serious alternatives where it can contribute.
 
 **The infinite uncertainty list.** An inventory grows without a clear use for its answers. Identify what a finding could establish, narrow or rule out, and which action, if any, needs separate authority or provision. Set aside unrelated unknowns.
 
@@ -1005,7 +1011,7 @@ Construct plausible future conditions around the choice. Explain how they could 
 
 Recover the strategic subject, contribution sought, continuing obligations and decision window. Use STR.3's formulation and unresolved questions if they already exist. Identify which direction, option, scale, timing or protected limit depends on those conditions and what could support or change the choice.
 
-Keep the time of commitment distinct from the horizon of consequences. A four-day preparation choice can concern a twelve-month direction; a future event matters to that preparation only if it changes the attainable contribution of those four days.
+Keep the time of commitment distinct from the horizon of consequences. A four-day preparation choice can concern a twelve-month direction; a future event matters to that preparation if it affects the grounds, cost, protection or attainable contribution of those four days.
 
 Reuse an existing scenario set when its assumptions, horizon and consequences fit this use. For an industry report about a different population or time window, establish which parts apply before relying on it.
 
@@ -1013,7 +1019,7 @@ Reuse an existing scenario set when its assumptions, horizon and consequences fi
 
 Start from uncertain developments and dependencies that can change the comparison. Examples include customer willingness and ability to buy, a necessary permission, rival responses, supply access or a shared service bottleneck. Use source evidence to distinguish an observation, an extrapolation and a deliberately posed stress condition.
 
-Select the smallest productive set. A two-axis matrix can help when two meaningful uncertainties and their combinations account for the differences needed. Use another construction when those axes hide a third condition, create impossible combinations or force irrelevant quadrants.
+Select enough futures to cover the consequential differences. A two-axis matrix can help when two meaningful uncertainties and their combinations account for the differences needed. Use another construction when those axes hide a third condition, create impossible combinations or force irrelevant quadrants.
 
 Do not confine generation to a fixed list when a new beneficiary, problem or feasible means changes what should be compared. Return that discovery to STR.3 or STR.5. A newly feasible direction may need comparison alongside the original alternatives.
 
@@ -1060,8 +1066,8 @@ The team builds three conditions around what could change that preparation choic
 | Future situation and causal account | Assumptions that matter | Consequence for the present comparison |
 | --- | --- | --- |
 | Generic inspection continues to commoditize while some customers seek accountable inspection outcomes. Price competition weakens product differentiation; responsibility for delivery may remain valuable. | The two prospective conversations remain attainable; a permitted service arrangement might be economically plausible. | Four-day preparation can open or reject a relevant service possibility. Its possible contribution warrants comparison with device-diagnostic work. |
-| Customers freeze new purchasing for the entire twelve-month horizon. They maintain existing contracts but cannot enter a paid trial in time to inform this choice. | The freeze concerns the relevant customers and trial terms, not merely one late procurement meeting. | The proposed preparation loses that decision-useful opportunity. Device-only continuation becomes preferable under the stated horizon. |
-| Reuse of customer data is restricted. Existing permitted device uses continue, but cross-customer reuse is unavailable or unresolved. | A customer-local service may be possible only under an established permitted use. | Investigate the relevant permission before dependent use; compare a local service variant if one remains attainable. Licensing cannot substitute for missing rights. |
+| Customers freeze new purchasing for the entire twelve-month horizon. They maintain existing contracts but cannot enter a paid trial in time to inform this choice. | The freeze concerns the relevant customers and trial terms, not merely one late procurement meeting. | If preparation could inform only that trial, keep the four days for device diagnostics. Check whether another use for the cost estimate would change the choice. |
+| Reuse of customer data is restricted. Existing permitted device uses continue, but cross-customer reuse is unavailable or unresolved. | A customer-local service may be possible only under an established permitted use. | Check permission before dependent use. Could a purchasing freeze also apply? Compare a local variant where attainable and worthwhile. Licensing cannot substitute for missing rights. |
 
 The example gives no probabilities for the three conditions. The purchasing freeze leaves existing contracts in force. Under the data restriction, a permitted local service might still be feasible.
 
@@ -1225,7 +1231,7 @@ Keep the direction conditional when its support is unresolved. “Offer an accou
 
 State what makes a proposal fit this direction, which conditions exclude it, and how to decide when evidence is missing. Apply the filter to the proposal or set the recipient is considering. Several proposals may qualify on the same grounds. When the commission also requires choosing which one to fund, establish what distinguishes them for that choice and who can make it.
 
-Apply all conditions that currently govern the proposal. A proposal may fit the contribution but fail the resource or reversibility condition. Failure of one mandatory condition rules the proposal out. If all other conditions can hold and the outstanding evidence could decide eligibility either way, record that decision as open. Use the rule in force for the actual choice. Compare a proposed condition provisionally when the question asks what would change under it.
+Check whether the same arrangement can meet the governing conditions together. A proposal may fit the contribution but fail the resource or reversibility condition. Failure of one mandatory condition rules the proposal out. If all other conditions can hold and the outstanding evidence could decide eligibility either way, record that decision as open. Use the rule in force for the actual choice. Compare a proposed condition provisionally when the question asks what would change under it.
 
 Explain why each exclusion matters. The filter's protection and opportunity cost can themselves become questions for the responsible chooser. An analyst may propose changing a poor condition; that appraisal does not change its current force or retrospectively alter earlier observations.
 
@@ -1260,7 +1266,7 @@ The team returns all four accounts with their different conditions. The later co
 
 #### STR.5:5.2 - A four-condition filter used on three proposals
 
-Suppose the direction owner screens changes to start this quarter. Each must reduce total customer rework on orders handled by the affected process in the first two weeks after the change starts, compared with continuing that process. The result must be checkable by the end of those two weeks. Irreversible migration is excluded for now. The following proposals illustrate the filter separately from SensorCo's time plan.
+Suppose the direction owner screens changes to start this quarter. Each must reduce total customer rework on orders handled by the affected process in the first two weeks after the change starts, compared with continuing that process. Track diverted orders separately before inferring any saving across all orders. The result must be checkable by the end of those two weeks. Irreversible migration is excluded for now. The following proposals illustrate the filter separately from SensorCo's time plan.
 
 A reversible correction to error-handling information may fit when it can start this quarter and reduce rework under the two-week test. If the rework effect is merely asserted, its fit remains conditional on the missing answer. A branding proposal with no supported rework contribution does not yet satisfy the filter. An irreversible migration fails the current filter even if it promises a large rework reduction.
 
@@ -1274,7 +1280,7 @@ The professional enjoys explaining difficult choices, can already analyse altern
 
 The person first reuses two accounts of actual Work, stipulated as teaching inputs here. Existing clients still need the dependable analysis already supplied. A colleague in another group reports repeated difficulty preparing a planning decision. A bounded neighboring search contrasts continued analytical provision with helping that group make its alternatives and constraints inspectable. The proposed course is a possible means. Assess the proposed new practice against the receiving group’s difficulty.
 
-The problem/contribution inquiry then asks whether the reported delay comes from unclear alternatives and constraints or from an unavailable decision holder. An inspectable comparison could address the first difficulty; it would not supply the missing authority in the second. The immediate return is the supported continuing contribution and a provisional new problem/contribution with that discriminating question. If the second explanation is supported, the person revises or rejects this lead rather than selling a comparison as a remedy for absent authority.
+The problem/contribution inquiry then asks whether the reported difficulty comes from unclear alternatives and constraints or from an unavailable decision holder, or both. An inspectable comparison could address the first difficulty; it would not supply the missing authority in the second. The immediate return is the supported continuing contribution and a provisional new problem/contribution with that discriminating question. If the second explanation is supported, the person revises or rejects this lead rather than selling a comparison as a remedy for absent authority.
 
 If the receiving inquiry supports the first explanation, the person can develop a conditional direction: help this client group prepare a bounded planning decision, using a qualified comparison contribution, while protecting current obligations and the eight-hour limit. Study and client development are possible ways to prepare that service. The proposed six-hour study plus six-hour client-development package fails that time condition.
 
@@ -1311,7 +1317,7 @@ Growth and novelty are not universal strategic purposes. A professional may pref
 
 The recipient gains directions that can be challenged, developed and used to guide later proposals. The result explains what proposed capability work and initiatives would contribute, and viable continuation remains available for a fair comparison.
 
-The result can expose a direction that depends on support the organization cannot obtain. State which dependent direction remains conditional or infeasible. Maintaining several directions costs attention, so retain contrasts only while they can change the next choice.
+The result can expose a direction that depends on support the organization cannot obtain. State which dependent direction remains conditional or infeasible. Maintaining several directions costs attention, so retain contrasts only while they can affect a choice, its grounds or what it protects.
 
 ### STR.5:10 - Rationale
 
@@ -1378,7 +1384,7 @@ Construct whole alternatives for a stated strategic question, or develop reusabl
 
 Use a direction from STR.5 or another sufficient source. State the result, recipient, situation, horizon and conditions that an option in this family must address. Recover continuing obligations and the question or decision the family will inform.
 
-Identify what each proposed option needs to obtain the customer result. A team may use a platform as its means, commission a provider to perform a service and rely on an adviser’s capability to interpret the resulting report. Explain how those contributions would work together. Keep the proposals in one family when both meet the same receiving requirement, even if their implementations or additional benefits differ. If only one supplies the result as commissioned and the other addresses a different need, identify the separate families before comparing the use of shared resources. In the SensorCo case, preparing a trial and improving the device compete for the same four engineer-days. The board can compare what allocating those days to either undertaking would make possible and what it would displace.
+Identify what each proposed option needs to supply the result to its recipient. A team may use a platform as its means, commission a provider to perform a service and rely on an adviser’s capability to interpret the resulting report. Explain how those contributions would work together. Keep the proposals in one family when both meet the same receiving requirement, even if their implementations or additional benefits differ. If only one supplies the result as commissioned and the other addresses a different need, identify the separate families before comparing the use of shared resources. In the SensorCo case, preparing a trial and improving the device compete for the same four engineer-days. The board can compare what allocating those days to either undertaking would make possible and what it would displace.
 
 #### STR.6:4.2 - Find and explain complete ways
 
@@ -1394,7 +1400,7 @@ Describe how each serious option could obtain the contribution. Identify who or 
 
 Distinguish an available premise, a proposed arrangement and an unresolved condition. An existing tool may be usable now, while the specialist, permission or incident response needed around it is still missing. A proposed external provider is not an available service until the relevant contribution and terms are established.
 
-FPF C.39, *Find and Develop a Way to Obtain a Result*, helps investigate the missing connection between a proposed operation and its promised result. One explained candidate or a precise missing contribution can finish that search; further options are needed only for a live comparison.
+FPF C.39, *Find and Develop a Way to Obtain a Result*, helps investigate the missing connection between a proposed operation and its promised result. One explained candidate or a precise missing contribution can finish that search; continue when asked to generate further options or when a comparison needs them.
 
 FPF C.38, *Construct Comparable Ways to Obtain One Result*, supplies the same-result formation method when the alternatives mix unlike results or omit necessary work. Compare adequately specified ways on a common basis and identify any consequential gaps. If a direct professional result already answers this same question, reuse it without producing another account.
 
@@ -1433,7 +1439,7 @@ A new beneficiary, result, constraint, means or useful characteristic may make t
 
 Enter coupled problem-and-way search directly when several working problems and available ways need development together. FPF C.40:4.3 supplies that conditional problem-construction and target-transfer contribution. State each problem's required result and protected conditions. Vary a recipient, operating condition, demanded result or available means where the difference matters. Explain why the changed problem warrants attention and how its difficulty can be examined. A conjectured opportunity still needs its receiving problem qualified.
 
-Recover or develop ways through section 4.4. For a proposed transfer, identify the relation that made the way effective at the source, which target conditions it requires and what result the target recipient needs. An applicable rule and evidence of those conditions can support a forecast before anyone has tried the way there. A suitable earlier performance can establish what happened there and can inform a forecast when the conditions carry over. Carry out a new trial when it is commissioned, or seek authorization when it could resolve a material uncertainty. Say what the grounds establish about prospective use or about the performance that occurred, according to the question.
+Recover or develop ways through section 4.4. For a proposed transfer, identify the relation that made the way effective at the source, which target conditions it requires and what result the target recipient needs. An applicable rule and evidence of those conditions can support a forecast before anyone has tried the way there. A suitable earlier performance can establish what happened there and can inform a forecast when the conditions carry over. For a commissioned trial, secure the permissions and means, carry it out and assess the results. Propose a further trial where the attainable answer warrants the burden and delay. Say what the grounds establish about prospective use or about the performance that occurred, according to the question.
 
 Use that result to choose the next problem or way change: recover a missing target condition, narrow the requested result, revise the operation or stop the unsupported transfer. Return the examined problem–way combinations and any remaining question worth pursuing. Try only transfers whose attainable contribution warrants their burden. If an existing way already answers the fixed target problem adequately, use it without generating more problems.
 
@@ -1462,13 +1468,13 @@ For this family, the proposed contribution is accountable inspection support at 
 
 AI-assisted interpretation could be part of either way. Training could prepare a participant in either way. Compare the two provision arrangements on the same customer result and support conditions.
 
-A cross-customer pooled-data proposal pursues a different provision arrangement with an unresolved reuse-right dependency. It stays outside the present permitted service comparison. A short description may be retained for reconsideration if the required right and a relevant use become available; data collection or a provider reservation would require a separate decision.
+A cross-customer pooled-data proposal pursues a different provision arrangement with an unresolved reuse-right dependency. It stays outside the comparison of customer-local approaches. Check permission for each proposed local use in its own right. A short description may be retained for reconsideration if the required right and a relevant use become available; data collection or a provider reservation would require a separate decision.
 
 The immediate four-day internal preparation can improve the cost and trial-specification answer. It does not establish either delivery capability, authorize a trial or select the twelve-month service direction. If complete costing rules out every relevant arrangement at the prospective customers' price ceiling, generation returns the negative comparison and viable device continuation instead of requiring a trial.
 
 #### STR.6:5.2 - Retaining the device fallback has an opportunity cost
 
-In SensorCo's proposed first-month configuration, six platform-preparation person-days include two days for device-compatible interfaces and maintenance instructions. That leaves four for the service-specific platform subset and postpones a two-day service-diagnostic enhancement.
+In SensorCo's proposed first-month configuration, the only six person-days available for platform preparation include two days for device-compatible interfaces and maintenance instructions. That leaves four for the service-specific platform subset and postpones a two-day service-diagnostic enhancement.
 
 The two days preserve the ability to return to device-only provision through the first staged decision. They are included in the configuration's work demand, not taken again from unallocated capacity. Retention beyond that point needs its own support and cost answer.
 
@@ -1512,7 +1518,7 @@ The linking operation groups cases by a recoverable setup reference and can repo
 
 The diagnostic contribution remains selected. The team applies two output variants to the six records. A returns the comparable error/acceptable pairs E1–N1 and E2–N2. B returns those pairs and retains E3 and N3 with their source times and missing-reference flags. The output shows which records each variant retains. The cause of the errors remains open.
 
-A supplied planning estimate gives B five minutes more review work than A. Retaining B's small output and its linking rule is nevertheless worthwhile for one identified continuation: determining whether setup records for 09:40 and 11:15 can recover the missing conditions. The preserved material makes that question specific. It does not make B preferable for every comparison or allocate the later records inquiry. Another practitioner also needs permitted inputs and the capability to carry out that inquiry.
+Keep B’s output and linking rule for the question of whether setup records for 09:40 and 11:15 could recover the missing conditions. The output is already available. For future reviews, B is estimated to take five minutes more than A. Compare what the extra linkage could change with that cost. The records inquiry itself still needs permitted inputs, competence and a decision to undertake it.
 
 If the existing pairs already provide an adequate specialist answer to the current question and the missing intervals cannot change it, use that answer.
 
@@ -1631,7 +1637,7 @@ Preserving several possibilities can protect future choice but incurs carrying c
 
 ### STR.7:4 - Solution
 
-Compare the attainable inquiry with feasible alternatives before designing a trial. For a worthwhile experiment, identify what the possible observations could establish, how much the work would cost and the conditions needed to protect those involved. Return the bounded design, an adequate existing answer or the precise obstacle.
+If a trial remains in contention, sketch it far enough to compare what it could establish and the effort it would take with available alternatives. For a worthwhile experiment, identify what the possible observations could establish, how much the work would cost and the conditions needed to protect those involved. Return the bounded design, an adequate existing answer or the precise obstacle.
 
 #### STR.7:4.1 - Identify the question an experiment could answer
 
@@ -1659,9 +1665,9 @@ Keep retention separate from testing. Preserving a short account of an unchosen 
 
 If the question requires an explicit policy for a still-live collection of exploration lines, use C.19 to decide which remain worth exploring, which warrant retention without new tests and which no longer warrant a place in that collection. State the chosen policy, its intended contribution and comparison basis, and the change that would justify reconsideration. This answers the continuing search-policy question; sections 4.1–4.2 compare the worth of one proposed experiment.
 
-#### STR.7:4.4 - Design the smallest experiment that can supply the useful answer
+#### STR.7:4.4 - Design a sufficient experiment at justified effort
 
-Start from the needed observation and work backwards to what must actually be offered, used or performed. Choose a form that preserves those conditions with the least full burden. A minimum viable test is the smallest sufficient way to obtain that answer, not necessarily a smaller version of the final product. The following examples show how different questions can call for different tests.
+Start from the needed observation and work backwards to what must actually be offered, used or performed. Compare designs that keep those conditions. Count the whole burden, including setup and closure. A test may use different means from the final product. The following examples show how different questions can call for different tests.
 
 | Question the result must answer | A possible test construction | What its result can support |
 | --- | --- | --- |
@@ -1677,7 +1683,7 @@ When the decision specifically needs the effect of changing an offer or feature,
 
 1. State the change and comparator, the people or systems to which the answer must apply, the outcome and any material harms. Choose a meaningful difference and observation period from the receiving decision. Keep the other conditions compatible with the intended comparison.
 2. Define the units to be assigned, then allocate eligible units to the variants by a random procedure under stated probabilities before exposure. Keep a unit's assignment consistent unless the design explicitly handles switching. Repeated visits by one person are not automatically independent units; interaction between participants or competition for shared resources can require a different design. Sending each offer to half the recipients does not establish random assignment.
-3. Specify the sample size needed for decision-relevant precision, whether it is attainable, the outcome calculation, missing-observation treatment and analysis or stopping rule before inspecting the effects. Retain assignment, actual exposure and outcome evidence for both variants, including departures from the plan. Check whether observed group sizes and missingness are compatible with the allocation and collection design; resolve a material unexplained discrepancy before relying on the effect. Judge the resulting difference with its uncertainty and supported population, configuration and period.
+3. Specify the sample size needed for decision-relevant precision, whether it is attainable, the outcome calculation, missing-observation treatment and analysis or stopping rule before inspecting the effects. To estimate the effect of assignment, compare as assigned. An effect of use requires its own grounds. Retain assignment, actual exposure and outcome evidence for both variants, including departures from the plan. Check whether observed group sizes and missingness are compatible with the allocation and collection design; resolve a material unexplained discrepancy before relying on the effect. Judge the resulting difference with its uncertainty and supported population, configuration and period.
 
 This design supports a controlled comparison. Apply C.28’s conditions if the inference attributes the observed difference to the intervention. Use another qualified design or an adequate existing result when it answers the question better, and return an unattainable inference rather than exposing participants to an uninformative test.
 
@@ -1721,7 +1727,7 @@ Consider a separate constructed professional-practice case. A practitioner alrea
 
 The live decision is whether to offer the same bounded format for the following four weeks. The practitioner proposes at most four hours this week: two hours per client including preparation, the session, recording the result and agreed follow-up. The plan allows seven days to complete both offered sessions. Each two-hour allowance reserves its last fifteen minutes for returning the result or an explicit limitation and closing the agreed activity. Stop exploratory work while that closure time remains. No additional spending, continuing support or consequential change to either client's operations is promised in this test.
 
-Before starting, state the bounded claim: each participating client will choose to pay for this format at the stated offered price, and the practitioner can deliver the agreed diagnostic result within the two-hour allowance. Observe acceptance or refusal, actual work time and whether the promised result was delivered. Include a refusal in the result for the original two prospective clients.
+Before starting, state the bounded claim: both prospective clients will choose to pay for this format at the stated offered price, and the practitioner can deliver the agreed diagnostic result within the two-hour allowance. Observe acceptance or refusal, actual work time and whether the promised result was delivered. A refusal defeats the claim about both taking the offer and leaves delivery to that client untested.
 
 If both clients choose to pay on the stated terms and both deliveries meet the intended conditions, the result supports considering the same limited offer next month. If delivery exceeds the allowance, revise the format or decline continuation; willingness to pay does not fix capacity. If inputs prevent delivery, return that limitation rather than reporting a successful test. Two sessions support only these bounded claims, not a population conversion rate.
 
@@ -1731,9 +1737,9 @@ The rival is using those four hours to improve diagnostic guidance for existing 
 
 In this constructed case, a small research service is considering a daily briefing of public reports. The immediate decision is whether to offer the same manually supported format for one further week, not whether to finance automation. Two clients have agreed to consider the pilot under stated prices and terms. Permitted inputs, competent staff and authority for the bounded offer are supplied premises.
 
-A video can show the proposed format and invite a response, but the decision needs evidence of actual delivery and a later order on the stated paid terms. The team therefore proposes five daily briefings for each client, produced manually, followed by a real opportunity to order the same format for the next week. If the pilot is carried out, observe delivery against the agreed content, staff effort and acceptance or refusal of that next offer. If no next offer was made, the repeat-order question remains unanswered.
+A video can show the proposed format and invite a response, but the decision needs evidence of actual delivery and a later order on the stated paid terms. The team therefore proposes five daily briefings for each client, produced manually, followed by a real opportunity to order the same format for the next week. Confirm authority and capacity for the following week before inviting a binding order. If the pilot is carried out, observe delivery against the agreed content, staff effort and acceptance or refusal of that next offer. If no next offer was made, the repeat-order question remains unanswered.
 
-The proposal allows ten staff hours over seven days: two for preparation, five for delivery, one for interpretation and two for participant follow-up and closure. Stop taking on further activity while the remaining allowance still covers closure. The rival is ten hours of improving existing clients' guidance; proceed only if the attainable answer warrants that sacrifice. Neither unused time nor permission alone establishes that worth.
+The proposal allows ten staff hours over seven days: two for preparation, five for delivery, one for interpretation and two for participant follow-up and closure. Protect time for promised deliveries and closure before adding work. The rival is ten hours of improving existing clients' guidance; proceed only if the attainable answer warrants that sacrifice. Neither unused time nor permission alone establishes that worth.
 
 If both clients receive the agreed briefings within the allowance and order again on the stated terms, the result supports considering this small manual offer with its measured burden. It does not establish population demand or automated delivery. If the actual decision instead requires briefings produced without staff research, a manual service cannot answer it. Use a qualified result about the mechanism or design a bounded technical test if the evidence is missing and the test is worthwhile.
 
@@ -1978,7 +1984,7 @@ In this constructed subscription-service case, one hundred customers are active 
 
 For a proposed further group, a qualified forecast gives twelve currency units of acquisition payment per customer now and fifteen units of later receipts net of provision and support payments, collected sixty days later. This first round has separate funding. The proposal is to fund another acquisition round after thirty days solely from those customer receipts. At that date there is no other available cash after current obligations and protected reserves.
 
-The expected three-unit contribution per customer arrives after day thirty. Those receipts cannot fund the round on day thirty. If the task calls for a financing plan, compare a permitted earlier receipt, a later round or another supported arrangement on its terms. STR.9 can compare the resulting options when their financial basis is sufficient. An actual commitment requires its own authorization under STR.11. The present service continues under its existing support.
+The forecast places the fifteen-unit net receipt on day sixty. After the initial twelve, this leaves three units per customer. Those receipts cannot fund the round on day thirty. If the task calls for a financing plan, compare a permitted earlier receipt, a later round or another supported arrangement on its terms. STR.9 can compare the resulting options when their financial basis is sufficient. An actual commitment requires its own authorization under STR.11. The present service continues under its existing support.
 
 #### STR.8:5.5 - A diagnostic service needs a whole obtaining way
 
@@ -2011,7 +2017,7 @@ The team can explain the internal way to a new participant through the following
 
 Diagnosis and Receiving use satisfy different requirements of the higher promise. An explanation the customer understands but that lacks diagnostic grounds is inadequate; so is a supported account the customer cannot use. The diagnostic account supplies the receiving action, but that input relation is not the sole reason for Diagnosis to belong to this group. Its own contribution is the warranted content of the promised explanation. Observations, by contrast, are needed here as the comparison basis for Diagnosis. Their obtaining work therefore belongs inside that step's explanation.
 
-The three grounds remain separate. These necessity reasons explain the placement of the contributions. The diagnostic method's stated validity conditions explain how the comparison can support its result. The receiving action tests the customer's interpretation against the referenced equipment and next check, returning a mismatch for correction; agreement alone does not establish usable understanding. For sufficiency, follow the qualified records through the comparison into the customer's usable bounded account, including a mismatch or reasoned return. This whole path still needs compatible inputs, the method's limits, the two-day calendar and protection of current service. It fails if it promises a unique cause where only unresolved rivals are supportable. The earlier aggregate hours do not close the schedule question.
+The three grounds remain separate. These necessity reasons explain the placement of the contributions. The diagnostic method's stated validity conditions explain how the comparison can support its result. The receiving action tests the customer's interpretation against the referenced equipment and next check, returning a mismatch for correction; agreement alone does not establish usable understanding. For sufficiency, follow the qualified records through the comparison into the customer's usable bounded account, including a mismatch or reasoned return. This whole path still needs compatible inputs, the method's limits, the two-day calendar and protection of current service. It fails if it promises a unique cause where only unresolved rivals are supportable. Check this path for both customers. Can shared specialists handle their initial questions and returns together by each deadline?
 
 Now unpack Observations because a participant asks how configuration binding would be checked. A supplied procedure compares equipment identifiers and the episode times with an authoritative configuration record. It returns either a matched version or a named mismatch for correction. Introducing that procedure is the proposed change at this point; the existing export and qualified engineer are retained conditions. The check obtains a qualified observation, not the whole diagnosis. A shared interpretation guide used by both export and diagnosis is shown as common support; its production is not counted twice. If the necessary configuration record is unavailable, identify which episodes cannot be matched by this procedure and how that limits the diagnosis. Another source or method may still support part or all of it.
 
@@ -2142,7 +2148,7 @@ These criteria answer different questions. Worst-case comparison emphasizes the 
 
 Keep material value disagreement explicit. A scalar can help only when its trade-offs are warranted for this use. Explicitly assumed probabilities and scales yield a conditional calculation. A claim about expected outcomes under real conditions requires probabilities and scales justified for that use. Identify a changed criterion as a new comparison.
 
-For a dominance claim, specify the characteristics, their preferred directions, the conditions and the evidence. Under Pareto comparison, an eligible rival that is at least as good on each characteristic and better on one dominates the proposal. A supported advantage for the proposal on one characteristic rules out domination by that rival. Compare with every eligible rival to establish membership of the non-dominated set. A proposal may be ruled out even while the evidence leaves the identity of its dominating rival open. Establish that at least one joint estimate fits the evidence for this decision. If the estimates conflict, resolve which evidence supports the comparison. Exclude the proposal if every admissible joint estimate gives it a dominating rival. Choosing which rival to back can require further evidence. Where the estimates change membership itself, retain that uncertainty. A chooser can use established trade-offs and state the priority behind a selection. A higher weighted average alone establishes no Pareto dominance.
+State what counts as better on each characteristic under the conditions compared. Under Pareto comparison, an eligible rival dominates a proposal if it is at least as good on every chosen characteristic and better on one. A single supported advantage of the proposal rules out domination by that rival. For membership in the Pareto set, check all eligible rivals. Establish which joint estimates fit the evidence and resolve any inconsistency that leaves none. A proposal dominated under every such estimate lies outside each corresponding Pareto set. Different rivals may dominate under different estimates. Before rejecting the proposal as a commitment, check whether the chooser can secure a better alternative with what they can know and do by the decision date. Keep any uncertainty about membership visible. Give the priority behind a choice among trade-offs. A higher weighted average alone establishes no Pareto dominance.
 
 #### STR.9:4.3 - Compare the whole finite change with the current configuration
 
@@ -2168,7 +2174,7 @@ A new beneficiary, criterion or horizon may define a different comparison rather
 
 #### STR.9:4.5 - Price the ability to decide later
 
-For a staged or retained option, identify who could exercise it, any observation needed first, its expiry and the time required to respond. Determine what must remain available and what carrying it displaces.
+For a staged or retained option, identify who could exercise it, any observation needed first, its expiry and the time required to respond. If futures still look alike when action is due, compare what the same available move gives in each. Determine what must remain available and what carrying it displaces.
 
 Compare the retained flexibility with a serious immediate-commitment or continuation alternative. Include monitoring, coordination, switching and temporary exposure where they matter. An informative signal arriving after a contract becomes irreversible cannot preserve that decision.
 
@@ -2199,14 +2205,14 @@ For the exit comparison, assume that orderly exit and device continuation both s
 | Condition at the relevant horizon | Comparison with device-only continuation and diagnostic work | Supported return |
 | --- | --- | --- |
 | Commoditization continues and an accountable-service opportunity remains attainable | Preparation can establish whether a relevant service arrangement is economically plausible; diagnostics improve the viable current direction but do not answer that question | Prefer the bounded preparation at the Board's accepted four-day sacrifice; keep the twelve-month service direction open |
-| Purchasing freezes throughout the horizon, preventing a useful paid trial | The preparation no longer has the stated opportunity to inform this choice; device continuation supports existing obligations | Prefer device-only continuation and retain the four days for diagnostics |
+| Purchasing freezes throughout the horizon, preventing a useful paid trial | The trial was the only useful continuation for the proposed preparation. Device work supports existing obligations | Prefer device-only continuation and retain the four days for diagnostics |
 | Data reuse is restricted | A permitted customer-local service might still be possible, while cross-customer licensing requires its own right | Continue preparation only if an attainable determination leaves a relevant permitted option; otherwise prefer device continuation |
 
-The Board supplied this trade-off. Under restricted reuse, only a permitted service arrangement could keep preparation worthwhile. Licensing is not currently selectable without its required reuse right. Under the supplied whole-consequence comparison, continuation is preferable to exit. Reopen that comparison if an exit benefit, transition burden, continuing contribution or protected-service condition changes enough to reverse it; continuation need not become infeasible for exit to become preferable.
+The Board supplied this trade-off. Restrictions can coincide with a purchasing freeze. Even with permission, check what the estimate could still change before giving up four days. Licensing is not currently selectable without its required reuse right. Under the supplied whole-consequence comparison, continuation is preferable to exit. Reopen that comparison if an exit benefit, transition burden, continuing contribution or protected-service condition changes enough to reverse it; continuation need not become infeasible for exit to become preferable.
 
-Costing can also settle the service question. If no relevant permitted configuration can cover delivery cost at attainable customer terms, the recommendation is device continuation without a trial. A bound covering all relevant configurations can rule them out despite an unknown cost. Seek that cost when its possible values leave the choice undecided.
+Costing can also settle the service question. If no relevant permitted configuration can cover delivery cost at attainable customer terms, the recommendation is device continuation without a trial. A bound covering all relevant configurations can rule them out despite an unknown cost. Seek the cost if the answer could improve the choice enough to warrant the effort.
 
-Later capacity arithmetic answers another question. A proposed 78-person-day configuration fits the 80-day ceiling including protected service and reserve. Strategic merit and delivery capability require supporting evidence of their own. Within its six platform days, two preserve device-compatible interfaces and instructions, postponing a two-day service-diagnostic enhancement. That is the cost of the fallback through the first staged decision. It differs from the four-day device improvement forgone in the present preparation choice.
+Later capacity arithmetic answers another question. A proposed 78-person-day configuration fits the 80-day ceiling including protected service and reserve. Strategic merit and delivery capability require supporting evidence of their own. Of the six available days of platform work, two preserve device-compatible interfaces and instructions, postponing a two-day service-diagnostic enhancement. That is the cost of the fallback through the first staged decision. It differs from the four-day device improvement forgone in the present preparation choice.
 
 #### STR.9:5.2 - The criterion can change the answer even when the numbers do not
 
@@ -2236,11 +2242,11 @@ Assume that either offer, or both together, would produce one incremental paymen
 
 Adding the two standalone net returns would give 9,000 by counting the same possible receipt twice. Under these assumptions, alerts have the strongest net-cash result. This conditional cash result can inform a strategic comparison. Authorization of a commitment and revenue received require their own grounds.
 
-Now change one premise: a qualified customer basis supports a further 8,000 payable only for the combined offer, with the other cash consequences unchanged. Its receipt becomes 18,000 and its net cash 7,000, reversing the financial ranking. If that extra payment is unsupported, keep it as an unresolved premise rather than adding it or silently setting it to zero. The extra receipt changes the value of combining the offers.
+Now change one premise: a qualified customer basis supports a further 8,000 payable only for the combined offer, with the other cash consequences unchanged. Its receipt becomes 18,000 and its net cash 7,000, reversing the financial ranking. If that extra payment is unsupported, keep it as an unresolved premise rather than adding it or silently setting it to zero. To match the 5,000 from alerts the combined offer needs 6,000 extra. To beat it the increment must exceed 6,000.
 
 A supporting rate needs the same care. In a separate constructed account, two distinct results each pay 100 units on completion and take two and four hours sequentially on the same resource, with no other delay. Together they yield 200 over six hours, or 33⅓ units per hour, not the sum of their standalone rates, 75. By contrast, independent streams paying 100 and 50 in the same one-hour interval can jointly yield 150 in that interval. Recover the quantities, conditions and interval before aggregating.
 
-These are undiscounted cash comparisons under supplied conditions. For a choice that depends on earlier funding, financing costs or later effects, establish those consequences over the relevant horizon. The current preparation can obtain missing costing or customer answers without claiming that this later comparison has already occurred.
+These are undiscounted cash comparisons under supplied conditions. For a choice that depends on earlier funding, financing costs or later effects, establish those consequences over the relevant horizon. The four days can supply estimates from available records. New customer answers depend on the customers.
 
 #### STR.9:5.4 - SensorCo: a central workload can hide the service exposure
 
@@ -2420,7 +2426,7 @@ The team's comparison distinguishes the immediate four-day service preparation f
 
 The four preparation days are part of the smaller configuration's eight-day preparation/use envelope, not an additional four to add to 78. The current Board decision authorizes only those four internal days. The other conditions must still support the larger eighteen-day development commitment before it can be made.
 
-Within the six platform days, two retain device-compatible interfaces and maintenance instructions. This postpones a two-day service-diagnostic enhancement and preserves a device return through the first staged decision. Those two days are already included in the 78. The other two days below the 80-day ceiling remain unallocated.
+Only six qualified platform days are available at the required time. Of these, two retain device-compatible interfaces and maintenance instructions. This postpones a two-day service-diagnostic enhancement and preserves a device return through the first staged decision. Those two days are already included in the 78. The other two days below the 80-day ceiling remain unallocated.
 
 The consequence comparison also asks who bears trial participation time, travel, incident coverage and any transition burden. Establish those costs separately from the team-day balance. A proposal to license customer data needs the separately established right; apparent low operating cost does not make the missing right available.
 
@@ -2527,7 +2533,7 @@ Several contributions may be worth using together but compete for shared resourc
 
 Use the comparison and the applicable authority to recommend a course, make a bounded choice or establish what a previous choice authorized. State its scope. Distinguish alternatives kept for later use from members selected to work together, and identify premises on which the conclusion relies.
 
-Use STR.16 when the proposed combination still lacks a joint account of independent ends and support arrangements. Its construction returns a feasible candidate or exact impasse, with resource, payment and authority distinctions intact. A commitment takes effect through the decision of a holder authorized to bind the specified resources or conduct.
+Use STR.16 when the proposed combination still lacks a joint account of independent ends and support arrangements. Its construction returns a feasible candidate or exact impasse, with resource, payment and authority distinctions intact. For a binding commitment establish the authorized decision or triggering event under standing terms, including any required assent.
 
 #### STR.11:4.1 - Recover the chooser and the result the choice must produce
 
@@ -2595,7 +2601,7 @@ The comparison retains devices, integrated service, licensing and segment exit a
 
 The team recommends the following use of the four days.
 
-> Use four funded internal days to complete service costing and specify the smallest worthwhile trial against the prospective customers' terms. Postpone the four-day device-diagnostic improvement. Protect current service and reserve, retain viable device continuation and leave the twelve-month service direction open.
+> Use four funded internal days to complete service costing and, if still worthwhile, specify the cost and scope of a sufficient trial on the prospective customers' terms. Postpone the four-day device-diagnostic improvement. Protect current service and reserve, retain viable device continuation and leave the twelve-month service direction open.
 
 The stated reason is comparative: an attainable cost-and-trial answer can open or reject a relevant repeat paid contribution less exposed to generic price competition, at the sacrifice the Board is willing to make. Device continuation remains viable under the stated terms.
 
@@ -2605,11 +2611,11 @@ The team also has a possible first-month development configuration: 8 days for p
 
 The three development contributions are candidates for joint use in that configuration, not three independently funded projects. Establish their supporting conditions and decide on any later inclusion at the relevant scope. The four strategic directions remain alternatives; retaining them does not schedule them together.
 
-The reconsideration conditions also remain explicit. A sufficient costing result that rules out every relevant permitted service configuration supports device continuation without a trial. A full-horizon purchasing freeze removes the preparation's stated opportunity. A missing required right blocks its dependent use. For later permitted trial use, a shared-work forecast received before the next allocation and exceeding the 80-day ceiling while preserving reserve causes the service owner to suspend the dependent trial activity within its agreed authority; the Board reconsiders scope.
+The reconsideration conditions also remain explicit. A sufficient costing result that rules out every relevant permitted service configuration supports device continuation without a trial. A full-horizon purchasing freeze rules out the paid trial. If the estimate could inform only that trial, ask the Board whether to redirect any unspent preparation days to device diagnostics. A missing required right blocks its dependent use. For later permitted trial use, a shared-work forecast received before the next allocation and exceeding the 80-day ceiling while preserving reserve causes the service owner to suspend the dependent trial activity within its agreed authority; the Board reconsiders scope.
 
 #### STR.11:5.2 - A filter admits a proposal, not its expenditure
 
-This filter selects changes to start this quarter. Each must reduce total customer rework on orders handled by the affected process in the first two weeks after the change starts, relative to continuing that process. The reduction must be checkable by the end of those weeks. Each change must avoid irreversible migration for now. Eligibility leaves resource commitment to its decision holder.
+This filter selects changes to start this quarter. Each must reduce total customer rework on orders handled by the affected process in the first two weeks after the change starts, relative to continuing that process. The reduction must be checkable by the end of those weeks. Each change must avoid irreversible migration for now. Diversion can improve this measure without saving customers any work overall. Eligibility leaves resource commitment to its decision holder.
 
 A reversible correction to error-handling information is proposed for this quarter, has support for reducing rework and can be checked within two weeks. It fits the filter. A branding proposal with no evidence about rework remains unresolved on that condition. A change requiring irreversible migration fails the current filter.
 
@@ -2758,9 +2764,9 @@ If the question is to compare the proportion of customers or participants who to
 1. Name the event and counted unit. A visit, account, person and paying organization can give different answers. State what counts as the event, such as a first paid order, rather than treating every recorded interaction as success.
 2. Establish who is eligible and when each unit can contribute to the measure. A contract may cover all active accounts in a calendar month. For conversion within twenty-eight days of registration, group entrants by a relevant common entry rule and allow each its defined follow-up. People grouped by that entry rule form a cohort. Preserve differences in offer, eligibility, channel and exposure that matter to the conclusion.
 3. Determine what the evidence establishes about the numerator and denominator together. If the unit is a customer, count each eligible customer once in the denominator, including customers who did not take the defined step. Count those who did take it once in the numerator. Preserve what is genuinely unknown about outcomes or eligibility. Reconcile the counts with source events where the decision requires it.
-4. Give the counts, fraction and observation period when an exact rate is due. For a threshold decision, bounds on the possible rates may already establish the answer. If the denominator can vary, account for which event counts can occur with each denominator. Compare readings under compatible definitions and state the effect of any material gaps. Totals still matter for work, cash and authorized limits.
+4. Give the counts, fraction and observation period when an exact rate is due. With no eligible cases the rate is undefined. For a threshold decision, bounds on the possible rates may already establish the answer. If the denominator can vary, account for which event counts can occur with each denominator. Compare readings under compatible definitions and state the effect of any material gaps. Totals still matter for work, cash and authorized limits.
 
-The groups provide a descriptive comparison. Selection, conditions and other differences between groups can affect the observations. Use C.16 for measurement interpretation and comparability. To attribute an effect to the changed product, use a qualified causal result under C.28, or consider a bounded comparison through STR.7 if the stronger answer warrants it. To claim practically equivalent outcomes, establish that uncertainty is small enough relative to the difference that matters for this use.
+The groups provide a descriptive comparison. Selection, conditions and other differences between groups can affect the observations. Use C.16 for measurement interpretation and comparability. To attribute an effect to the changed product, use a qualified causal result under C.28, or consider a bounded comparison through STR.7 if the stronger answer warrants it. To claim practically equivalent outcomes, check that the supported differences, allowing for uncertainty, lie within the agreed tolerance.
 
 When a changed source requires discovering and revalidating several actual receiving uses, use A.10.1 for that bounded work. For one known dependence, the direct source-reliance and subject Method may suffice. Citation alone does not establish dependence.
 
@@ -2780,7 +2786,7 @@ Return the qualified observation, the premise or conclusion it bears on and the 
 
 Preserve the earlier observations, comparison and decision under the conditions and rules in force at the time. A later change in selection policy can alter eligibility without making the earlier observations false. Record an actual new decision separately from the recommendation that preceded it.
 
-Keep independent commitments only where their present basis remains adequate. If evidence or authority is missing, name the affected gap and any applicable protective rule. Close the present question when the bounded answer is supported. Continue observation under its own scope where needed.
+Keep outstanding duties visible. If their performance is at risk, seek recovery or an authorized change. If evidence or authority is missing, name the affected gap and any applicable protective rule. Close the present question when the bounded answer is supported. Continue observation under its own scope where needed.
 
 ### STR.12:5 - Archetypal Grounding
 
@@ -2790,17 +2796,17 @@ The following cases use stipulated conditions and observations.
 
 SensorCo's Board has authorized four engineer-days of preparation while leaving the twelve-month choice between a viable device-only direction and service alternatives open. The preparation includes complete service costing and a feasible trial design. Customer-data use and the proposed eighteen-day preparation-and-trial configuration require separate authorization.
 
-Suppose the completed costing adequately includes support, travel, incidents and the displaced device work, and makes the service alternative unattractive relative to device-only activity under the relevant conditions. The team recommends no trial and continued device-only activity for the present decision. The Board can close the larger inquiry on that basis. Four days already spent do not justify buying another experiment. If the missing incident cost could change the ranking, report that part of the comparison as unresolved.
+Suppose the completed costing adequately includes support, travel, incidents and expected displacement of device work, and makes the service alternative unattractive relative to device-only activity under the relevant conditions. Record what has already been displaced. Compare only consequences that still differ between the options. The team recommends no trial and continued device-only activity for the present decision. The Board can close the larger inquiry on that basis. Four days already spent do not justify buying another experiment. If the missing incident cost could change the ranking, report that part of the comparison as unresolved.
 
 In a different continuation, suppose the required permissions and later trial allocation have been established. The agreed rule requires the service owner to suspend the dependent trial if the qualified forecast before the next month's allocation exceeds eighty engineer-days while preserving the eight-day protected service reserve.
 
 The capacity owner supplies a qualified forecast before allocation that exceeds eighty engineer-days with the eight-day reserve preserved. The service owner suspends the affected trial under the agreed rule. The Board reconsiders its scope, timing or alternatives. The forecast concerns next month's planned shared workload. The service owner's authority covers suspension of this trial, not redirection of the whole company. Independent device commitments and protected service continue under their existing authority.
 
-If the same capacity issue is discovered during the original four-day preparation, there is no authorized trial to suspend. The result is an infeasible proposed allocation and a bounded return to the Board. The same forecast limits a proposal here and triggers suspension of the authorized trial in the preceding case.
+If the same capacity issue is discovered during the original four-day preparation, there is no authorized trial to suspend. The forecast indicates an overrun for this proposal and a bounded return to the Board. The same forecast limits a proposal here and triggers suspension of the authorized trial in the preceding case.
 
 #### STR.12:5.2 - A changed filter is not a changed observation
 
-The current filter covers changes to start this quarter. It requires less total customer rework on orders handled by the affected process in the first two weeks after each change starts, compared with continuing that process. The result must be checkable by the end of those two weeks. Irreversible migration is excluded. A proposal meets the first three conditions, including its starting date, but requires irreversible migration.
+The current filter covers changes to start this quarter. It requires less total customer rework on orders handled by the affected process in the first two weeks after each change starts, compared with continuing that process. Check for diversion before claiming an overall saving. The result must be checkable by the end of those two weeks. Irreversible migration is excluded. A proposal meets the first three conditions, including its starting date, but requires irreversible migration.
 
 Later, a participant suggests allowing irreversible migration where specified transition protection can be provided. Apply the existing rule while the proposed filter is under consideration. The responsible body compares the reason for the change and its consequences before adopting or rejecting it.
 
@@ -2822,7 +2828,7 @@ A service is considering further spending on a revised onboarding offer. Its das
 | February | 300 | 45 | Each customer's first 28 days |
 | March | 200 | 12 so far | Each customer's first 7 days only |
 
-The observed twenty-eight-day proportions are 20% and 15%. More customers paid in February, but a smaller proportion of that registration group paid within the defined period. March’s observed 6% covers seven days. Its twenty-eight-day proportion remains unknown. Without the older groups' seven-day readings, it cannot supply that shorter-period comparison either.
+The observed twenty-eight-day proportions are 20% and 15%. More customers paid in February, but a smaller proportion of that registration group paid within the defined period. March’s observed 6% covers seven days. Its twenty-eight-day proportion remains unknown. For a seven-day comparison, use the recorded entry and first-order dates to count January and February customers who paid within their own first seven days. Divide by 100 and 300 respectively and compare with March’s 6%.
 
 Suppose February also used a different acquisition channel. These records do not isolate the onboarding change's effect, prove that it is harmful, or establish the result for future customers. The analyst withdraws the claimed effect and returns the supported counts, proportions and uncertainty about that stronger inference. If an effect estimate is necessary for the next commitment, an adequate existing causal result or a worthwhile controlled comparison can supply it. The descriptive correction can finish here. A funding decision needs its own comparison and authority.
 
@@ -3007,13 +3013,13 @@ The method depends on which question remains open.
 | --- | --- | --- |
 | Several feasible commitments trade places across consequential plausible futures | Use a discriminating scenario and robustness comparison. | It identifies the conditions for a reversal. Probabilities and authority for a commitment require their own grounds. |
 | A qualified constraint settles the present eligibility question and no live alternative changes it | Use the direct constraint and sufficient current comparison. | The restriction holds for this commitment and window. |
-| A necessary cost component is unresolved and attainable costing can change the choice | Obtain the missing component and assess the complete cost on the stated boundary. | A sufficiently adverse cost result can end the inquiry. If the component stays unknown, retain that limit. |
+| A necessary cost component is unresolved and attainable costing can change the choice | Obtain the missing component if its decision value warrants the effort, and assess the complete cost on the stated boundary. | A sufficiently adverse cost result can end the inquiry. If the component stays unknown, retain that limit. |
 
 The board has authorized four preparation days. If a stronger comparison exceeds that allocation, consider a smaller sufficient result, a different way to obtain it or a request to the board for a different allocation.
 
 #### STR.13:5.2 - A wording repair and a candidate branch
 
-A strategy note says “approve the portfolio” where the established method distinguishes retaining a shortlist from authorizing joint work. Readers repeatedly use the shortlist as an allocation. The maintainer names the intended result in the instruction and checks the affected examples. The method and its allocation rule remain the same.
+A strategy note says “approve the portfolio” where the established method distinguishes retaining a shortlist from authorizing joint work. Readers repeatedly use the shortlist as an allocation. The maintainer names the intended result in the instruction and checks how readers now use it. Find who acted on the shortlist and return unsupported allocations to the decision holder. The method and its allocation rule remain the same.
 
 The team also proposes changing a routine that starts every direction inquiry with a full scenario workshop. Under the proposed branch, practitioners check decisive eligibility constraints first and use scenarios when they can distinguish the remaining choices. Record this change of order, the operations retained, its intended situations and limits.
 
@@ -3209,7 +3215,7 @@ Three separate budget approvals would not make ninety fit within eighty. Removin
 
 The smaller configuration preserves current service and the reserve. Its eight-day trial envelope must include a complete bounded preparation and, only when separately permitted, initial use and interpretation. The platform subset and targeted learning must be sufficient for that actual service scope. If they are not, seventy-eight is merely the cost of an inadequate fragment.
 
-Two of the six platform days preserve device-compatible interfaces and maintenance instructions. Only four remain for the service-specific subset. Retaining the device fallback therefore postpones a two-day service-diagnostic enhancement. These two fallback days are already inside the seventy-eight; they are not the two unallocated days. The fallback remains available through the first staged decision under the case's supplied conditions. Keeping it longer requires its own assessment.
+Only six days of qualified platform work are available in the window. Two preserve device-compatible interfaces and maintenance instructions. Only four remain for the service-specific subset. Retaining the device fallback therefore postpones a two-day service-diagnostic enhancement. These two fallback days are already inside the seventy-eight; they are not the two unallocated days. The fallback remains available through the first staged decision under the case's supplied conditions. Keeping it longer requires its own assessment.
 
 The two unallocated days remain outside the incident reserve. To establish whether a dependent allocation fits, also check demand for the relevant skills on its critical days. If a collision remains, the capacity owner must address it before making that allocation.
 
@@ -3318,7 +3324,7 @@ Use STR.13 when the question concerns the practical worth of an analytical metho
 
 ### STR.15:2 - Problem
 
-An experiment form can establish that someone described a procedure. Stored reports can establish what information was available. To describe experimentation or the selection of evidence in practice, trace what participants did in a relevant instance and which contributions they recognized or retained. Examine the use of a form or report when it was part of that work.
+An experiment form can establish that someone described a procedure. A report establishes what was recorded. Check who could obtain that version before the decision. To describe experimentation or the selection of evidence in practice, trace what participants did in a relevant instance and which contributions they recognized or retained. Examine the use of a form or report when it was part of that work.
 
 To see how a practice can be influenced, examine who introduces alternatives, how newcomers encounter them, which objections remain visible, what decision holders reward and what later users can recover.
 
@@ -3363,7 +3369,7 @@ Use the questions that help establish the answer or its limits.
 | Memory and retention | What reasons and examples remain available, and what reached or was used in later work? |
 | Loss and mediation | Which distinctions disappear or become inaccessible, and how do tools, access or selection arrangements affect that? |
 
-A retained document can establish what was available. For retrieval, establish which version the later user obtained. For reliance, trace how it entered their work. Attendance establishes presence at a demonstration. Capability requires evidence of performance, and attributing a favourable decision to a cultural relation requires evidence of its causal contribution.
+Retention preserves a version. For retrieval, establish which version the later user obtained. For reliance, trace how it entered their work. Attendance establishes presence at a demonstration. Capability requires evidence of performance, and attributing a favourable decision to a cultural relation requires evidence of its causal contribution.
 
 Use the relevant evidence, Work, measurement or causal method when the receiving claim needs its result. An unresolved causal question can leave an adequate description of what happened.
 
@@ -3413,9 +3419,9 @@ The following cases use stipulated observations to illustrate the conclusions th
 
 Consider SensorCo's strategy team and Board in its main office during the first quarter. For this exercise, materials from two successive decision discussions show that analysts preserve rejected directions and their reasons. The Board receives qualified uncertainty statements, including the distinction between interest from six customers and a supported sales forecast.
 
-The chair praises confident sales numbers, and the next discussion omits unresolved travel and incident costs. The meeting evidence covers those two discussions and their materials. A claim about every department or about future commercial performance would need a different basis.
+The chair praises an unsupported sales projection from the six expressions of interest, and the next discussion omits unresolved travel and incident costs. The meeting evidence covers those two discussions and their materials. A claim about every department or about future commercial performance would need a different basis.
 
-The archive retained the alternatives. The omission occurred in the discussion and its use by the decision makers. Replacing the archive or issuing another template would leave the chair’s response to unsupported certainty unaddressed.
+The archive retained the alternatives. The discussion omitted the costs. Check whether the decision makers used them elsewhere. Replacing the archive or issuing another template would leave the chair’s response to unsupported certainty unaddressed.
 
 Compare three responses. Keep the useful archive and current discussion arrangement; add a template reminder; or change the decision discussion so the chair asks which qualified premise supports the preferred commitment and which serious rival remains. The third directly addresses the observed omission, while requiring discussion time and an authorized change in how contributions are considered.
 
@@ -3439,7 +3445,7 @@ For the present question, the evidence identifies no material loss or use beyond
 
 A team moves an old strategic-method example into an easily found shared collection. That establishes a change in the example's availability under the supplied access conditions.
 
-To establish that the example reached another practitioner or influenced their work, look for evidence of retrieval, transmission or use. The old horizon, customer conditions and permissions may affect what the new reader can rely on. Improving access, assessing current applicability and developing ability to use the method are separate tasks.
+Establish receipt from the transmission or retrieval record where sufficient. For influence, trace what the practitioner took from the example into their work. The old horizon, customer conditions and permissions may affect what the new reader can rely on. Improving access, assessing current applicability and developing ability to use the method are separate tasks.
 
 The useful immediate result may be the accessible, qualified example. A claim about actual transmission or cultural persistence can remain unresolved without blocking that result.
 
@@ -3594,7 +3600,7 @@ At a proposed connection between branches, make the receiving action explicit:
 
 To test a claimed dependency, remove the supplying result in thought while keeping the other conditions fixed. Identify the specific receiving operation that becomes impossible or inadequate. If existing knowledge still supports the product, the new research is not a prerequisite for that product. Its scientific worth can remain a separate reason to fund it. If an unknown operation is indispensable to the product promise, either construct it, commission an appropriately bounded inquiry, use another way, or narrow the promise. A research schedule cannot guarantee discovery.
 
-For each dependency, establish why the supplied result meets the receiver’s conditions. A general method may need a domain model, permitted data, interpretation or preparation before it can be used. An applicable rule, an earlier result or a bound can establish whether the contribution will be usable. Trace the result through actual work when the claim concerns its use. Try a proposed arrangement when the trial itself is due or could resolve a material uncertainty. If a necessary operation is missing, state which receiving work is blocked and which branches have independent grounds to proceed.
+For each dependency, establish why the supplied result meets the receiver’s conditions. A general method may need a domain model, permitted data, interpretation or preparation before it can be used. An applicable rule, an earlier result or a bound can establish whether the contribution will be usable. Trace the result through actual work when the claim concerns its use. Try a proposed arrangement with the required permission when commissioned or when its attainable result warrants the work and delay. If a necessary operation is missing, state which receiving work is blocked and which branches have independent grounds to proceed.
 
 Distinguish developing content, using it and improving it. An AI-produced explanation might support immediate performance of a familiar operation. For a reusable method, establish the construction and grounds. For a new ability, use evidence about the subject whose capability changed. Include the context, tools, interpretation, checks and repairs the chosen AI use requires.
 
@@ -3630,7 +3636,7 @@ Count the work of producing a reusable result once when it can serve the covered
 
 Begin at the coarsest time window that can expose a decisive conflict. Refine to a week, shift or booked session when timing could defeat the combination. Include preparation, learning, supervision, integration, feedback, failures, recovery and the work of constructing and maintaining the coordination itself where they are needed. A feasible total can conceal an impossible first week.
 
-Establish who may choose which work arrives, which provider performs it and when a commitment becomes irreversible. For a fixed set of orders a workable allocation in time can be sufficient. For a guaranteed portfolio result, the participants need a feasible way to achieve the agreed result throughout the permitted combinations. A criterion applying to each recipient, a proportion required in each period and an agreed probability of timely service need different grounds. For a probability target, compare the supported risk with the accepted limit. At each choice, group the outcomes the responsible participant cannot yet tell apart. Choose an action with a workable continuation throughout that group. Several schedules each chosen with hindsight can use knowledge the dispatcher will lack. A sufficient standing allocation or common bound with a means of supply can settle the issue without scheduling each case separately. [OPS.13:4.3](https://fpf.tools/OPS.13:4.3)
+Establish who may choose which work arrives, which provider performs it and when a commitment becomes irreversible. For a fixed set of orders a workable allocation in time can be sufficient. For a guaranteed portfolio result, the participants need a feasible way to achieve the agreed result throughout the permitted combinations. A criterion applying to each recipient, a proportion required in each period and an agreed probability of timely service need different grounds. Choose from what the participant can know at each step. For a guarantee, the same action must keep a timely response open across situations still indistinguishable to that participant. For risk or proportion targets compare the resulting performance with the agreed limit. Several schedules each chosen with hindsight can use knowledge the dispatcher will lack. A sufficient standing allocation or common bound with a means of supply can settle the issue without scheduling each case separately. [OPS.13:4.3](https://fpf.tools/OPS.13:4.3)
 
 Keep three accounts distinct where the decision uses them:
 
@@ -3645,6 +3651,34 @@ To resolve a conflict, change the configuration enough to show how the revised c
 Reassess the uses that depend on a changed shared contribution. If research supplies no required input to a delayed product, the research may continue. If both need the same scarce scientist, reallocation may nevertheless change both schedules. Trace the receiving dependency and competition for capacity separately.
 
 When refusing the proposed portfolio as infeasible, establish why every permissible way of supplying it falls short of the agreed criterion. For a guarantee, one allowed shortfall for each way can defeat the guarantee. For a risk or proportion target, compare the risk or attainable proportion for that way with the promised threshold. A single argument or bound can cover several ways. A conflict in one tested allocation leaves the others open. If a commitment already binds, identify a remedy or refer a proposed revision to its holder. Count overtime, volunteer work, financing and future research results on grounds appropriate to each.
+
+##### STR.16:4.4.1 - What can each branch change on its own?
+
+*Which decisions must each branch keep? What can then happen together? Work out what we must secure before we know their choices. With that support in place, what can each branch now promise?*
+
+Two undertakings can each be worth pursuing and still need incompatible actions from the same participant. Should the parties decide together, leave one party to respond to the other or let each decide on its own? Start with changes the parties want to make without asking again. Use existing terms and provision wherever they suffice.
+
+**Which decisions need to stay local?** For each change, identify the outcome at stake. When does the opportunity expire? Allow time for the work after the decision. Compare the last useful decision time with the earliest time the parties could obtain the necessary information and agree. Where agreement comes too late, separate what the parties can settle in advance from what must await local information. Who will know enough in time to make the remaining choice? Include continuing as before, waiting or withdrawing where allowed. Which choices have others already been promised? Who may commit funds, change a specification or accept work? Keep existing rights and obligations. Develop proposals for the choices still open.
+
+If a partner must adapt, who will learn of the change, decide and act in time? A suitable reply to each request may suffice if the partner can distinguish the requests in time and has the right to choose the reply. To let both choose independently, cover every combination their separate choices can produce under the same conditions. Include the other branches: three demands may collide even when any two fit.
+
+**Find the support that would buy that freedom.** Try one way of preparing and responding. Keep the promised choices open. For each supporting decision, use only what its maker can know in time. If several situations still look alike, find a response that works for them all. Later assignments may differ once the situations can be told apart. Check the work, permissions and retained opportunities together.
+
+For a recurring right, follow each permitted use into the next decision. What will still be available, and who can tell? When must the next response begin? Work back to the dates for reserving, paying for and receiving what it needs. Before making the promise, establish how to meet each deadline. A firm delivery in time for the work may suffice even if the goods arrive after the next order. For a right to draw on a shared balance, settle how simultaneous withdrawals are handled and who can see the balance in time.
+
+For a guarantee over a nonempty finite set of possible courses of events, suppose the only gaps left are independent capacities. Units of each are interchangeable at the required place and time. We can reserve additional units in advance without changing the work, choices or information.
+
+1. Within each course of events, add the loads that fall together, including prior obligations. Count a shared performance once. Subtract the total usable capacity in that window, including what you have already assigned to the obligations counted above. Leave protected reserves intact. Keep each positive shortfall.
+2. For each capacity and window, take the largest shortfall across the alternatives, or zero if there is none. Keep those amounts together. Less of any one leaves an allowed course uncovered. These amounts cover every course because each of its shortfalls fits. Mutually exclusive uses can draw on the same reservation.
+3. Try other ways of preparing and responding. Keep a complete set of requirements for each. One plan may use the fewest staff hours, another the least equipment. To support the choices, cover one whole plan. A limited search establishes only what those plans need.
+
+If a specialist serves two roles, stock carries over or a payment must clear before another booking, construct the assignments, balances and cash flows together. Work back to alternatives for changing demand ([MA.10:4.2.1](https://fpf.tools/MA.10:4.2.1)) and funding by date ([FIN.9:4.2](https://fpf.tools/FIN.9:4.2)). For a risk or service proportion target use its own criterion (§4.4).
+
+**Now start from what we can secure.** For one plan, start with the choices each party must retain. Include at least one possible action for each party for each state of knowledge it might have at decision time. Check that the plan covers all the resulting combinations before expanding anyone’s choices. Can we add another local choice? Combine it with everything the others can still choose. Keep it if the plan covers all those combinations. Try a different order: granting one branch more freedom can preclude a change another branch values more. [C.32.LCA:4.4](https://fpf.tools/C.32.LCA:4.4) constructs the lists, including choices based on different local reports. [OPS.13:4.4](https://fpf.tools/OPS.13:4.4) returns them to customer commitments.
+
+**Would earlier information help?** Suppose a reservation must be made now and each situation allows at least one way to reserve, but none works in all of them. With fixed options for each situation, [find a set with no common option](https://fpf.tools/CUST.4:4.2.1). If a report can leave that whole set possible, it cannot resolve the conflict by identifying the situation. Who could make a useful distinction in time? For each message, including silence if possible, find a reservation that works for all the situations it leaves open. Replacing a later choice with a binding commitment today changes the rights on offer. A branch can state its preference today and still keep every option open.
+
+If a combination would be impossible even with full information, a better report alone cannot help. Could the parties reserve more, change the work, agree in advance which branch has priority or decide together on this one exception? A priority rule can remove the need for another meeting while leaving only one party free to choose. Rebuild the alternatives if different terms change demand, what participants find out or the means of acting. Compare the opportunities each branch keeps and what the arrangement displaces (§4.5).
 
 #### STR.16:4.5 - Compare the portfolios without erasing their purposes
 
@@ -3670,6 +3704,10 @@ For a proposed study, use C.11.DUA to compare the full cost and delay with the c
 
 Preserve a research allocation for its stated epistemic purpose when the owners choose it. Describe product relevance separately. A product can use the current qualified method while new theory remains unsettled. If the next release actually requires the new theory, the honest choice is a conditional release, a different method or a changed promise.
 
+**What does keeping a decision local cost?** Compare the arrangement with the best feasible alternatives if that decision had to wait for agreement. Give those alternatives the same opportunities to change the work. Which undertaking could go ahead sooner, which might have to wait, and who must commit resources even if nobody exercises the right? An expensive way of keeping a choice open tells us little about its cost if an easier way is available.
+
+**Could we continue without that supplier?** Trace the next change each branch values through each proposed arrangement. What can its performers then obtain, adapt and check with the rights and means they will have? Buying a finished result can meet today's need while leaving every change dependent on the same provider. Compare securing continued service, preparing a substitute and developing the ability locally, including the work displaced during preparation. If a provider disappears, establish whether a replacement will still know what is due and can act before the opportunity closes ([C.40.OP:4.4.1](https://fpf.tools/C.40.OP:4.4.1)). Retain that ability as a purpose in its own right where warranted. Obtain evidence of it before relying on it.
+
 #### STR.16:4.6 - Obtain the decisions and begin a complete bounded undertaking
 
 If a decision or start is requested, establish which resource and commitment rights apply. Use an existing authorization that covers the work. For a new decision, make it within your authority or take the proposal and its trade-offs to the holder. If starting the selected work requires a further commitment, seek the smallest one that will let it begin. Use STR.11 when the distinction between retained alternatives, intended joint use and accepted commitments needs examination. A request for a comparison can finish with the supported trade-off.
@@ -3679,6 +3717,8 @@ For an authorized start, identify the contribution, the decision or agreement th
 When choosing a first undertaking, identify the usable result it should provide and who can assess it. Examples include a research result, a product construction with its obtaining method, a participant’s complete case with specified help, or an organizational capability increment. A meeting, installation or measurement can contribute if it supplies the result the receiver needs. Use the relevant subject method. OCE.9 can guide representative realization and exception handling for an organizational capability increment.
 
 Before committing to later starts, establish the results and conditions each needs. Some branches can begin together. Others must wait for a prior result or a later window. Continue work on an independent branch if its authority and supplied conditions support doing so.
+
+**Return the decision to each branch.** What can its holder offer or change now, what must another party supply, and when must they ask again? Use the authority already in force. [OCE.3:4.1.1.1](https://fpf.tools/OCE.3:4.1.1.1) helps organize what still requires interaction. A missing mandate may call for a delegation within the same team. If a needed observation arrives late, could the observer report earlier or be authorized to decide? If authority moves, who will still have reason and means to gather and share that information? If it would no longer reach the new decision maker, arrange for that contribution or keep a decision with the informed party. Changing authority or reporting alone cannot supply an unavailable specialist. If the work fits only by giving up an existing choice, obtain the holder's agreement before counting on the change.
 
 Close a portfolio-construction question with a feasible proposed combination, its remaining decisions or a precise impasse. A question about one conflict can finish with the relevant comparison or bound. When the required authorizations and operating conditions are in place, the result can also identify a usable start. Evidence of later performance or acquired capability concerns what the work actually achieved.
 
@@ -3695,6 +3735,8 @@ For competing research branches, compare what keeping each branch available woul
 For a further funding decision, compare the next attainable contribution and its necessary support with serious alternatives. Retain useful intermediate material and independent alternatives at their actual cost. Saving an account preserves information. Reserving a specialist’s time or money requires a corresponding commitment. If a new order takes development capacity, identify what is displaced and whose decision accepts that trade-off.
 
 Reopen the affected part when a receiving need, scientific premise, shared contribution, resource, authority or alternative changes its grounds. A failed common service can affect several branches. An unsupported product application can leave an independently worthwhile scientific finding intact.
+
+When a branch exercises an agreed choice, use the provision already secured. If a repeat order depends on replenishment, who will verify the booking and payment when due? Who will check delivery and act on a warning of delay? Who needs to know before a substitute or a change of date becomes impossible? Identify which promises need a remedy and which further offers to withhold. Retain other branches’ choices wherever their grounds still hold.
 
 ### STR.16:5 - Archetypal Grounding
 
@@ -3780,7 +3822,7 @@ The resulting demand by successive two-week windows is:
 | AI engineers; capacity 16 per window | 14 | 16 | 14 | 12 | 56 |
 | Researchers; capacity 24 per window | 20 | 20 | 20 | 20 | 80 |
 
-The example also stipulates that performers checked particular bookings and prerequisites within each window. Together with the allocation table, that evidence supports the proposed schedule. An aggregate total alone leaves the order and staffing of those bookings open.
+Assume the performers confirm that the bookings fit each window and all prerequisites will be met in time. Together with the allocation table, this supports the proposed schedule. An aggregate total alone leaves the order and staffing of those bookings open.
 
 The owners choose A for this interval because they want to acquire the common method-maintenance capability as well as the two bounded application results, and accept its additional methodologist and facilitator burden. They allocate the stated hours and 2,400 units; the performers accept those contributions within existing assignments. Research retains its own questions and scientific judgement. Product managers may request a different research contribution but cannot promise or revise its conclusion.
 
@@ -3796,11 +3838,11 @@ Before starting, a qualified new operating commitment reduces available methodol
 
 A needs 54 methodologist hours and exceeds the new limit of 52. B needs 50 and fits the qualified schedule. The owners can compare deferring work whose receiver can wait, obtaining timely qualified outside support or selecting B. Under A, removing two hours that the common method still requires would leave its promise unsupported.
 
-With no timely qualified substitute and a preference for retaining both inquiries, current delivery and both bounded products, the owners choose B and its 1,800-unit payment. They defer the common maintenance result. The budgeted source returns and exchange leave a path to combine later results. The scientific work retains independent grounds for funding.
+With no timely qualified substitute and a preference for retaining both inquiries, current delivery and both bounded products, the owners choose B and its 1,800-unit payment. Even if the entire 2,400 remains due, the combined 4,200 fits the 6,000 available. Confirm any remaining payments, release from the earlier bookings and acceptance of the new ones. They defer the common maintenance result. The budgeted source returns and exchange leave a path to combine later results. The scientific work retains independent grounds for funding.
 
 Reconstruct the changed support arrangement and its receiving applications. The research questions, current product methods and client’s authority remain as previously established. If an inquiry later produces a useful result for both products, assess that prospective shared contribution under the new conditions.
 
-If the new operating commitment were not yet authorized, the current 64-hour arrangement would remain the decision basis. If it consumed a researcher rather than a methodologist, switching A to B would not repair that different resource conflict.
+If the new operating commitment were not yet authorized, the current 64-hour arrangement would remain the decision basis. If it took twelve researcher hours instead, 84 would remain for the required 80. Check bookings in the affected windows. Both alternatives require the same research hours.
 
 #### STR.16:5.5 - Transfer to a supplier with an external research partner
 
@@ -3809,6 +3851,20 @@ A measurement-equipment supplier wants a new instrument family and prepares fiel
 Include the supplier’s funded contribution to the laboratory and the uses that depend on its results. Share the fixture only if its ranges meet both technical needs and its permitted availability can cover both schedules. The laboratory retains authority over its interpretation, while scientific samples and confidential customer records keep their own access conditions.
 
 In this case a common test team could save setup time but lacks access to the restricted customer site. The proposed arrangement uses separate teams for product field evidence and technician practice, with shared fixture design and permitted reference material. Scientific work can proceed on its independent basis. If a later product promise needs a new scientific relation, make that promise conditional until the required result is established, or change the promise.
+
+**Who may order another run?** For tests at a neutral facility, away from the restricted site, suppose the partners can share a fixture. The laboratory may need a run to distinguish two explanations. The supplier may want one to qualify a design change. Both results matter even if the other run never occurs. Suppose each wants the right to call for one extra run by noon on Monday, without asking the other, for completion by Friday. Either, both or neither may call.
+
+After existing bookings, two suitable fixture slots remain, on Tuesday and Thursday. Each run needs a qualified operator throughout. Only Tuesday has one. The normal tests and the protected reserve are untouched. Both users accept either slot. Assume the Tuesday operator and a visiting operator available on Thursday are qualified and cleared for either run, with separate handling of samples. The scheduler knows at Monday noon which calls were made. The visitor requires a firm booking by the preceding Friday.
+
+* If just one calls, assign Tuesday. For both, give the laboratory Tuesday and the supplier Thursday. The extra requirement across these possibilities is **one Thursday shift**. If the parties authorize the calls and secure that shift in advance, both can order independently. The scheduler still assigns the slots. A rule to book it after the second call misses the deadline.
+* Without that booking only one run is assured. If the parties instead agree on laboratory priority, the supplier must wait until the scheduler reports that the laboratory has let its option lapse. Can the supplier still confirm Tuesday in time for its customer? Reversing priority preserves a different opportunity. Neither arrangement gives both the right.
+* A visiting operator charges 600 per Thursday, payable on booking even if unused. A budget of 600 covers one week. If neither calls, the shift may be free for other work but the payment is gone. To guarantee both rights for two weeks by this means, arrange for both shifts and ensure another 600 will be available by Friday of week one. A receipt on the second Monday comes too late.
+
+Could the supplier use an internal operator instead? Can the supplier free that operator from existing work, qualify them before their first required shift and retain the permissions, equipment and instructions to continue if the outside provider leaves? Suppose the supplier can guarantee that the operator will qualify by Wednesday of week two and can reserve their Thursday shift now. One paid booking can then cover week one. The parties can accept calls on the second Monday before the operator is ready because the assured shift is not needed until Thursday. Count preparation and the other work it displaces.
+
+Even if the laboratory bars the internal operator from handling its samples, the laboratory can use Tuesday and the supplier Thursday when both call. Check this assignment again if either participant gains the right to insist on a day. The laboratory retains its scientific judgement throughout.
+
+What would the 600 buy in week one? Compare it with laboratory priority. Under that rule the supplier could lose a design change when both call, or lose an order while waiting for confirmation even when the laboratory never calls. Ask the supplier when the customer needs an answer. Compare with supplier priority too: which scientific opportunity might pass? The fee establishes neither loss. Who is willing and authorized to pay, and will the facility honour calls from both parties on those terms? The supplier can pay for a shift without acquiring any say in the laboratory's research.
 
 An independently funded mathematical inquiry may already have the people, access and critical engagement it needs, with no shared scarce resource or result dependency on the supplier. Its RMP construction and existing provision can suffice. Include it where a portfolio decision actually depends on it. Developing the investigator’s ability to tackle a harder question would be a different undertaking, with its own construction through C.40.OD and the relevant capability practice.
 
@@ -3829,10 +3885,11 @@ Use the questions below where they bear on the portfolio result the recipient re
 - Can a participant explain the next useful result of each selected undertaking and distinguish its scientific, product, capability or cultural grounds where those differ?
 - For each dependency, can a participant identify the receiving operation, result, qualification and time, and any substitution or recovery required by the promised conditions?
 - Where support arrangements are compared, does the account include the work of producing a shared or separate result, its use by each receiver and the costs of maintenance, coordination or recovery that matter under the proposed terms?
-- Does the resource account count each supplying effort once and each application effort where it occurs or is expected, and each scarce bearer in the relevant windows? Can the agents that control the choices respond in time to every demand covered by the promise?
+- Does the resource account count each supplying effort once and each application effort where it occurs or is expected, and each scarce bearer in the relevant windows? Can the agents that control the choices meet the guarantee or the specified risk or proportion target under the stated conditions?
 - Are payments, capacity, assigned costs, permissions and accepted commitments kept distinct?
 - Does the comparison preserve protected conditions, meaningful scales, uncertainty and displaced work? For a decision already made, does it identify the trade-off its holder accepted?
 - Can a recipient identify what may start under current authority, what is proposed and which condition still blocks work?
+- Which decisions remain independent? Can one arrangement cover their permitted combinations, including repeated use? What needs securing by the time of commitment, and when must it be available for use?
 - Does a changed shared contribution reopen its affected uses without needlessly stopping independent branches?
 - Where further development is intended, does the portfolio identify what might become newly attainable after success and distinguish that development from repeating a familiar delivery?
 
@@ -3877,6 +3934,10 @@ C.11.CRC compares the consequences of whole finite changes. C.11.DUA helps judge
 **Research and resources.** RMP.1 and RMP.2 distinguish independent research returns, attainable designs and grounds for stopping without a new study. RMP.8 helps qualify a research result for a particular use. MA.1–MA.3 distinguish consumption, capacity, payment and assigned cost, and MA.8 handles obligations across time. OCE.8 compares ways to provide the same result. OCE.11 examines coexistence with current service. Scientific validity, funding and permission to deliver have separate grounds.
 
 **External comparison and transfer limit.** [Tõnurist, Larrue and Jonason, OECD (2025), section 4, pages 20–27](https://www.oecd.org/content/dam/oecd/en/publications/reports/2025/03/proactive-portfolio-management-in-mission-oriented-innovation-policy_6bc6df0e/1ee956a5-en.pdf) distinguish development, management and monitoring of mission portfolios, complementary activities, separate control and influence, and evolving criteria. Those distinctions inform the comparison of support and authority here. Independent science can have grounds beyond one commercial mission. The OECD framework supplies practitioner guidance. Assessing relative effectiveness in this setting would require comparative evidence. This is an adaptation of an original work by the OECD. The opinions expressed and arguments employed in this adaptation should not be reported as representing the official views of the OECD or of its Member countries.
+
+**What can we leave to separate decisions?** [Sumic, Vidal, Micheli and Cimatti (2024)](https://doi.org/10.4230/LIPIcs.TIME.2024.13) model a duration controlled by one participant as uncertain for another and examine narrowing the time allowed to restore control. In §4.4.1, what one party is free to do becomes part of what the others must cover. The portfolio can also fund more capacity or change who acts. A timing result alone establishes neither permission nor the worth of retaining the choice.
+
+[Habermacher (2025)](https://doi.org/10.1111/1756-2171.70021) models how an agent's expected influence on decisions affects the incentive to seek information. After moving authority, find out who will still gather and pass on what the response requires. The model gives a reason to reopen that assumption. It does not predict how the participants here will behave.
 
 **Alternatives.** Retain an adequate portfolio already constructed from qualified strategy, research and operating results. When an important connection is missing, establish whether research is an independent purpose or a required input, which support can be shared, how each application affects total demand, and how a changed limit alters the comparison. Independent rankings can suffice if no common condition affects the choice. Shared support is feasible where its contents, authority and capacity fit the receivers. The changed example shows why branch-specific provision can instead be preferable.
 
@@ -3959,7 +4020,7 @@ Select the times the question needs. **Observation windows** identify the period
 
 Choose periods that can reveal differences at the pace of the work. Consider production and development cycles, seasons, source frequency and publication delay. Compare exposure and definitions as well as calendar length. When duration or coverage differs, establish which quantities remain comparable. Counts from different collections, on their own, describe reporting volume.
 
-For each consequential observation establish what was observed, by whom, in which task and configuration, with which resources, against what comparison and when. Distinguish the event or experiment date from publication and collection dates. Trace each claim to its source. Several articles based on one demonstration add observations of attention while contributing one observation of technical performance.
+For each consequential observation establish what was observed, by whom, in which task and configuration, with which resources, against what comparison and when. Distinguish the event or experiment date from publication and collection dates. Trace each claim to its source. Several articles based on one demonstration can show attention to the same observed performance. Count the performance once.
 
 Select sources for the claim. Technical papers, reproducible demonstrations, production records and qualified user studies concern different aspects of performance. Announcements and investment records can reveal intent, commercial change or access. Seek a different source when coverage leaves a material function or perspective unresolved.
 
@@ -3982,13 +4043,13 @@ Use the comparisons that bear on the question.
 | --- | --- | --- |
 | Technical effect | What change, continuity or regression is supported for the task or characteristic under comparable conditions? | Report the demonstrated effect for its tested task and configuration, with its uncertainty. Applying it elsewhere needs grounds for the transfer. |
 | Variety of obtaining ways | Which different mechanisms or arrangements offer a useful trade-off? Explain what each can obtain and what it sacrifices. | Establish the difference in how they work. Different brands may offer the same mechanism, and an unexamined alternative remains a gap. |
-| Integration and reproducibility | Can the effect be obtained again? Can the necessary contributions work together with the interfaces, tools, skills and support available? | A standard, repeat run or demonstration supplies evidence for the conditions it covers. Check any remaining dependency relevant to the whole operating arrangement. |
+| Integration and reproducibility | Can the effect be obtained again? Can the necessary contributions work together with the interfaces, tools, skills and support available? | A standard sets requirements. For a performance claim, check conformity and the results of runs under the required conditions. Check any remaining dependency relevant to the whole operating arrangement. |
 | Return on resources | At the required quality, how did the time, energy, material, computation, labour or support needed change? What result does a given allowance permit? | Check for costs shifted elsewhere. For a claim about how return varies with volume, identify the range and the grounds for the relation throughout it. An applicable cost rule or bound can settle a forecast. A claim about achieved returns needs evidence of the work and results that actually occurred. |
 | Attention, adoption and provision | What changed in reporting, investment, orders, hiring, observed use or supplier availability, and for which population? | Establish the source and scope of the claim. For a proportion or rate, identify the population or exposure used as its denominator. A change in provision can alter access or timing. Assess technical performance from evidence about the relevant task. |
 
 Keep material differences visible together. One candidate may improve performance while requiring more scarce skill. Another may reproduce an older effect cheaply enough to make a new use attainable. If the task calls for a preference, compare whole options under the values chosen for that decision. Separate characteristics can otherwise supply the requested result.
 
-Here a **technological frontier** is the set of combinations attainable for the task under the conditions examined. Different tasks can have different frontiers. A change in an enabling tool, production process, available resource or arrangement of existing technologies can make a new combination attainable. Identify which condition changed before attributing the difference to component performance.
+Here a **technological frontier** is the set of combinations attainable for the task under the conditions examined. Different tasks can have different frontiers. A change in an enabling tool, production process, available resource or arrangement of existing technologies can make a new combination attainable. For a newly attainable combination, establish what previously ruled it out and what now permits it before attributing the difference to component performance.
 
 #### STR.17:4.5 - Explain competing changes in constraints and possibilities
 
@@ -4063,7 +4124,7 @@ On the same machine, feed setting and alloy from supplier A, the new insert prod
 
 The shop can use the technical result for the demonstrated material conditions. The contrary lots and inspection limit leave the broader delivery promise unsupported. The revised map separates material qualification from purchasing. Supplier identity alone leaves the conditions for reproducing the gain unresolved.
 
-The shop considers a service limited to qualified material, continued outsourcing and investigation of whether inspection capacity and material provision could jointly support the broader service. STR.5 receives the narrower possibility. For the imminent agreement review, the observations support keeping the existing arrangement. The shop first checks whether available material-qualification and inspection-capacity records settle the broader question. If it cannot secure suitable material and inspection capacity in time for the choice, it stops the inquiry and retains outsourcing. A change in either condition can justify reconsideration.
+The shop considers a service limited to qualified material, continued outsourcing and investigation of whether inspection capacity and material provision could jointly support the broader service. STR.5 receives the narrower possibility. For the imminent agreement review, keep outsourcing as the baseline and check renewal terms. The shop first checks whether available material-qualification and inspection-capacity records settle the broader question. If it cannot secure suitable material and inspection capacity in time for the choice, compare feasible narrower services with renewal before recommending either. A change in either condition can justify reconsideration.
 
 In machining, return per insert depends on material and the delivery promise depends on inspection. In document work, return per extractor run depends on the corpus and the service still requires recoverable evidence. In each case, follow the local finding through the conditions of the requested result.
 
@@ -4169,7 +4230,7 @@ The lower price weakens the case for another generic device offer. Existing devi
 
 The PSDA.7 account concerns the same decision. Six interviewed customers expressed interest. The installed-base conversion rate remains unknown. The service-cost estimate omits travel and incident coverage. Licensing still lacks evidence of the required data-reuse right.
 
-Two of the six customers are willing to discuss a bounded paid trial next quarter at a stated price ceiling. Agreement to participate and permission for the proposed use remain open. Four already-funded internal engineer-days can complete costing from existing records and specify the smallest relevant trial. This preparation needs no new purchase or customer-data use. Only four discretionary days fall before the Board’s next trial decision.
+Two of the six customers are willing to discuss a bounded paid trial next quarter at a stated price ceiling. Agreement to participate and permission for the proposed use remain open. Four already-funded internal engineer-days can complete costing from existing records and specify the scope and cost of a sufficient trial. This preparation needs no new purchase or customer-data use. Only four discretionary days fall before the Board’s next trial decision.
 
 The Board’s criterion protects current service and its incident reserve first. It then seeks a repeat paid contribution less exposed to generic-inspection price competition. The Board is willing to postpone four days of device-diagnostic improvement for an attainable answer that could alter the service decision.
 
@@ -4188,10 +4249,10 @@ STR.4 and STR.9 compare the same twelve-month question under three plausible con
 | Future condition | Device-only continuation | Four-day service preparation | Consequence for the present choice |
 | --- | --- | --- | --- |
 | Commoditization continues and customers seek accountable service | Sustains contracted service. The differentiated contribution remains missing. | Can establish whether a bounded paid trial is economically plausible and worth pursuing. | The Board’s accepted trade-off favours four days of preparation over device diagnostics. The twelve-month direction remains open. |
-| Purchasing freezes for the full horizon | Sustains existing contracts without service-development work. | No customer can undertake a paid trial in time to inform this choice. | If established before preparation, continue device-only and retain the four days for diagnostics. |
+| Purchasing freezes for the full horizon | Sustains existing contracts without service-development work. | No customer can undertake a paid trial in time to inform this choice. | If the freeze is known before preparation and only the trial could use the estimate, propose keeping the four days for device diagnostics. |
 | Customer-data reuse is restricted | Continues under existing permitted uses. | A customer-local service may be possible under an applicable permission. | Continue preparation if an attainable permission determination could leave a worthwhile local option. Otherwise favour device-only. Cross-customer licensing needs its own rights. |
 
-The futures are conditions for comparison. Their occurrence remains unknown. STR.5 distinguishes the directions and their selection rules. STR.6 develops complete courses within them. AI, training and a platform make different contributions to those courses.
+Data restrictions can coincide with a freeze. If these futures are still indistinguishable when the team must allocate the four days, compare what each allocation can achieve across them. STR.5 distinguishes the directions and their selection rules. STR.6 develops complete courses within them. AI, training and a platform make different contributions to those courses.
 
 SensorCo could deliver a customer-local service internally or use a provider. Those options need different support and access. The team can retain an unselected option’s description without funding its trial. A new contribution or constraint may justify constructing a different option.
 
@@ -4215,11 +4276,11 @@ The team has 80 engineer-days. Current service needs 52 and incident recovery ha
 
 The smaller proposal assigns 8 days to preparation and, if separately permitted, initial use and interpretation. It assigns 6 to the platform subset and 4 to learning and support. Service and reserve bring the total to 78. The two unallocated days carry no extra recovery commitment.
 
-Within the six platform days, two preserve device-compatible interfaces and maintenance instructions. Four remain for the service-specific subset, postponing a two-day service-diagnostic enhancement. The two fallback days are included in 78. The two unallocated days and the four-day device improvement forgone for preparation are separate. Maintaining the fallback keeps a device-only return possible through the first decision. Longer retention needs its own cost and capability assessment.
+Only six available days in the window can cover platform work. Of those, two preserve device-compatible interfaces and maintenance instructions. Four remain for the service-specific subset, postponing a two-day service-diagnostic enhancement. The two fallback days are included in 78. The two unallocated days and the four-day device improvement forgone for preparation are separate. Maintaining the fallback keeps a device-only return possible through the first decision. Longer retention needs its own cost and capability assessment.
 
 The smaller configuration fits the aggregate workload assumptions. A critical-day collision or unavailable skill can still make it infeasible. If the reduced scope cannot deliver the complete service and handle its exceptions, the proposal needs revision or rejection.
 
-OCE.9 can help design an organization-capability increment. If the Board selects implementation, check whether the platform provider can supply the tool and access, whether the necessary human preparation is available and how the service owner will protect the operating limit. Use existing adequate provision or arrange the missing contribution. Customer time, vendor charges, financing and consequences for affected parties also matter to the economic comparison.
+Use OCE.4 to design the organizational contributions and OCE.9 to realize them. If the Board selects implementation, check whether the platform provider can supply the tool and access, whether the necessary human preparation is available and how the service owner will protect the operating limit. Use existing adequate provision or arrange the missing contribution. Customer time, vendor charges, financing and consequences for affected parties also matter to the economic comparison.
 
 
 
@@ -4237,11 +4298,11 @@ STR.11 carries the PSDA.7 limits into the decision. The six reports establish in
 
 STR.12 connects two illustrative signals to different returns.
 
-A qualified forecast above 80 engineer-days next month, including the protected 8-day reserve, must arrive before allocation. During preparation the team returns the infeasible allocation proposal. If a trial has since been authorized and the agreed suspension rule applies, the service owner suspends it under that authority and the Board reconsiders its scope.
+Before allocation, suppose the qualified forecast for this proposal exceeds 80 engineer-days next month including the protected 8-day reserve. During preparation the team returns the proposal for review with the forecast overrun. If a trial has since been authorized and the agreed suspension rule applies, the service owner suspends it under that authority and the Board reconsiders its scope.
 
 If the costs or justified bounds during preparation rule out every worthwhile service configuration, the team can end the inquiry and recommend device-only continuation. The same finding after an authorized trial blocks expansion and returns the preference to the Board. If the possible values of a missing cost could change the recommendation, identify which choice remains open.
 
-Changes in permissions, finance or conditions for affected parties can also require reconsideration in this case. Keep independent device commitments and service protection while their grounds hold.
+Changes in permissions, finance or conditions for affected parties can also require reconsideration in this case. Identify outstanding device and service commitments. Seek recovery or an authorized change if their basis fails.
 
 
 
@@ -4275,7 +4336,7 @@ STR.3 distinguishes uncertainty about consequences from a disagreement about who
 
 For a separate numerical comparison, assume A and B both protect access. In two demand conditions the estimated waits are 10 and 12 for A, and 4 and 16 for B. Minimizing worst waiting time favours A (12 against 16). A’s regrets are 6 and 0. B’s are 0 and 4. Minimizing the largest regret favours B (4 against 6). The estimates are the same under both rules.
 
-If the body has requested a comparison, return the two conditional preferences. For an actual allocation, use its adopted criterion or obtain the decision from the body authorized to choose. Existing evidence may justify continuing one channel with a reversible addition. Evidence on demand cannot settle whose access the body may sacrifice. If a later adjustment is needed, STR.12 can connect the observation to a capable authorized responder in time to act.
+If the body has requested a comparison, return the two conditional preferences. For an actual allocation, use its adopted criterion or obtain the decision from the body authorized to choose. Existing evidence may justify continuing one channel with a reversible addition that preserves protected access. Evidence on demand cannot settle whose access the body may sacrifice. If a later adjustment is needed, STR.12 can connect the observation to a capable authorized responder in time to act.
 
 ## STR.Application:End
 

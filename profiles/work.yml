@@ -1,6 +1,8 @@
 devbox_projects_dir: "$HOME/Work"
 devbox_active_profile: "work"
 devbox_langfuse_user_id: "kirill@work"
+# This Mac decrypts sops files with its own age key, generated if absent.
+devbox_sops_age_key_enabled: true
 # A smaller disk: the edge holds a 28-hour gateway outage instead of 72, so the
 # three queues (3 x 56 GiB) stay within the free space the playbook checks.
 devbox_otelbox_edge_outage_hours: 28
@@ -40,3 +42,7 @@ devbox_superpowers_enabled: true
 devbox_extra_claude_plugins:
   - name: superpowers
     marketplace: claude-plugins-official
+
+# Apps whose unread counter marks the hidden workspace holding their window.
+devbox_bar_badge_apps:
+  - com.microsoft.teams2

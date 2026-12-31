@@ -8,8 +8,10 @@
   StartCalendarInterval rather than cron: launchd runs a slot missed while the Mac
   slept on the next wake. A gui-domain agent also inherits the login ssh-agent
   socket, which `git push` needs. The shell rc is not sourced here, so the two
-  devbox env vars the tool reads are rendered in explicitly.
+  devbox env vars the tool reads are rendered in explicitly. DRIVE_BACKUP_LOG_FILE
+  names this agent's log in the tool's inbox entries.
 -->
+{% set drive_backup_log = ansible_facts['env']['HOME'] ~ '/Library/Logs/drive-backup.log' %}
 <plist version="1.0">
 <dict>
     <key>Label</key>
@@ -29,6 +31,8 @@
         <string>{{ devbox_active_profile }}</string>
         <key>AION_AUTOPOIESEON</key>
         <string>{{ devbox_drive_backup_workspace }}</string>
+        <key>DRIVE_BACKUP_LOG_FILE</key>
+        <string>{{ drive_backup_log }}</string>
     </dict>
 
     <key>StartCalendarInterval</key>
@@ -48,9 +52,9 @@
     <true/>
 
     <key>StandardOutPath</key>
-    <string>{{ ansible_facts['env']['HOME'] }}/Library/Logs/drive-backup.log</string>
+    <string>{{ drive_backup_log }}</string>
 
     <key>StandardErrorPath</key>
-    <string>{{ ansible_facts['env']['HOME'] }}/Library/Logs/drive-backup.log</string>
+    <string>{{ drive_backup_log }}</string>
 </dict>
 </plist>

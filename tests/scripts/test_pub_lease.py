@@ -161,12 +161,28 @@ class FakeNetwork:
         return self.value
 
 
-@dataclass
-class FakeNotifier:
-    messages: list[str] = field(default_factory=list)
+@dataclass(frozen=True)
+class Posted:
+    key: str
+    severity: str
+    title: str
+    body: str
+    now: int
 
-    def notify(self, message: str) -> None:
-        self.messages.append(message)
+
+@dataclass
+class FakeInbox:
+    posted: list[Posted] = field(default_factory=list)
+    fail_with: OSError | None = None
+
+    def post(self, *, key: str, severity: str, title: str, body: str, now: int) -> None:
+        if self.fail_with is not None:
+            raise self.fail_with
+        self.posted.append(Posted(key, severity, title, body, now))
+
+    @property
+    def bodies(self) -> list[str]:
+        return [entry.body for entry in self.posted]
 
 
 @dataclass(frozen=True)
@@ -196,7 +212,7 @@ class Harness:
         self.store = pub_lease.StateStore(self.paths)
         self.warp = FakeWarp()
         self.network = FakeNetwork()
-        self.notifier = FakeNotifier()
+        self.inbox = FakeInbox()
         self.readiness = FakeReadiness()
         self.now = 1_000_000
         self.boot_session = "boot-a"
@@ -209,7 +225,7 @@ class Harness:
             self.store,
             self.warp,
             self.network,
-            self.notifier,
+            self.inbox,
             readiness=self.readiness,
             clock=lambda: self.now,
             boot_session=lambda: self.boot_session,
@@ -1550,22 +1566,31 @@ class TestPubLeaseFailures:
         assert result.stderr == ("pub: could not read WARP mode: IPC service denied the request\n")
 
 
+RESTORED_TITLE = "Pub mode ended: WARP restored"
+
+
 def _unattended(harness: Harness) -> None:
-    harness.notifier.messages.clear()
+    harness.inbox.posted.clear()
     harness.interactive = False
 
 
-class TestPubLeaseNotifications:
-    def test_an_expired_lease_notifies_the_restore(self, harness: Harness) -> None:
+def _restored(harness: Harness, body: str) -> Posted:
+    return Posted("restored", "info", RESTORED_TITLE, body, harness.now)
+
+
+class TestPubLeaseInboxEntries:
+    def test_an_expired_lease_posts_the_restore(self, harness: Harness) -> None:
         assert harness.run("on").returncode == 0
         harness.now += LEASE_SECONDS
         _unattended(harness)
 
         assert harness.run("reconcile").returncode == 0
 
-        assert harness.notifier.messages == ["lease expired; previous WARP state restored"]
+        assert harness.inbox.posted == [
+            _restored(harness, "lease expired; previous WARP state restored")
+        ]
 
-    def test_a_network_change_notifies_the_restore(self, harness: Harness) -> None:
+    def test_a_network_change_posts_the_restore(self, harness: Harness) -> None:
         assert harness.run("on").returncode == 0
         harness.network.value = SIGNATURE_PUB
         assert harness.run("reconcile").returncode == 0
@@ -1574,9 +1599,11 @@ class TestPubLeaseNotifications:
 
         assert harness.run("reconcile").returncode == 0
 
-        assert harness.notifier.messages == ["network changed; previous WARP state restored"]
+        assert harness.inbox.posted == [
+            _restored(harness, "network changed; previous WARP state restored")
+        ]
 
-    def test_the_hard_ceiling_notifies_the_restore(self, harness: Harness) -> None:
+    def test_the_hard_ceiling_posts_the_restore(self, harness: Harness) -> None:
         _copy_fixture("v1-active-capped.json", harness.paths.lease)
         harness.warp.current_mode = "tunnel_only"
         harness.warp.current_status = "Connected"
@@ -1585,20 +1612,22 @@ class TestPubLeaseNotifications:
 
         assert harness.run("reconcile").returncode == 0
 
-        assert harness.notifier.messages == [
-            "maximum lease duration reached; previous WARP state restored"
+        assert harness.inbox.posted == [
+            _restored(harness, "maximum lease duration reached; previous WARP state restored")
         ]
 
-    def test_a_boot_change_notifies_the_restore(self, harness: Harness) -> None:
+    def test_a_boot_change_posts_the_restore(self, harness: Harness) -> None:
         assert harness.run("on").returncode == 0
         harness.boot_session = "boot-b"
         _unattended(harness)
 
         assert harness.run("reconcile").returncode == 0
 
-        assert harness.notifier.messages == ["boot session changed; previous WARP state restored"]
+        assert harness.inbox.posted == [
+            _restored(harness, "boot session changed; previous WARP state restored")
+        ]
 
-    def test_an_interrupted_transition_notifies_once_it_completes(self, harness: Harness) -> None:
+    def test_an_interrupted_transition_posts_once_it_completes(self, harness: Harness) -> None:
         assert harness.run("on").returncode == 0
         harness.now += LEASE_SECONDS
         _unattended(harness)
@@ -1606,15 +1635,17 @@ class TestPubLeaseNotifications:
 
         failed = harness.run("reconcile")
         assert failed.returncode == 1
-        assert harness.notifier.messages == []
+        assert harness.inbox.posted == []
 
         assert harness.run("reconcile").returncode == 0
 
-        assert harness.notifier.messages == [
-            "interrupted WARP transition completed; previous WARP state restored"
+        assert harness.inbox.posted == [
+            _restored(
+                harness, "interrupted WARP transition completed; previous WARP state restored"
+            )
         ]
 
-    def test_mode_drift_notifies_the_lost_ownership(self, harness: Harness) -> None:
+    def test_mode_drift_posts_the_lost_ownership_as_a_warning(self, harness: Harness) -> None:
         assert harness.run("on").returncode == 0
         harness.warp.current_mode = "warp"
         harness.warp.current_status = "Disconnected"
@@ -1622,28 +1653,36 @@ class TestPubLeaseNotifications:
 
         assert harness.run("reconcile").returncode == 0
 
-        assert harness.notifier.messages == [
-            (
+        assert harness.inbox.posted == [
+            Posted(
+                "ownership-lost",
+                "warning",
+                "Pub mode lease lost: WARP changed outside pub",
                 "lease ownership lost; WARP left unchanged "
-                "(mode=warp, protocol=wireguard, source=consumer_overrides, status=Disconnected)"
+                "(mode=warp, protocol=wireguard, source=consumer_overrides, status=Disconnected)",
+                harness.now,
             )
         ]
 
-    def test_a_policy_drop_notifies_the_lost_ownership(self, harness: Harness) -> None:
+    def test_a_policy_drop_posts_the_lost_ownership_as_a_warning(self, harness: Harness) -> None:
         assert harness.run("on").returncode == 0
         harness.warp.switch_locked = True
         _unattended(harness)
 
         assert harness.run("reconcile").returncode == 0
 
-        assert harness.notifier.messages == [
-            (
+        assert harness.inbox.posted == [
+            Posted(
+                "policy-lost",
+                "warning",
+                "Pub mode lease lost to WARP policy",
                 "lease ownership lost to WARP policy (switch_locked); WARP left unchanged "
-                "(mode=warp+doh, status=Connected)"
+                "(mode=warp+doh, status=Connected)",
+                harness.now,
             )
         ]
 
-    def test_an_uneventful_tick_notifies_nothing(self, harness: Harness) -> None:
+    def test_an_uneventful_tick_posts_nothing(self, harness: Harness) -> None:
         harness.interactive = False
         assert harness.run("on").returncode == 0
         harness.now += 60
@@ -1651,93 +1690,80 @@ class TestPubLeaseNotifications:
         assert harness.run("reconcile").returncode == 0
         assert harness.run("off").returncode == 0
 
-        assert harness.notifier.messages == []
+        assert harness.inbox.posted == []
 
-    def test_a_close_read_on_a_terminal_is_not_also_notified(self, harness: Harness) -> None:
+    def test_a_close_read_on_a_terminal_is_not_also_posted(self, harness: Harness) -> None:
         assert harness.run("on").returncode == 0
         harness.now += LEASE_SECONDS
 
         result = harness.run("reconcile")
 
         assert "lease expired; previous WARP state restored" in result.stdout
-        assert harness.notifier.messages == []
+        assert harness.inbox.posted == []
 
-
-def _write_notify_recorder(path: Path, record: Path) -> Path:
-    path.write_text(
-        f"""#!{sys.executable}
-import sys
-from pathlib import Path
-Path({str(record)!r}).write_text("\\n".join(sys.argv[1:]), encoding="utf-8")
-""",
-        encoding="utf-8",
-    )
-    path.chmod(0o755)
-    return path
-
-
-class TestCommandNotifier:
-    def test_title_and_body_travel_as_arguments(self, tmp_path: Path) -> None:
-        record = tmp_path / "record"
-        notifier = pub_lease.CommandNotifier(
-            (str(_write_notify_recorder(tmp_path / "notify", record)),)
-        )
-
-        notifier.notify('lease ownership lost to "policy"; $(mode) left unchanged')
-
-        assert record.read_text(encoding="utf-8").splitlines() == [
-            "pub mode",
-            'lease ownership lost to "policy"; $(mode) left unchanged',
-        ]
-
-    @pytest.mark.parametrize(
-        "body",
-        [
-            None,
-            "import sys\nprint('noise', file=sys.stderr)\nraise SystemExit(3)\n",
-            "import time\ntime.sleep(30)\n",
-        ],
-        ids=["missing", "failing", "hanging"],
-    )
-    def test_a_delivery_failure_never_reaches_the_caller(
-        self, tmp_path: Path, body: str | None
+    def test_an_inbox_that_cannot_be_written_never_changes_the_outcome(
+        self, harness: Harness
     ) -> None:
-        script = tmp_path / "notify"
-        if body is not None:
-            script.write_text(f"#!{sys.executable}\n{body}", encoding="utf-8")
-            script.chmod(0o755)
+        assert harness.run("on").returncode == 0
+        harness.now += LEASE_SECONDS
+        _unattended(harness)
+        harness.inbox.fail_with = PermissionError(13, "Permission denied")
 
-        assert pub_lease.CommandNotifier((str(script),), timeout=0.2).notify("ignored") is None
+        result = harness.run("reconcile")
 
-    def test_an_empty_command_spawns_nothing(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        def refuse(*_arguments: object, **_options: object) -> None:
-            raise AssertionError
+        assert result.returncode == 0
+        assert harness.lease() is None
+        assert harness.warp.current_mode == "proxy"
+        assert "pub: lease expired; previous WARP state restored\n" in result.stdout
+        assert result.stderr == "pub: inbox entry failed: [Errno 13] Permission denied\n"
 
-        monkeypatch.setattr(pub_lease.subprocess, "run", refuse)
-
-        assert pub_lease.CommandNotifier(()).notify("ignored") is None
-
-    def test_the_default_command_bridges_into_the_user_gui_session(self) -> None:
-        notifier = pub_lease.CommandNotifier(
-            ("/bin/launchctl", "asuser", str(os.getuid()), *pub_lease.OSASCRIPT_NOTIFY)
-        )
-
-        assert pub_lease.CommandNotifier.from_environment({}) == notifier
-        assert notifier.command[-1] == "--"
-        assert "display notification (item 2 of argv) with title (item 1 of argv)" in (
-            notifier.command
-        )
-
-    @pytest.mark.parametrize(
-        ("override", "expected"),
-        [("/usr/bin/true", ("/usr/bin/true",)), ("", ())],
-    )
-    def test_an_override_replaces_the_default_command(
-        self, override: str, expected: tuple[str, ...]
+    def test_an_inbox_that_cannot_be_written_does_not_stop_a_lost_ownership_report(
+        self, harness: Harness
     ) -> None:
-        environment = {"PUB_NOTIFY_COMMAND": override}
+        assert harness.run("on").returncode == 0
+        harness.warp.current_mode = "warp"
+        _unattended(harness)
+        harness.inbox.fail_with = OSError("disk full")
 
-        assert pub_lease.CommandNotifier.from_environment(environment).command == expected
+        result = harness.run("reconcile")
+
+        assert result.returncode == 0
+        assert "lease ownership lost" in result.stderr
+        assert "inbox entry failed: disk full" in result.stderr
+
+
+class TestInboxWriterFromEnvironment:
+    LOG = Path("/var/log/pub-lease.log")
+
+    def test_the_default_is_the_inbox_under_home(self, tmp_path: Path) -> None:
+        writer = pub_lease.InboxWriter.from_environment({"HOME": str(tmp_path)}, self.LOG)
+
+        assert writer == pub_lease.InboxWriter(tmp_path / ".local/state/inbox", self.LOG)
+
+    def test_an_override_names_the_directory(self, tmp_path: Path) -> None:
+        override = tmp_path / "elsewhere"
+
+        writer = pub_lease.InboxWriter.from_environment(
+            {"HOME": str(tmp_path), "PUB_INBOX_DIR": str(override)}, self.LOG
+        )
+
+        assert writer.directory == override
+
+    def test_an_empty_override_disables_the_inbox(self, tmp_path: Path) -> None:
+        writer = pub_lease.InboxWriter.from_environment(
+            {"HOME": str(tmp_path), "PUB_INBOX_DIR": ""}, self.LOG
+        )
+
+        assert writer.directory is None
+
+    def test_a_disabled_writer_writes_nothing_and_creates_nothing(self, tmp_path: Path) -> None:
+        before = sorted(tmp_path.iterdir())
+
+        pub_lease.InboxWriter(None, self.LOG).post(
+            key="restored", severity="info", title="t", body="b", now=1
+        )
+
+        assert sorted(tmp_path.iterdir()) == before
 
 
 class TestWarpClientAdapter:
@@ -2074,10 +2100,7 @@ def cli_environment(tmp_path: Path) -> dict[str, str]:
             "HOME": str(tmp_path / "home"),
             "PUB_WARP_CLI": str(warp),
             "PUB_CURL": str(curl),
-            # Without an override the CLI would post a real macOS notification from the test suite.
-            "PUB_NOTIFY_COMMAND": str(
-                _write_notify_recorder(tmp_path / "notify", tmp_path / "notified")
-            ),
+            "PUB_INBOX_DIR": str(tmp_path / "inbox"),
             "PUB_LEASE_STATE_DIR": str(tmp_path / "lease-state"),
             "PUB_LEASE_LOG_FILE": str(tmp_path / "pub-lease.log"),
             "PUB_LEASE_NOW": "1000000",
@@ -2168,18 +2191,55 @@ class TestPubLeaseCliParity:
         assert "network changed; previous WARP state restored" in second.stdout
         assert not (state_dir / "lease.json").exists()
 
-    def test_cli_notifies_an_unattended_close(self, cli_environment: dict[str, str]) -> None:
-        notified = Path(cli_environment["PUB_NOTIFY_COMMAND"]).with_name("notified")
+    def test_cli_leaves_an_inbox_entry_for_an_unattended_close(
+        self, cli_environment: dict[str, str]
+    ) -> None:
+        inbox = Path(cli_environment["PUB_INBOX_DIR"])
         assert _run_cli(cli_environment, "on").returncode == 0
-        assert not notified.exists()
+        assert not inbox.exists()
 
         result = _run_cli(dict(cli_environment, PUB_LEASE_NOW="1001800"), "reconcile")
 
+        (path,) = inbox.iterdir()
+        document = json.loads(path.read_text(encoding="utf-8"))
         assert result.returncode == 0
-        assert notified.read_text(encoding="utf-8").splitlines() == [
-            "pub mode",
-            "lease expired; previous WARP state restored",
-        ]
+        assert path.name.startswith("pub-lease-")
+        assert document["source"] == "pub-lease"
+        assert document["key"] == "restored"
+        assert document["severity"] == "info"
+        assert document["body"] == "lease expired; previous WARP state restored"
+        assert document["log"] == cli_environment["PUB_LEASE_LOG_FILE"]
+        assert document["first_seen"] == document["last_seen"] == 1_001_800
+        assert document["count"] == 1
+
+    def test_cli_with_an_unwritable_inbox_keeps_the_exit_code_and_the_restore(
+        self, cli_environment: dict[str, str], tmp_path: Path
+    ) -> None:
+        blocker = tmp_path / "not-a-directory"
+        blocker.write_text("", encoding="utf-8")
+        environment = dict(cli_environment, PUB_INBOX_DIR=str(blocker))
+        assert _run_cli(environment, "on").returncode == 0
+
+        result = _run_cli(dict(environment, PUB_LEASE_NOW="1001800"), "reconcile")
+
+        state = json.loads(Path(environment["FAKE_WARP_STATE"]).read_text())
+        assert result.returncode == 0
+        assert "pub: inbox entry failed:" in result.stderr
+        assert state["mode"] == "proxy"
+        assert not (Path(environment["PUB_LEASE_STATE_DIR"]) / "lease.json").exists()
+
+    def test_cli_with_an_empty_inbox_override_writes_no_inbox(
+        self, cli_environment: dict[str, str]
+    ) -> None:
+        environment = dict(cli_environment, PUB_INBOX_DIR="")
+        assert _run_cli(environment, "on").returncode == 0
+
+        result = _run_cli(dict(environment, PUB_LEASE_NOW="1001800"), "reconcile")
+
+        assert result.returncode == 0
+        assert "inbox" not in result.stderr
+        assert not Path(cli_environment["PUB_INBOX_DIR"]).exists()
+        assert not (Path(environment["HOME"]) / ".local/state/inbox").exists()
 
     @pytest.mark.parametrize(
         "arguments",

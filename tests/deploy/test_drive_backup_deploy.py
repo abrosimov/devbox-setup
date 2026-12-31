@@ -71,6 +71,16 @@ def test_agent_renders_the_env_the_tool_reads() -> None:
     assert env["PATH"].split(":")[0] == "/opt/homebrew/bin"
 
 
+def test_the_log_the_tool_names_in_its_inbox_entries_is_the_one_launchd_writes() -> None:
+    plist = _render_plist()
+
+    named = plist["EnvironmentVariables"]["DRIVE_BACKUP_LOG_FILE"]
+
+    assert named == "/Users/u/Library/Logs/drive-backup.log"
+    assert plist["StandardOutPath"] == named
+    assert plist["StandardErrorPath"] == named
+
+
 def test_workspace_expands_home() -> None:
     fact = _tasks[0]["ansible.builtin.set_fact"]["devbox_drive_backup_workspace"]
     assert "replace('$HOME'" in fact

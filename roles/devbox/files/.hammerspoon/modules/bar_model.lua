@@ -105,4 +105,26 @@ function M.update(state, workspaces, is_quiet)
 	return view
 end
 
+-- Marks each hidden workspace holding a window of an app in `apps` (a set of
+-- bundle IDs: the apps whose unread counter grew, bar_badges.grown). Messengers
+-- count here: a counter is the app telling of something unread, unlike a
+-- title they rewrite on their own. Returns true when a mark was added; the
+-- next `update` puts it in the view.
+function M.mark_apps(state, workspaces, apps)
+	local added = false
+	for _, ws in ipairs(workspaces or {}) do
+		local name = tostring(ws.name)
+		if ws.is_active ~= true and not state.marks[name] then
+			for _, win in ipairs(ws.windows or {}) do
+				if win.bundle_id ~= nil and apps[win.bundle_id] then
+					state.marks[name] = true
+					added = true
+					break
+				end
+			end
+		end
+	end
+	return added
+end
+
 return M

@@ -12,7 +12,7 @@
 # out and remove it and the script, so a `work` run leaves nothing running.
 #
 # The backup itself, its verification and its retention belong to the server
-# repository's `task providers:openbao:backup`; snapshots and the log stay.
+# repository's `task sys:providers:openbao:backup`; snapshots and the log stay.
 
 - name: "OpenBao backup — resolve paths"
   ansible.builtin.set_fact:

@@ -514,6 +514,16 @@
     mode: "0700"
   tags: [configs, dotfiles]
 
+# The inbox the background jobs report into and the top bar reads (README.md,
+# "Inbox"). Its senders create it the same way when it is missing.
+- name: Ensure the private inbox directory exists
+  ansible.builtin.file:
+    path: "{{ devbox_paths.dotfiles_root_dir }}/.local/state/inbox"
+    state: directory
+    mode: "0700"
+  when: ansible_facts['os_family'] == 'Darwin'
+  tags: [configs, dotfiles]
+
 # The directory copy above has no --delete, so a function dropped from the repo
 # lingers in ~/.config/fish/functions/ until removed here.
 - name: Remove retired fish prompt functions
@@ -643,14 +653,19 @@
 
 # Git reads ~/.config/git/ignore as the global excludes file while
 # core.excludesFile is unset. The file may carry the operator's own entries, so
-# only the managed line is ensured. `.hermetic/` holds agent working records
-# (ledgers, decision logs, review-loop records) that must never be committed.
-- name: Exclude agent working records from every repository
+# only the managed lines are ensured. `.hermetic/` holds agent working records
+# (ledgers, decision logs, review-loop records) that must never be committed;
+# `__pycache__/` is Python bytecode, which repositories that are not Python
+# projects (forks whose .gitignore is upstream's) do not ignore themselves.
+- name: Exclude agent working records and Python bytecode from every repository
   ansible.builtin.lineinfile:
     path: "{{ devbox_paths.dotfiles_root_dir }}/.config/git/ignore"
-    line: ".hermetic/"
+    line: "{{ item }}"
     create: true
     mode: "0644"
+  loop:
+    - ".hermetic/"
+    - "__pycache__/"
   tags: [configs, dotfiles]
 
 # =============================================================================

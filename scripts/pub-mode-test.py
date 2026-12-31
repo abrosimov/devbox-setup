@@ -192,7 +192,7 @@ class RuntimeGate:
             self.store,
             self.warp,
             module.SystemNetwork(),
-            module.CommandNotifier(()),
+            module.InboxWriter(None, None),
             readiness=module.HTTPSReadiness(),
             clock=lambda: int(time.time()),
             boot_session=boot_session,

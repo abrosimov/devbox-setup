@@ -622,7 +622,8 @@
 
 # Out-of-band early warning (local.otelbox-edge-watch). The edge's own queue and
 # volume metrics leave through the queue they warn about, so a periodic agent
-# reads :8888 and the WAL volume on the laptop and posts a macOS notification.
+# reads :8888 and the WAL volume on the laptop and posts an entry to the inbox
+# (~/.local/state/inbox/, README.md "Inbox").
 # Installed under the same gate as the collector; removed when the edge is off.
 
 - name: "OpenTelemetry edge watch — resolve paths"

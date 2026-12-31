@@ -39,7 +39,8 @@ add(
 	"display=all",
 	"sticky=on",
 	"padding_left=6",
-	"padding_right=6"
+	-- macOS's camera and microphone dot sits in this corner (core.yml).
+	"padding_right={{ devbox_sketchybar_right_inset }}"
 )
 
 add(
@@ -128,19 +129,33 @@ for n = 1, 9 do
 end
 group("workspaces", { "/ws\\..*/" })
 
--- Right side, rightmost first, in two groups: the session (input source,
--- battery, clock) and the load. The otelbox edge item exists only where the
--- edge runs; Hammerspoon reads the declared items and sets it only then.
-local SESSION = { "clock", "battery", "input" }
-local LOAD = { "ram", "cpu", {% if devbox_packages.otelbox_edge.enabled | default(true) %}"edge"{% endif %} }
+-- Right side, rightmost first, in three groups: the session (network, input
+-- source, clock), the machine (headphones, battery, disk, RAM, CPU) and the
+-- status of background work (inbox, otelbox edge). The edge item exists only
+-- where the edge runs; Hammerspoon reads the declared items and sets it only
+-- then. The headphones item is drawn only while Bluetooth headphones play.
+local SESSION = { "clock", "input", "network" }
+local LOAD = { "headphones", "battery", "disk", "ram", "cpu" }
+local STATUS = { "inbox", {% if devbox_packages.otelbox_edge.enabled | default(true) %}"edge"{% endif %} }
 -- These items have an icon: a Nerd Font glyph that Hammerspoon sets.
 local ICON_PROPS = { "icon.drawing=on", "icon.font=" .. FONT, "icon.padding_right=4" }
-local ICON = { cpu = ICON_PROPS, ram = ICON_PROPS, edge = ICON_PROPS }
--- A reading opens the app that explains it.
+local ICON = {
+	cpu = ICON_PROPS,
+	ram = ICON_PROPS,
+	disk = ICON_PROPS,
+	battery = ICON_PROPS,
+	headphones = ICON_PROPS,
+	network = ICON_PROPS,
+	edge = ICON_PROPS,
+	inbox = ICON_PROPS,
+}
+-- A reading opens the app that explains it; the inbox opens Hammerspoon's list
+-- (modules/bar.lua binds hammerspoon://inbox).
 local CLICK = {
 	cpu = 'click_script=open -a "Activity Monitor"',
 	ram = 'click_script=open -a "Activity Monitor"',
 	clock = "click_script=open -a Calendar",
+	inbox = "click_script=open -g hammerspoon://inbox",
 }
 local function right(items)
 	for _, item in ipairs(items) do
@@ -152,12 +167,18 @@ local function right(items)
 		add("--add", "item", item, "right", "--set", item, table.unpack(props))
 	end
 end
+-- A transparent gap between two groups.
+local function gap(name)
+	add("--add", "item", name, "right", "--set", name, "width=8", "label.drawing=off")
+end
 right(SESSION)
--- A transparent gap between the two groups.
-add("--add", "item", "gap.right", "right", "--set", "gap.right", "width=8", "label.drawing=off")
+gap("gap.right")
 right(LOAD)
+gap("gap.status")
+right(STATUS)
 group("session", SESSION)
 group("load", LOAD)
+group("status", STATUS)
 
 local function quote(s)
 	return "'" .. s:gsub("'", "'\\''") .. "'"

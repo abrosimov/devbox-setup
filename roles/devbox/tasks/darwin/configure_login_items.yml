@@ -48,6 +48,7 @@
     osascript -e 'tell application "System Events" to delete login item "{{ item }}"'
   loop:
     - Raycast
+    - TomoBar
   loop_control:
     label: "{{ item }}"
   when: item in (devbox_login_items_current.stdout | default(''))

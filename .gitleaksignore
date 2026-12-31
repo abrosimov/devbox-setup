@@ -1,0 +1,2 @@
+# Fake WireGuard key in a test fixture, not a secret.
+99c38fa956afe770bd9005551cc912be448620cd:tests/deploy/test_yc_vpn_provisioning.py:generic-api-key:52

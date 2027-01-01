@@ -59,6 +59,16 @@
   ansible.builtin.include_tasks: darwin/install_from_go.yml
 - name: "Install Python tools via uv"
   ansible.builtin.include_tasks: darwin/install_from_uv.yml
+# After the uv tools: the tunnel is read from the yc-vpn tool installed there.
+- name: "Configure the yc-vpn WireGuard tunnel"
+  ansible.builtin.include_tasks:
+    file: darwin/configure_yc_vpn_tunnel.yml
+    apply:
+      tags: [yc-vpn]
+  when:
+    - devbox_yc_vpn_tunnel_enabled | bool
+    - not (dev_mode | default(false) | bool)
+  tags: [yc-vpn]
 - name: "Install kubectl"
   ansible.builtin.include_tasks: darwin/install_kubectl.yml
 - name: "Install OpenTelemetry Weaver"

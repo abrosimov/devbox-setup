@@ -12,6 +12,7 @@ import ast
 import json
 import os
 import re
+import shlex
 import subprocess
 import sys
 import warnings
@@ -26,6 +27,7 @@ if TYPE_CHECKING:
 
 ROOT = Path(__file__).resolve().parents[2]
 CORE = ROOT / "roles/devbox/defaults/main/core.yml"
+PROFILES = ROOT / "profiles"
 TASKS_DIR = ROOT / "roles/devbox/tasks/darwin"
 MAKEFILE = ROOT / "Makefile"
 SWITCH = "devbox_upgrade_mode"
@@ -170,7 +172,7 @@ def test_uv_tool_install_takes_over_a_launcher_owned_by_another_installer() -> N
     cmd = _uv_install_command()["cmd"]
     assert cmd.startswith("uv tool install ")
     assert "--force" in cmd.split()
-    assert cmd.endswith("{{ item.item }}")
+    assert cmd.endswith("{{ item.item.spec }}")
 
 
 def test_uv_tool_install_runs_only_for_an_unhealthy_environment() -> None:
@@ -186,8 +188,8 @@ def test_uv_tool_install_runs_only_for_an_unhealthy_environment() -> None:
 def test_uv_tool_health_check_runs_the_tools_own_interpreter() -> None:
     health = _uv_task(UV_HEALTH_TASK)
     argv = health["ansible.builtin.command"]["argv"]
-    assert health["loop"] == "{{ devbox_packages.uv_tools }}"
-    assert argv[0].endswith("/.local/share/uv/tools/{{ item }}/bin/python")
+    assert health["loop"] == "{{ devbox_uv_tool_entries }}"
+    assert argv[0].endswith("/.local/share/uv/tools/{{ item.name }}/bin/python")
     assert "/.local/bin/" not in argv[0]
 
 
@@ -399,6 +401,103 @@ def test_uv_python_refusal_names_the_count_at_most_five_paths_and_the_fix() -> N
     assert not rendered.endswith("\n")
 
 
+UV_ENTRIES_TASK = "List the Python tools to install"
+UV_ENTRIES_FACT = "devbox_uv_tool_entries"
+YC_VPN_SPEC = "git+https://github.com/abrosimov/mechane#subdirectory=yc-vpn"
+YC_VPN = {"name": "mechane-yc-vpn", "spec": YC_VPN_SPEC}
+RUFF = {"name": "ruff", "spec": "ruff"}
+
+
+def _uv_tool_entries(base: list[str | Doc], extra: list[str | Doc]) -> list[Doc]:
+    template = _uv_task(UV_ENTRIES_TASK)["ansible.builtin.set_fact"][UV_ENTRIES_FACT]
+    rendered = _render(template, devbox_packages={"uv_tools": base}, devbox_extra_uv_tools=extra)
+    entries = ast.literal_eval(rendered)
+    assert isinstance(entries, list)
+    return entries
+
+
+def test_uv_tool_entries_task_defines_the_fact_the_loops_read() -> None:
+    fact = _uv_task(UV_ENTRIES_TASK)["ansible.builtin.set_fact"]
+    assert list(fact) == [UV_ENTRIES_FACT]
+    for name in (UV_HEALTH_TASK, UV_TOOL_UPGRADE_TASK):
+        assert _uv_task(name)["loop"] == "{{ " + UV_ENTRIES_FACT + " }}", name
+
+
+def test_uv_tool_entries_turn_a_bare_name_into_name_and_spec() -> None:
+    assert _uv_tool_entries(["ruff"], []) == [RUFF]
+
+
+def test_uv_tool_entries_keep_the_name_and_the_spec_of_a_mapping_apart() -> None:
+    assert _uv_tool_entries(["ruff"], [YC_VPN]) == [RUFF, YC_VPN]
+
+
+def test_uv_tool_entries_with_an_empty_extra_list_are_the_base_tools_only() -> None:
+    assert _uv_tool_entries(["ruff", "ansible-lint"], []) == [
+        RUFF,
+        {"name": "ansible-lint", "spec": "ansible-lint"},
+    ]
+
+
+def test_uv_tool_entries_list_the_base_tools_first_then_the_extra_ones_in_order() -> None:
+    other = {"name": "other", "spec": "git+https://example.invalid/other"}
+    entries = _uv_tool_entries(["ruff", YC_VPN], ["plain", other])
+    assert [entry["name"] for entry in entries] == ["ruff", "mechane-yc-vpn", "plain", "other"]
+    assert entries[1] == YC_VPN
+    assert entries[2] == {"name": "plain", "spec": "plain"}
+    assert entries[3] == other
+
+
+def test_uv_tool_entries_are_empty_when_no_tool_is_listed() -> None:
+    assert _uv_tool_entries([], []) == []
+
+
+def test_uv_tool_entries_of_the_real_lists_add_yc_vpn_on_personal_only() -> None:
+    packages = yaml.safe_load(PACKAGES.read_text(encoding="utf-8"))["devbox_packages"]
+    core = yaml.safe_load(CORE.read_text(encoding="utf-8"))
+    base = [{"name": tool, "spec": tool} for tool in packages["uv_tools"]]
+    personal = yaml.safe_load((PROFILES / "personal.yml").read_text(encoding="utf-8"))
+    work = yaml.safe_load((PROFILES / "work.yml").read_text(encoding="utf-8"))
+    on_personal = _uv_tool_entries(packages["uv_tools"], personal["devbox_extra_uv_tools"])
+    on_work = _uv_tool_entries(
+        packages["uv_tools"], work.get("devbox_extra_uv_tools", core["devbox_extra_uv_tools"])
+    )
+    assert on_personal == [*base, YC_VPN]
+    assert on_work == base
+
+
+def test_uv_tool_install_command_is_one_argument_per_word_with_the_spec_last() -> None:
+    cmd = _uv_install_command()["cmd"]
+    for entry in (YC_VPN, RUFF):
+        rendered = _render(cmd, item={"item": entry, "rc": 1})
+        assert shlex.split(rendered) == ["uv", "tool", "install", "--force", entry["spec"]]
+    assert YC_VPN["name"] not in _render(cmd, item={"item": YC_VPN, "rc": 1})
+
+
+def test_uv_tool_install_is_labelled_by_the_name_not_the_spec() -> None:
+    label = _uv_task(UV_INSTALL_TASK)["loop_control"]["label"]
+    assert _render(label, item={"item": YC_VPN, "rc": 1}) == "mechane-yc-vpn"
+
+
+def test_uv_tool_health_check_looks_for_the_tool_directory_by_name_not_by_spec() -> None:
+    health = _uv_task(UV_HEALTH_TASK)
+    uv_dir = {_uv_task(UV_DIR_TASK)["register"]: {"stdout": "/uv/python\n"}}
+    argv = [
+        _render(arg, lookup=_lookup, item=YC_VPN, **uv_dir)
+        for arg in health["ansible.builtin.command"]["argv"]
+    ]
+    assert argv[0] == f"{HOME}/.local/share/uv/tools/mechane-yc-vpn/bin/python"
+    assert argv[3] == "/uv/python/"
+    assert not [arg for arg in argv if YC_VPN_SPEC in arg]
+    assert _render(health["loop_control"]["label"], item=YC_VPN) == "mechane-yc-vpn"
+
+
+def test_uv_tool_upgrade_names_the_tool_not_the_spec() -> None:
+    upgrade = _uv_task(UV_TOOL_UPGRADE_TASK)
+    cmd = _render(upgrade["ansible.builtin.command"]["cmd"], item=YC_VPN)
+    assert shlex.split(cmd) == ["uv", "tool", "upgrade", "mechane-yc-vpn"]
+    assert _render(upgrade["loop_control"]["label"], item=YC_VPN) == "mechane-yc-vpn"
+
+
 def test_uv_tasks_run_in_dependency_order() -> None:
     names = [task["name"] for task in _tasks(UV_FILE)]
     order = [
@@ -409,6 +508,7 @@ def test_uv_tasks_run_in_dependency_order() -> None:
         UV_FOREIGN_TASK,
         UV_REFUSE_TASK,
         UV_PYTHON_UPGRADE_TASK,
+        UV_ENTRIES_TASK,
         UV_HEALTH_TASK,
         UV_INSTALL_TASK,
         UV_TOOL_UPGRADE_TASK,
@@ -487,9 +587,20 @@ def test_ansible_is_never_upgraded_by_the_playbook() -> None:
         if UV_TOOL_UPGRADE.search(str({key: value for key, value in task.items() if key != "name"}))
     ]
     assert upgraders == [UV_TOOL_UPGRADE_TASK]
-    assert _uv_task(UV_TOOL_UPGRADE_TASK)["loop"] == "{{ devbox_packages.uv_tools }}"
+    assert _uv_task(UV_TOOL_UPGRADE_TASK)["loop"] == "{{ devbox_uv_tool_entries }}"
     packages = yaml.safe_load(PACKAGES.read_text(encoding="utf-8"))
-    assert "ansible" not in packages["devbox_packages"]["uv_tools"]
+    core = yaml.safe_load(CORE.read_text(encoding="utf-8"))
+    lists = {
+        "base": packages["devbox_packages"]["uv_tools"],
+        "core extra": core["devbox_extra_uv_tools"],
+    }
+    for profile in sorted(PROFILES.glob("*.yml")):
+        extra = yaml.safe_load(profile.read_text(encoding="utf-8")).get("devbox_extra_uv_tools", [])
+        lists[f"profile {profile.name}"] = extra
+    for label, entries in lists.items():
+        rendered = _uv_tool_entries(entries, [])
+        assert "ansible" not in [entry["name"] for entry in rendered], label
+        assert "ansible" not in [entry["spec"] for entry in rendered], label
 
 
 def test_pipx_ansible_environment_is_removed_by_path_with_state_absent() -> None:

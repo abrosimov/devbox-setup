@@ -335,7 +335,9 @@ uncertainty reporting of §8 do not apply to them; a report to the user is not a
 
 - **Leave out** the session's history and attempts, how the work was verified, failures of the
   session's environment (sandbox denials, missing credentials, unrelated failing suites) and work
-  left for later. Those belong in the report to the user.
+  left for later. Those belong in the report to the user. One exception: when the user or the
+  delivery profile asks for a verification report, a PR/MR body may carry the `## Verification`
+  section that the `verification-report` skill renders, because reviewers act on it.
 - **No session labels.** IDs minted in a conversation, a plan or a ledger (list items, requirement,
   acceptance-criterion, work-stream, option or research numbers) stay there, because nobody outside
   the session can resolve them. Refer by name, or by an identifier that resolves outside the

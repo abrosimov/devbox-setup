@@ -141,6 +141,9 @@ devbox_extra_brew_casks: []
 # installer into /usr/local/bin, so the user-facing surface is unchanged.
 devbox_extra_brew_casks_no_binaries: []
 devbox_extra_mcp_http_servers: []
+# `docker run --add-host` entries appended to a Docker MCP server's own add_hosts,
+# keyed by server name (devbox_mcp_docker_servers in claude.yml); same entry shape.
+devbox_extra_mcp_docker_add_hosts: {}
 # Gateway outage, in hours, the otelbox edge holds without loss. Each signal's
 # queue is sized at 2 GiB per hour and its WAL file at 1.5 times that (see
 # local.otelbox-edge.plist.j2), so the three signals may claim up to
@@ -260,6 +263,10 @@ devbox_superpowers_enabled: false
 # Remote owners the Claude auto-mode classifier treats as trusted, added to
 # devbox_auto_mode_trusted_remote_owners (claude.yml); same entry shape.
 devbox_extra_auto_mode_trusted_remote_owners: []
+# Hosts appended to sandbox.network.allowedDomains in ~/.claude/settings.json, in
+# the same syntax (`host`, `*.domain`, `ip:port`). Hosts that name an employer or
+# a private network belong in the gitignored roles/devbox/local/vars/<profile>.yml.
+devbox_extra_sandbox_domains: []
 # Self-hosted Langfuse the langfuse skill talks to. Empty renders no LANGFUSE_HOST,
 # no Langfuse keys and no Langfuse sandbox domains into ~/.claude/settings.json.
 devbox_langfuse_host: ""

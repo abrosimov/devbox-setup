@@ -52,14 +52,35 @@ devbox_claude_unmanaged_dirs:
 # the `mcpServers` key, user scope). Grouped by transport type for clarity.
 # The reconciler step in apply_configs.yml removes any user-scope MCP server
 # not listed below, so these lists are the single source of truth.
+#
+# Docker entry keys: image; network, read_only, init and env map to `docker run`
+# flags; add_hosts is a list of `--add-host` entries, each a bare name (mapped to
+# host-gateway, the Docker host) or {host, ip}; volumes is a list of {host, container}
+# bind mounts (a leading ~ in host is expanded, and the playbook creates the host
+# directory first); cmd_args is appended after the image
+# and reaches the image's entrypoint. Every image is pulled by the playbook, because
+# a session that has to pull it first times out connecting.
 devbox_mcp_docker_servers:
   - name: sequentialthinking
     image: mcp/sequentialthinking
     network: none
     read_only: true
+  # The image's entrypoint already runs headless Chromium with --no-sandbox.
+  # --ignore-https-errors accepts the self-signed certificates of local clusters;
+  # --isolated keeps the browser profile in memory, so sessions do not share state.
+  # --output-dir is where the server writes automatically named files, such as a
+  # screenshot taken without a filename; the volume puts that directory on the host,
+  # because the container is removed when the session ends.
   - name: playwright
-    image: mcr.microsoft.com/playwright/mcp
+    image: mcr.microsoft.com/playwright/mcp:v0.0.88
     init: true
+    volumes:
+      - host: ~/.cache/playwright-mcp-output
+        container: /home/node/output
+    cmd_args:
+      - --ignore-https-errors
+      - --isolated
+      - --output-dir=/home/node/output
   - name: context7
     image: mcp/context7
     env:

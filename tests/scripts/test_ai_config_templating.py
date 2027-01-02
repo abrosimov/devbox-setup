@@ -29,6 +29,7 @@ from ai_config import (
     FieldScope,
     MissingValue,
     ReconciliationPlan,
+    RepositoryDocument,
     SemanticSnapshot,
     SnapshotError,
     TemplateError,
@@ -568,6 +569,53 @@ class TestOmittedFields:
 
         assert render(drop=False) == {"hooks": [{"command": "pipeline"}]}
         assert render(drop=True) == {"hooks": []}
+
+
+SPLICE_EXTRA = "{{ devbox_extra | splice }}"
+
+
+class TestSplicedItems:
+    """A list variable becomes array items at the position of one string item."""
+
+    @staticmethod
+    def build(
+        source: str,
+        extra: list[str],
+        configuration_format: ConfigurationFormat = ConfigurationFormat.JSON,
+    ) -> RepositoryDocument:
+        variables = {**VARIABLES, "devbox_extra": extra}
+        return build_repository_document(source.encode(), configuration_format, variables)
+
+    def test_the_items_take_the_place_of_the_marker_item(self) -> None:
+        source = json.dumps({"domains": ["a.test", SPLICE_EXTRA, "z.test"]})
+
+        assert snapshot_mapping(self.build(source, ["b.test", "c.test"]).rendered) == {
+            "domains": ["a.test", "b.test", "c.test", "z.test"]
+        }
+
+    def test_an_empty_list_leaves_only_the_other_items(self) -> None:
+        source = json.dumps({"domains": ["a.test", SPLICE_EXTRA]})
+
+        assert snapshot_mapping(self.build(source, []).rendered) == {"domains": ["a.test"]}
+
+    def test_a_value_that_needs_escaping_survives_the_string_round_trip(self) -> None:
+        awkward = 'say "hi" \\ to\tme'
+        source = json.dumps({"domains": [SPLICE_EXTRA]})
+
+        assert snapshot_mapping(self.build(source, [awkward]).rendered) == {"domains": [awkward]}
+
+    def test_the_array_is_templated_and_keeps_its_declaration_as_write_back_base(self) -> None:
+        built = self.build(json.dumps({"domains": ["a.test", SPLICE_EXTRA]}), [])
+
+        assert built.templated_paths == {("domains",)}
+        assert snapshot_mapping(built.snapshot) == {"domains": ["a.test", SPLICE_EXTRA]}
+
+    def test_the_items_reach_a_toml_array(self) -> None:
+        source = 'domains = ["a.test", "' + SPLICE_EXTRA + '"]\n'
+
+        built = self.build(source, ["b.test"], ConfigurationFormat.TOML)
+
+        assert snapshot_mapping(built.rendered) == {"domains": ["a.test", "b.test"]}
 
 
 class TestLocalVariables:

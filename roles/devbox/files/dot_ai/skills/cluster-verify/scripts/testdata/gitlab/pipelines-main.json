@@ -1,0 +1,35 @@
+[
+  {
+    "id": 3053409999,
+    "iid": 514,
+    "project_id": 42,
+    "sha": "aaaabbbbccccddddeeeeffff0000111122223333",
+    "ref": "main",
+    "status": "running",
+    "source": "push",
+    "created_at": "2026-12-02T09:40:00.000Z",
+    "web_url": "https://gitlab.example.com/acme/platform/orders-api/-/pipelines/3053409999"
+  },
+  {
+    "id": 3053407777,
+    "iid": 513,
+    "project_id": 42,
+    "sha": "fedcba9876543210fedcba9876543210fedcba98",
+    "ref": "main",
+    "status": "success",
+    "source": "push",
+    "created_at": "2026-12-02T09:10:00.000Z",
+    "web_url": "https://gitlab.example.com/acme/platform/orders-api/-/pipelines/3053407777"
+  },
+  {
+    "id": 3053405258,
+    "iid": 512,
+    "project_id": 42,
+    "sha": "89abcdef0123456789abcdef0123456789abcdef",
+    "ref": "main",
+    "status": "success",
+    "source": "push",
+    "created_at": "2026-12-02T08:30:40.000Z",
+    "web_url": "https://gitlab.example.com/acme/platform/orders-api/-/pipelines/3053405258"
+  }
+]

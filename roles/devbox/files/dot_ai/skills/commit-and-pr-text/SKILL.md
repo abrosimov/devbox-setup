@@ -114,7 +114,9 @@ is not session history. The subject and body follow the rest of this skill.
 These belong in the report to the user, never in a commit or a PR:
 
 - how the session went: attempts, dead ends, what was tried first;
-- how the work was verified, beyond the one line of checks;
+- how the work was verified, beyond the one line of checks. The exception is the
+  `## Verification` section rendered by the `verification-report` skill, which goes after the
+  body above when the user or the delivery profile asks for a verification report;
 - failures of the session's environment: sandbox denials, missing credentials, test suites that
   fail for reasons unrelated to the change;
 - work left for later and open questions for the user;

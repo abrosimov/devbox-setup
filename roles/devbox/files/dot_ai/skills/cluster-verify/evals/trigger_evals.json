@@ -1,0 +1,12 @@
+[
+  {"query": "SHOP-42 merged with auto-merge, wait until dev runs the new image and check the rollout", "should_trigger": true},
+  {"query": "Verify my change on the local cluster before I open the MR and write the evidence", "should_trigger": true},
+  {"query": "Is there a free GPU on dev for the model deployment scenario?", "should_trigger": true},
+  {"query": "Check that the backend pods on dev are ready and the health endpoints answer", "should_trigger": true},
+  {"query": "Which commit is the dev-512 image that dev is running built from?", "should_trigger": true},
+  {"query": "Merge the scenario tool's results into evidence.json for the verification report", "should_trigger": true},
+  {"query": "Write a Helm chart for the new worker service", "should_trigger": false},
+  {"query": "Scale the dev deployment to three replicas", "should_trigger": false},
+  {"query": "Render the verification section of the MR from the evidence file", "should_trigger": false},
+  {"query": "Fix the failing unit test in the orders service", "should_trigger": false}
+]

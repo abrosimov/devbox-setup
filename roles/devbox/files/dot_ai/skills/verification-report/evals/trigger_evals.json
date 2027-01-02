@@ -1,0 +1,10 @@
+[
+  {"query": "Write up the verification I just did on the dev cluster for this MR: anonymous call 404, the monitor 200", "should_trigger": true},
+  {"query": "Render the evidence.json into the MR verification section and the Jira comment", "should_trigger": true},
+  {"query": "I checked the fix on the local cluster, add a Verification section to the MR with the screenshots", "should_trigger": true},
+  {"query": "Post-merge check on dev passed, add it to the MR as a comment", "should_trigger": true},
+  {"query": "Prepare a QA proof for the ticket: what was deployed where and what we observed", "should_trigger": true},
+  {"query": "Write the commit message for this change", "should_trigger": false},
+  {"query": "Add unit tests for the authorizer decorator", "should_trigger": false},
+  {"query": "Why is the integration test job failing in CI?", "should_trigger": false}
+]

@@ -1,0 +1,13 @@
+{
+  "slug": "<key>-<slug>",
+  "title": "Verification scenarios of <KEY>",
+  "purpose": "Runs the scenarios of <KEY>'s test plan against a target and prints one result line per scenario for the evidence file",
+  "use_when": ["verifying <KEY> on the local or dev cluster before or after merge"],
+  "not_for": ["other tickets", "changing anything on the cluster"],
+  "status": "STATUS_REUSABLE",
+  "language": "python",
+  "run": ["uv", "run", "ai/tools/verify/<key>-<slug>/main.py", "--base-url", "<URL>"],
+  "dry_run": ["uv", "run", "ai/tools/verify/<key>-<slug>/main.py", "--base-url", "<URL>", "--dry-run"],
+  "test": ["uv", "run", "--with", "pytest", "pytest", "ai/tools/verify/<key>-<slug>"],
+  "created": "<yyyy-mm-dd>"
+}

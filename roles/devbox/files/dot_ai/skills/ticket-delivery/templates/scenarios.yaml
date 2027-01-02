@@ -1,0 +1,34 @@
+# Test plan of one ticket: <ticket-dir>/delivery/scenarios.yaml.
+# Read by cluster-verify's target_select.py (where each scenario runs) and by ticket-delivery's
+# stage_next.py (what is still to verify). Replace every example below.
+#
+# repos      the repositories the ticket changes, by their delivery-profile names
+# scenarios  one per check that proves an acceptance criterion:
+#   id         kebab-case; the scenario id in evidence.json and in the run state
+#   title      short heading for the report
+#   criterion  the acceptance criterion, as the ticket states it
+#   method     api-tool (a scenario tool in ai/tools/verify/), browser (Playwright MCP),
+#              integration-tests (a subset of the repository's suite), cluster-check
+#   evidence   the file under delivery/evidence/ the result is written to before merging
+#   needs      what the scenario needs from a cluster: gpu, real-idp, multi-node, data
+#   gpus       GPUs a gpu scenario needs (default 1)
+#   phase      pre-merge or post-merge, only to pin it; otherwise the needs choose
+repos:
+  - example-service
+scenarios:
+  - id: anonymous-call-refused
+    title: Anonymous call is refused
+    criterion: An anonymous call to the new endpoint answers 401.
+    method: api-tool
+    evidence: example-local.jsonl
+  - id: list-page-shows-column
+    title: List page shows the new column
+    criterion: The list page shows the status column.
+    method: browser
+    evidence: example-browser.jsonl
+  - id: gpu-workload-starts
+    title: Workload on a GPU node starts
+    criterion: A workload that requests one GPU reaches Running.
+    method: api-tool
+    needs: [gpu]
+    gpus: 1

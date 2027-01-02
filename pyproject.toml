@@ -49,6 +49,18 @@ dev = [
     # the pinned otelbox edge forwards to, and the CA it is issued from.
     "grpcio>=1.60",
     "cryptography>=42",
+    # The delivery skills' scripts (delivery-profile, verification-report,
+    # mr-delivery, tracker-delivery, ticket-delivery, cluster-verify) parse their files through
+    # pydantic models. At run time they declare it as PEP 723 inline metadata
+    # and run under `uv run --script`; their tests run in this venv.
+    "pydantic>=2.10",
+    # Type information for the yaml imports in scripts/, tests/ and the skill
+    # scripts, which pyrefly checks against this venv.
+    "types-pyyaml>=6.0.12.20261223",
+    # bash_decision_gate.py imports it; the hook tree's own venv carries it at run
+    # time, and this copy lets a direct pyrefly check from the repository root
+    # resolve the import too.
+    "bashlex>=0.18",
 ]
 
 [tool.uv]
@@ -184,6 +196,17 @@ ignore = [
     "ANN",         # annotations optional in tests
     "D",           # docstrings optional in tests
 ]
+# The gitignored work overlay (roles/devbox/local/) is excluded from the project
+# run, but Ruff still applies these ignores when its files are named explicitly.
+# Its skill scripts carry tests of the same shape as the bundled skills' tests.
+"roles/devbox/local/**/test_*.py" = [
+    "S101",        # assert is the whole point of tests
+    "PLR2004",     # magic numbers OK in test cases
+    "SLF001",      # private member access is expected (testing _-prefixed helpers)
+    "S108",        # hardcoded /tmp paths are test fixtures, not real artifacts
+    "ANN",         # annotations optional in tests
+    "D",           # docstrings optional in tests
+]
 "roles/devbox/files/dot_claude/bin/**" = [
     "EXE001",      # Shebang present but file not executable — handled by deploy
     "E402",        # sys.path.insert hack before imports is the shared-lib pattern
@@ -292,6 +315,14 @@ search-path = [
     "roles/devbox/files/dot_agy/bin",
     "roles/devbox/files/dot_ai/skills/techne-fewer-permission-prompts/scripts",
     "roles/devbox/files/dot_ai/skills/ci-pipeline/scripts",
+    # The delivery skills import each other's scripts by putting the sibling
+    # skill's scripts/ directory on sys.path at run time.
+    "roles/devbox/files/dot_ai/skills/delivery-profile/scripts",
+    "roles/devbox/files/dot_ai/skills/verification-report/scripts",
+    "roles/devbox/files/dot_ai/skills/mr-delivery/scripts",
+    "roles/devbox/files/dot_ai/skills/tracker-delivery/scripts",
+    "roles/devbox/files/dot_ai/skills/ticket-delivery/scripts",
+    "roles/devbox/files/dot_ai/skills/cluster-verify/scripts",
     "scripts",
     # tests/scripts/ is a flat directory too: the ai-config tests import the
     # shared builder helper (ai_config_fixtures) as a sibling, the way pytest's
@@ -300,6 +331,12 @@ search-path = [
     # tests/live/ follows the same shape: the engine tests import throwaway,
     # generation and conftest as siblings.
     "tests/live",
+    # The gitignored work overlay's skill scripts import their siblings the same
+    # way. It is in project-excludes, so only a direct check of its files reads
+    # these; on a machine without the overlay they name nothing.
+    "roles/devbox/local/.claude/skills/oicm-localcluster-deploy/scripts",
+    "roles/devbox/local/.claude/skills/oicm-verify-recipes/scripts",
+    "roles/devbox/local/.claude/skills/release-inventory/scripts",
 ]
 
 # kittens.tui.* is only resolvable at runtime inside kitty itself. The path is

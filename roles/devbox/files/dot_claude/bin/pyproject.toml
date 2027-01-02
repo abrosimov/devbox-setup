@@ -7,7 +7,14 @@ requires-python = ">=3.11"
 # langfuse — vendor/langfuse_hook.py (see vendor/README.md). Declared as a range
 # here and pinned exactly by uv.lock; upstream shipped it as PEP 723 inline
 # metadata resolved at hook-invocation time, which is what this replaces.
-dependencies = ["bashlex", "langfuse>=5,<6"]
+# pydantic, pyyaml — delivery_publish_gate.py reads the delivery profiles through
+# the delivery-profile skill's loader (profile_load.py), which needs both.
+dependencies = [
+    "bashlex",
+    "langfuse>=5,<6",
+    "pydantic>=2.10",
+    "pyyaml>=6",
+]
 
 # Not a distributable package — the scripts in this directory are invoked by
 # absolute path from the `hooks` block of ~/.claude/settings.json as

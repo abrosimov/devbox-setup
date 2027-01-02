@@ -1,0 +1,38 @@
+[
+  {
+    "id": 81,
+    "name": "unit_tests",
+    "stage": "test",
+    "status": "failed",
+    "allow_failure": false,
+    "failure_reason": "script_failure",
+    "web_url": "https://gitlab.example.com/acme/platform/orders-api/-/jobs/81"
+  },
+  {
+    "id": 82,
+    "name": "lint",
+    "stage": "test",
+    "status": "success",
+    "allow_failure": false,
+    "failure_reason": null,
+    "web_url": "https://gitlab.example.com/acme/platform/orders-api/-/jobs/82"
+  },
+  {
+    "id": 83,
+    "name": "flaky_e2e",
+    "stage": "e2e",
+    "status": "failed",
+    "allow_failure": true,
+    "failure_reason": "script_failure",
+    "web_url": "https://gitlab.example.com/acme/platform/orders-api/-/jobs/83"
+  },
+  {
+    "id": 84,
+    "name": "deploy_preview",
+    "stage": "deploy",
+    "status": "manual",
+    "allow_failure": true,
+    "failure_reason": null,
+    "web_url": "https://gitlab.example.com/acme/platform/orders-api/-/jobs/84"
+  }
+]

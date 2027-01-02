@@ -138,7 +138,7 @@ else
   VERBOSE :=
 endif
 
-.PHONY: run ansible-python-upgrade help init check check-dev validate-claude validate-skills validate-configs eval-skills eval-behaviour eval-behaviour-compare improve-skills rules-budget \
+.PHONY: run ansible-python-upgrade help init check check-dev validate-claude validate-skills desktop-skills validate-configs eval-skills eval-behaviour eval-behaviour-compare improve-skills rules-budget \
        work personal dev-work dev-personal check-work check-personal \
        git-identity git-identity-ensure \
        secrets-ready secrets-init sudo-reseed ssh-passphrase-reseed otelbox-edge-config otelbox-edge-test \
@@ -803,6 +803,10 @@ untap-stale:
 validate-skills:
 	@echo "Validating skill eval files..."
 	@$(VALIDATE_PYTHON) $(CLAUDE_SRC)/bin/validate_skill_evals.py $(SKILLS_DIR)
+
+# Claude Desktop (claude.ai) skill zips, uploaded by hand in the claude.ai settings.
+desktop-skills: $(DEV_SENTINEL) ## Build the Claude Desktop skill zips into build/desktop-skills/
+	@$(DEV_BIN)/python scripts/desktop_skills.py build
 
 # Anthropic skill-creator scripts (installed via claude-plugins-official)
 EVAL_SCRIPTS := $(shell ls -d ~/.claude/plugins/cache/anthropic-agent-skills/example-skills/*/skills/skill-creator/scripts 2>/dev/null | head -1)

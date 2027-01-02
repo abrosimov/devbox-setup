@@ -18,6 +18,8 @@ tests/generated
 local/
 
 tmp/
+# Generated packages (make desktop-skills).
+/build/
 roles/devbox/files/.config/nvim/lazy-lock.json
 __pycache__/
 *.pyc

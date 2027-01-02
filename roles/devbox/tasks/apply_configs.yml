@@ -351,6 +351,23 @@
 # on a fresh machine, and a failing add fails the run.
 # add-json rather than add: only the JSON form carries `headersHelper`, which
 # resolves a bearer token at connect time so it never lands in ~/.claude.json.
+#
+# The gitignored roles/devbox/local/vars/<profile>.yml, which scripts/ai-config
+# layers over the profile, may also carry private values for these specs
+# (devbox_extra_mcp_docker_add_hosts), so it is read here too.
+- name: Find local overlay variables for the active profile
+  ansible.builtin.stat:
+    path: "{{ role_path }}/local/vars/{{ devbox_active_profile }}.yml"
+  register: devbox_local_vars_file
+  check_mode: false
+  tags: [configs, claude, mcp]
+
+- name: Load local overlay variables for the active profile
+  ansible.builtin.include_vars:
+    file: "{{ devbox_local_vars_file.stat.path }}"
+  when: devbox_local_vars_file.stat.exists
+  tags: [configs, claude, mcp]
+
 - name: Build declared Claude Code MCP server specs
   ansible.builtin.set_fact:
     devbox_mcp_declared: >-
@@ -360,11 +377,24 @@
         {%- if s.network is defined -%}{%- set args = args + ['--network=' ~ s.network] -%}{%- endif -%}
         {%- if s.read_only | default(false) -%}{%- set args = args + ['--read-only'] -%}{%- endif -%}
         {%- if s.init | default(false) -%}{%- set args = args + ['--init'] -%}{%- endif -%}
+        {%- set host_args = [] -%}
+        {%- for h in (s.add_hosts | default([])) + (devbox_extra_mcp_docker_add_hosts.get(s.name) or []) -%}
+          {%- if h is mapping -%}
+            {%- set _ = host_args.append('--add-host=' ~ h.host ~ ':' ~ h.ip) -%}
+          {%- else -%}
+            {%- set _ = host_args.append('--add-host=' ~ h ~ ':host-gateway') -%}
+          {%- endif -%}
+        {%- endfor -%}
+        {%- set volume_args = [] -%}
+        {%- for v in (s.volumes | default([])) -%}
+          {%- set _ = volume_args.append('--volume=' ~ (v.host | expanduser) ~ ':' ~ v.container) -%}
+        {%- endfor -%}
         {%- set env_args = [] -%}
         {%- for k, v in (s.env | default({})).items() -%}
           {%- set _ = env_args.extend(['-e', k ~ '=' ~ v]) -%}
         {%- endfor -%}
-        {%- set spec = {'type': 'stdio', 'command': 'docker', 'args': args + env_args + [s.image], 'env': {}} -%}
+        {%- set argv = args + host_args + volume_args + env_args + [s.image] + (s.cmd_args | default([])) -%}
+        {%- set spec = {'type': 'stdio', 'command': 'docker', 'args': argv, 'env': {}} -%}
         {%- set _ = specs.update({s.name: spec}) -%}
       {%- endfor -%}
       {%- for s in devbox_mcp_script_servers -%}
@@ -380,6 +410,63 @@
       {%- endfor -%}
       {{ specs | to_json }}
   when: devbox_claude_cli_path.rc == 0
+  tags: [configs, claude, mcp]
+
+# A stdio server must answer within MCP_TIMEOUT of the session start, and a first
+# `docker run` that has to pull its image does not. Pulling here keeps that cost
+# out of the session. A daemon that is not running is not an error: the run goes
+# on and the image is pulled at the first session instead.
+- name: Check that the Docker daemon answers
+  ansible.builtin.command:
+    argv: [docker, info]
+  environment:
+    PATH: "/opt/homebrew/bin:/usr/local/bin:{{ lookup('env', 'HOME') }}/.orbstack/bin:{{ lookup('env', 'PATH') }}"
+  register: devbox_docker_info
+  become: "{{ not (devbox_skip_become | default(false)) }}"
+  become_user: "{{ devbox_user.login }}"
+  changed_when: false
+  failed_when: false
+  check_mode: false
+  when: devbox_mcp_docker_servers | length > 0
+  tags: [configs, claude, mcp]
+
+- name: Report that Docker MCP server images were not pulled
+  ansible.builtin.debug:
+    msg: >-
+      The Docker daemon did not answer, so the Docker MCP server images were not
+      pulled; the first Claude Code session pulls them and may time out connecting.
+  when:
+    - devbox_mcp_docker_servers | length > 0
+    - devbox_docker_info.rc | default(1) != 0
+  tags: [configs, claude, mcp]
+
+# Docker creates a missing bind-mount source owned by root; creating it here keeps
+# it the user's, so files the server writes there (Playwright screenshots) can be
+# copied and removed without sudo.
+- name: Create the host directories of Docker MCP server volumes
+  ansible.builtin.file:
+    path: "{{ item.host | expanduser }}"
+    state: directory
+    mode: "0700"
+  loop: "{{ devbox_mcp_docker_servers | selectattr('volumes', 'defined') | map(attribute='volumes') | flatten }}"
+  become: "{{ not (devbox_skip_become | default(false)) }}"
+  become_user: "{{ devbox_user.login }}"
+  when: devbox_claude_cli_path.rc == 0
+  tags: [configs, claude, mcp]
+
+- name: Pull Docker MCP server images
+  ansible.builtin.command:
+    argv: [docker, pull, "{{ item }}"]
+  loop: "{{ devbox_mcp_docker_servers | map(attribute='image') | list }}"
+  environment:
+    PATH: "/opt/homebrew/bin:/usr/local/bin:{{ lookup('env', 'HOME') }}/.orbstack/bin:{{ lookup('env', 'PATH') }}"
+  register: devbox_docker_pull
+  become: "{{ not (devbox_skip_become | default(false)) }}"
+  become_user: "{{ devbox_user.login }}"
+  changed_when: "'Downloaded newer image' in devbox_docker_pull.stdout"
+  when:
+    - devbox_mcp_docker_servers | length > 0
+    - devbox_docker_info.rc == 0
   tags: [configs, claude, mcp]
 
 - name: Read registered Claude Code MCP servers (user scope)

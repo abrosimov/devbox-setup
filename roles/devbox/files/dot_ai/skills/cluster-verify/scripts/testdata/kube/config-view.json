@@ -1,0 +1,49 @@
+{
+  "kind": "Config",
+  "apiVersion": "v1",
+  "preferences": {},
+  "clusters": [
+    {
+      "name": "arn:aws:eks:us-east-1:000000000000:cluster/main",
+      "cluster": {
+        "server": "https://dev-api.example.com",
+        "certificate-authority-data": "DATA+OMITTED"
+      }
+    },
+    {
+      "name": "prod",
+      "cluster": {
+        "server": "https://prod-api.example.com",
+        "certificate-authority-data": "DATA+OMITTED"
+      }
+    }
+  ],
+  "users": [
+    {
+      "name": "arn:aws:eks:us-east-1:000000000000:cluster/main",
+      "user": {
+        "exec": {
+          "command": "aws",
+          "args": ["eks", "get-token", "--cluster-name", "main"]
+        }
+      }
+    }
+  ],
+  "contexts": [
+    {
+      "name": "dev",
+      "context": {
+        "cluster": "arn:aws:eks:us-east-1:000000000000:cluster/main",
+        "user": "arn:aws:eks:us-east-1:000000000000:cluster/main"
+      }
+    },
+    {
+      "name": "prod",
+      "context": {
+        "cluster": "prod",
+        "user": "arn:aws:eks:us-east-1:000000000000:cluster/main"
+      }
+    }
+  ],
+  "current-context": "prod"
+}

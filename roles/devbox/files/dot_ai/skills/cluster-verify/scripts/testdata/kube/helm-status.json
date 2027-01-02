@@ -1,0 +1,12 @@
+{
+  "name": "shop",
+  "namespace": "shop",
+  "version": 14,
+  "info": {
+    "first_deployed": "2026-10-01T10:00:00.000000+00:00",
+    "last_deployed": "2026-12-02T09:17:55.123456+00:00",
+    "status": "deployed",
+    "description": "Upgrade complete"
+  },
+  "chart": {"metadata": {"name": "shop", "version": "2.7.1", "appVersion": "2.7.1"}}
+}

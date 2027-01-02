@@ -1,0 +1,45 @@
+"""Tests of the ticket's scenario tool; copy to test_main.py beside main.py.
+
+No network: each test hands main() a Context whose get() answers from a table.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import main as tool
+
+BASE = "https://app.example.com"
+
+
+def _context(answers: dict[str, tool.Reply | Exception], token: str | None = "t") -> tool.Context:
+    def get(url: str, headers: dict[str, str]) -> tool.Reply:
+        answer = answers[url.removeprefix(BASE)]
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    return tool.Context(BASE, token, Path(), get=get)
+
+
+def _lines(out: str) -> list[dict[str, str]]:
+    return [json.loads(line) for line in out.splitlines() if line.strip()]
+
+
+def test_every_scenario_passes_when_the_platform_answers_as_planned(capsys) -> None:
+    ctx = _context(
+        {
+            "/api/internal/v1/clusters": tool.Reply(404, ""),
+            "/api/v3/workspaces": tool.Reply(200, json.dumps({"items": []})),
+        },
+    )
+    assert tool.main(["--base-url", BASE], ctx=ctx) == 0
+    assert {line["status"] for line in _lines(capsys.readouterr().out)} == {"PASS"}
+
+
+def test_an_unreachable_platform_blocks(capsys) -> None:
+    error = tool.BlockedError("GET could not be sent: connection refused")
+    ctx = _context({"/api/internal/v1/clusters": error, "/api/v3/workspaces": error})
+    assert tool.main(["--base-url", BASE], ctx=ctx) == tool.BLOCKED_EXIT
+    assert {line["status"] for line in _lines(capsys.readouterr().out)} == {"BLOCKED"}

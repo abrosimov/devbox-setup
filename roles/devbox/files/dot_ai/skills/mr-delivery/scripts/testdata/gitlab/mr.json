@@ -1,0 +1,21 @@
+{
+  "id": 900012,
+  "iid": 12,
+  "project_id": 42,
+  "state": "opened",
+  "title": "fix(auth): refuse anonymous order listing",
+  "source_branch": "SHOP-42_refuse_anonymous",
+  "target_branch": "main",
+  "sha": "0123456789abcdef0123456789abcdef01234567",
+  "web_url": "https://gitlab.example.com/acme/platform/orders-api/-/merge_requests/12",
+  "merge_when_pipeline_succeeds": false,
+  "detailed_merge_status": "ci_still_running",
+  "assignees": [{"username": "asmith"}],
+  "reviewers": [{"username": "jdoe"}],
+  "head_pipeline": {
+    "id": 7001,
+    "status": "failed",
+    "sha": "0123456789abcdef0123456789abcdef01234567",
+    "web_url": "https://gitlab.example.com/acme/platform/orders-api/-/pipelines/7001"
+  }
+}

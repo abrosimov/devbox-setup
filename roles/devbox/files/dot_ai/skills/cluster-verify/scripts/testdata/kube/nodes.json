@@ -1,0 +1,38 @@
+{
+  "apiVersion": "v1",
+  "kind": "List",
+  "items": [
+    {
+      "metadata": {"name": "gpu-a"},
+      "spec": {"taints": [{"key": "nvidia.com/gpu", "effect": "NoSchedule"}]},
+      "status": {
+        "allocatable": {"cpu": "95", "memory": "1000Gi", "nvidia.com/gpu": "8"},
+        "conditions": [{"type": "Ready", "status": "True"}]
+      }
+    },
+    {
+      "metadata": {"name": "gpu-b"},
+      "spec": {"unschedulable": true},
+      "status": {
+        "allocatable": {"cpu": "63", "memory": "500Gi", "amd.com/gpu": "4"},
+        "conditions": [{"type": "Ready", "status": "True"}]
+      }
+    },
+    {
+      "metadata": {"name": "gpu-c"},
+      "spec": {},
+      "status": {
+        "allocatable": {"cpu": "31", "memory": "250Gi", "nvidia.com/gpu": "4"},
+        "conditions": [{"type": "Ready", "status": "False"}]
+      }
+    },
+    {
+      "metadata": {"name": "cpu-d"},
+      "spec": {},
+      "status": {
+        "allocatable": {"cpu": "15", "memory": "60Gi"},
+        "conditions": [{"type": "Ready", "status": "True"}]
+      }
+    }
+  ]
+}

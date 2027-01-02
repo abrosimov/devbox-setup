@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
@@ -10,7 +11,14 @@ from jinja2 import TemplateError as JinjaTemplateError
 from jinja2.utils import select_autoescape
 
 from .core import MissingValue
-from .model import ScalarKind, SemanticArray, SemanticObject, SemanticScalar, SemanticSnapshot
+from .model import (
+    ScalarKind,
+    SemanticArray,
+    SemanticObject,
+    SemanticScalar,
+    SemanticSnapshot,
+    to_semantic_value,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -52,6 +60,11 @@ OMIT_MARKER = "@omit@"
 # a hook entry or any other structured item with `"_when": "{{ '@omit-item@' if ... else
 # '@omit@' }}"`: the other branch drops only the member, leaving the item intact.
 OMIT_ITEM_MARKER = "@omit-item@"
+# Nor can a list variable be written out as array items without block syntax. The
+# `splice` filter renders it as one string item holding this marker followed by the
+# list as JSON, escaped for the body of a JSON or TOML basic string, and that item is
+# replaced by the list's items where it stands: `"{{ extra_domains | splice }}"`.
+SPLICE_MARKER = "@splice@"
 
 
 def load_template_variables(
@@ -109,6 +122,7 @@ def render_source(source: bytes, variables: TemplateVariables) -> bytes:
         keep_trailing_newline=True,
     )
     cast("dict[str, Any]", environment.globals)["file_sha256"] = file_sha256
+    environment.filters["splice"] = splice
     try:
         return environment.from_string(text).render(variables).encode()
     except JinjaTemplateError as error:
@@ -128,6 +142,11 @@ def file_sha256(path: str) -> str:
         return hashlib.sha256(target.read_bytes()).hexdigest()
     except OSError:
         return "absent-" + hashlib.sha256(str(target).encode()).hexdigest()[:12]
+
+
+def splice(items: list[str]) -> str:
+    """The string item that stands for ``items`` until `drop_omitted` expands it."""
+    return json.dumps(SPLICE_MARKER + json.dumps(items))[1:-1]
 
 
 def divergent_paths(left: SemanticSnapshot, right: SemanticSnapshot) -> frozenset[FieldPath]:
@@ -163,11 +182,29 @@ def _drop_omitted_value(value: SemanticValue) -> SemanticValue:
         return SemanticArray(
             items=tuple(
                 _drop_omitted_value(item)
-                for item in value.items
+                for item in _splice_items(value.items)
                 if not _is_omit_marker(item) and not _marks_item_omitted(item)
             )
         )
     return value
+
+
+def _splice_items(items: tuple[SemanticValue, ...]) -> tuple[SemanticValue, ...]:
+    spliced: list[SemanticValue] = []
+    for item in items:
+        if (
+            isinstance(item, SemanticScalar)
+            and isinstance(item.value, str)
+            and item.value.startswith(SPLICE_MARKER)
+        ):
+            carried = to_semantic_value(json.loads(item.value.removeprefix(SPLICE_MARKER)))
+            if not isinstance(carried, SemanticArray):
+                message = f"a spliced item must carry a JSON array: {item.value}"
+                raise TemplateError(message)
+            spliced.extend(carried.items)
+        else:
+            spliced.append(item)
+    return tuple(spliced)
 
 
 def _marks_item_omitted(value: SemanticValue) -> bool:
